@@ -93,7 +93,8 @@ class Since:
         return "uploaded" if name in self.uploaded else None
 
 
-def _timestamp(at: str) -> float | None:
+def timestamp(at: str) -> float | None:
+    """A moment as the journal and the device log write it; None for anything else."""
     try:
         return datetime.fromisoformat(at).timestamp()
     except (TypeError, ValueError):
@@ -106,12 +107,12 @@ def connection_before(journal, conn: str | None, log_lines: list[dict]) -> float
     last line of another connection when the journal has none; None with neither."""
     for line in reversed(journal.connections):
         if conn is None or line.get("conn") != conn:
-            at = _timestamp(line.get("at"))
+            at = timestamp(line.get("at"))
             if at is not None:
                 return at
     for line in reversed(log_lines):
         if conn is None or line.get("conn") != conn:
-            at = _timestamp(line.get("time"))
+            at = timestamp(line.get("time"))
             if at is not None:
                 return at
     return None
