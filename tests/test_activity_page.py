@@ -5,6 +5,7 @@ training effect and details; what a file that could not be read, one still being
 damaged one and one without a summary say; its file read again in a task from the device or
 from a backup's copy. Every file is made up from the public FIT protocol."""
 
+import contextlib
 import json
 import os
 import re
@@ -23,17 +24,21 @@ from fakes import (
     FitData,
     FitDefinition,
     RunNow,
+    chart_plot,
     colours_of,
     contrast,
     descendants,
     fit_file,
     luminance,
+    plot_without_zones,
     program_style,
     stalled_session,
     tasks_at_once,
     tells_stalls,
     widget_tree,
     window,
+    zone_marks,
+    zone_marks_misplaced,
 )
 
 pytestmark = pytest.mark.needs_display
@@ -2319,17 +2324,13 @@ def hex_of(pixel) -> str:
     return "#" + "".join(f"{c:02x}" for c in pixel)
 
 
-def zone_names_drawn(monkeypatch, data, language="en", dark=False) -> dict:
-    """The page of `data` in `language` and a style: what its chart of heart rate draws beside
-    the bands of the zones (fakes.zone_marks: the box of each name and of its square, the pixels
-    on the window's background), drawn twice; the band of each zone (its top and bottom); the
-    times under the plot with their boxes; the plot, the chart's width and the plot the chart
-    would have without the zones; what the cursor and the chart's labels say."""
-    from fakes import plot_without_zones, zone_marks
-    from gi.repository import Adw, Gtk
+@contextlib.contextmanager
+def zone_chart(monkeypatch, data, language="en", dark=False):
+    """The page of `data`, an activity with heart rate, in `language` and a style: its chart and
+    the window's background; the language and the style put back after."""
+    from gi.repository import Adw
 
     from openexpress import i18n
-    from openexpress.gui import activity_chart, words
 
     style = Adw.StyleManager.get_default()
     style.set_color_scheme(Adw.ColorScheme.FORCE_DARK if dark else Adw.ColorScheme.FORCE_LIGHT)
@@ -2338,29 +2339,8 @@ def zone_names_drawn(monkeypatch, data, language="en", dark=False) -> dict:
         win, page = page_of(monkeypatch, data, sport=TRAINING)
         present(win)
         try:
-            chart = chart_of(page)
-            area = chart.area
             turn(0.2)
-            background = "#222226" if dark else "#fafafb"
-            marks = zone_marks(monkeypatch, area, background)
-            again = zone_marks(monkeypatch, area, background)["pixels"]
-            width = area.get_width()
-            plot = activity_chart._plot(area, width, area.get_height())
-            clock = re.compile(r"\d+:\d\d(:\d\d)?")
-            times = {said: box for said, box in marks["texts"].items()
-                     if clock.fullmatch(said) and box[1] > plot.bottom}
-            area.place(300)
-            return {
-                **marks, "times": times, "again": again, "background": background,
-                "bands": {words.zone_name(zone): (plot.y(top), plot.y(bottom))
-                          for zone, bottom, top in activity_chart._zone_bands(
-                              area.zones, plot.values.low, plot.values.high)}
-                if area.zones is not None else {},
-                "plot": plot, "width": width, "without_zones": plot_without_zones(area),
-                "cursor": [area.cursor_text(), chart.value_label.get_label()],
-                "labels": [w.get_label() for w in descendants(chart)
-                           if isinstance(w, Gtk.Label)],
-                "names_of_zones": {words.zone_name(zone) for zone in range(1, 6)}}
+            yield chart_of(page), "#222226" if dark else "#fafafb"
         finally:
             win.toplevel.destroy()
     finally:
@@ -2368,12 +2348,12 @@ def zone_names_drawn(monkeypatch, data, language="en", dark=False) -> dict:
         style.set_color_scheme(Adw.ColorScheme.DEFAULT)
 
 
-def placed_beside(found) -> list[str]:
-    """The names (fakes.zone_marks_misplaced) not right of the plot after their square, whole
-    in the chart, the margin no wider than the widest name needs."""
-    from fakes import zone_marks_misplaced
+def bands_of(area, plot) -> dict:
+    """The band of each zone the chart draws, its top and its bottom, by the zone's name."""
+    from openexpress.gui import activity_chart, words
 
-    return zone_marks_misplaced(found, found["plot"], found["width"])
+    return {words.zone_name(zone): (plot.y(top), plot.y(bottom))
+            for zone, bottom, top in activity_chart._bands(area, plot.values)}
 
 
 def test_a_lone_band_of_a_zone_has_its_name_beside_the_chart(monkeypatch):
@@ -2381,16 +2361,25 @@ def test_a_lone_band_of_a_zone_has_its_name_beside_the_chart(monkeypatch):
     plot, after a square, level with the band's middle, the margin as wide as that name needs;
     drawn only, not said: the cursor says its time and value as ever, and no label of the chart
     is a zone's name."""
-    found = zone_names_drawn(monkeypatch, zoned(a_walk_below_zone_1(), times=(590, 10, 0, 0,
-                                                                               0, 0)))
-    assert list(found["bands"]) == ["Zone 1"] and list(found["names"]) == ["Zone 1"]
-    assert placed_beside(found) == []
-    _left, top, _right, bottom = found["names"]["Zone 1"]
-    upper, lower = found["bands"]["Zone 1"]
-    assert abs((top + bottom) / 2 - (upper + lower) / 2) <= 1
-    assert not any(name in text for text in [*found["cursor"], *found["labels"]]
-                   for name in found["names_of_zones"])
-    assert found["cursor"][0]
+    from gi.repository import Gtk
+
+    from openexpress.gui import words
+
+    with zone_chart(monkeypatch, zoned(a_walk_below_zone_1(), times=(590, 10, 0, 0, 0, 0))) as (
+            chart, background):
+        area = chart.area
+        marks, plot = zone_marks(monkeypatch, area, background), chart_plot(area)
+        bands = bands_of(area, plot)
+        assert list(bands) == ["Zone 1"] and list(marks["names"]) == ["Zone 1"]
+        assert zone_marks_misplaced(marks, plot, area.get_width()) == []
+        _left, top, _right, bottom = marks["names"]["Zone 1"]
+        upper, lower = bands["Zone 1"]
+        assert abs((top + bottom) / 2 - (upper + lower) / 2) <= 1
+        area.place(300)
+        said = [area.cursor_text(), chart.value_label.get_label(),
+                *(w.get_label() for w in descendants(chart) if isinstance(w, Gtk.Label))]
+        assert not any(words.zone_name(zone) in text for text in said for zone in range(1, 6))
+        assert area.cursor_text()
 
 
 def test_every_band_within_the_axis_has_its_name_the_names_moved_apart(monkeypatch):
@@ -2403,37 +2392,46 @@ def test_every_band_within_the_axis_has_its_name_the_names_moved_apart(monkeypat
     data = zoned(plateaus())
     data = dataclasses.replace(data, zones=dataclasses.replace(
         data.zones, bounds=(120, 140, 157, 165, 178, 190)))
-    found = zone_names_drawn(monkeypatch, data)
-    heights = {said: lower - upper for said, (upper, lower) in found["bands"].items()}
-    assert list(heights) == ["Zone 1", "Zone 2", "Zone 3"]
-    assert heights["Zone 3"] < found["tall"]
-    names = found["names"]
-    assert sorted(names, key=lambda said: names[said][1]) == ["Zone 3", "Zone 2", "Zone 1"]
-    boxes = sorted(names.values(), key=lambda box: box[1])
-    assert all(upper[3] < lower[1] for upper, lower in itertools.pairwise(boxes))
-    assert placed_beside(found) == []
+    with zone_chart(monkeypatch, data) as (chart, background):
+        area = chart.area
+        marks, plot = zone_marks(monkeypatch, area, background), chart_plot(area)
+        bands, names = bands_of(area, plot), marks["names"]
+        heights = {said: lower - upper for said, (upper, lower) in bands.items()}
+        assert list(heights) == ["Zone 1", "Zone 2", "Zone 3"]
+        assert heights["Zone 3"] < marks["tall"]
+        assert sorted(names, key=lambda said: names[said][1]) == ["Zone 3", "Zone 2", "Zone 1"]
+        boxes = sorted(names.values(), key=lambda box: box[1])
+        assert all(upper[3] < lower[1] for upper, lower in itertools.pairwise(boxes))
+        assert zone_marks_misplaced(marks, plot, area.get_width()) == []
 
 
 def test_the_names_are_beside_the_plot_and_the_times_under_it(monkeypatch):
     """A run in waves through zones 1 to 4: each band named; the bands, the grid and the line
     end where the plot does, before the squares; the times are under the plot, none reaching a
     name or a square, the last within the chart; drawn again, the chart is the same."""
-    found = zone_names_drawn(monkeypatch, zoned(a_run_in_waves(), times=(0, 600, 1800, 1200,
-                                                                          0, 0)))
-    plot, pixels = found["plot"], found["pixels"]
-    assert len(found["bands"]) >= 4 and sorted(found["names"]) == sorted(found["bands"])
-    assert placed_beside(found) == []
-    boxes = [*found["names"].values(), *found["squares"].values()]
-    beyond = round(plot.right) + 2
-    assert all(left > beyond for left, *_rest in boxes)
-    assert {hex_of(pixels[y][beyond]) for y in range(round(plot.top), round(plot.bottom))} == {
-        found["background"]}
-    times = found["times"].values()
-    assert len(times) >= 4 and all(top >= plot.bottom for _left, top, _right, _bottom in times)
-    assert not any(a[0] < b[2] and b[0] < a[2] and a[1] < b[3] and b[1] < a[3]
-                   for a in times for b in boxes)
-    assert max(right for _left, _top, right, _bottom in times) <= found["width"]
-    assert found["again"] == pixels
+    with zone_chart(monkeypatch, zoned(a_run_in_waves(), times=(0, 600, 1800, 1200, 0, 0))) as (
+            chart, background):
+        area = chart.area
+        marks = zone_marks(monkeypatch, area, background)
+        again = zone_marks(monkeypatch, area, background)["pixels"]
+        plot, pixels = chart_plot(area), marks["pixels"]
+        bands = bands_of(area, plot)
+        assert len(bands) >= 4 and sorted(marks["names"]) == sorted(bands)
+        assert zone_marks_misplaced(marks, plot, area.get_width()) == []
+        boxes = [*marks["names"].values(), *marks["squares"].values()]
+        beyond = round(plot.right) + 2
+        assert all(left > beyond for left, *_rest in boxes)
+        assert {hex_of(pixels[y][beyond]) for y in range(round(plot.top), round(plot.bottom))
+                } == {background}
+        clock = re.compile(r"\d+:\d\d(:\d\d)?")
+        times = [box for said, box in marks["texts"].items()
+                 if clock.fullmatch(said) and box[1] > plot.bottom]
+        assert len(times) >= 4 and all(
+            top >= plot.bottom for _left, top, _right, _bottom in times)
+        assert not any(a[0] < b[2] and b[0] < a[2] and a[1] < b[3] and b[1] < a[3]
+                       for a in times for b in boxes)
+        assert max(right for _left, _top, right, _bottom in times) <= area.get_width()
+        assert again == pixels
 
 
 @pytest.mark.parametrize("dark", [False, True])
@@ -2448,35 +2446,39 @@ def test_the_square_of_a_name_is_its_zone_s_colour_with_an_edge_seen_in_either_s
     from openexpress.gui import words
     from openexpress.gui.activity_zones import ZONE_COLOURS
 
-    found = zone_names_drawn(monkeypatch, zoned(a_run_in_waves(), times=(0, 600, 1800, 1200,
-                                                                          0, 0)), dark=dark)
-    pixels = found["pixels"]
-    assert len(found["squares"]) >= 4 and set(found["squares"]) == set(found["bands"])
-    insides = []
-    for zone in range(1, 6):
-        said = words.zone_name(zone)
-        if said not in found["squares"]:
-            continue
-        left, top, right, bottom = found["squares"][said]
-        inside = pixels[(top + bottom) // 2][(left + right) // 2]
-        assert contrast(hex_of(inside), found["background"]) >= NON_TEXT_CONTRAST, said
-        assert all(abs(a - int(ZONE_COLOURS[zone][k:k + 2], 16)) <= 1
-                   for a, k in zip(inside, (1, 3, 5), strict=True)), said
-        edge = pixels[top][(left + right) // 2]
-        assert contrast(hex_of(edge), found["background"]) >= NON_TEXT_CONTRAST, said
-        insides.append(inside)
-    # 40 of 255 in one channel at least: far above the ±1 of drawing, just under the closest
-    # neighbours of the palette (zones 3 and 4, #bd8100 and #e66100: 41 in red); a palette that
-    # brings two neighbouring zones closer than that fails here.
-    assert all(max(abs(a - b) for a, b in zip(one, next_one, strict=True)) >= 40
-               for one, next_one in itertools.pairwise(insides))
+    with zone_chart(monkeypatch, zoned(a_run_in_waves(), times=(0, 600, 1800, 1200, 0, 0)),
+                    dark=dark) as (chart, background):
+        area = chart.area
+        marks = zone_marks(monkeypatch, area, background)
+        pixels, bands = marks["pixels"], bands_of(area, chart_plot(area))
+        assert len(marks["squares"]) >= 4 and set(marks["squares"]) == set(bands)
+        insides = []
+        for zone in range(1, 6):
+            said = words.zone_name(zone)
+            if said not in marks["squares"]:
+                continue
+            left, top, right, bottom = marks["squares"][said]
+            inside = pixels[(top + bottom) // 2][(left + right) // 2]
+            assert contrast(hex_of(inside), background) >= NON_TEXT_CONTRAST, said
+            assert all(abs(a - int(ZONE_COLOURS[zone][k:k + 2], 16)) <= 1
+                       for a, k in zip(inside, (1, 3, 5), strict=True)), said
+            edge = pixels[top][(left + right) // 2]
+            assert contrast(hex_of(edge), background) >= NON_TEXT_CONTRAST, said
+            insides.append(inside)
+        # 40 of 255 in one channel at least: far above the ±1 of drawing, just under the closest
+        # neighbours of the palette (zones 3 and 4, #bd8100 and #e66100: 41 in red); a palette
+        # that brings two neighbouring zones closer than that fails here.
+        assert all(max(abs(a - b) for a, b in zip(one, next_one, strict=True)) >= 40
+                   for one, next_one in itertools.pairwise(insides))
 
 
 def test_the_names_of_the_bands_in_polish_and_the_margin_as_they_need(monkeypatch):
-    found = zone_names_drawn(monkeypatch, zoned(a_walk_below_zone_1(), times=(590, 10, 0, 0,
-                                                                               0, 0)), "pl")
-    assert list(found["names"]) == ["Strefa 1"]
-    assert placed_beside(found) == []
+    with zone_chart(monkeypatch, zoned(a_walk_below_zone_1(), times=(590, 10, 0, 0, 0, 0)),
+                    "pl") as (chart, background):
+        area = chart.area
+        marks, plot = zone_marks(monkeypatch, area, background), chart_plot(area)
+        assert list(marks["names"]) == ["Strefa 1"]
+        assert zone_marks_misplaced(marks, plot, area.get_width()) == []
 
 
 def test_the_margin_is_as_wide_as_the_names_of_the_bands_within_the_axis(monkeypatch,
@@ -2487,12 +2489,14 @@ def test_the_margin_is_as_wide_as_the_names_of_the_bands_within_the_axis(monkeyp
         return "Zone " + "W" * 4 * zone
 
     in_the_window("zone_name", zone_name)
-    found = zone_names_drawn(monkeypatch, zoned(a_walk_below_zone_1(), times=(590, 10, 0, 0,
-                                                                               0, 0)))
-    assert list(found["bands"]) == [zone_name(1)]
-    assert zone_name(1) in found["texts"] and zone_name(2) not in found["texts"]
-    assert placed_beside(found) == []
-    assert found["plot"].right < found["without_zones"].right
+    with zone_chart(monkeypatch, zoned(a_walk_below_zone_1(), times=(590, 10, 0, 0, 0, 0))) as (
+            chart, background):
+        area = chart.area
+        marks, plot = zone_marks(monkeypatch, area, background), chart_plot(area)
+        assert list(bands_of(area, plot)) == [zone_name(1)]
+        assert zone_name(1) in marks["texts"] and zone_name(2) not in marks["texts"]
+        assert zone_marks_misplaced(marks, plot, area.get_width()) == []
+        assert plot.right < plot_without_zones(area).right
 
 
 def test_without_a_band_the_chart_has_its_whole_width(monkeypatch):
@@ -2503,9 +2507,11 @@ def test_without_a_band_the_chart_has_its_whole_width(monkeypatch):
     walk = zoned(a_walk_below_zone_1())
     for data in (plateaus(), dataclasses.replace(walk, zones=dataclasses.replace(
             walk.zones, bounds=(150, 160, 170, 180, 190, 200)))):
-        found = zone_names_drawn(monkeypatch, data)
-        assert found["bands"] == {} and not found["squares"]
-        assert found["plot"].right == found["without_zones"].right
+        with zone_chart(monkeypatch, data) as (chart, background):
+            area = chart.area
+            marks, plot = zone_marks(monkeypatch, area, background), chart_plot(area)
+            assert bands_of(area, plot) == {} and not marks["squares"]
+            assert plot.right == plot_without_zones(area).right
 
 
 def test_heart_rate_elevation_pace_and_heart_rate_again_in_one_window(monkeypatch):

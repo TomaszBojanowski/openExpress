@@ -1532,6 +1532,13 @@ def zone_marks_misplaced(marks: dict, plot, width: int) -> list[str]:
     return wrong
 
 
+def chart_plot(area):
+    """Where the chart `area` (gui/activity_chart.py) puts its plot in its widget as it is now."""
+    from openexpress.gui import activity_chart
+
+    return activity_chart._plot(area, area.get_width(), area.get_height())
+
+
 def plot_without_zones(area):
     """Where the chart `area` would put its plot without the bounds of the zones (no bands, no
     names): the whole width its axes leave."""
