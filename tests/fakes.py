@@ -2015,3 +2015,49 @@ def settings_before_the_journal() -> None:
     where = paths.settings_file()
     where.parent.mkdir(parents=True, exist_ok=True)
     where.write_text(json.dumps(SETTINGS_BEFORE_THE_JOURNAL, indent=2))
+
+
+# --- the lines of an activity journal ----------------------------------------------------------
+
+def journal_time(when: datetime) -> str:
+    """A moment as the activity journal writes it."""
+    return when.astimezone().isoformat(timespec="seconds")
+
+
+JOURNAL_SEEN = datetime(2026, 11, 26, 12, 0)
+
+
+def journal_activity(name: str, start: datetime, **fields) -> dict:
+    """A journal's line of an activity: a run of 10 km in an hour, 100 m up, by default."""
+    line = {"v": 1, "kind": "activity", "key": f"key of {name}",
+            "file": {"name": name, "size": 1000}, "from": "device",
+            "seen": journal_time(JOURNAL_SEEN),
+            "start": int(start.timestamp()), "utc_offset": None, "sport": 1, "sub_sport": None,
+            "timer_time": 3600.0, "elapsed_time": 3700.0, "distance": 10_000.0, "ascent": 100,
+            "units": {"distance": "metric", "elevation": "metric", "speed": "metric"},
+            "shape": None,
+            "has_track": False}
+    line.update(fields)
+    return line
+
+
+def journal_connection(when: datetime, conn: str | None, oldest: int | None = None,
+                       newest: int | None = None) -> dict:
+    """A journal's line of a connection; `oldest` and `newest`: the starts of the oldest and
+    the newest activity the device held."""
+    line = {"v": 1, "kind": "connection", "at": journal_time(when), "on_device": 3,
+            "oldest": oldest, "newest": newest}
+    if conn is not None:
+        line["conn"] = conn
+    return line
+
+
+def journal_of(activities: list[dict], connections: list[dict]):
+    """A journal as read (activity_journal.Journal) of these lines."""
+    from openexpress import activity_journal
+
+    journal = activity_journal.Journal()
+    for a in activities:
+        journal.activities[a["key"]] = a
+    journal.connections = connections
+    return journal
