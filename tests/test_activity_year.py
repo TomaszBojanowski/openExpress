@@ -1,7 +1,8 @@
 """The year of a device from its activity journal (activity_year.py): its days, each on the
 calendar of the place its activities were recorded at, the shade of a day by how long its
 activities took, the totals, from which day on the journal knows it, the days it does not know,
-the longest streak and the records. Made-up journals only."""
+the longest streak and the records; and the words of its heading and numbers (gui/words.py) in
+English and Polish. Made-up journals only."""
 
 import time
 from datetime import UTC, date, datetime, timedelta
@@ -11,7 +12,7 @@ from fakes import journal_activity as activity
 from fakes import journal_connection as connection
 from fakes import journal_of, journal_time
 
-from openexpress import activity_year, since_last
+from openexpress import activity_year, i18n, since_last
 
 HOUR = 3600
 WARSAW, TOKYO, HONOLULU = 2 * HOUR, 9 * HOUR, -10 * HOUR  # seconds from UTC, in the summer
@@ -300,6 +301,14 @@ def test_the_first_day_is_the_earliest_on_the_calendar_of_the_place():
                                    utc_offset=HONOLULU)],
                          [held(AT, "now", tokyo, tokyo + timedelta(hours=1))])
     assert activity_year.of_journal(journal, 2026, TODAY).since == date(2026, 7, 3)
+
+
+def test_the_range_begins_with_the_connection_s_oldest_also_when_its_line_is_lost():
+    """The connection held it: the day on this computer's calendar, the lost activity alone
+    missing."""
+    journal = journal_of([activity("november.fit", NOVEMBER)], [held(AT, "now", JULY, NOVEMBER)])
+    year = activity_year.of_journal(journal, 2026, TODAY)
+    assert (year.since, list(year.days)) == (JULY.date(), [NOVEMBER.date()])
 
 
 # --- the last day ------------------------------------------------------------------------------
@@ -613,3 +622,94 @@ def test_a_record_s_activity_is_not_written_out():
     year = activity_year.of_journal(
         known_since_2025(a_run("a.fit", datetime(2026, 5, 1, 8, 0), 9000)), 2026, TODAY)
     assert "a.fit" not in repr(activity_year.records(year, set()))
+
+
+# --- words -----------------------------------------------------------------------------------------
+
+NB = "\u00a0"
+
+
+@pytest.fixture
+def language(request):
+    i18n.setup(request.param)
+    yield request.param
+    i18n.setup("en")
+
+
+HEADINGS = {
+    "en": ["No activities in 2026 yet", "1 activity in 2026", "2 activities in 2026",
+           "22 activities in 2026"],
+    "pl": [f"W{NB}2026 roku nie ma jeszcze aktywności", f"1 aktywność w{NB}2026 roku",
+           f"2 aktywności w{NB}2026 roku", f"22 aktywności w{NB}2026 roku"]}
+SINCE = {"en": ["1 activity since 2026-07-04", "3 activities since 2026-07-04",
+                "The activity journal covers this device from 2026-07-04"],
+         "pl": ["1 aktywność od 04.07.2026", "3 aktywności od 04.07.2026",
+                "Dziennik aktywności obejmuje to urządzenie od 04.07.2026"]}
+
+
+@pytest.mark.parametrize("language", ["en", "pl"], indirect=True)
+def test_the_heading_of_a_year_known_from_its_first_day(language):
+    from openexpress.gui import words
+
+    def heading(count: int) -> str:
+        found = [activity(f"{n}.fit", datetime(2026, 5, 1, 8, n)) for n in range(count)]
+        return words.year_heading(activity_year.of_journal(
+            known_since_2025(*found), 2026, TODAY))
+
+    assert [heading(n) for n in (0, 1, 2, 22)] == HEADINGS[language]
+
+
+@pytest.mark.parametrize("language", ["en", "pl"], indirect=True)
+def test_the_heading_of_a_year_known_from_a_later_day(language):
+    from openexpress.gui import words
+
+    def year(*more):
+        journal = journal_of([activity("july.fit", JULY), *more], [held(AT, "now", JULY, JULY)])
+        return activity_year.of_journal(journal, 2026, TODAY)
+
+    more = on(date(2026, 8, 1), date(2026, 8, 2))
+    said = [words.year_heading(year()), words.year_heading(year(*more)),
+            words.year_known_from(year().since)]
+    assert said == SINCE[language]
+
+
+@pytest.mark.parametrize(("metres", "miles", "said"), [
+    (0, False, "0.0 km"), (73_049, False, "73.0 km"), (999_949, False, "999.9 km"),
+    (999_950, False, "1000 km"), (2_104_600, False, "2105 km"),
+    (9_999_400, False, "9999 km"), (12_104_600, False, "12,105 km"),
+    (1_609_000, True, "999.8 mi"), (1_609_344, True, "1000 mi"), (2_105_000, True, "1308 mi"),
+])
+def test_the_distance_of_a_year(metres, miles, said):
+    """With a decimal as on the page, from 1000 on without one, from 10 000 with its thousands
+    apart; never "1000.0"."""
+    from openexpress.gui import words
+
+    template, number = words.year_distance(metres, miles)
+    assert template.format(distance=number, value=number).replace(NB, " ") == said
+
+
+@pytest.mark.parametrize(("seconds", "said"), [
+    (0, "0:00"), (24_600, "6:50"), (99 * HOUR + 59 * 60 + 59, "99:59"), (100 * HOUR, "100 h"),
+    (176 * HOUR + 59 * 60, "176 h"), (12_345 * HOUR, "12,345 h"),
+])
+def test_the_time_of_a_year(seconds, said):
+    """Hours and minutes; from 100 hours on whole hours."""
+    from openexpress.gui import words
+
+    template, number = words.year_time(seconds)
+    assert template.format(hours=number).replace(NB, " ") == said
+
+
+@pytest.mark.parametrize("language", ["en", "pl"], indirect=True)
+def test_the_numbers_of_a_year_in_each_language(language):
+    from openexpress.gui import words
+
+    template, distance = words.year_distance(12_104_600, False)
+    said = [template.format(distance=distance, value=distance).replace(NB, " "),
+            [words.streak_text(n)[0].format(count=words.streak_text(n)[1])
+             for n in (1, 2, 5, 22)],
+            words.streak_name()]
+    assert said == {
+        "en": ["12,105 km", ["1 day", "2 days", "5 days", "22 days"], "Longest Streak"],
+        "pl": ["12 105 km", ["1 dzień", "2 dni", "5 dni", "22 dni"], "Najdłuższa seria"],
+    }[language]

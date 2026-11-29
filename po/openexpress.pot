@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: openexpress 0.15.0\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-11-28 08:34+0100\n"
+"POT-Creation-Date: 2026-11-29 09:46+0100\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -6123,19 +6123,22 @@ msgid "Activities Not Read"
 msgstr ""
 
 #. TRANSLATORS: the names of the tiles on top of the page of an activity
-#: openexpress/gui/activities_since.py openexpress/gui/words.py
+#: openexpress/gui/activities_since.py openexpress/gui/activities_year.py
+#: openexpress/gui/words.py
 #, python-brace-format
 msgctxt "activity tile"
 msgid "Distance"
 msgstr ""
 
-#: openexpress/gui/activities_since.py openexpress/gui/words.py
+#: openexpress/gui/activities_since.py openexpress/gui/activities_year.py
+#: openexpress/gui/words.py
 #, python-brace-format
 msgctxt "activity tile"
 msgid "Time"
 msgstr ""
 
-#: openexpress/gui/activities_since.py openexpress/gui/words.py
+#: openexpress/gui/activities_since.py openexpress/gui/activities_year.py
+#: openexpress/gui/words.py
 #, python-brace-format
 msgctxt "activity tile"
 msgid "Total Ascent"
@@ -10612,6 +10615,61 @@ msgstr ""
 msgid "{metres} m"
 msgstr ""
 
+#. TRANSLATORS: heading of the year on the Activities page when it has no activity yet;
+#. {year} in digits, e.g. 2027
+#: openexpress/gui/words.py
+#, python-brace-format
+msgid "No activities in {year} yet"
+msgstr ""
+
+#. TRANSLATORS: heading of the year on the Activities page when the activities of the
+#. device are known only from a day of it on; {date} in digits, e.g. 2026-03-14
+#: openexpress/gui/words.py
+#, python-brace-format
+msgctxt "year"
+msgid "{count} activity since {date}"
+msgid_plural "{count} activities since {date}"
+msgstr[0] ""
+msgstr[1] ""
+
+#. TRANSLATORS: heading of the year on the Activities page; {year} in digits, e.g. 2026
+#: openexpress/gui/words.py
+#, python-brace-format
+msgid "{count} activity in {year}"
+msgid_plural "{count} activities in {year}"
+msgstr[0] ""
+msgstr[1] ""
+
+#. TRANSLATORS: under "119 activities since 2026-03-14" on the Activities page: why not from
+#. the first of January; {date} in digits
+#: openexpress/gui/words.py
+#, python-brace-format
+msgid "The activity journal covers this device from {date}"
+msgstr ""
+
+#. TRANSLATORS: a length of time in hours
+#: openexpress/gui/words.py openexpress/i18n.py
+#, python-brace-format
+msgid "{hours} h"
+msgstr ""
+
+#. TRANSLATORS: name of a number of the year on the Activities page: the most days in a row
+#. with an activity
+#: openexpress/gui/words.py
+#, python-brace-format
+msgctxt "activity tile"
+msgid "Longest Streak"
+msgstr ""
+
+#. TRANSLATORS: the longest streak of the year on the Activities page: how many days in a row
+#: openexpress/gui/words.py
+#, python-brace-format
+msgctxt "streak"
+msgid "{count} day"
+msgid_plural "{count} days"
+msgstr[0] ""
+msgstr[1] ""
+
 #. TRANSLATORS: the trivia of the Activities page, first sentence; {climbed}: the ascent
 #. of the new activities ("893 m climbed.")
 #: openexpress/gui/words.py
@@ -11739,12 +11797,6 @@ msgstr ""
 #, python-brace-format
 msgctxt "thousands separator"
 msgid ","
-msgstr ""
-
-#. TRANSLATORS: a length of time in hours
-#: openexpress/i18n.py
-#, python-brace-format
-msgid "{hours} h"
 msgstr ""
 
 #. TRANSLATORS: a length of time in minutes and seconds

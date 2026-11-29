@@ -6,7 +6,7 @@ from __future__ import annotations
 import math
 import re
 from dataclasses import replace
-from datetime import datetime
+from datetime import date, datetime
 from typing import NamedTuple
 
 from openexpress import known_devices, last_sync, service, sync
@@ -18,6 +18,7 @@ from openexpress.i18n import (
     full_time,
     human_size,
     ngettext,
+    npgettext,
     pgettext,
     relative_time,
     whole,
@@ -647,6 +648,67 @@ def hours_and_minutes(seconds: float) -> str:
     return f"{total // 60}:{total % 60:02}"
 
 
+LONG_DISTANCE = 1000  # of the year, in the device's unit, from which on it has no decimal
+LONG_TIME = 100  # hours of the year, from which on they are whole
+
+
+def year_heading(year) -> str:
+    """The heading of the year on the Activities page (`year`: activity_year.Year): how many
+    activities in it ("145 activities in 2026"), or since the day the journal knows the device
+    from ("119 activities since 2026-03-14")."""
+    count = year.totals.count
+    if not count:
+        # TRANSLATORS: heading of the year on the Activities page when it has no activity yet;
+        # {year} in digits, e.g. 2027
+        return _("No activities in {year} yet").format(year=year.year)
+    if year.since is not None:
+        # TRANSLATORS: heading of the year on the Activities page when the activities of the
+        # device are known only from a day of it on; {date} in digits, e.g. 2026-03-14
+        return npgettext("year", "{count} activity since {date}",
+                         "{count} activities since {date}", count).format(
+                             count=count, date=tile_day(year.since))
+    # TRANSLATORS: heading of the year on the Activities page; {year} in digits, e.g. 2026
+    return ngettext("{count} activity in {year}", "{count} activities in {year}",
+                    count).format(count=count, year=year.year)
+
+
+def year_known_from(since: date) -> str:
+    # TRANSLATORS: under "119 activities since 2026-03-14" on the Activities page: why not from
+    # the first of January; {date} in digits
+    return _("The activity journal covers this device from {date}").format(date=tile_day(since))
+
+
+def year_distance(metres: float, miles: bool) -> tuple[str, str]:
+    """A distance of the year as since_distance; from LONG_DISTANCE on without its decimal, its
+    thousands apart as whole() writes them."""
+    template, number = since_distance(metres, miles)
+    far = metres / (METRES_A_MILE if miles else 1000)
+    if round(far, 1) >= LONG_DISTANCE:
+        number = whole(round(far))
+    return template, number
+
+
+def year_time(seconds: float) -> tuple[str, str]:
+    """A time of the year as a template and its number: hours and minutes ("6:50"), from
+    LONG_TIME on whole hours ("176 h")."""
+    hours = max(0, round(seconds)) // 3600
+    if hours >= LONG_TIME:
+        return _("{hours}\u00a0h"), whole(hours)
+    return "{hours}", hours_and_minutes(seconds)
+
+
+def streak_name() -> str:
+    # TRANSLATORS: name of a number of the year on the Activities page: the most days in a row
+    # with an activity
+    return pgettext("activity tile", "Longest Streak")
+
+
+def streak_text(days: int) -> tuple[str, str]:
+    """The longest streak of the year as a template and its number ("{count} days", "9")."""
+    # TRANSLATORS: the longest streak of the year on the Activities page: how many days in a row
+    return npgettext("streak", "{count} day", "{count} days", days), str(days)
+
+
 def _whole(text: str) -> str:
     """A number and its unit kept on one line (a hard space between them)."""
     return text.replace(" ", "\u00a0")
@@ -671,7 +733,7 @@ def tile_caption(activity: dict, units) -> str:
     return caption(*parts)
 
 
-def tile_day(day: datetime) -> str:
+def tile_day(day: date) -> str:
     """The day of a tile, in digits ("2026-11-21"), as the program writes dates."""
     return day.strftime(_("%Y-%m-%d"))
 

@@ -166,7 +166,10 @@ def of_journal(journal, year: int, today: date) -> Year | None:
     if begin is None:
         return None
     known = [a for a in journal.activities.values() if a["start"] >= begin]
-    begin_day = min((day_of(a) for a in known), default=day_of({"start": begin}))
+    days = [day_of(a) for a in known]
+    if all(a["start"] != begin for a in known):  # its line is lost: on this computer's calendar
+        days.append(day_of({"start": begin}))
+    begin_day = min(days)
     if begin_day.year > year:
         return None
     whole = of_activities(known, year)

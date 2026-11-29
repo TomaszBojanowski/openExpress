@@ -25,6 +25,8 @@ from fakes import (
     gpx_track,
     gpx_waypoint,
     in_language,
+    journal_activity,
+    journal_connection,
     program_style,
     record_sync,
     start_section,
@@ -1010,6 +1012,108 @@ def test_the_card_of_numbers_is_four_in_a_row_or_two_by_two(narrow_window, clock
         win.destroy()
     assert all(counts in ([4], [2, 2]) for counts in seen.values()), seen
     assert seen[360] == [2, 2]
+
+
+def _keep_year(unit_id: int, oldest: datetime, count: int, **fields) -> None:
+    """A made-up activity journal of the device: `count` activities a day from `oldest` on, and
+    the connection that held them."""
+    from datetime import timedelta
+
+    from openexpress import activity_journal
+
+    lines = [journal_activity(f"{n}.fit", oldest + timedelta(days=n), **fields)
+             for n in range(count)]
+    starts = [line["start"] for line in lines]
+    lines.append(journal_connection(datetime(2026, 10, 15, 9, 0), "the connection before",
+                                    min(starts), max(starts)))
+    where = activity_journal.path(unit_id)
+    where.parent.mkdir(parents=True, exist_ok=True)
+    where.write_text("".join(json.dumps(line) + "\n" for line in lines))
+
+
+def _year_groups(section) -> list:
+    """The groups of the year's part as they are drawn: between the tiles and the bottom of the
+    page with Show All."""
+    from gi.repository import Gtk
+
+    from openexpress.i18n import _
+
+    tiles = max(n for n, g in enumerate(section.groups)
+                if any(isinstance(w, Gtk.FlowBox) for w in descendants(g)))
+    return [g for g in section.groups[tiles + 1:]
+            if not any(isinstance(w, Gtk.Button) and w.get_label() == _("Show All")
+                       for w in descendants(g))]
+
+
+# The year at its longest: numbers as large as a very full year's (29,000 km, 2900 hours, 391,500 m
+# and 290 days), known from its first day and from a later one (its sentence under the heading),
+# and none in the year yet.
+FULL = {"distance": 99_999.0, "ascent": 1_350, "timer_time": 35_999.0}
+YEARS = {"whole": (datetime(2026, 1, 1, 8, 0), 290, FULL),
+         "since": (datetime(2026, 3, 14, 8, 0), 220, FULL),
+         "none": (datetime(2025, 3, 1, 8, 0), 3, {})}
+
+
+@pytest.mark.journal_answer
+@pytest.mark.parametrize("language", ["en", "pl"])
+@pytest.mark.parametrize("width", [NARROWEST, 1000])
+@pytest.mark.parametrize("year", list(YEARS))
+def test_the_numbers_of_the_year_fit_the_narrowest_window(narrow_window, clock, language, width,
+                                                          year):
+    """The year's heading, its sentence and its four numbers: nothing cut, the numbers two by
+    two in the narrowest window and on one line in a wide one, the page no wider than the
+    window; drawn again, the same."""
+    from gi.repository import Gtk
+
+    from openexpress.gui.app import MainWindow
+    from openexpress.settings import Settings
+
+    clock.current = datetime(2026, 10, 21, 12, 0)
+    s = Settings.load()
+    s.activity_journal = True
+    s.save()
+    win = narrow_window(language, width=width)
+    key = _fill(win, "activities")
+    oldest, count, fields = YEARS[year]
+    _keep_year(win.session.device.unit_id, oldest, count, **fields)
+    win.session.journal_done = True
+    win.activities.storage = win.session.storage
+    sec = win.sections[key]
+    win.navigation.set_animate_transitions(False)
+    win.navigation.push(win.device_view)
+    win.select_section(key)
+    drawn = []
+    for _time in range(2):
+        sec.clear()
+        sec.loaded = True
+        MainWindow.show_activities(win, win.activities)
+        _iterate(0.3)
+        groups = _year_groups(sec)
+        assert len(groups) == (1 if year == "none" else 2)
+        texts = []
+        for group in groups:
+            for label in (w for w in descendants(group)
+                          if isinstance(w, Gtk.Label) and w.get_mapped() and w.get_text()):
+                layout = label.get_layout()
+                assert not layout.is_ellipsized(), label.get_text()
+                assert layout.get_pixel_size()[0] <= label.get_width(), label.get_text()
+                right = label.compute_bounds(win)[1]
+                assert right.get_x() + right.get_width() <= win.get_width(), label.get_text()
+                texts.append(label.get_text())
+        drawn.append(texts)
+        if year != "none":
+            card = groups[1]
+            named = [w for w in descendants(card) if isinstance(w, Gtk.Label)
+                     and w.has_css_class("dim-label")]
+            assert len(named) == 4
+            lines = {}
+            for w in named:
+                y = round(w.compute_bounds(card)[1].get_y())
+                lines[y] = lines.get(y, 0) + 1
+            assert sorted(lines.values()) == ([2, 2] if width == NARROWEST else [4])
+        if width == NARROWEST:
+            assert _min_width(win.device_view) <= NARROWEST
+    assert drawn[0] == drawn[1]
 
 
 @pytest.mark.parametrize("language", ["en", "pl"])

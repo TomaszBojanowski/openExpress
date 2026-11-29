@@ -194,14 +194,21 @@ def since_last(journal, conn: str | None, log_lines: list[dict],
     return view
 
 
-def of_device(device, storage, on_device: set[str] | None) -> Since:
-    """The view of the open device from its journal, its device log and the sync's record of
-    this computer (all read here, nothing written)."""
-    from openexpress import activity_journal, history
+def journal_of(device, storage):
+    """The journal of the open device (activity_journal.Journal), read here."""
+    from openexpress import activity_journal
+    from openexpress.device.storage import is_test_drive
+
+    return activity_journal.read(activity_journal.path(device.unit_id, is_test_drive(storage)))
+
+
+def of_device(device, storage, journal, on_device: set[str] | None) -> Since:
+    """The view of the open device from its journal (`journal`: journal_of it), its device log
+    and the sync's record of this computer (both read here, nothing written)."""
+    from openexpress import history
     from openexpress.device.storage import is_test_drive
 
     test_drive = is_test_drive(storage)
-    journal = activity_journal.read(activity_journal.path(device.unit_id, test_drive))
     conn = history.connection_key(device, storage)
     log_lines = history.read(device.unit_id, test_drive).lines
     uploaded, waiting = upload_records(device.unit_id, test_drive)

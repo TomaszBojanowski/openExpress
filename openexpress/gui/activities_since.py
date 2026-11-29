@@ -3,8 +3,9 @@ account the window knows of): what is new since the device's connection before t
 (since_last.py). On top how many and since when, with the last upload to Garmin Connect; the
 numbers of the new ones in a card (distance, time, ascent, how many); the trivia; a tile for
 each of the newest six, with the shape of its track in the colour of its sport (gui/sports.py)
-or, without a track, its sport's symbol; or, none new, the newest three under "Latest". At the
-bottom the earlier ones still on the device and Show All, which pushes the page as it was
+or, without a track, its sport's symbol; or, none new, the newest three under "Latest". Under
+them the year (gui/activities_year.py), from the same reading of the journal. At the bottom the
+earlier ones still on the device and Show All, which pushes the page as it was
 (gui/activities_page.py) above it. A tile opens the page of its activity
 (gui/activity_page.py), from its file, or from its line of the journal when the file is gone.
 While the journal reads the device, its progress instead (activities_journal.read_journal).
@@ -109,12 +110,16 @@ def show(win, sec, found, error: str | None = None) -> None:
     what is new since the connection before this one. `found`: the listing of the device
     (activities.DeviceActivities; with `error`, its reading failed: the page says so on top,
     with Try Again, and counts nothing on the device)."""
+    from openexpress.gui import activities_year  # it imports this module
+
     s = win.session
     win.activities_progress = None
     if not journal_read(win):
         _reading(win, sec)
         return
-    view = since_last.of_device(s.device, s.storage, None if error else on_device(found))
+    journal = since_last.journal_of(s.device, s.storage)  # once, for the year too
+    view = since_last.of_device(s.device, s.storage, journal,
+                                None if error else on_device(found))
     listed = error is None and found is not None and bool(found.listing)
     on_it = listed and any(a.source is Source.DEVICE for a in found.listing)
     if error is not None:
@@ -134,6 +139,7 @@ def show(win, sec, found, error: str | None = None) -> None:
         _tiles(win, sec, view, known, view.new[:since_last.NEW_TILES], None)
     elif view.latest:
         _tiles(win, sec, view, known, view.latest, words.latest_text())
+    activities_year.show(sec, journal, view.units)
     if on_it:
         _footer(win, sec, view)
     log.info("activities page: %d new, %d with a tile, %d earlier on the device",
@@ -315,26 +321,33 @@ def _rectangle(x: int, y: int, width: int, height: int):
     return found
 
 
-def _numbers(sec, view) -> None:
-    """The card of the new activities' numbers: distance, time, ascent and how many; four on
-    a line, or two by two when they do not fit (NumbersLayout)."""
-    t = since_last.totals(view.new)
+def numbers_card(*cells: Gtk.Widget) -> Gtk.Widget:
+    """A card of numbers (number_cell): four on a line, or two by two when they do not fit
+    (NumbersLayout)."""
     grid = Gtk.Box(hexpand=True)
     grid.set_layout_manager(NumbersLayout())
-    template, number = words.since_distance(t.distance, view.units.miles)
-    grid.append(number_cell(number_markup(template, {"distance": number, "value": number}),
-                        pgettext("activity tile", "Distance")))
-    grid.append(number_cell(number_markup("{time}", {"time": words.hours_and_minutes(t.time)}),
-                        pgettext("activity tile", "Time")))
-    template, number = words.since_height(t.ascent, view.units.feet)
-    grid.append(number_cell(number_markup(template, {"metres": number, "value": number}),
-                        pgettext("activity tile", "Total Ascent")))
-    grid.append(number_cell(number_markup("{count}", {"count": str(t.count)}),
-                        pgettext("tab", "Activities")))
+    for cell in cells:
+        grid.append(cell)
     card = Gtk.Box()
     card.add_css_class("card")
     card.append(grid)
-    sec.group().add(card)
+    return card
+
+
+def _numbers(sec, view) -> None:
+    """The card of the new activities' numbers: distance, time, ascent and how many."""
+    t = since_last.totals(view.new)
+    template, number = words.since_distance(t.distance, view.units.miles)
+    distance = number_markup(template, {"distance": number, "value": number})
+    time = number_markup("{time}", {"time": words.hours_and_minutes(t.time)})
+    template, number = words.since_height(t.ascent, view.units.feet)
+    ascent = number_markup(template, {"metres": number, "value": number})
+    count = number_markup("{count}", {"count": str(t.count)})
+    sec.group().add(numbers_card(
+        number_cell(distance, pgettext("activity tile", "Distance")),
+        number_cell(time, pgettext("activity tile", "Time")),
+        number_cell(ascent, pgettext("activity tile", "Total Ascent")),
+        number_cell(count, pgettext("tab", "Activities"))))
 
 
 def _children(widget):

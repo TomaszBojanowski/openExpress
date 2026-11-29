@@ -637,6 +637,261 @@
       ]
      }
     ]
+   },
+   {
+    "type": "AdwPreferencesGroup",
+    "css": [],
+    "title": "",
+    "description": "",
+    "children": [
+     {
+      "type": "GtkBox",
+      "css": [
+       "vertical"
+      ],
+      "children": [
+       {
+        "type": "GtkBox",
+        "css": [
+         "header",
+         "horizontal"
+        ],
+        "hidden": true,
+        "children": [
+         {
+          "type": "GtkBox",
+          "css": [
+           "labels",
+           "vertical"
+          ],
+          "children": [
+           {
+            "type": "GtkLabel",
+            "css": [
+             "h4",
+             "heading"
+            ],
+            "hidden": true,
+            "label": ""
+           },
+           {
+            "type": "GtkLabel",
+            "css": [
+             "body",
+             "dimmed"
+            ],
+            "hidden": true,
+            "label": ""
+           }
+          ]
+         }
+        ]
+       },
+       {
+        "type": "GtkBox",
+        "css": [
+         "vertical"
+        ],
+        "children": [
+         {
+          "type": "GtkListBox",
+          "css": [
+           "boxed-list"
+          ],
+          "hidden": true
+         },
+         {
+          "type": "GtkBox",
+          "css": [
+           "vertical"
+          ],
+          "children": [
+           {
+            "type": "GtkLabel",
+            "css": [
+             "title-2"
+            ],
+            "label": "3 activities since 2026-10-24"
+           },
+           {
+            "type": "GtkLabel",
+            "css": [
+             "dim-label"
+            ],
+            "label": "The activity journal covers this device from 2026-10-24"
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "type": "AdwPreferencesGroup",
+    "css": [],
+    "title": "",
+    "description": "",
+    "children": [
+     {
+      "type": "GtkBox",
+      "css": [
+       "vertical"
+      ],
+      "children": [
+       {
+        "type": "GtkBox",
+        "css": [
+         "header",
+         "horizontal"
+        ],
+        "hidden": true,
+        "children": [
+         {
+          "type": "GtkBox",
+          "css": [
+           "labels",
+           "vertical"
+          ],
+          "children": [
+           {
+            "type": "GtkLabel",
+            "css": [
+             "h4",
+             "heading"
+            ],
+            "hidden": true,
+            "label": ""
+           },
+           {
+            "type": "GtkLabel",
+            "css": [
+             "body",
+             "dimmed"
+            ],
+            "hidden": true,
+            "label": ""
+           }
+          ]
+         }
+        ]
+       },
+       {
+        "type": "GtkBox",
+        "css": [
+         "vertical"
+        ],
+        "children": [
+         {
+          "type": "GtkListBox",
+          "css": [
+           "boxed-list"
+          ],
+          "hidden": true
+         },
+         {
+          "type": "GtkBox",
+          "css": [
+           "card",
+           "horizontal"
+          ],
+          "children": [
+           {
+            "type": "GtkBox",
+            "css": [
+             "horizontal"
+            ],
+            "children": [
+             {
+              "type": "GtkBox",
+              "css": [
+               "vertical"
+              ],
+              "children": [
+               {
+                "type": "GtkLabel",
+                "css": [],
+                "label": "<span font_features=\"tnum\" size=\"180%\" weight=\"heavy\">20.0</span> km"
+               },
+               {
+                "type": "GtkLabel",
+                "css": [
+                 "dim-label"
+                ],
+                "label": "Distance"
+               }
+              ]
+             },
+             {
+              "type": "GtkBox",
+              "css": [
+               "vertical"
+              ],
+              "children": [
+               {
+                "type": "GtkLabel",
+                "css": [],
+                "label": "<span font_features=\"tnum\" size=\"180%\" weight=\"heavy\">3:00</span>"
+               },
+               {
+                "type": "GtkLabel",
+                "css": [
+                 "dim-label"
+                ],
+                "label": "Time"
+               }
+              ]
+             },
+             {
+              "type": "GtkBox",
+              "css": [
+               "vertical"
+              ],
+              "children": [
+               {
+                "type": "GtkLabel",
+                "css": [],
+                "label": "<span font_features=\"tnum\" size=\"180%\" weight=\"heavy\">200</span> m"
+               },
+               {
+                "type": "GtkLabel",
+                "css": [
+                 "dim-label"
+                ],
+                "label": "Total Ascent"
+               }
+              ]
+             },
+             {
+              "type": "GtkBox",
+              "css": [
+               "vertical"
+              ],
+              "children": [
+               {
+                "type": "GtkLabel",
+                "css": [],
+                "label": "<span font_features=\"tnum\" size=\"180%\" weight=\"heavy\">2</span> days"
+               },
+               {
+                "type": "GtkLabel",
+                "css": [
+                 "dim-label"
+                ],
+                "label": "Longest Streak"
+               }
+              ]
+             }
+            ]
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     }
+    ]
    }
   ]
  },
@@ -1352,6 +1607,261 @@
          {
           "type": "GtkBox",
           "css": [
+           "vertical"
+          ],
+          "children": [
+           {
+            "type": "GtkLabel",
+            "css": [
+             "title-2"
+            ],
+            "label": "3 activities since 2026-10-24"
+           },
+           {
+            "type": "GtkLabel",
+            "css": [
+             "dim-label"
+            ],
+            "label": "The activity journal covers this device from 2026-10-24"
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "type": "AdwPreferencesGroup",
+    "css": [],
+    "title": "",
+    "description": "",
+    "children": [
+     {
+      "type": "GtkBox",
+      "css": [
+       "vertical"
+      ],
+      "children": [
+       {
+        "type": "GtkBox",
+        "css": [
+         "header",
+         "horizontal"
+        ],
+        "hidden": true,
+        "children": [
+         {
+          "type": "GtkBox",
+          "css": [
+           "labels",
+           "vertical"
+          ],
+          "children": [
+           {
+            "type": "GtkLabel",
+            "css": [
+             "h4",
+             "heading"
+            ],
+            "hidden": true,
+            "label": ""
+           },
+           {
+            "type": "GtkLabel",
+            "css": [
+             "body",
+             "dimmed"
+            ],
+            "hidden": true,
+            "label": ""
+           }
+          ]
+         }
+        ]
+       },
+       {
+        "type": "GtkBox",
+        "css": [
+         "vertical"
+        ],
+        "children": [
+         {
+          "type": "GtkListBox",
+          "css": [
+           "boxed-list"
+          ],
+          "hidden": true
+         },
+         {
+          "type": "GtkBox",
+          "css": [
+           "card",
+           "horizontal"
+          ],
+          "children": [
+           {
+            "type": "GtkBox",
+            "css": [
+             "horizontal"
+            ],
+            "children": [
+             {
+              "type": "GtkBox",
+              "css": [
+               "vertical"
+              ],
+              "children": [
+               {
+                "type": "GtkLabel",
+                "css": [],
+                "label": "<span font_features=\"tnum\" size=\"180%\" weight=\"heavy\">20.0</span> km"
+               },
+               {
+                "type": "GtkLabel",
+                "css": [
+                 "dim-label"
+                ],
+                "label": "Distance"
+               }
+              ]
+             },
+             {
+              "type": "GtkBox",
+              "css": [
+               "vertical"
+              ],
+              "children": [
+               {
+                "type": "GtkLabel",
+                "css": [],
+                "label": "<span font_features=\"tnum\" size=\"180%\" weight=\"heavy\">3:00</span>"
+               },
+               {
+                "type": "GtkLabel",
+                "css": [
+                 "dim-label"
+                ],
+                "label": "Time"
+               }
+              ]
+             },
+             {
+              "type": "GtkBox",
+              "css": [
+               "vertical"
+              ],
+              "children": [
+               {
+                "type": "GtkLabel",
+                "css": [],
+                "label": "<span font_features=\"tnum\" size=\"180%\" weight=\"heavy\">200</span> m"
+               },
+               {
+                "type": "GtkLabel",
+                "css": [
+                 "dim-label"
+                ],
+                "label": "Total Ascent"
+               }
+              ]
+             },
+             {
+              "type": "GtkBox",
+              "css": [
+               "vertical"
+              ],
+              "children": [
+               {
+                "type": "GtkLabel",
+                "css": [],
+                "label": "<span font_features=\"tnum\" size=\"180%\" weight=\"heavy\">2</span> days"
+               },
+               {
+                "type": "GtkLabel",
+                "css": [
+                 "dim-label"
+                ],
+                "label": "Longest Streak"
+               }
+              ]
+             }
+            ]
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "type": "AdwPreferencesGroup",
+    "css": [],
+    "title": "",
+    "description": "",
+    "children": [
+     {
+      "type": "GtkBox",
+      "css": [
+       "vertical"
+      ],
+      "children": [
+       {
+        "type": "GtkBox",
+        "css": [
+         "header",
+         "horizontal"
+        ],
+        "hidden": true,
+        "children": [
+         {
+          "type": "GtkBox",
+          "css": [
+           "labels",
+           "vertical"
+          ],
+          "children": [
+           {
+            "type": "GtkLabel",
+            "css": [
+             "h4",
+             "heading"
+            ],
+            "hidden": true,
+            "label": ""
+           },
+           {
+            "type": "GtkLabel",
+            "css": [
+             "body",
+             "dimmed"
+            ],
+            "hidden": true,
+            "label": ""
+           }
+          ]
+         }
+        ]
+       },
+       {
+        "type": "GtkBox",
+        "css": [
+         "vertical"
+        ],
+        "children": [
+         {
+          "type": "GtkListBox",
+          "css": [
+           "boxed-list"
+          ],
+          "hidden": true
+         },
+         {
+          "type": "GtkBox",
+          "css": [
            "horizontal"
           ],
           "children": [
@@ -1624,6 +2134,261 @@
                   ]
                  }
                 ]
+               }
+              ]
+             }
+            ]
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "type": "AdwPreferencesGroup",
+    "css": [],
+    "title": "",
+    "description": "",
+    "children": [
+     {
+      "type": "GtkBox",
+      "css": [
+       "vertical"
+      ],
+      "children": [
+       {
+        "type": "GtkBox",
+        "css": [
+         "header",
+         "horizontal"
+        ],
+        "hidden": true,
+        "children": [
+         {
+          "type": "GtkBox",
+          "css": [
+           "labels",
+           "vertical"
+          ],
+          "children": [
+           {
+            "type": "GtkLabel",
+            "css": [
+             "h4",
+             "heading"
+            ],
+            "hidden": true,
+            "label": ""
+           },
+           {
+            "type": "GtkLabel",
+            "css": [
+             "body",
+             "dimmed"
+            ],
+            "hidden": true,
+            "label": ""
+           }
+          ]
+         }
+        ]
+       },
+       {
+        "type": "GtkBox",
+        "css": [
+         "vertical"
+        ],
+        "children": [
+         {
+          "type": "GtkListBox",
+          "css": [
+           "boxed-list"
+          ],
+          "hidden": true
+         },
+         {
+          "type": "GtkBox",
+          "css": [
+           "vertical"
+          ],
+          "children": [
+           {
+            "type": "GtkLabel",
+            "css": [
+             "title-2"
+            ],
+            "label": "1 activity since 2026-10-01"
+           },
+           {
+            "type": "GtkLabel",
+            "css": [
+             "dim-label"
+            ],
+            "label": "The activity journal covers this device from 2026-10-01"
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "type": "AdwPreferencesGroup",
+    "css": [],
+    "title": "",
+    "description": "",
+    "children": [
+     {
+      "type": "GtkBox",
+      "css": [
+       "vertical"
+      ],
+      "children": [
+       {
+        "type": "GtkBox",
+        "css": [
+         "header",
+         "horizontal"
+        ],
+        "hidden": true,
+        "children": [
+         {
+          "type": "GtkBox",
+          "css": [
+           "labels",
+           "vertical"
+          ],
+          "children": [
+           {
+            "type": "GtkLabel",
+            "css": [
+             "h4",
+             "heading"
+            ],
+            "hidden": true,
+            "label": ""
+           },
+           {
+            "type": "GtkLabel",
+            "css": [
+             "body",
+             "dimmed"
+            ],
+            "hidden": true,
+            "label": ""
+           }
+          ]
+         }
+        ]
+       },
+       {
+        "type": "GtkBox",
+        "css": [
+         "vertical"
+        ],
+        "children": [
+         {
+          "type": "GtkListBox",
+          "css": [
+           "boxed-list"
+          ],
+          "hidden": true
+         },
+         {
+          "type": "GtkBox",
+          "css": [
+           "card",
+           "horizontal"
+          ],
+          "children": [
+           {
+            "type": "GtkBox",
+            "css": [
+             "horizontal"
+            ],
+            "children": [
+             {
+              "type": "GtkBox",
+              "css": [
+               "vertical"
+              ],
+              "children": [
+               {
+                "type": "GtkLabel",
+                "css": [],
+                "label": "<span font_features=\"tnum\" size=\"180%\" weight=\"heavy\">10.0</span> km"
+               },
+               {
+                "type": "GtkLabel",
+                "css": [
+                 "dim-label"
+                ],
+                "label": "Distance"
+               }
+              ]
+             },
+             {
+              "type": "GtkBox",
+              "css": [
+               "vertical"
+              ],
+              "children": [
+               {
+                "type": "GtkLabel",
+                "css": [],
+                "label": "<span font_features=\"tnum\" size=\"180%\" weight=\"heavy\">1:00</span>"
+               },
+               {
+                "type": "GtkLabel",
+                "css": [
+                 "dim-label"
+                ],
+                "label": "Time"
+               }
+              ]
+             },
+             {
+              "type": "GtkBox",
+              "css": [
+               "vertical"
+              ],
+              "children": [
+               {
+                "type": "GtkLabel",
+                "css": [],
+                "label": "<span font_features=\"tnum\" size=\"180%\" weight=\"heavy\">100</span> m"
+               },
+               {
+                "type": "GtkLabel",
+                "css": [
+                 "dim-label"
+                ],
+                "label": "Total Ascent"
+               }
+              ]
+             },
+             {
+              "type": "GtkBox",
+              "css": [
+               "vertical"
+              ],
+              "children": [
+               {
+                "type": "GtkLabel",
+                "css": [],
+                "label": "<span font_features=\"tnum\" size=\"180%\" weight=\"heavy\">1</span> day"
+               },
+               {
+                "type": "GtkLabel",
+                "css": [
+                 "dim-label"
+                ],
+                "label": "Longest Streak"
                }
               ]
              }
@@ -2470,6 +3235,261 @@
                   ]
                  }
                 ]
+               }
+              ]
+             }
+            ]
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "type": "AdwPreferencesGroup",
+    "css": [],
+    "title": "",
+    "description": "",
+    "children": [
+     {
+      "type": "GtkBox",
+      "css": [
+       "vertical"
+      ],
+      "children": [
+       {
+        "type": "GtkBox",
+        "css": [
+         "header",
+         "horizontal"
+        ],
+        "hidden": true,
+        "children": [
+         {
+          "type": "GtkBox",
+          "css": [
+           "labels",
+           "vertical"
+          ],
+          "children": [
+           {
+            "type": "GtkLabel",
+            "css": [
+             "h4",
+             "heading"
+            ],
+            "hidden": true,
+            "label": ""
+           },
+           {
+            "type": "GtkLabel",
+            "css": [
+             "body",
+             "dimmed"
+            ],
+            "hidden": true,
+            "label": ""
+           }
+          ]
+         }
+        ]
+       },
+       {
+        "type": "GtkBox",
+        "css": [
+         "vertical"
+        ],
+        "children": [
+         {
+          "type": "GtkListBox",
+          "css": [
+           "boxed-list"
+          ],
+          "hidden": true
+         },
+         {
+          "type": "GtkBox",
+          "css": [
+           "vertical"
+          ],
+          "children": [
+           {
+            "type": "GtkLabel",
+            "css": [
+             "title-2"
+            ],
+            "label": "3 activities since 2026-10-24"
+           },
+           {
+            "type": "GtkLabel",
+            "css": [
+             "dim-label"
+            ],
+            "label": "The activity journal covers this device from 2026-10-24"
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "type": "AdwPreferencesGroup",
+    "css": [],
+    "title": "",
+    "description": "",
+    "children": [
+     {
+      "type": "GtkBox",
+      "css": [
+       "vertical"
+      ],
+      "children": [
+       {
+        "type": "GtkBox",
+        "css": [
+         "header",
+         "horizontal"
+        ],
+        "hidden": true,
+        "children": [
+         {
+          "type": "GtkBox",
+          "css": [
+           "labels",
+           "vertical"
+          ],
+          "children": [
+           {
+            "type": "GtkLabel",
+            "css": [
+             "h4",
+             "heading"
+            ],
+            "hidden": true,
+            "label": ""
+           },
+           {
+            "type": "GtkLabel",
+            "css": [
+             "body",
+             "dimmed"
+            ],
+            "hidden": true,
+            "label": ""
+           }
+          ]
+         }
+        ]
+       },
+       {
+        "type": "GtkBox",
+        "css": [
+         "vertical"
+        ],
+        "children": [
+         {
+          "type": "GtkListBox",
+          "css": [
+           "boxed-list"
+          ],
+          "hidden": true
+         },
+         {
+          "type": "GtkBox",
+          "css": [
+           "card",
+           "horizontal"
+          ],
+          "children": [
+           {
+            "type": "GtkBox",
+            "css": [
+             "horizontal"
+            ],
+            "children": [
+             {
+              "type": "GtkBox",
+              "css": [
+               "vertical"
+              ],
+              "children": [
+               {
+                "type": "GtkLabel",
+                "css": [],
+                "label": "<span font_features=\"tnum\" size=\"180%\" weight=\"heavy\">20.0</span> km"
+               },
+               {
+                "type": "GtkLabel",
+                "css": [
+                 "dim-label"
+                ],
+                "label": "Distance"
+               }
+              ]
+             },
+             {
+              "type": "GtkBox",
+              "css": [
+               "vertical"
+              ],
+              "children": [
+               {
+                "type": "GtkLabel",
+                "css": [],
+                "label": "<span font_features=\"tnum\" size=\"180%\" weight=\"heavy\">3:00</span>"
+               },
+               {
+                "type": "GtkLabel",
+                "css": [
+                 "dim-label"
+                ],
+                "label": "Time"
+               }
+              ]
+             },
+             {
+              "type": "GtkBox",
+              "css": [
+               "vertical"
+              ],
+              "children": [
+               {
+                "type": "GtkLabel",
+                "css": [],
+                "label": "<span font_features=\"tnum\" size=\"180%\" weight=\"heavy\">200</span> m"
+               },
+               {
+                "type": "GtkLabel",
+                "css": [
+                 "dim-label"
+                ],
+                "label": "Total Ascent"
+               }
+              ]
+             },
+             {
+              "type": "GtkBox",
+              "css": [
+               "vertical"
+              ],
+              "children": [
+               {
+                "type": "GtkLabel",
+                "css": [],
+                "label": "<span font_features=\"tnum\" size=\"180%\" weight=\"heavy\">2</span> days"
+               },
+               {
+                "type": "GtkLabel",
+                "css": [
+                 "dim-label"
+                ],
+                "label": "Longest Streak"
                }
               ]
              }
@@ -3719,6 +4739,261 @@
          {
           "type": "GtkBox",
           "css": [
+           "vertical"
+          ],
+          "children": [
+           {
+            "type": "GtkLabel",
+            "css": [
+             "title-2"
+            ],
+            "label": "3 activities since 2026-10-24"
+           },
+           {
+            "type": "GtkLabel",
+            "css": [
+             "dim-label"
+            ],
+            "label": "The activity journal covers this device from 2026-10-24"
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "type": "AdwPreferencesGroup",
+    "css": [],
+    "title": "",
+    "description": "",
+    "children": [
+     {
+      "type": "GtkBox",
+      "css": [
+       "vertical"
+      ],
+      "children": [
+       {
+        "type": "GtkBox",
+        "css": [
+         "header",
+         "horizontal"
+        ],
+        "hidden": true,
+        "children": [
+         {
+          "type": "GtkBox",
+          "css": [
+           "labels",
+           "vertical"
+          ],
+          "children": [
+           {
+            "type": "GtkLabel",
+            "css": [
+             "h4",
+             "heading"
+            ],
+            "hidden": true,
+            "label": ""
+           },
+           {
+            "type": "GtkLabel",
+            "css": [
+             "body",
+             "dimmed"
+            ],
+            "hidden": true,
+            "label": ""
+           }
+          ]
+         }
+        ]
+       },
+       {
+        "type": "GtkBox",
+        "css": [
+         "vertical"
+        ],
+        "children": [
+         {
+          "type": "GtkListBox",
+          "css": [
+           "boxed-list"
+          ],
+          "hidden": true
+         },
+         {
+          "type": "GtkBox",
+          "css": [
+           "card",
+           "horizontal"
+          ],
+          "children": [
+           {
+            "type": "GtkBox",
+            "css": [
+             "horizontal"
+            ],
+            "children": [
+             {
+              "type": "GtkBox",
+              "css": [
+               "vertical"
+              ],
+              "children": [
+               {
+                "type": "GtkLabel",
+                "css": [],
+                "label": "<span font_features=\"tnum\" size=\"180%\" weight=\"heavy\">20.0</span> km"
+               },
+               {
+                "type": "GtkLabel",
+                "css": [
+                 "dim-label"
+                ],
+                "label": "Distance"
+               }
+              ]
+             },
+             {
+              "type": "GtkBox",
+              "css": [
+               "vertical"
+              ],
+              "children": [
+               {
+                "type": "GtkLabel",
+                "css": [],
+                "label": "<span font_features=\"tnum\" size=\"180%\" weight=\"heavy\">3:00</span>"
+               },
+               {
+                "type": "GtkLabel",
+                "css": [
+                 "dim-label"
+                ],
+                "label": "Time"
+               }
+              ]
+             },
+             {
+              "type": "GtkBox",
+              "css": [
+               "vertical"
+              ],
+              "children": [
+               {
+                "type": "GtkLabel",
+                "css": [],
+                "label": "<span font_features=\"tnum\" size=\"180%\" weight=\"heavy\">200</span> m"
+               },
+               {
+                "type": "GtkLabel",
+                "css": [
+                 "dim-label"
+                ],
+                "label": "Total Ascent"
+               }
+              ]
+             },
+             {
+              "type": "GtkBox",
+              "css": [
+               "vertical"
+              ],
+              "children": [
+               {
+                "type": "GtkLabel",
+                "css": [],
+                "label": "<span font_features=\"tnum\" size=\"180%\" weight=\"heavy\">2</span> days"
+               },
+               {
+                "type": "GtkLabel",
+                "css": [
+                 "dim-label"
+                ],
+                "label": "Longest Streak"
+               }
+              ]
+             }
+            ]
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "type": "AdwPreferencesGroup",
+    "css": [],
+    "title": "",
+    "description": "",
+    "children": [
+     {
+      "type": "GtkBox",
+      "css": [
+       "vertical"
+      ],
+      "children": [
+       {
+        "type": "GtkBox",
+        "css": [
+         "header",
+         "horizontal"
+        ],
+        "hidden": true,
+        "children": [
+         {
+          "type": "GtkBox",
+          "css": [
+           "labels",
+           "vertical"
+          ],
+          "children": [
+           {
+            "type": "GtkLabel",
+            "css": [
+             "h4",
+             "heading"
+            ],
+            "hidden": true,
+            "label": ""
+           },
+           {
+            "type": "GtkLabel",
+            "css": [
+             "body",
+             "dimmed"
+            ],
+            "hidden": true,
+            "label": ""
+           }
+          ]
+         }
+        ]
+       },
+       {
+        "type": "GtkBox",
+        "css": [
+         "vertical"
+        ],
+        "children": [
+         {
+          "type": "GtkListBox",
+          "css": [
+           "boxed-list"
+          ],
+          "hidden": true
+         },
+         {
+          "type": "GtkBox",
+          "css": [
            "horizontal"
           ],
           "children": [
@@ -4258,6 +5533,261 @@
                   ]
                  }
                 ]
+               }
+              ]
+             }
+            ]
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "type": "AdwPreferencesGroup",
+    "css": [],
+    "title": "",
+    "description": "",
+    "children": [
+     {
+      "type": "GtkBox",
+      "css": [
+       "vertical"
+      ],
+      "children": [
+       {
+        "type": "GtkBox",
+        "css": [
+         "header",
+         "horizontal"
+        ],
+        "hidden": true,
+        "children": [
+         {
+          "type": "GtkBox",
+          "css": [
+           "labels",
+           "vertical"
+          ],
+          "children": [
+           {
+            "type": "GtkLabel",
+            "css": [
+             "h4",
+             "heading"
+            ],
+            "hidden": true,
+            "label": ""
+           },
+           {
+            "type": "GtkLabel",
+            "css": [
+             "body",
+             "dimmed"
+            ],
+            "hidden": true,
+            "label": ""
+           }
+          ]
+         }
+        ]
+       },
+       {
+        "type": "GtkBox",
+        "css": [
+         "vertical"
+        ],
+        "children": [
+         {
+          "type": "GtkListBox",
+          "css": [
+           "boxed-list"
+          ],
+          "hidden": true
+         },
+         {
+          "type": "GtkBox",
+          "css": [
+           "vertical"
+          ],
+          "children": [
+           {
+            "type": "GtkLabel",
+            "css": [
+             "title-2"
+            ],
+            "label": "3 activities since 2026-10-24"
+           },
+           {
+            "type": "GtkLabel",
+            "css": [
+             "dim-label"
+            ],
+            "label": "The activity journal covers this device from 2026-10-24"
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "type": "AdwPreferencesGroup",
+    "css": [],
+    "title": "",
+    "description": "",
+    "children": [
+     {
+      "type": "GtkBox",
+      "css": [
+       "vertical"
+      ],
+      "children": [
+       {
+        "type": "GtkBox",
+        "css": [
+         "header",
+         "horizontal"
+        ],
+        "hidden": true,
+        "children": [
+         {
+          "type": "GtkBox",
+          "css": [
+           "labels",
+           "vertical"
+          ],
+          "children": [
+           {
+            "type": "GtkLabel",
+            "css": [
+             "h4",
+             "heading"
+            ],
+            "hidden": true,
+            "label": ""
+           },
+           {
+            "type": "GtkLabel",
+            "css": [
+             "body",
+             "dimmed"
+            ],
+            "hidden": true,
+            "label": ""
+           }
+          ]
+         }
+        ]
+       },
+       {
+        "type": "GtkBox",
+        "css": [
+         "vertical"
+        ],
+        "children": [
+         {
+          "type": "GtkListBox",
+          "css": [
+           "boxed-list"
+          ],
+          "hidden": true
+         },
+         {
+          "type": "GtkBox",
+          "css": [
+           "card",
+           "horizontal"
+          ],
+          "children": [
+           {
+            "type": "GtkBox",
+            "css": [
+             "horizontal"
+            ],
+            "children": [
+             {
+              "type": "GtkBox",
+              "css": [
+               "vertical"
+              ],
+              "children": [
+               {
+                "type": "GtkLabel",
+                "css": [],
+                "label": "<span font_features=\"tnum\" size=\"180%\" weight=\"heavy\">20.0</span> km"
+               },
+               {
+                "type": "GtkLabel",
+                "css": [
+                 "dim-label"
+                ],
+                "label": "Distance"
+               }
+              ]
+             },
+             {
+              "type": "GtkBox",
+              "css": [
+               "vertical"
+              ],
+              "children": [
+               {
+                "type": "GtkLabel",
+                "css": [],
+                "label": "<span font_features=\"tnum\" size=\"180%\" weight=\"heavy\">3:00</span>"
+               },
+               {
+                "type": "GtkLabel",
+                "css": [
+                 "dim-label"
+                ],
+                "label": "Time"
+               }
+              ]
+             },
+             {
+              "type": "GtkBox",
+              "css": [
+               "vertical"
+              ],
+              "children": [
+               {
+                "type": "GtkLabel",
+                "css": [],
+                "label": "<span font_features=\"tnum\" size=\"180%\" weight=\"heavy\">200</span> m"
+               },
+               {
+                "type": "GtkLabel",
+                "css": [
+                 "dim-label"
+                ],
+                "label": "Total Ascent"
+               }
+              ]
+             },
+             {
+              "type": "GtkBox",
+              "css": [
+               "vertical"
+              ],
+              "children": [
+               {
+                "type": "GtkLabel",
+                "css": [],
+                "label": "<span font_features=\"tnum\" size=\"180%\" weight=\"heavy\">2</span> days"
+               },
+               {
+                "type": "GtkLabel",
+                "css": [
+                 "dim-label"
+                ],
+                "label": "Longest Streak"
                }
               ]
              }
@@ -5274,6 +6804,261 @@
          {
           "type": "GtkBox",
           "css": [
+           "vertical"
+          ],
+          "children": [
+           {
+            "type": "GtkLabel",
+            "css": [
+             "title-2"
+            ],
+            "label": "8 activities since 2026-10-28"
+           },
+           {
+            "type": "GtkLabel",
+            "css": [
+             "dim-label"
+            ],
+            "label": "The activity journal covers this device from 2026-10-28"
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "type": "AdwPreferencesGroup",
+    "css": [],
+    "title": "",
+    "description": "",
+    "children": [
+     {
+      "type": "GtkBox",
+      "css": [
+       "vertical"
+      ],
+      "children": [
+       {
+        "type": "GtkBox",
+        "css": [
+         "header",
+         "horizontal"
+        ],
+        "hidden": true,
+        "children": [
+         {
+          "type": "GtkBox",
+          "css": [
+           "labels",
+           "vertical"
+          ],
+          "children": [
+           {
+            "type": "GtkLabel",
+            "css": [
+             "h4",
+             "heading"
+            ],
+            "hidden": true,
+            "label": ""
+           },
+           {
+            "type": "GtkLabel",
+            "css": [
+             "body",
+             "dimmed"
+            ],
+            "hidden": true,
+            "label": ""
+           }
+          ]
+         }
+        ]
+       },
+       {
+        "type": "GtkBox",
+        "css": [
+         "vertical"
+        ],
+        "children": [
+         {
+          "type": "GtkListBox",
+          "css": [
+           "boxed-list"
+          ],
+          "hidden": true
+         },
+         {
+          "type": "GtkBox",
+          "css": [
+           "card",
+           "horizontal"
+          ],
+          "children": [
+           {
+            "type": "GtkBox",
+            "css": [
+             "horizontal"
+            ],
+            "children": [
+             {
+              "type": "GtkBox",
+              "css": [
+               "vertical"
+              ],
+              "children": [
+               {
+                "type": "GtkLabel",
+                "css": [],
+                "label": "<span font_features=\"tnum\" size=\"180%\" weight=\"heavy\">40.0</span> km"
+               },
+               {
+                "type": "GtkLabel",
+                "css": [
+                 "dim-label"
+                ],
+                "label": "Distance"
+               }
+              ]
+             },
+             {
+              "type": "GtkBox",
+              "css": [
+               "vertical"
+              ],
+              "children": [
+               {
+                "type": "GtkLabel",
+                "css": [],
+                "label": "<span font_features=\"tnum\" size=\"180%\" weight=\"heavy\">4:00</span>"
+               },
+               {
+                "type": "GtkLabel",
+                "css": [
+                 "dim-label"
+                ],
+                "label": "Time"
+               }
+              ]
+             },
+             {
+              "type": "GtkBox",
+              "css": [
+               "vertical"
+              ],
+              "children": [
+               {
+                "type": "GtkLabel",
+                "css": [],
+                "label": "<span font_features=\"tnum\" size=\"180%\" weight=\"heavy\">160</span> m"
+               },
+               {
+                "type": "GtkLabel",
+                "css": [
+                 "dim-label"
+                ],
+                "label": "Total Ascent"
+               }
+              ]
+             },
+             {
+              "type": "GtkBox",
+              "css": [
+               "vertical"
+              ],
+              "children": [
+               {
+                "type": "GtkLabel",
+                "css": [],
+                "label": "<span font_features=\"tnum\" size=\"180%\" weight=\"heavy\">2</span> days"
+               },
+               {
+                "type": "GtkLabel",
+                "css": [
+                 "dim-label"
+                ],
+                "label": "Longest Streak"
+               }
+              ]
+             }
+            ]
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "type": "AdwPreferencesGroup",
+    "css": [],
+    "title": "",
+    "description": "",
+    "children": [
+     {
+      "type": "GtkBox",
+      "css": [
+       "vertical"
+      ],
+      "children": [
+       {
+        "type": "GtkBox",
+        "css": [
+         "header",
+         "horizontal"
+        ],
+        "hidden": true,
+        "children": [
+         {
+          "type": "GtkBox",
+          "css": [
+           "labels",
+           "vertical"
+          ],
+          "children": [
+           {
+            "type": "GtkLabel",
+            "css": [
+             "h4",
+             "heading"
+            ],
+            "hidden": true,
+            "label": ""
+           },
+           {
+            "type": "GtkLabel",
+            "css": [
+             "body",
+             "dimmed"
+            ],
+            "hidden": true,
+            "label": ""
+           }
+          ]
+         }
+        ]
+       },
+       {
+        "type": "GtkBox",
+        "css": [
+         "vertical"
+        ],
+        "children": [
+         {
+          "type": "GtkListBox",
+          "css": [
+           "boxed-list"
+          ],
+          "hidden": true
+         },
+         {
+          "type": "GtkBox",
+          "css": [
            "horizontal"
           ],
           "children": [
@@ -6085,6 +7870,261 @@
                   ]
                  }
                 ]
+               }
+              ]
+             }
+            ]
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "type": "AdwPreferencesGroup",
+    "css": [],
+    "title": "",
+    "description": "",
+    "children": [
+     {
+      "type": "GtkBox",
+      "css": [
+       "vertical"
+      ],
+      "children": [
+       {
+        "type": "GtkBox",
+        "css": [
+         "header",
+         "horizontal"
+        ],
+        "hidden": true,
+        "children": [
+         {
+          "type": "GtkBox",
+          "css": [
+           "labels",
+           "vertical"
+          ],
+          "children": [
+           {
+            "type": "GtkLabel",
+            "css": [
+             "h4",
+             "heading"
+            ],
+            "hidden": true,
+            "label": ""
+           },
+           {
+            "type": "GtkLabel",
+            "css": [
+             "body",
+             "dimmed"
+            ],
+            "hidden": true,
+            "label": ""
+           }
+          ]
+         }
+        ]
+       },
+       {
+        "type": "GtkBox",
+        "css": [
+         "vertical"
+        ],
+        "children": [
+         {
+          "type": "GtkListBox",
+          "css": [
+           "boxed-list"
+          ],
+          "hidden": true
+         },
+         {
+          "type": "GtkBox",
+          "css": [
+           "vertical"
+          ],
+          "children": [
+           {
+            "type": "GtkLabel",
+            "css": [
+             "title-2"
+            ],
+            "label": "5 activities since 2026-10-28"
+           },
+           {
+            "type": "GtkLabel",
+            "css": [
+             "dim-label"
+            ],
+            "label": "The activity journal covers this device from 2026-10-28"
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "type": "AdwPreferencesGroup",
+    "css": [],
+    "title": "",
+    "description": "",
+    "children": [
+     {
+      "type": "GtkBox",
+      "css": [
+       "vertical"
+      ],
+      "children": [
+       {
+        "type": "GtkBox",
+        "css": [
+         "header",
+         "horizontal"
+        ],
+        "hidden": true,
+        "children": [
+         {
+          "type": "GtkBox",
+          "css": [
+           "labels",
+           "vertical"
+          ],
+          "children": [
+           {
+            "type": "GtkLabel",
+            "css": [
+             "h4",
+             "heading"
+            ],
+            "hidden": true,
+            "label": ""
+           },
+           {
+            "type": "GtkLabel",
+            "css": [
+             "body",
+             "dimmed"
+            ],
+            "hidden": true,
+            "label": ""
+           }
+          ]
+         }
+        ]
+       },
+       {
+        "type": "GtkBox",
+        "css": [
+         "vertical"
+        ],
+        "children": [
+         {
+          "type": "GtkListBox",
+          "css": [
+           "boxed-list"
+          ],
+          "hidden": true
+         },
+         {
+          "type": "GtkBox",
+          "css": [
+           "card",
+           "horizontal"
+          ],
+          "children": [
+           {
+            "type": "GtkBox",
+            "css": [
+             "horizontal"
+            ],
+            "children": [
+             {
+              "type": "GtkBox",
+              "css": [
+               "vertical"
+              ],
+              "children": [
+               {
+                "type": "GtkLabel",
+                "css": [],
+                "label": "<span font_features=\"tnum\" size=\"180%\" weight=\"heavy\">54.5</span> km"
+               },
+               {
+                "type": "GtkLabel",
+                "css": [
+                 "dim-label"
+                ],
+                "label": "Distance"
+               }
+              ]
+             },
+             {
+              "type": "GtkBox",
+              "css": [
+               "vertical"
+              ],
+              "children": [
+               {
+                "type": "GtkLabel",
+                "css": [],
+                "label": "<span font_features=\"tnum\" size=\"180%\" weight=\"heavy\">5:49</span>"
+               },
+               {
+                "type": "GtkLabel",
+                "css": [
+                 "dim-label"
+                ],
+                "label": "Time"
+               }
+              ]
+             },
+             {
+              "type": "GtkBox",
+              "css": [
+               "vertical"
+              ],
+              "children": [
+               {
+                "type": "GtkLabel",
+                "css": [],
+                "label": "<span font_features=\"tnum\" size=\"180%\" weight=\"heavy\">893</span> m"
+               },
+               {
+                "type": "GtkLabel",
+                "css": [
+                 "dim-label"
+                ],
+                "label": "Total Ascent"
+               }
+              ]
+             },
+             {
+              "type": "GtkBox",
+              "css": [
+               "vertical"
+              ],
+              "children": [
+               {
+                "type": "GtkLabel",
+                "css": [],
+                "label": "<span font_features=\"tnum\" size=\"180%\" weight=\"heavy\">3</span> days"
+               },
+               {
+                "type": "GtkLabel",
+                "css": [
+                 "dim-label"
+                ],
+                "label": "Longest Streak"
                }
               ]
              }
@@ -7082,6 +9122,261 @@
          {
           "type": "GtkBox",
           "css": [
+           "vertical"
+          ],
+          "children": [
+           {
+            "type": "GtkLabel",
+            "css": [
+             "title-2"
+            ],
+            "label": "5 activities since 2026-10-28"
+           },
+           {
+            "type": "GtkLabel",
+            "css": [
+             "dim-label"
+            ],
+            "label": "The activity journal covers this device from 2026-10-28"
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "type": "AdwPreferencesGroup",
+    "css": [],
+    "title": "",
+    "description": "",
+    "children": [
+     {
+      "type": "GtkBox",
+      "css": [
+       "vertical"
+      ],
+      "children": [
+       {
+        "type": "GtkBox",
+        "css": [
+         "header",
+         "horizontal"
+        ],
+        "hidden": true,
+        "children": [
+         {
+          "type": "GtkBox",
+          "css": [
+           "labels",
+           "vertical"
+          ],
+          "children": [
+           {
+            "type": "GtkLabel",
+            "css": [
+             "h4",
+             "heading"
+            ],
+            "hidden": true,
+            "label": ""
+           },
+           {
+            "type": "GtkLabel",
+            "css": [
+             "body",
+             "dimmed"
+            ],
+            "hidden": true,
+            "label": ""
+           }
+          ]
+         }
+        ]
+       },
+       {
+        "type": "GtkBox",
+        "css": [
+         "vertical"
+        ],
+        "children": [
+         {
+          "type": "GtkListBox",
+          "css": [
+           "boxed-list"
+          ],
+          "hidden": true
+         },
+         {
+          "type": "GtkBox",
+          "css": [
+           "card",
+           "horizontal"
+          ],
+          "children": [
+           {
+            "type": "GtkBox",
+            "css": [
+             "horizontal"
+            ],
+            "children": [
+             {
+              "type": "GtkBox",
+              "css": [
+               "vertical"
+              ],
+              "children": [
+               {
+                "type": "GtkLabel",
+                "css": [],
+                "label": "<span font_features=\"tnum\" size=\"180%\" weight=\"heavy\">54.5</span> km"
+               },
+               {
+                "type": "GtkLabel",
+                "css": [
+                 "dim-label"
+                ],
+                "label": "Distance"
+               }
+              ]
+             },
+             {
+              "type": "GtkBox",
+              "css": [
+               "vertical"
+              ],
+              "children": [
+               {
+                "type": "GtkLabel",
+                "css": [],
+                "label": "<span font_features=\"tnum\" size=\"180%\" weight=\"heavy\">5:49</span>"
+               },
+               {
+                "type": "GtkLabel",
+                "css": [
+                 "dim-label"
+                ],
+                "label": "Time"
+               }
+              ]
+             },
+             {
+              "type": "GtkBox",
+              "css": [
+               "vertical"
+              ],
+              "children": [
+               {
+                "type": "GtkLabel",
+                "css": [],
+                "label": "<span font_features=\"tnum\" size=\"180%\" weight=\"heavy\">893</span> m"
+               },
+               {
+                "type": "GtkLabel",
+                "css": [
+                 "dim-label"
+                ],
+                "label": "Total Ascent"
+               }
+              ]
+             },
+             {
+              "type": "GtkBox",
+              "css": [
+               "vertical"
+              ],
+              "children": [
+               {
+                "type": "GtkLabel",
+                "css": [],
+                "label": "<span font_features=\"tnum\" size=\"180%\" weight=\"heavy\">3</span> days"
+               },
+               {
+                "type": "GtkLabel",
+                "css": [
+                 "dim-label"
+                ],
+                "label": "Longest Streak"
+               }
+              ]
+             }
+            ]
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "type": "AdwPreferencesGroup",
+    "css": [],
+    "title": "",
+    "description": "",
+    "children": [
+     {
+      "type": "GtkBox",
+      "css": [
+       "vertical"
+      ],
+      "children": [
+       {
+        "type": "GtkBox",
+        "css": [
+         "header",
+         "horizontal"
+        ],
+        "hidden": true,
+        "children": [
+         {
+          "type": "GtkBox",
+          "css": [
+           "labels",
+           "vertical"
+          ],
+          "children": [
+           {
+            "type": "GtkLabel",
+            "css": [
+             "h4",
+             "heading"
+            ],
+            "hidden": true,
+            "label": ""
+           },
+           {
+            "type": "GtkLabel",
+            "css": [
+             "body",
+             "dimmed"
+            ],
+            "hidden": true,
+            "label": ""
+           }
+          ]
+         }
+        ]
+       },
+       {
+        "type": "GtkBox",
+        "css": [
+         "vertical"
+        ],
+        "children": [
+         {
+          "type": "GtkListBox",
+          "css": [
+           "boxed-list"
+          ],
+          "hidden": true
+         },
+         {
+          "type": "GtkBox",
+          "css": [
            "horizontal"
           ],
           "children": [
@@ -8001,6 +10296,261 @@
          {
           "type": "GtkBox",
           "css": [
+           "vertical"
+          ],
+          "children": [
+           {
+            "type": "GtkLabel",
+            "css": [
+             "title-2"
+            ],
+            "label": "5 activities since 2026-10-28"
+           },
+           {
+            "type": "GtkLabel",
+            "css": [
+             "dim-label"
+            ],
+            "label": "The activity journal covers this device from 2026-10-28"
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "type": "AdwPreferencesGroup",
+    "css": [],
+    "title": "",
+    "description": "",
+    "children": [
+     {
+      "type": "GtkBox",
+      "css": [
+       "vertical"
+      ],
+      "children": [
+       {
+        "type": "GtkBox",
+        "css": [
+         "header",
+         "horizontal"
+        ],
+        "hidden": true,
+        "children": [
+         {
+          "type": "GtkBox",
+          "css": [
+           "labels",
+           "vertical"
+          ],
+          "children": [
+           {
+            "type": "GtkLabel",
+            "css": [
+             "h4",
+             "heading"
+            ],
+            "hidden": true,
+            "label": ""
+           },
+           {
+            "type": "GtkLabel",
+            "css": [
+             "body",
+             "dimmed"
+            ],
+            "hidden": true,
+            "label": ""
+           }
+          ]
+         }
+        ]
+       },
+       {
+        "type": "GtkBox",
+        "css": [
+         "vertical"
+        ],
+        "children": [
+         {
+          "type": "GtkListBox",
+          "css": [
+           "boxed-list"
+          ],
+          "hidden": true
+         },
+         {
+          "type": "GtkBox",
+          "css": [
+           "card",
+           "horizontal"
+          ],
+          "children": [
+           {
+            "type": "GtkBox",
+            "css": [
+             "horizontal"
+            ],
+            "children": [
+             {
+              "type": "GtkBox",
+              "css": [
+               "vertical"
+              ],
+              "children": [
+               {
+                "type": "GtkLabel",
+                "css": [],
+                "label": "<span font_features=\"tnum\" size=\"180%\" weight=\"heavy\">54.5</span> km"
+               },
+               {
+                "type": "GtkLabel",
+                "css": [
+                 "dim-label"
+                ],
+                "label": "Distance"
+               }
+              ]
+             },
+             {
+              "type": "GtkBox",
+              "css": [
+               "vertical"
+              ],
+              "children": [
+               {
+                "type": "GtkLabel",
+                "css": [],
+                "label": "<span font_features=\"tnum\" size=\"180%\" weight=\"heavy\">5:49</span>"
+               },
+               {
+                "type": "GtkLabel",
+                "css": [
+                 "dim-label"
+                ],
+                "label": "Time"
+               }
+              ]
+             },
+             {
+              "type": "GtkBox",
+              "css": [
+               "vertical"
+              ],
+              "children": [
+               {
+                "type": "GtkLabel",
+                "css": [],
+                "label": "<span font_features=\"tnum\" size=\"180%\" weight=\"heavy\">893</span> m"
+               },
+               {
+                "type": "GtkLabel",
+                "css": [
+                 "dim-label"
+                ],
+                "label": "Total Ascent"
+               }
+              ]
+             },
+             {
+              "type": "GtkBox",
+              "css": [
+               "vertical"
+              ],
+              "children": [
+               {
+                "type": "GtkLabel",
+                "css": [],
+                "label": "<span font_features=\"tnum\" size=\"180%\" weight=\"heavy\">3</span> days"
+               },
+               {
+                "type": "GtkLabel",
+                "css": [
+                 "dim-label"
+                ],
+                "label": "Longest Streak"
+               }
+              ]
+             }
+            ]
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "type": "AdwPreferencesGroup",
+    "css": [],
+    "title": "",
+    "description": "",
+    "children": [
+     {
+      "type": "GtkBox",
+      "css": [
+       "vertical"
+      ],
+      "children": [
+       {
+        "type": "GtkBox",
+        "css": [
+         "header",
+         "horizontal"
+        ],
+        "hidden": true,
+        "children": [
+         {
+          "type": "GtkBox",
+          "css": [
+           "labels",
+           "vertical"
+          ],
+          "children": [
+           {
+            "type": "GtkLabel",
+            "css": [
+             "h4",
+             "heading"
+            ],
+            "hidden": true,
+            "label": ""
+           },
+           {
+            "type": "GtkLabel",
+            "css": [
+             "body",
+             "dimmed"
+            ],
+            "hidden": true,
+            "label": ""
+           }
+          ]
+         }
+        ]
+       },
+       {
+        "type": "GtkBox",
+        "css": [
+         "vertical"
+        ],
+        "children": [
+         {
+          "type": "GtkListBox",
+          "css": [
+           "boxed-list"
+          ],
+          "hidden": true
+         },
+         {
+          "type": "GtkBox",
+          "css": [
            "horizontal"
           ],
           "children": [
@@ -8516,6 +11066,261 @@
                   ]
                  }
                 ]
+               }
+              ]
+             }
+            ]
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "type": "AdwPreferencesGroup",
+    "css": [],
+    "title": "",
+    "description": "",
+    "children": [
+     {
+      "type": "GtkBox",
+      "css": [
+       "vertical"
+      ],
+      "children": [
+       {
+        "type": "GtkBox",
+        "css": [
+         "header",
+         "horizontal"
+        ],
+        "hidden": true,
+        "children": [
+         {
+          "type": "GtkBox",
+          "css": [
+           "labels",
+           "vertical"
+          ],
+          "children": [
+           {
+            "type": "GtkLabel",
+            "css": [
+             "h4",
+             "heading"
+            ],
+            "hidden": true,
+            "label": ""
+           },
+           {
+            "type": "GtkLabel",
+            "css": [
+             "body",
+             "dimmed"
+            ],
+            "hidden": true,
+            "label": ""
+           }
+          ]
+         }
+        ]
+       },
+       {
+        "type": "GtkBox",
+        "css": [
+         "vertical"
+        ],
+        "children": [
+         {
+          "type": "GtkListBox",
+          "css": [
+           "boxed-list"
+          ],
+          "hidden": true
+         },
+         {
+          "type": "GtkBox",
+          "css": [
+           "vertical"
+          ],
+          "children": [
+           {
+            "type": "GtkLabel",
+            "css": [
+             "title-2"
+            ],
+            "label": "1 activity since 2026-10-29"
+           },
+           {
+            "type": "GtkLabel",
+            "css": [
+             "dim-label"
+            ],
+            "label": "The activity journal covers this device from 2026-10-29"
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "type": "AdwPreferencesGroup",
+    "css": [],
+    "title": "",
+    "description": "",
+    "children": [
+     {
+      "type": "GtkBox",
+      "css": [
+       "vertical"
+      ],
+      "children": [
+       {
+        "type": "GtkBox",
+        "css": [
+         "header",
+         "horizontal"
+        ],
+        "hidden": true,
+        "children": [
+         {
+          "type": "GtkBox",
+          "css": [
+           "labels",
+           "vertical"
+          ],
+          "children": [
+           {
+            "type": "GtkLabel",
+            "css": [
+             "h4",
+             "heading"
+            ],
+            "hidden": true,
+            "label": ""
+           },
+           {
+            "type": "GtkLabel",
+            "css": [
+             "body",
+             "dimmed"
+            ],
+            "hidden": true,
+            "label": ""
+           }
+          ]
+         }
+        ]
+       },
+       {
+        "type": "GtkBox",
+        "css": [
+         "vertical"
+        ],
+        "children": [
+         {
+          "type": "GtkListBox",
+          "css": [
+           "boxed-list"
+          ],
+          "hidden": true
+         },
+         {
+          "type": "GtkBox",
+          "css": [
+           "card",
+           "horizontal"
+          ],
+          "children": [
+           {
+            "type": "GtkBox",
+            "css": [
+             "horizontal"
+            ],
+            "children": [
+             {
+              "type": "GtkBox",
+              "css": [
+               "vertical"
+              ],
+              "children": [
+               {
+                "type": "GtkLabel",
+                "css": [],
+                "label": "<span font_features=\"tnum\" size=\"180%\" weight=\"heavy\">13.2</span> mi"
+               },
+               {
+                "type": "GtkLabel",
+                "css": [
+                 "dim-label"
+                ],
+                "label": "Distance"
+               }
+              ]
+             },
+             {
+              "type": "GtkBox",
+              "css": [
+               "vertical"
+              ],
+              "children": [
+               {
+                "type": "GtkLabel",
+                "css": [],
+                "label": "<span font_features=\"tnum\" size=\"180%\" weight=\"heavy\">2:51</span>"
+               },
+               {
+                "type": "GtkLabel",
+                "css": [
+                 "dim-label"
+                ],
+                "label": "Time"
+               }
+              ]
+             },
+             {
+              "type": "GtkBox",
+              "css": [
+               "vertical"
+              ],
+              "children": [
+               {
+                "type": "GtkLabel",
+                "css": [],
+                "label": "<span font_features=\"tnum\" size=\"180%\" weight=\"heavy\">2100</span> ft"
+               },
+               {
+                "type": "GtkLabel",
+                "css": [
+                 "dim-label"
+                ],
+                "label": "Total Ascent"
+               }
+              ]
+             },
+             {
+              "type": "GtkBox",
+              "css": [
+               "vertical"
+              ],
+              "children": [
+               {
+                "type": "GtkLabel",
+                "css": [],
+                "label": "<span font_features=\"tnum\" size=\"180%\" weight=\"heavy\">1</span> day"
+               },
+               {
+                "type": "GtkLabel",
+                "css": [
+                 "dim-label"
+                ],
+                "label": "Longest Streak"
                }
               ]
              }
@@ -9117,6 +11922,261 @@
          {
           "type": "GtkBox",
           "css": [
+           "vertical"
+          ],
+          "children": [
+           {
+            "type": "GtkLabel",
+            "css": [
+             "title-2"
+            ],
+            "label": "3 activities since 2026-09-01"
+           },
+           {
+            "type": "GtkLabel",
+            "css": [
+             "dim-label"
+            ],
+            "label": "The activity journal covers this device from 2026-09-01"
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "type": "AdwPreferencesGroup",
+    "css": [],
+    "title": "",
+    "description": "",
+    "children": [
+     {
+      "type": "GtkBox",
+      "css": [
+       "vertical"
+      ],
+      "children": [
+       {
+        "type": "GtkBox",
+        "css": [
+         "header",
+         "horizontal"
+        ],
+        "hidden": true,
+        "children": [
+         {
+          "type": "GtkBox",
+          "css": [
+           "labels",
+           "vertical"
+          ],
+          "children": [
+           {
+            "type": "GtkLabel",
+            "css": [
+             "h4",
+             "heading"
+            ],
+            "hidden": true,
+            "label": ""
+           },
+           {
+            "type": "GtkLabel",
+            "css": [
+             "body",
+             "dimmed"
+            ],
+            "hidden": true,
+            "label": ""
+           }
+          ]
+         }
+        ]
+       },
+       {
+        "type": "GtkBox",
+        "css": [
+         "vertical"
+        ],
+        "children": [
+         {
+          "type": "GtkListBox",
+          "css": [
+           "boxed-list"
+          ],
+          "hidden": true
+         },
+         {
+          "type": "GtkBox",
+          "css": [
+           "card",
+           "horizontal"
+          ],
+          "children": [
+           {
+            "type": "GtkBox",
+            "css": [
+             "horizontal"
+            ],
+            "children": [
+             {
+              "type": "GtkBox",
+              "css": [
+               "vertical"
+              ],
+              "children": [
+               {
+                "type": "GtkLabel",
+                "css": [],
+                "label": "<span font_features=\"tnum\" size=\"180%\" weight=\"heavy\">20.0</span> km"
+               },
+               {
+                "type": "GtkLabel",
+                "css": [
+                 "dim-label"
+                ],
+                "label": "Distance"
+               }
+              ]
+             },
+             {
+              "type": "GtkBox",
+              "css": [
+               "vertical"
+              ],
+              "children": [
+               {
+                "type": "GtkLabel",
+                "css": [],
+                "label": "<span font_features=\"tnum\" size=\"180%\" weight=\"heavy\">3:00</span>"
+               },
+               {
+                "type": "GtkLabel",
+                "css": [
+                 "dim-label"
+                ],
+                "label": "Time"
+               }
+              ]
+             },
+             {
+              "type": "GtkBox",
+              "css": [
+               "vertical"
+              ],
+              "children": [
+               {
+                "type": "GtkLabel",
+                "css": [],
+                "label": "<span font_features=\"tnum\" size=\"180%\" weight=\"heavy\">200</span> m"
+               },
+               {
+                "type": "GtkLabel",
+                "css": [
+                 "dim-label"
+                ],
+                "label": "Total Ascent"
+               }
+              ]
+             },
+             {
+              "type": "GtkBox",
+              "css": [
+               "vertical"
+              ],
+              "children": [
+               {
+                "type": "GtkLabel",
+                "css": [],
+                "label": "<span font_features=\"tnum\" size=\"180%\" weight=\"heavy\">2</span> days"
+               },
+               {
+                "type": "GtkLabel",
+                "css": [
+                 "dim-label"
+                ],
+                "label": "Longest Streak"
+               }
+              ]
+             }
+            ]
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "type": "AdwPreferencesGroup",
+    "css": [],
+    "title": "",
+    "description": "",
+    "children": [
+     {
+      "type": "GtkBox",
+      "css": [
+       "vertical"
+      ],
+      "children": [
+       {
+        "type": "GtkBox",
+        "css": [
+         "header",
+         "horizontal"
+        ],
+        "hidden": true,
+        "children": [
+         {
+          "type": "GtkBox",
+          "css": [
+           "labels",
+           "vertical"
+          ],
+          "children": [
+           {
+            "type": "GtkLabel",
+            "css": [
+             "h4",
+             "heading"
+            ],
+            "hidden": true,
+            "label": ""
+           },
+           {
+            "type": "GtkLabel",
+            "css": [
+             "body",
+             "dimmed"
+            ],
+            "hidden": true,
+            "label": ""
+           }
+          ]
+         }
+        ]
+       },
+       {
+        "type": "GtkBox",
+        "css": [
+         "vertical"
+        ],
+        "children": [
+         {
+          "type": "GtkListBox",
+          "css": [
+           "boxed-list"
+          ],
+          "hidden": true
+         },
+         {
+          "type": "GtkBox",
+          "css": [
            "horizontal"
           ],
           "children": [
@@ -9140,6 +12200,3357 @@
               "type": "GtkLabel",
               "css": [],
               "label": "Show All"
+             }
+            ]
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   }
+  ]
+ },
+ "year": {
+  "shown": "content",
+  "banner": false,
+  "groups": [
+   {
+    "type": "AdwPreferencesGroup",
+    "css": [],
+    "title": "",
+    "description": "",
+    "children": [
+     {
+      "type": "GtkBox",
+      "css": [
+       "vertical"
+      ],
+      "children": [
+       {
+        "type": "GtkBox",
+        "css": [
+         "header",
+         "horizontal"
+        ],
+        "hidden": true,
+        "children": [
+         {
+          "type": "GtkBox",
+          "css": [
+           "labels",
+           "vertical"
+          ],
+          "children": [
+           {
+            "type": "GtkLabel",
+            "css": [
+             "h4",
+             "heading"
+            ],
+            "hidden": true,
+            "label": ""
+           },
+           {
+            "type": "GtkLabel",
+            "css": [
+             "body",
+             "dimmed"
+            ],
+            "hidden": true,
+            "label": ""
+           }
+          ]
+         }
+        ]
+       },
+       {
+        "type": "GtkBox",
+        "css": [
+         "vertical"
+        ],
+        "children": [
+         {
+          "type": "GtkListBox",
+          "css": [
+           "boxed-list"
+          ],
+          "hidden": true
+         },
+         {
+          "type": "GtkBox",
+          "css": [
+           "vertical"
+          ],
+          "children": [
+           {
+            "type": "GtkLabel",
+            "css": [
+             "title-1"
+            ],
+            "label": "5 new activities"
+           },
+           {
+            "type": "GtkLabel",
+            "css": [
+             "dim-label"
+            ],
+            "label": "Since Tuesday"
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "type": "AdwPreferencesGroup",
+    "css": [],
+    "title": "",
+    "description": "",
+    "children": [
+     {
+      "type": "GtkBox",
+      "css": [
+       "vertical"
+      ],
+      "children": [
+       {
+        "type": "GtkBox",
+        "css": [
+         "header",
+         "horizontal"
+        ],
+        "hidden": true,
+        "children": [
+         {
+          "type": "GtkBox",
+          "css": [
+           "labels",
+           "vertical"
+          ],
+          "children": [
+           {
+            "type": "GtkLabel",
+            "css": [
+             "h4",
+             "heading"
+            ],
+            "hidden": true,
+            "label": ""
+           },
+           {
+            "type": "GtkLabel",
+            "css": [
+             "body",
+             "dimmed"
+            ],
+            "hidden": true,
+            "label": ""
+           }
+          ]
+         }
+        ]
+       },
+       {
+        "type": "GtkBox",
+        "css": [
+         "vertical"
+        ],
+        "children": [
+         {
+          "type": "GtkListBox",
+          "css": [
+           "boxed-list"
+          ],
+          "hidden": true
+         },
+         {
+          "type": "GtkBox",
+          "css": [
+           "card",
+           "horizontal"
+          ],
+          "children": [
+           {
+            "type": "GtkBox",
+            "css": [
+             "horizontal"
+            ],
+            "children": [
+             {
+              "type": "GtkBox",
+              "css": [
+               "vertical"
+              ],
+              "children": [
+               {
+                "type": "GtkLabel",
+                "css": [],
+                "label": "<span font_features=\"tnum\" size=\"180%\" weight=\"heavy\">54.5</span> km"
+               },
+               {
+                "type": "GtkLabel",
+                "css": [
+                 "dim-label"
+                ],
+                "label": "Distance"
+               }
+              ]
+             },
+             {
+              "type": "GtkBox",
+              "css": [
+               "vertical"
+              ],
+              "children": [
+               {
+                "type": "GtkLabel",
+                "css": [],
+                "label": "<span font_features=\"tnum\" size=\"180%\" weight=\"heavy\">5:49</span>"
+               },
+               {
+                "type": "GtkLabel",
+                "css": [
+                 "dim-label"
+                ],
+                "label": "Time"
+               }
+              ]
+             },
+             {
+              "type": "GtkBox",
+              "css": [
+               "vertical"
+              ],
+              "children": [
+               {
+                "type": "GtkLabel",
+                "css": [],
+                "label": "<span font_features=\"tnum\" size=\"180%\" weight=\"heavy\">893</span> m"
+               },
+               {
+                "type": "GtkLabel",
+                "css": [
+                 "dim-label"
+                ],
+                "label": "Total Ascent"
+               }
+              ]
+             },
+             {
+              "type": "GtkBox",
+              "css": [
+               "vertical"
+              ],
+              "children": [
+               {
+                "type": "GtkLabel",
+                "css": [],
+                "label": "<span font_features=\"tnum\" size=\"180%\" weight=\"heavy\">5</span>"
+               },
+               {
+                "type": "GtkLabel",
+                "css": [
+                 "dim-label"
+                ],
+                "label": "Activities"
+               }
+              ]
+             }
+            ]
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "type": "AdwPreferencesGroup",
+    "css": [],
+    "title": "",
+    "description": "",
+    "children": [
+     {
+      "type": "GtkBox",
+      "css": [
+       "vertical"
+      ],
+      "children": [
+       {
+        "type": "GtkBox",
+        "css": [
+         "header",
+         "horizontal"
+        ],
+        "hidden": true,
+        "children": [
+         {
+          "type": "GtkBox",
+          "css": [
+           "labels",
+           "vertical"
+          ],
+          "children": [
+           {
+            "type": "GtkLabel",
+            "css": [
+             "h4",
+             "heading"
+            ],
+            "hidden": true,
+            "label": ""
+           },
+           {
+            "type": "GtkLabel",
+            "css": [
+             "body",
+             "dimmed"
+            ],
+            "hidden": true,
+            "label": ""
+           }
+          ]
+         }
+        ]
+       },
+       {
+        "type": "GtkBox",
+        "css": [
+         "vertical"
+        ],
+        "children": [
+         {
+          "type": "GtkListBox",
+          "css": [
+           "boxed-list"
+          ],
+          "hidden": true
+         },
+         {
+          "type": "GtkBox",
+          "css": [
+           "horizontal",
+           "oe-trivia"
+          ],
+          "children": [
+           {
+            "type": "GtkImage",
+            "css": [],
+            "icon": "io.github.tomaszbojanowski.OpenExpress-activity-elevation-symbolic"
+           },
+           {
+            "type": "GtkLabel",
+            "css": [],
+            "label": "<b>893 m climbed.</b> That is the Empire State Building 2.0 times."
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "type": "AdwPreferencesGroup",
+    "css": [],
+    "title": "",
+    "description": "",
+    "children": [
+     {
+      "type": "GtkBox",
+      "css": [
+       "vertical"
+      ],
+      "children": [
+       {
+        "type": "GtkBox",
+        "css": [
+         "header",
+         "horizontal"
+        ],
+        "hidden": true,
+        "children": [
+         {
+          "type": "GtkBox",
+          "css": [
+           "labels",
+           "vertical"
+          ],
+          "children": [
+           {
+            "type": "GtkLabel",
+            "css": [
+             "h4",
+             "heading"
+            ],
+            "hidden": true,
+            "label": ""
+           },
+           {
+            "type": "GtkLabel",
+            "css": [
+             "body",
+             "dimmed"
+            ],
+            "hidden": true,
+            "label": ""
+           }
+          ]
+         }
+        ]
+       },
+       {
+        "type": "GtkBox",
+        "css": [
+         "vertical"
+        ],
+        "children": [
+         {
+          "type": "GtkListBox",
+          "css": [
+           "boxed-list"
+          ],
+          "hidden": true
+         },
+         {
+          "type": "OpenExpressTiles",
+          "css": [
+           "horizontal",
+           "oe-tiles"
+          ],
+          "children": [
+           {
+            "type": "GtkFlowBoxChild",
+            "css": [],
+            "children": [
+             {
+              "type": "GtkButton",
+              "css": [
+               "card"
+              ],
+              "label": null,
+              "icon": null,
+              "children": [
+               {
+                "type": "GtkBox",
+                "css": [
+                 "vertical"
+                ],
+                "children": [
+                 {
+                  "type": "GtkBox",
+                  "css": [
+                   "horizontal",
+                   "oe-tile-shape"
+                  ],
+                  "children": [
+                   {
+                    "type": "GtkImage",
+                    "css": [
+                     "oe-sport-training"
+                    ],
+                    "icon": "io.github.tomaszbojanowski.OpenExpress-activity-sport-training-symbolic"
+                   }
+                  ]
+                 },
+                 {
+                  "type": "GtkBox",
+                  "css": [
+                   "vertical"
+                  ],
+                  "children": [
+                   {
+                    "type": "GtkLabel",
+                    "css": [
+                     "heading"
+                    ],
+                    "label": "Strength training"
+                   },
+                   {
+                    "type": "GtkLabel",
+                    "css": [
+                     "caption",
+                     "dim-label"
+                    ],
+                    "label": "0:45"
+                   },
+                   {
+                    "type": "GtkBox",
+                    "css": [
+                     "horizontal"
+                    ],
+                    "children": [
+                     {
+                      "type": "GtkLabel",
+                      "css": [
+                       "caption",
+                       "dim-label"
+                      ],
+                      "label": "2026-10-30"
+                     }
+                    ]
+                   }
+                  ]
+                 }
+                ]
+               }
+              ]
+             }
+            ]
+           },
+           {
+            "type": "GtkFlowBoxChild",
+            "css": [],
+            "children": [
+             {
+              "type": "GtkButton",
+              "css": [
+               "card"
+              ],
+              "label": null,
+              "icon": null,
+              "children": [
+               {
+                "type": "GtkBox",
+                "css": [
+                 "vertical"
+                ],
+                "children": [
+                 {
+                  "type": "GtkBox",
+                  "css": [
+                   "horizontal",
+                   "oe-tile-shape"
+                  ],
+                  "children": [
+                   {
+                    "type": "GtkImage",
+                    "css": [
+                     "oe-sport-water"
+                    ],
+                    "icon": "io.github.tomaszbojanowski.OpenExpress-activity-sport-water-symbolic"
+                   }
+                  ]
+                 },
+                 {
+                  "type": "GtkBox",
+                  "css": [
+                   "vertical"
+                  ],
+                  "children": [
+                   {
+                    "type": "GtkLabel",
+                    "css": [
+                     "heading"
+                    ],
+                    "label": "Pool swimming"
+                   },
+                   {
+                    "type": "GtkLabel",
+                    "css": [
+                     "caption",
+                     "dim-label"
+                    ],
+                    "label": "1.5 km · 0:40"
+                   },
+                   {
+                    "type": "GtkBox",
+                    "css": [
+                     "horizontal"
+                    ],
+                    "children": [
+                     {
+                      "type": "GtkLabel",
+                      "css": [
+                       "caption",
+                       "dim-label"
+                      ],
+                      "label": "2026-10-30"
+                     }
+                    ]
+                   }
+                  ]
+                 }
+                ]
+               }
+              ]
+             }
+            ]
+           },
+           {
+            "type": "GtkFlowBoxChild",
+            "css": [],
+            "children": [
+             {
+              "type": "GtkButton",
+              "css": [
+               "card"
+              ],
+              "label": null,
+              "icon": null,
+              "children": [
+               {
+                "type": "GtkBox",
+                "css": [
+                 "vertical"
+                ],
+                "children": [
+                 {
+                  "type": "GtkDrawingArea",
+                  "css": [
+                   "oe-tile-shape"
+                  ]
+                 },
+                 {
+                  "type": "GtkBox",
+                  "css": [
+                   "vertical"
+                  ],
+                  "children": [
+                   {
+                    "type": "GtkLabel",
+                    "css": [
+                     "heading"
+                    ],
+                    "label": "Running"
+                   },
+                   {
+                    "type": "GtkLabel",
+                    "css": [
+                     "caption",
+                     "dim-label"
+                    ],
+                    "label": "6.9 km · 0:38 · 41 m"
+                   },
+                   {
+                    "type": "GtkBox",
+                    "css": [
+                     "horizontal"
+                    ],
+                    "children": [
+                     {
+                      "type": "GtkLabel",
+                      "css": [
+                       "caption",
+                       "dim-label"
+                      ],
+                      "label": "2026-10-29"
+                     }
+                    ]
+                   }
+                  ]
+                 }
+                ]
+               }
+              ]
+             }
+            ]
+           },
+           {
+            "type": "GtkFlowBoxChild",
+            "css": [],
+            "children": [
+             {
+              "type": "GtkButton",
+              "css": [
+               "card"
+              ],
+              "label": null,
+              "icon": null,
+              "children": [
+               {
+                "type": "GtkBox",
+                "css": [
+                 "vertical"
+                ],
+                "children": [
+                 {
+                  "type": "GtkDrawingArea",
+                  "css": [
+                   "oe-tile-shape"
+                  ]
+                 },
+                 {
+                  "type": "GtkBox",
+                  "css": [
+                   "vertical"
+                  ],
+                  "children": [
+                   {
+                    "type": "GtkLabel",
+                    "css": [
+                     "heading"
+                    ],
+                    "label": "Road cycling"
+                   },
+                   {
+                    "type": "GtkLabel",
+                    "css": [
+                     "caption",
+                     "dim-label"
+                    ],
+                    "label": "24.8 km · 0:55 · 212 m"
+                   },
+                   {
+                    "type": "GtkBox",
+                    "css": [
+                     "horizontal"
+                    ],
+                    "children": [
+                     {
+                      "type": "GtkLabel",
+                      "css": [
+                       "caption",
+                       "dim-label"
+                      ],
+                      "label": "2026-10-29"
+                     }
+                    ]
+                   }
+                  ]
+                 }
+                ]
+               }
+              ]
+             }
+            ]
+           },
+           {
+            "type": "GtkFlowBoxChild",
+            "css": [],
+            "children": [
+             {
+              "type": "GtkButton",
+              "css": [
+               "card"
+              ],
+              "label": null,
+              "icon": null,
+              "children": [
+               {
+                "type": "GtkBox",
+                "css": [
+                 "vertical"
+                ],
+                "children": [
+                 {
+                  "type": "GtkDrawingArea",
+                  "css": [
+                   "oe-tile-shape"
+                  ]
+                 },
+                 {
+                  "type": "GtkBox",
+                  "css": [
+                   "vertical"
+                  ],
+                  "children": [
+                   {
+                    "type": "GtkLabel",
+                    "css": [
+                     "heading"
+                    ],
+                    "label": "Trail running"
+                   },
+                   {
+                    "type": "GtkLabel",
+                    "css": [
+                     "caption",
+                     "dim-label"
+                    ],
+                    "label": "21.3 km · 2:51 · 640 m"
+                   },
+                   {
+                    "type": "GtkBox",
+                    "css": [
+                     "horizontal"
+                    ],
+                    "children": [
+                     {
+                      "type": "GtkLabel",
+                      "css": [
+                       "caption",
+                       "dim-label"
+                      ],
+                      "label": "2026-10-28"
+                     }
+                    ]
+                   }
+                  ]
+                 }
+                ]
+               }
+              ]
+             }
+            ]
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "type": "AdwPreferencesGroup",
+    "css": [],
+    "title": "",
+    "description": "",
+    "children": [
+     {
+      "type": "GtkBox",
+      "css": [
+       "vertical"
+      ],
+      "children": [
+       {
+        "type": "GtkBox",
+        "css": [
+         "header",
+         "horizontal"
+        ],
+        "hidden": true,
+        "children": [
+         {
+          "type": "GtkBox",
+          "css": [
+           "labels",
+           "vertical"
+          ],
+          "children": [
+           {
+            "type": "GtkLabel",
+            "css": [
+             "h4",
+             "heading"
+            ],
+            "hidden": true,
+            "label": ""
+           },
+           {
+            "type": "GtkLabel",
+            "css": [
+             "body",
+             "dimmed"
+            ],
+            "hidden": true,
+            "label": ""
+           }
+          ]
+         }
+        ]
+       },
+       {
+        "type": "GtkBox",
+        "css": [
+         "vertical"
+        ],
+        "children": [
+         {
+          "type": "GtkListBox",
+          "css": [
+           "boxed-list"
+          ],
+          "hidden": true
+         },
+         {
+          "type": "GtkBox",
+          "css": [
+           "vertical"
+          ],
+          "children": [
+           {
+            "type": "GtkLabel",
+            "css": [
+             "title-2"
+            ],
+            "label": "27 activities in 2026"
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "type": "AdwPreferencesGroup",
+    "css": [],
+    "title": "",
+    "description": "",
+    "children": [
+     {
+      "type": "GtkBox",
+      "css": [
+       "vertical"
+      ],
+      "children": [
+       {
+        "type": "GtkBox",
+        "css": [
+         "header",
+         "horizontal"
+        ],
+        "hidden": true,
+        "children": [
+         {
+          "type": "GtkBox",
+          "css": [
+           "labels",
+           "vertical"
+          ],
+          "children": [
+           {
+            "type": "GtkLabel",
+            "css": [
+             "h4",
+             "heading"
+            ],
+            "hidden": true,
+            "label": ""
+           },
+           {
+            "type": "GtkLabel",
+            "css": [
+             "body",
+             "dimmed"
+            ],
+            "hidden": true,
+            "label": ""
+           }
+          ]
+         }
+        ]
+       },
+       {
+        "type": "GtkBox",
+        "css": [
+         "vertical"
+        ],
+        "children": [
+         {
+          "type": "GtkListBox",
+          "css": [
+           "boxed-list"
+          ],
+          "hidden": true
+         },
+         {
+          "type": "GtkBox",
+          "css": [
+           "card",
+           "horizontal"
+          ],
+          "children": [
+           {
+            "type": "GtkBox",
+            "css": [
+             "horizontal"
+            ],
+            "children": [
+             {
+              "type": "GtkBox",
+              "css": [
+               "vertical"
+              ],
+              "children": [
+               {
+                "type": "GtkLabel",
+                "css": [],
+                "label": "<span font_features=\"tnum\" size=\"180%\" weight=\"heavy\">1633</span> km"
+               },
+               {
+                "type": "GtkLabel",
+                "css": [
+                 "dim-label"
+                ],
+                "label": "Distance"
+               }
+              ]
+             },
+             {
+              "type": "GtkBox",
+              "css": [
+               "vertical"
+              ],
+              "children": [
+               {
+                "type": "GtkLabel",
+                "css": [],
+                "label": "<span font_features=\"tnum\" size=\"180%\" weight=\"heavy\">121</span> h"
+               },
+               {
+                "type": "GtkLabel",
+                "css": [
+                 "dim-label"
+                ],
+                "label": "Time"
+               }
+              ]
+             },
+             {
+              "type": "GtkBox",
+              "css": [
+               "vertical"
+              ],
+              "children": [
+               {
+                "type": "GtkLabel",
+                "css": [],
+                "label": "<span font_features=\"tnum\" size=\"180%\" weight=\"heavy\">19,793</span> m"
+               },
+               {
+                "type": "GtkLabel",
+                "css": [
+                 "dim-label"
+                ],
+                "label": "Total Ascent"
+               }
+              ]
+             },
+             {
+              "type": "GtkBox",
+              "css": [
+               "vertical"
+              ],
+              "children": [
+               {
+                "type": "GtkLabel",
+                "css": [],
+                "label": "<span font_features=\"tnum\" size=\"180%\" weight=\"heavy\">12</span> days"
+               },
+               {
+                "type": "GtkLabel",
+                "css": [
+                 "dim-label"
+                ],
+                "label": "Longest Streak"
+               }
+              ]
+             }
+            ]
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "type": "AdwPreferencesGroup",
+    "css": [],
+    "title": "",
+    "description": "",
+    "children": [
+     {
+      "type": "GtkBox",
+      "css": [
+       "vertical"
+      ],
+      "children": [
+       {
+        "type": "GtkBox",
+        "css": [
+         "header",
+         "horizontal"
+        ],
+        "hidden": true,
+        "children": [
+         {
+          "type": "GtkBox",
+          "css": [
+           "labels",
+           "vertical"
+          ],
+          "children": [
+           {
+            "type": "GtkLabel",
+            "css": [
+             "h4",
+             "heading"
+            ],
+            "hidden": true,
+            "label": ""
+           },
+           {
+            "type": "GtkLabel",
+            "css": [
+             "body",
+             "dimmed"
+            ],
+            "hidden": true,
+            "label": ""
+           }
+          ]
+         }
+        ]
+       },
+       {
+        "type": "GtkBox",
+        "css": [
+         "vertical"
+        ],
+        "children": [
+         {
+          "type": "GtkListBox",
+          "css": [
+           "boxed-list"
+          ],
+          "hidden": true
+         },
+         {
+          "type": "GtkBox",
+          "css": [
+           "horizontal"
+          ],
+          "children": [
+           {
+            "type": "GtkLabel",
+            "css": [
+             "dim-label"
+            ],
+            "label": "1 earlier activity on this device"
+           },
+           {
+            "type": "GtkButton",
+            "css": [
+             "flat",
+             "text-button"
+            ],
+            "label": "Show All",
+            "icon": null,
+            "children": [
+             {
+              "type": "GtkLabel",
+              "css": [],
+              "label": "Show All"
+             }
+            ]
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   }
+  ]
+ },
+ "year-since": {
+  "shown": "content",
+  "banner": false,
+  "groups": [
+   {
+    "type": "AdwPreferencesGroup",
+    "css": [],
+    "title": "",
+    "description": "",
+    "children": [
+     {
+      "type": "GtkBox",
+      "css": [
+       "vertical"
+      ],
+      "children": [
+       {
+        "type": "GtkBox",
+        "css": [
+         "header",
+         "horizontal"
+        ],
+        "hidden": true,
+        "children": [
+         {
+          "type": "GtkBox",
+          "css": [
+           "labels",
+           "vertical"
+          ],
+          "children": [
+           {
+            "type": "GtkLabel",
+            "css": [
+             "h4",
+             "heading"
+            ],
+            "hidden": true,
+            "label": ""
+           },
+           {
+            "type": "GtkLabel",
+            "css": [
+             "body",
+             "dimmed"
+            ],
+            "hidden": true,
+            "label": ""
+           }
+          ]
+         }
+        ]
+       },
+       {
+        "type": "GtkBox",
+        "css": [
+         "vertical"
+        ],
+        "children": [
+         {
+          "type": "GtkListBox",
+          "css": [
+           "boxed-list"
+          ],
+          "hidden": true
+         },
+         {
+          "type": "GtkBox",
+          "css": [
+           "vertical"
+          ],
+          "children": [
+           {
+            "type": "GtkLabel",
+            "css": [
+             "title-1"
+            ],
+            "label": "5 new activities"
+           },
+           {
+            "type": "GtkLabel",
+            "css": [
+             "dim-label"
+            ],
+            "label": "Since Tuesday"
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "type": "AdwPreferencesGroup",
+    "css": [],
+    "title": "",
+    "description": "",
+    "children": [
+     {
+      "type": "GtkBox",
+      "css": [
+       "vertical"
+      ],
+      "children": [
+       {
+        "type": "GtkBox",
+        "css": [
+         "header",
+         "horizontal"
+        ],
+        "hidden": true,
+        "children": [
+         {
+          "type": "GtkBox",
+          "css": [
+           "labels",
+           "vertical"
+          ],
+          "children": [
+           {
+            "type": "GtkLabel",
+            "css": [
+             "h4",
+             "heading"
+            ],
+            "hidden": true,
+            "label": ""
+           },
+           {
+            "type": "GtkLabel",
+            "css": [
+             "body",
+             "dimmed"
+            ],
+            "hidden": true,
+            "label": ""
+           }
+          ]
+         }
+        ]
+       },
+       {
+        "type": "GtkBox",
+        "css": [
+         "vertical"
+        ],
+        "children": [
+         {
+          "type": "GtkListBox",
+          "css": [
+           "boxed-list"
+          ],
+          "hidden": true
+         },
+         {
+          "type": "GtkBox",
+          "css": [
+           "card",
+           "horizontal"
+          ],
+          "children": [
+           {
+            "type": "GtkBox",
+            "css": [
+             "horizontal"
+            ],
+            "children": [
+             {
+              "type": "GtkBox",
+              "css": [
+               "vertical"
+              ],
+              "children": [
+               {
+                "type": "GtkLabel",
+                "css": [],
+                "label": "<span font_features=\"tnum\" size=\"180%\" weight=\"heavy\">54.5</span> km"
+               },
+               {
+                "type": "GtkLabel",
+                "css": [
+                 "dim-label"
+                ],
+                "label": "Distance"
+               }
+              ]
+             },
+             {
+              "type": "GtkBox",
+              "css": [
+               "vertical"
+              ],
+              "children": [
+               {
+                "type": "GtkLabel",
+                "css": [],
+                "label": "<span font_features=\"tnum\" size=\"180%\" weight=\"heavy\">5:49</span>"
+               },
+               {
+                "type": "GtkLabel",
+                "css": [
+                 "dim-label"
+                ],
+                "label": "Time"
+               }
+              ]
+             },
+             {
+              "type": "GtkBox",
+              "css": [
+               "vertical"
+              ],
+              "children": [
+               {
+                "type": "GtkLabel",
+                "css": [],
+                "label": "<span font_features=\"tnum\" size=\"180%\" weight=\"heavy\">893</span> m"
+               },
+               {
+                "type": "GtkLabel",
+                "css": [
+                 "dim-label"
+                ],
+                "label": "Total Ascent"
+               }
+              ]
+             },
+             {
+              "type": "GtkBox",
+              "css": [
+               "vertical"
+              ],
+              "children": [
+               {
+                "type": "GtkLabel",
+                "css": [],
+                "label": "<span font_features=\"tnum\" size=\"180%\" weight=\"heavy\">5</span>"
+               },
+               {
+                "type": "GtkLabel",
+                "css": [
+                 "dim-label"
+                ],
+                "label": "Activities"
+               }
+              ]
+             }
+            ]
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "type": "AdwPreferencesGroup",
+    "css": [],
+    "title": "",
+    "description": "",
+    "children": [
+     {
+      "type": "GtkBox",
+      "css": [
+       "vertical"
+      ],
+      "children": [
+       {
+        "type": "GtkBox",
+        "css": [
+         "header",
+         "horizontal"
+        ],
+        "hidden": true,
+        "children": [
+         {
+          "type": "GtkBox",
+          "css": [
+           "labels",
+           "vertical"
+          ],
+          "children": [
+           {
+            "type": "GtkLabel",
+            "css": [
+             "h4",
+             "heading"
+            ],
+            "hidden": true,
+            "label": ""
+           },
+           {
+            "type": "GtkLabel",
+            "css": [
+             "body",
+             "dimmed"
+            ],
+            "hidden": true,
+            "label": ""
+           }
+          ]
+         }
+        ]
+       },
+       {
+        "type": "GtkBox",
+        "css": [
+         "vertical"
+        ],
+        "children": [
+         {
+          "type": "GtkListBox",
+          "css": [
+           "boxed-list"
+          ],
+          "hidden": true
+         },
+         {
+          "type": "GtkBox",
+          "css": [
+           "horizontal",
+           "oe-trivia"
+          ],
+          "children": [
+           {
+            "type": "GtkImage",
+            "css": [],
+            "icon": "io.github.tomaszbojanowski.OpenExpress-activity-elevation-symbolic"
+           },
+           {
+            "type": "GtkLabel",
+            "css": [],
+            "label": "<b>893 m climbed.</b> That is the Empire State Building 2.0 times."
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "type": "AdwPreferencesGroup",
+    "css": [],
+    "title": "",
+    "description": "",
+    "children": [
+     {
+      "type": "GtkBox",
+      "css": [
+       "vertical"
+      ],
+      "children": [
+       {
+        "type": "GtkBox",
+        "css": [
+         "header",
+         "horizontal"
+        ],
+        "hidden": true,
+        "children": [
+         {
+          "type": "GtkBox",
+          "css": [
+           "labels",
+           "vertical"
+          ],
+          "children": [
+           {
+            "type": "GtkLabel",
+            "css": [
+             "h4",
+             "heading"
+            ],
+            "hidden": true,
+            "label": ""
+           },
+           {
+            "type": "GtkLabel",
+            "css": [
+             "body",
+             "dimmed"
+            ],
+            "hidden": true,
+            "label": ""
+           }
+          ]
+         }
+        ]
+       },
+       {
+        "type": "GtkBox",
+        "css": [
+         "vertical"
+        ],
+        "children": [
+         {
+          "type": "GtkListBox",
+          "css": [
+           "boxed-list"
+          ],
+          "hidden": true
+         },
+         {
+          "type": "OpenExpressTiles",
+          "css": [
+           "horizontal",
+           "oe-tiles"
+          ],
+          "children": [
+           {
+            "type": "GtkFlowBoxChild",
+            "css": [],
+            "children": [
+             {
+              "type": "GtkButton",
+              "css": [
+               "card"
+              ],
+              "label": null,
+              "icon": null,
+              "children": [
+               {
+                "type": "GtkBox",
+                "css": [
+                 "vertical"
+                ],
+                "children": [
+                 {
+                  "type": "GtkBox",
+                  "css": [
+                   "horizontal",
+                   "oe-tile-shape"
+                  ],
+                  "children": [
+                   {
+                    "type": "GtkImage",
+                    "css": [
+                     "oe-sport-training"
+                    ],
+                    "icon": "io.github.tomaszbojanowski.OpenExpress-activity-sport-training-symbolic"
+                   }
+                  ]
+                 },
+                 {
+                  "type": "GtkBox",
+                  "css": [
+                   "vertical"
+                  ],
+                  "children": [
+                   {
+                    "type": "GtkLabel",
+                    "css": [
+                     "heading"
+                    ],
+                    "label": "Strength training"
+                   },
+                   {
+                    "type": "GtkLabel",
+                    "css": [
+                     "caption",
+                     "dim-label"
+                    ],
+                    "label": "0:45"
+                   },
+                   {
+                    "type": "GtkBox",
+                    "css": [
+                     "horizontal"
+                    ],
+                    "children": [
+                     {
+                      "type": "GtkLabel",
+                      "css": [
+                       "caption",
+                       "dim-label"
+                      ],
+                      "label": "2026-10-30"
+                     }
+                    ]
+                   }
+                  ]
+                 }
+                ]
+               }
+              ]
+             }
+            ]
+           },
+           {
+            "type": "GtkFlowBoxChild",
+            "css": [],
+            "children": [
+             {
+              "type": "GtkButton",
+              "css": [
+               "card"
+              ],
+              "label": null,
+              "icon": null,
+              "children": [
+               {
+                "type": "GtkBox",
+                "css": [
+                 "vertical"
+                ],
+                "children": [
+                 {
+                  "type": "GtkBox",
+                  "css": [
+                   "horizontal",
+                   "oe-tile-shape"
+                  ],
+                  "children": [
+                   {
+                    "type": "GtkImage",
+                    "css": [
+                     "oe-sport-water"
+                    ],
+                    "icon": "io.github.tomaszbojanowski.OpenExpress-activity-sport-water-symbolic"
+                   }
+                  ]
+                 },
+                 {
+                  "type": "GtkBox",
+                  "css": [
+                   "vertical"
+                  ],
+                  "children": [
+                   {
+                    "type": "GtkLabel",
+                    "css": [
+                     "heading"
+                    ],
+                    "label": "Pool swimming"
+                   },
+                   {
+                    "type": "GtkLabel",
+                    "css": [
+                     "caption",
+                     "dim-label"
+                    ],
+                    "label": "1.5 km · 0:40"
+                   },
+                   {
+                    "type": "GtkBox",
+                    "css": [
+                     "horizontal"
+                    ],
+                    "children": [
+                     {
+                      "type": "GtkLabel",
+                      "css": [
+                       "caption",
+                       "dim-label"
+                      ],
+                      "label": "2026-10-30"
+                     }
+                    ]
+                   }
+                  ]
+                 }
+                ]
+               }
+              ]
+             }
+            ]
+           },
+           {
+            "type": "GtkFlowBoxChild",
+            "css": [],
+            "children": [
+             {
+              "type": "GtkButton",
+              "css": [
+               "card"
+              ],
+              "label": null,
+              "icon": null,
+              "children": [
+               {
+                "type": "GtkBox",
+                "css": [
+                 "vertical"
+                ],
+                "children": [
+                 {
+                  "type": "GtkDrawingArea",
+                  "css": [
+                   "oe-tile-shape"
+                  ]
+                 },
+                 {
+                  "type": "GtkBox",
+                  "css": [
+                   "vertical"
+                  ],
+                  "children": [
+                   {
+                    "type": "GtkLabel",
+                    "css": [
+                     "heading"
+                    ],
+                    "label": "Running"
+                   },
+                   {
+                    "type": "GtkLabel",
+                    "css": [
+                     "caption",
+                     "dim-label"
+                    ],
+                    "label": "6.9 km · 0:38 · 41 m"
+                   },
+                   {
+                    "type": "GtkBox",
+                    "css": [
+                     "horizontal"
+                    ],
+                    "children": [
+                     {
+                      "type": "GtkLabel",
+                      "css": [
+                       "caption",
+                       "dim-label"
+                      ],
+                      "label": "2026-10-29"
+                     }
+                    ]
+                   }
+                  ]
+                 }
+                ]
+               }
+              ]
+             }
+            ]
+           },
+           {
+            "type": "GtkFlowBoxChild",
+            "css": [],
+            "children": [
+             {
+              "type": "GtkButton",
+              "css": [
+               "card"
+              ],
+              "label": null,
+              "icon": null,
+              "children": [
+               {
+                "type": "GtkBox",
+                "css": [
+                 "vertical"
+                ],
+                "children": [
+                 {
+                  "type": "GtkDrawingArea",
+                  "css": [
+                   "oe-tile-shape"
+                  ]
+                 },
+                 {
+                  "type": "GtkBox",
+                  "css": [
+                   "vertical"
+                  ],
+                  "children": [
+                   {
+                    "type": "GtkLabel",
+                    "css": [
+                     "heading"
+                    ],
+                    "label": "Road cycling"
+                   },
+                   {
+                    "type": "GtkLabel",
+                    "css": [
+                     "caption",
+                     "dim-label"
+                    ],
+                    "label": "24.8 km · 0:55 · 212 m"
+                   },
+                   {
+                    "type": "GtkBox",
+                    "css": [
+                     "horizontal"
+                    ],
+                    "children": [
+                     {
+                      "type": "GtkLabel",
+                      "css": [
+                       "caption",
+                       "dim-label"
+                      ],
+                      "label": "2026-10-29"
+                     }
+                    ]
+                   }
+                  ]
+                 }
+                ]
+               }
+              ]
+             }
+            ]
+           },
+           {
+            "type": "GtkFlowBoxChild",
+            "css": [],
+            "children": [
+             {
+              "type": "GtkButton",
+              "css": [
+               "card"
+              ],
+              "label": null,
+              "icon": null,
+              "children": [
+               {
+                "type": "GtkBox",
+                "css": [
+                 "vertical"
+                ],
+                "children": [
+                 {
+                  "type": "GtkDrawingArea",
+                  "css": [
+                   "oe-tile-shape"
+                  ]
+                 },
+                 {
+                  "type": "GtkBox",
+                  "css": [
+                   "vertical"
+                  ],
+                  "children": [
+                   {
+                    "type": "GtkLabel",
+                    "css": [
+                     "heading"
+                    ],
+                    "label": "Trail running"
+                   },
+                   {
+                    "type": "GtkLabel",
+                    "css": [
+                     "caption",
+                     "dim-label"
+                    ],
+                    "label": "21.3 km · 2:51 · 640 m"
+                   },
+                   {
+                    "type": "GtkBox",
+                    "css": [
+                     "horizontal"
+                    ],
+                    "children": [
+                     {
+                      "type": "GtkLabel",
+                      "css": [
+                       "caption",
+                       "dim-label"
+                      ],
+                      "label": "2026-10-28"
+                     }
+                    ]
+                   }
+                  ]
+                 }
+                ]
+               }
+              ]
+             }
+            ]
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "type": "AdwPreferencesGroup",
+    "css": [],
+    "title": "",
+    "description": "",
+    "children": [
+     {
+      "type": "GtkBox",
+      "css": [
+       "vertical"
+      ],
+      "children": [
+       {
+        "type": "GtkBox",
+        "css": [
+         "header",
+         "horizontal"
+        ],
+        "hidden": true,
+        "children": [
+         {
+          "type": "GtkBox",
+          "css": [
+           "labels",
+           "vertical"
+          ],
+          "children": [
+           {
+            "type": "GtkLabel",
+            "css": [
+             "h4",
+             "heading"
+            ],
+            "hidden": true,
+            "label": ""
+           },
+           {
+            "type": "GtkLabel",
+            "css": [
+             "body",
+             "dimmed"
+            ],
+            "hidden": true,
+            "label": ""
+           }
+          ]
+         }
+        ]
+       },
+       {
+        "type": "GtkBox",
+        "css": [
+         "vertical"
+        ],
+        "children": [
+         {
+          "type": "GtkListBox",
+          "css": [
+           "boxed-list"
+          ],
+          "hidden": true
+         },
+         {
+          "type": "GtkBox",
+          "css": [
+           "vertical"
+          ],
+          "children": [
+           {
+            "type": "GtkLabel",
+            "css": [
+             "title-2"
+            ],
+            "label": "25 activities since 2026-03-20"
+           },
+           {
+            "type": "GtkLabel",
+            "css": [
+             "dim-label"
+            ],
+            "label": "The activity journal covers this device from 2026-03-20"
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "type": "AdwPreferencesGroup",
+    "css": [],
+    "title": "",
+    "description": "",
+    "children": [
+     {
+      "type": "GtkBox",
+      "css": [
+       "vertical"
+      ],
+      "children": [
+       {
+        "type": "GtkBox",
+        "css": [
+         "header",
+         "horizontal"
+        ],
+        "hidden": true,
+        "children": [
+         {
+          "type": "GtkBox",
+          "css": [
+           "labels",
+           "vertical"
+          ],
+          "children": [
+           {
+            "type": "GtkLabel",
+            "css": [
+             "h4",
+             "heading"
+            ],
+            "hidden": true,
+            "label": ""
+           },
+           {
+            "type": "GtkLabel",
+            "css": [
+             "body",
+             "dimmed"
+            ],
+            "hidden": true,
+            "label": ""
+           }
+          ]
+         }
+        ]
+       },
+       {
+        "type": "GtkBox",
+        "css": [
+         "vertical"
+        ],
+        "children": [
+         {
+          "type": "GtkListBox",
+          "css": [
+           "boxed-list"
+          ],
+          "hidden": true
+         },
+         {
+          "type": "GtkBox",
+          "css": [
+           "card",
+           "horizontal"
+          ],
+          "children": [
+           {
+            "type": "GtkBox",
+            "css": [
+             "horizontal"
+            ],
+            "children": [
+             {
+              "type": "GtkBox",
+              "css": [
+               "vertical"
+              ],
+              "children": [
+               {
+                "type": "GtkLabel",
+                "css": [],
+                "label": "<span font_features=\"tnum\" size=\"180%\" weight=\"heavy\">1483</span> km"
+               },
+               {
+                "type": "GtkLabel",
+                "css": [
+                 "dim-label"
+                ],
+                "label": "Distance"
+               }
+              ]
+             },
+             {
+              "type": "GtkBox",
+              "css": [
+               "vertical"
+              ],
+              "children": [
+               {
+                "type": "GtkLabel",
+                "css": [],
+                "label": "<span font_features=\"tnum\" size=\"180%\" weight=\"heavy\">110</span> h"
+               },
+               {
+                "type": "GtkLabel",
+                "css": [
+                 "dim-label"
+                ],
+                "label": "Time"
+               }
+              ]
+             },
+             {
+              "type": "GtkBox",
+              "css": [
+               "vertical"
+              ],
+              "children": [
+               {
+                "type": "GtkLabel",
+                "css": [],
+                "label": "<span font_features=\"tnum\" size=\"180%\" weight=\"heavy\">17,993</span> m"
+               },
+               {
+                "type": "GtkLabel",
+                "css": [
+                 "dim-label"
+                ],
+                "label": "Total Ascent"
+               }
+              ]
+             },
+             {
+              "type": "GtkBox",
+              "css": [
+               "vertical"
+              ],
+              "children": [
+               {
+                "type": "GtkLabel",
+                "css": [],
+                "label": "<span font_features=\"tnum\" size=\"180%\" weight=\"heavy\">12</span> days"
+               },
+               {
+                "type": "GtkLabel",
+                "css": [
+                 "dim-label"
+                ],
+                "label": "Longest Streak"
+               }
+              ]
+             }
+            ]
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "type": "AdwPreferencesGroup",
+    "css": [],
+    "title": "",
+    "description": "",
+    "children": [
+     {
+      "type": "GtkBox",
+      "css": [
+       "vertical"
+      ],
+      "children": [
+       {
+        "type": "GtkBox",
+        "css": [
+         "header",
+         "horizontal"
+        ],
+        "hidden": true,
+        "children": [
+         {
+          "type": "GtkBox",
+          "css": [
+           "labels",
+           "vertical"
+          ],
+          "children": [
+           {
+            "type": "GtkLabel",
+            "css": [
+             "h4",
+             "heading"
+            ],
+            "hidden": true,
+            "label": ""
+           },
+           {
+            "type": "GtkLabel",
+            "css": [
+             "body",
+             "dimmed"
+            ],
+            "hidden": true,
+            "label": ""
+           }
+          ]
+         }
+        ]
+       },
+       {
+        "type": "GtkBox",
+        "css": [
+         "vertical"
+        ],
+        "children": [
+         {
+          "type": "GtkListBox",
+          "css": [
+           "boxed-list"
+          ],
+          "hidden": true
+         },
+         {
+          "type": "GtkBox",
+          "css": [
+           "horizontal"
+          ],
+          "children": [
+           {
+            "type": "GtkLabel",
+            "css": [
+             "dim-label"
+            ],
+            "label": "1 earlier activity on this device"
+           },
+           {
+            "type": "GtkButton",
+            "css": [
+             "flat",
+             "text-button"
+            ],
+            "label": "Show All",
+            "icon": null,
+            "children": [
+             {
+              "type": "GtkLabel",
+              "css": [],
+              "label": "Show All"
+             }
+            ]
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   }
+  ]
+ },
+ "year-none": {
+  "shown": "content",
+  "banner": false,
+  "groups": [
+   {
+    "type": "AdwPreferencesGroup",
+    "css": [],
+    "title": "",
+    "description": "",
+    "children": [
+     {
+      "type": "GtkBox",
+      "css": [
+       "vertical"
+      ],
+      "children": [
+       {
+        "type": "GtkBox",
+        "css": [
+         "header",
+         "horizontal"
+        ],
+        "hidden": true,
+        "children": [
+         {
+          "type": "GtkBox",
+          "css": [
+           "labels",
+           "vertical"
+          ],
+          "children": [
+           {
+            "type": "GtkLabel",
+            "css": [
+             "h4",
+             "heading"
+            ],
+            "hidden": true,
+            "label": ""
+           },
+           {
+            "type": "GtkLabel",
+            "css": [
+             "body",
+             "dimmed"
+            ],
+            "hidden": true,
+            "label": ""
+           }
+          ]
+         }
+        ]
+       },
+       {
+        "type": "GtkBox",
+        "css": [
+         "vertical"
+        ],
+        "children": [
+         {
+          "type": "GtkListBox",
+          "css": [
+           "boxed-list"
+          ],
+          "hidden": true
+         },
+         {
+          "type": "GtkBox",
+          "css": [
+           "vertical"
+          ],
+          "children": [
+           {
+            "type": "GtkLabel",
+            "css": [
+             "title-1"
+            ],
+            "label": "No new activities"
+           },
+           {
+            "type": "GtkLabel",
+            "css": [
+             "dim-label"
+            ],
+            "label": "Since Tuesday"
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "type": "AdwPreferencesGroup",
+    "css": [],
+    "title": "Latest",
+    "description": "",
+    "children": [
+     {
+      "type": "GtkBox",
+      "css": [
+       "vertical"
+      ],
+      "children": [
+       {
+        "type": "GtkBox",
+        "css": [
+         "header",
+         "horizontal",
+         "single-line"
+        ],
+        "children": [
+         {
+          "type": "GtkBox",
+          "css": [
+           "labels",
+           "vertical"
+          ],
+          "children": [
+           {
+            "type": "GtkLabel",
+            "css": [
+             "h4",
+             "heading"
+            ],
+            "label": "Latest"
+           },
+           {
+            "type": "GtkLabel",
+            "css": [
+             "body",
+             "dimmed"
+            ],
+            "hidden": true,
+            "label": ""
+           }
+          ]
+         }
+        ]
+       },
+       {
+        "type": "GtkBox",
+        "css": [
+         "vertical"
+        ],
+        "children": [
+         {
+          "type": "GtkListBox",
+          "css": [
+           "boxed-list"
+          ],
+          "hidden": true
+         },
+         {
+          "type": "OpenExpressTiles",
+          "css": [
+           "horizontal",
+           "oe-tiles"
+          ],
+          "children": [
+           {
+            "type": "GtkFlowBoxChild",
+            "css": [],
+            "children": [
+             {
+              "type": "GtkButton",
+              "css": [
+               "card"
+              ],
+              "label": null,
+              "icon": null,
+              "children": [
+               {
+                "type": "GtkBox",
+                "css": [
+                 "vertical"
+                ],
+                "children": [
+                 {
+                  "type": "GtkBox",
+                  "css": [
+                   "horizontal",
+                   "oe-tile-shape"
+                  ],
+                  "children": [
+                   {
+                    "type": "GtkImage",
+                    "css": [
+                     "oe-sport-cycling"
+                    ],
+                    "icon": "io.github.tomaszbojanowski.OpenExpress-activity-sport-cycling-symbolic"
+                   }
+                  ]
+                 },
+                 {
+                  "type": "GtkBox",
+                  "css": [
+                   "vertical"
+                  ],
+                  "children": [
+                   {
+                    "type": "GtkLabel",
+                    "css": [
+                     "heading"
+                    ],
+                    "label": "Cycling"
+                   },
+                   {
+                    "type": "GtkLabel",
+                    "css": [
+                     "caption",
+                     "dim-label"
+                    ],
+                    "label": "75.0 km · 5:30 · 900 m"
+                   },
+                   {
+                    "type": "GtkBox",
+                    "css": [
+                     "horizontal"
+                    ],
+                    "children": [
+                     {
+                      "type": "GtkLabel",
+                      "css": [
+                       "caption",
+                       "dim-label"
+                      ],
+                      "label": "2025-12-31"
+                     }
+                    ]
+                   }
+                  ]
+                 }
+                ]
+               }
+              ]
+             }
+            ]
+           },
+           {
+            "type": "GtkFlowBoxChild",
+            "css": [],
+            "children": [
+             {
+              "type": "GtkButton",
+              "css": [
+               "card"
+              ],
+              "label": null,
+              "icon": null,
+              "children": [
+               {
+                "type": "GtkBox",
+                "css": [
+                 "vertical"
+                ],
+                "children": [
+                 {
+                  "type": "GtkBox",
+                  "css": [
+                   "horizontal",
+                   "oe-tile-shape"
+                  ],
+                  "children": [
+                   {
+                    "type": "GtkImage",
+                    "css": [
+                     "oe-sport-cycling"
+                    ],
+                    "icon": "io.github.tomaszbojanowski.OpenExpress-activity-sport-cycling-symbolic"
+                   }
+                  ]
+                 },
+                 {
+                  "type": "GtkBox",
+                  "css": [
+                   "vertical"
+                  ],
+                  "children": [
+                   {
+                    "type": "GtkLabel",
+                    "css": [
+                     "heading"
+                    ],
+                    "label": "Cycling"
+                   },
+                   {
+                    "type": "GtkLabel",
+                    "css": [
+                     "caption",
+                     "dim-label"
+                    ],
+                    "label": "75.0 km · 5:30 · 900 m"
+                   },
+                   {
+                    "type": "GtkBox",
+                    "css": [
+                     "horizontal"
+                    ],
+                    "children": [
+                     {
+                      "type": "GtkLabel",
+                      "css": [
+                       "caption",
+                       "dim-label"
+                      ],
+                      "label": "2025-11-02"
+                     }
+                    ]
+                   }
+                  ]
+                 }
+                ]
+               }
+              ]
+             }
+            ]
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "type": "AdwPreferencesGroup",
+    "css": [],
+    "title": "",
+    "description": "",
+    "children": [
+     {
+      "type": "GtkBox",
+      "css": [
+       "vertical"
+      ],
+      "children": [
+       {
+        "type": "GtkBox",
+        "css": [
+         "header",
+         "horizontal"
+        ],
+        "hidden": true,
+        "children": [
+         {
+          "type": "GtkBox",
+          "css": [
+           "labels",
+           "vertical"
+          ],
+          "children": [
+           {
+            "type": "GtkLabel",
+            "css": [
+             "h4",
+             "heading"
+            ],
+            "hidden": true,
+            "label": ""
+           },
+           {
+            "type": "GtkLabel",
+            "css": [
+             "body",
+             "dimmed"
+            ],
+            "hidden": true,
+            "label": ""
+           }
+          ]
+         }
+        ]
+       },
+       {
+        "type": "GtkBox",
+        "css": [
+         "vertical"
+        ],
+        "children": [
+         {
+          "type": "GtkListBox",
+          "css": [
+           "boxed-list"
+          ],
+          "hidden": true
+         },
+         {
+          "type": "GtkBox",
+          "css": [
+           "vertical"
+          ],
+          "children": [
+           {
+            "type": "GtkLabel",
+            "css": [
+             "title-2"
+            ],
+            "label": "No activities in 2026 yet"
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   }
+  ]
+ },
+ "year-statute": {
+  "shown": "content",
+  "banner": false,
+  "groups": [
+   {
+    "type": "AdwPreferencesGroup",
+    "css": [],
+    "title": "",
+    "description": "",
+    "children": [
+     {
+      "type": "GtkBox",
+      "css": [
+       "vertical"
+      ],
+      "children": [
+       {
+        "type": "GtkBox",
+        "css": [
+         "header",
+         "horizontal"
+        ],
+        "hidden": true,
+        "children": [
+         {
+          "type": "GtkBox",
+          "css": [
+           "labels",
+           "vertical"
+          ],
+          "children": [
+           {
+            "type": "GtkLabel",
+            "css": [
+             "h4",
+             "heading"
+            ],
+            "hidden": true,
+            "label": ""
+           },
+           {
+            "type": "GtkLabel",
+            "css": [
+             "body",
+             "dimmed"
+            ],
+            "hidden": true,
+            "label": ""
+           }
+          ]
+         }
+        ]
+       },
+       {
+        "type": "GtkBox",
+        "css": [
+         "vertical"
+        ],
+        "children": [
+         {
+          "type": "GtkListBox",
+          "css": [
+           "boxed-list"
+          ],
+          "hidden": true
+         },
+         {
+          "type": "GtkBox",
+          "css": [
+           "vertical"
+          ],
+          "children": [
+           {
+            "type": "GtkLabel",
+            "css": [
+             "title-1"
+            ],
+            "label": "No new activities"
+           },
+           {
+            "type": "GtkLabel",
+            "css": [
+             "dim-label"
+            ],
+            "label": "Since Tuesday"
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "type": "AdwPreferencesGroup",
+    "css": [],
+    "title": "Latest",
+    "description": "",
+    "children": [
+     {
+      "type": "GtkBox",
+      "css": [
+       "vertical"
+      ],
+      "children": [
+       {
+        "type": "GtkBox",
+        "css": [
+         "header",
+         "horizontal",
+         "single-line"
+        ],
+        "children": [
+         {
+          "type": "GtkBox",
+          "css": [
+           "labels",
+           "vertical"
+          ],
+          "children": [
+           {
+            "type": "GtkLabel",
+            "css": [
+             "h4",
+             "heading"
+            ],
+            "label": "Latest"
+           },
+           {
+            "type": "GtkLabel",
+            "css": [
+             "body",
+             "dimmed"
+            ],
+            "hidden": true,
+            "label": ""
+           }
+          ]
+         }
+        ]
+       },
+       {
+        "type": "GtkBox",
+        "css": [
+         "vertical"
+        ],
+        "children": [
+         {
+          "type": "GtkListBox",
+          "css": [
+           "boxed-list"
+          ],
+          "hidden": true
+         },
+         {
+          "type": "OpenExpressTiles",
+          "css": [
+           "horizontal",
+           "oe-tiles"
+          ],
+          "children": [
+           {
+            "type": "GtkFlowBoxChild",
+            "css": [],
+            "children": [
+             {
+              "type": "GtkButton",
+              "css": [
+               "card"
+              ],
+              "label": null,
+              "icon": null,
+              "children": [
+               {
+                "type": "GtkBox",
+                "css": [
+                 "vertical"
+                ],
+                "children": [
+                 {
+                  "type": "GtkBox",
+                  "css": [
+                   "horizontal",
+                   "oe-tile-shape"
+                  ],
+                  "children": [
+                   {
+                    "type": "GtkImage",
+                    "css": [
+                     "oe-sport-foot"
+                    ],
+                    "icon": "io.github.tomaszbojanowski.OpenExpress-activities-symbolic"
+                   }
+                  ]
+                 },
+                 {
+                  "type": "GtkBox",
+                  "css": [
+                   "vertical"
+                  ],
+                  "children": [
+                   {
+                    "type": "GtkLabel",
+                    "css": [
+                     "heading"
+                    ],
+                    "label": "Running"
+                   },
+                   {
+                    "type": "GtkLabel",
+                    "css": [
+                     "caption",
+                     "dim-label"
+                    ],
+                    "label": "2.0 mi · 0:20"
+                   },
+                   {
+                    "type": "GtkBox",
+                    "css": [
+                     "horizontal"
+                    ],
+                    "children": [
+                     {
+                      "type": "GtkLabel",
+                      "css": [
+                       "caption",
+                       "dim-label"
+                      ],
+                      "label": "2026-09-02"
+                     }
+                    ]
+                   }
+                  ]
+                 }
+                ]
+               }
+              ]
+             }
+            ]
+           },
+           {
+            "type": "GtkFlowBoxChild",
+            "css": [],
+            "children": [
+             {
+              "type": "GtkButton",
+              "css": [
+               "card"
+              ],
+              "label": null,
+              "icon": null,
+              "children": [
+               {
+                "type": "GtkBox",
+                "css": [
+                 "vertical"
+                ],
+                "children": [
+                 {
+                  "type": "GtkBox",
+                  "css": [
+                   "horizontal",
+                   "oe-tile-shape"
+                  ],
+                  "children": [
+                   {
+                    "type": "GtkImage",
+                    "css": [
+                     "oe-sport-cycling"
+                    ],
+                    "icon": "io.github.tomaszbojanowski.OpenExpress-activity-sport-cycling-symbolic"
+                   }
+                  ]
+                 },
+                 {
+                  "type": "GtkBox",
+                  "css": [
+                   "vertical"
+                  ],
+                  "children": [
+                   {
+                    "type": "GtkLabel",
+                    "css": [
+                     "heading"
+                    ],
+                    "label": "Cycling"
+                   },
+                   {
+                    "type": "GtkLabel",
+                    "css": [
+                     "caption",
+                     "dim-label"
+                    ],
+                    "label": "46.6 mi · 5:30 · 2953 ft"
+                   },
+                   {
+                    "type": "GtkBox",
+                    "css": [
+                     "horizontal"
+                    ],
+                    "children": [
+                     {
+                      "type": "GtkLabel",
+                      "css": [
+                       "caption",
+                       "dim-label"
+                      ],
+                      "label": "2026-08-20"
+                     }
+                    ]
+                   }
+                  ]
+                 }
+                ]
+               }
+              ]
+             }
+            ]
+           },
+           {
+            "type": "GtkFlowBoxChild",
+            "css": [],
+            "children": [
+             {
+              "type": "GtkButton",
+              "css": [
+               "card"
+              ],
+              "label": null,
+              "icon": null,
+              "children": [
+               {
+                "type": "GtkBox",
+                "css": [
+                 "vertical"
+                ],
+                "children": [
+                 {
+                  "type": "GtkBox",
+                  "css": [
+                   "horizontal",
+                   "oe-tile-shape"
+                  ],
+                  "children": [
+                   {
+                    "type": "GtkImage",
+                    "css": [
+                     "oe-sport-cycling"
+                    ],
+                    "icon": "io.github.tomaszbojanowski.OpenExpress-activity-sport-cycling-symbolic"
+                   }
+                  ]
+                 },
+                 {
+                  "type": "GtkBox",
+                  "css": [
+                   "vertical"
+                  ],
+                  "children": [
+                   {
+                    "type": "GtkLabel",
+                    "css": [
+                     "heading"
+                    ],
+                    "label": "Cycling"
+                   },
+                   {
+                    "type": "GtkLabel",
+                    "css": [
+                     "caption",
+                     "dim-label"
+                    ],
+                    "label": "46.6 mi · 5:30 · 2953 ft"
+                   },
+                   {
+                    "type": "GtkBox",
+                    "css": [
+                     "horizontal"
+                    ],
+                    "children": [
+                     {
+                      "type": "GtkLabel",
+                      "css": [
+                       "caption",
+                       "dim-label"
+                      ],
+                      "label": "2026-07-20"
+                     }
+                    ]
+                   }
+                  ]
+                 }
+                ]
+               }
+              ]
+             }
+            ]
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "type": "AdwPreferencesGroup",
+    "css": [],
+    "title": "",
+    "description": "",
+    "children": [
+     {
+      "type": "GtkBox",
+      "css": [
+       "vertical"
+      ],
+      "children": [
+       {
+        "type": "GtkBox",
+        "css": [
+         "header",
+         "horizontal"
+        ],
+        "hidden": true,
+        "children": [
+         {
+          "type": "GtkBox",
+          "css": [
+           "labels",
+           "vertical"
+          ],
+          "children": [
+           {
+            "type": "GtkLabel",
+            "css": [
+             "h4",
+             "heading"
+            ],
+            "hidden": true,
+            "label": ""
+           },
+           {
+            "type": "GtkLabel",
+            "css": [
+             "body",
+             "dimmed"
+            ],
+            "hidden": true,
+            "label": ""
+           }
+          ]
+         }
+        ]
+       },
+       {
+        "type": "GtkBox",
+        "css": [
+         "vertical"
+        ],
+        "children": [
+         {
+          "type": "GtkListBox",
+          "css": [
+           "boxed-list"
+          ],
+          "hidden": true
+         },
+         {
+          "type": "GtkBox",
+          "css": [
+           "vertical"
+          ],
+          "children": [
+           {
+            "type": "GtkLabel",
+            "css": [
+             "title-2"
+            ],
+            "label": "21 activities in 2026"
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "type": "AdwPreferencesGroup",
+    "css": [],
+    "title": "",
+    "description": "",
+    "children": [
+     {
+      "type": "GtkBox",
+      "css": [
+       "vertical"
+      ],
+      "children": [
+       {
+        "type": "GtkBox",
+        "css": [
+         "header",
+         "horizontal"
+        ],
+        "hidden": true,
+        "children": [
+         {
+          "type": "GtkBox",
+          "css": [
+           "labels",
+           "vertical"
+          ],
+          "children": [
+           {
+            "type": "GtkLabel",
+            "css": [
+             "h4",
+             "heading"
+            ],
+            "hidden": true,
+            "label": ""
+           },
+           {
+            "type": "GtkLabel",
+            "css": [
+             "body",
+             "dimmed"
+            ],
+            "hidden": true,
+            "label": ""
+           }
+          ]
+         }
+        ]
+       },
+       {
+        "type": "GtkBox",
+        "css": [
+         "vertical"
+        ],
+        "children": [
+         {
+          "type": "GtkListBox",
+          "css": [
+           "boxed-list"
+          ],
+          "hidden": true
+         },
+         {
+          "type": "GtkBox",
+          "css": [
+           "card",
+           "horizontal"
+          ],
+          "children": [
+           {
+            "type": "GtkBox",
+            "css": [
+             "horizontal"
+            ],
+            "children": [
+             {
+              "type": "GtkBox",
+              "css": [
+               "vertical"
+              ],
+              "children": [
+               {
+                "type": "GtkLabel",
+                "css": [],
+                "label": "<span font_features=\"tnum\" size=\"180%\" weight=\"heavy\">934.0</span> mi"
+               },
+               {
+                "type": "GtkLabel",
+                "css": [
+                 "dim-label"
+                ],
+                "label": "Distance"
+               }
+              ]
+             },
+             {
+              "type": "GtkBox",
+              "css": [
+               "vertical"
+              ],
+              "children": [
+               {
+                "type": "GtkLabel",
+                "css": [],
+                "label": "<span font_features=\"tnum\" size=\"180%\" weight=\"heavy\">110</span> h"
+               },
+               {
+                "type": "GtkLabel",
+                "css": [
+                 "dim-label"
+                ],
+                "label": "Time"
+               }
+              ]
+             },
+             {
+              "type": "GtkBox",
+              "css": [
+               "vertical"
+              ],
+              "children": [
+               {
+                "type": "GtkLabel",
+                "css": [],
+                "label": "<span font_features=\"tnum\" size=\"180%\" weight=\"heavy\">59,055</span> ft"
+               },
+               {
+                "type": "GtkLabel",
+                "css": [
+                 "dim-label"
+                ],
+                "label": "Total Ascent"
+               }
+              ]
+             },
+             {
+              "type": "GtkBox",
+              "css": [
+               "vertical"
+              ],
+              "children": [
+               {
+                "type": "GtkLabel",
+                "css": [],
+                "label": "<span font_features=\"tnum\" size=\"180%\" weight=\"heavy\">12</span> days"
+               },
+               {
+                "type": "GtkLabel",
+                "css": [
+                 "dim-label"
+                ],
+                "label": "Longest Streak"
+               }
+              ]
              }
             ]
            }

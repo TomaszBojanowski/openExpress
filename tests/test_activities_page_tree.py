@@ -30,6 +30,8 @@ from fakes import (
     descendants,
     fit_activity,
     fit_file,
+    journal_activity,
+    journal_connection,
     page_window,
     widget_tree,
     window_methods,
@@ -284,7 +286,41 @@ MANY = {f"2026-10-{d:02}-{h:02}-00-00.fit": track(datetime(2026, 10, d, h, 0), 1
                                                   km=5.0, minutes=30, ascent=20)
         for d in (28, 29) for h in (6, 8, 10, 12)}
 SINCE_STATES = ("reading", "started", "many", "shapes", "uploads", "sync-error", "imperial",
-                "gap")
+                "gap", "year", "year-since", "year-none", "year-statute")
+
+
+def in_year(name: str, *when: int, **fields) -> dict:
+    """A journal's line of a ride of 75 km in 5.5 hours, 900 m up."""
+    return journal_activity(f"{name}.fit", datetime(*when), **{
+        "sport": 2, "timer_time": 19_800.0, "distance": 75_000.0, "ascent": 900, **fields})
+
+
+LAST_YEAR = [in_year("last-year", 2025, 11, 2, 8, 0), in_year("new-year-s-eve", 2025, 12, 31, 8)]
+# Twelve days in a row in May, eight rides apart and a run; with a ride and the five of SHAPES,
+# which the device still holds, 27 in the year.
+THIS_YEAR = [*[in_year(f"may-{day}", 2026, 5, day, 8, 0) for day in range(1, 13)],
+             *[in_year(f"month-{month}", 2026, month, 20, 8, 0) for month in range(1, 9)],
+             in_year("run", 2026, 9, 2, 18, 0, sport=1, distance=3200.0, timer_time=1200.0,
+                     ascent=0)]
+SEPTEMBER = {"2026-09-20-08-00-00.fit": track(datetime(2026, 9, 20, 8, 0), 2, 7, [], km=75,
+                                              minutes=330, ascent=900)}
+
+
+def keep_year(state: str) -> None:
+    """The journal of the made-up watch before this connection, with a year: the line of the
+    connection before and its activities."""
+    from openexpress import activity_journal
+
+    statute = {"units": {"distance": "statute", "elevation": "statute", "speed": "statute"}}
+    lines = {"year": [*LAST_YEAR, *THIS_YEAR], "year-none": LAST_YEAR,
+             "year-statute": [{**line, **statute} for line in [*LAST_YEAR, *THIS_YEAR]],
+             "year-since": [a for a in THIS_YEAR if a["start"] >= unix(2026, 3, 1)]}[state]
+    starts = [line["start"] for line in lines]
+    where = activity_journal.path(UNIT_ID)
+    where.parent.mkdir(parents=True, exist_ok=True)
+    lines = [*lines, journal_connection(BEFORE, "the connection before", min(starts),
+                                        max(*starts, unix(2026, 9, 20, 8, 0)))]
+    where.write_text("".join(json.dumps(line) + "\n" for line in lines))
 
 
 def last_sync(errors: list[str]) -> None:
@@ -313,9 +349,14 @@ def draw_since(state: str, folder: Path):
     if state == "imperial":
         files = {name: track(datetime(2026, 10, 29, 7, 0), 1, 3, ZIGZAG, km=21.3, minutes=171,
                              ascent=640, statute=True) for name in list(SHAPES)[:1]}
+    if state.startswith("year"):
+        files = {} if state in ("year-none", "year-statute") else {**SEPTEMBER, **SHAPES}
     win.session = write_device(folder, files)
     if state == "reading":
         win.session.journal_progress = (3, 10)
+    elif state.startswith("year"):
+        keep_year(state)
+        keep_journal(win.session)
     elif state == "gap":
         where = activity_journal.path(UNIT_ID)
         where.parent.mkdir(parents=True, exist_ok=True)
@@ -736,6 +777,167 @@ def test_a_listing_that_fails_with_an_empty_journal_says_only_why(tmp_path, monk
     win.load_activities()
     said = texts({"type": "page", "children": page_tree(section)["groups"]})
     assert said == ["made up: the device stopped answering", "Try Again"]
+
+
+# --- the year ------------------------------------------------------------------------------------
+
+def said(group) -> list[str]:
+    """What the labels of a group show, in order, hard spaces as plain ones."""
+    from gi.repository import Gtk
+
+    return [w.get_text().replace(NB, " ") for w in descendants(group)
+            if isinstance(w, Gtk.Label) and w.get_text()]
+
+
+def year_shown(section) -> list[list[str]]:
+    """What each group of the year's part shows: those between the tiles and the bottom of the
+    page, its heading first."""
+    shown = [said(g) for g in section.groups]
+    first = next((n for n, texts_ in enumerate(shown)
+                  if any(" 2026" in t or " since 2026" in t for t in texts_[:1])), None)
+    return [] if first is None else [g for g in shown[first:] if "Show All" not in g]
+
+
+YEAR_SHOWN = {
+    "year": [["27 activities in 2026"],
+             ["1633 km", "Distance", "121 h", "Time", "19,793 m", "Total Ascent", "12 days",
+              "Longest Streak"]],
+    "year-since": [["25 activities since 2026-03-20",
+                    "The activity journal covers this device from 2026-03-20"],
+                   ["1483 km", "Distance", "110 h", "Time", "17,993 m", "Total Ascent",
+                    "12 days", "Longest Streak"]],
+    "year-none": [["No activities in 2026 yet"]],
+    "year-statute": [["21 activities in 2026"],
+                     ["934.0 mi", "Distance", "110 h", "Time", "59,055 ft", "Total Ascent",
+                      "12 days", "Longest Streak"]],
+}
+
+
+@pytest.mark.parametrize("state", list(YEAR_SHOWN))
+def test_the_numbers_of_the_year_under_what_is_new(tmp_path, in_warsaw, state):
+    """The heading of the year and its four numbers, from the journal alone (also with no file
+    on the device any more), in the device's units; last year's activities in none of them."""
+    answer(True)
+    _win, section = draw_since(state, tmp_path / "device")
+    assert year_shown(section) == YEAR_SHOWN[state]
+
+
+def test_the_year_stands_between_the_tiles_and_show_all(tmp_path, in_warsaw):
+    from gi.repository import Gtk
+
+    answer(True)
+    _win, section = draw_since("year", tmp_path / "device")
+    shown = [said(g) for g in section.groups]
+    year = shown.index(["27 activities in 2026"])
+    tiles = [n for n, g in enumerate(section.groups)
+             if any(isinstance(w, Gtk.FlowBox) for w in descendants(g))]
+    assert tiles == [year - 1]
+    assert [n for n, texts_ in enumerate(shown) if "Show All" in texts_] == [len(shown) - 1]
+    assert len(shown) == year + 3  # its heading, its numbers, the bottom
+
+
+def test_the_year_is_the_one_of_today(tmp_path, in_warsaw, clock):
+    """On the page of 9 January nothing of the year before is counted."""
+    answer(True)
+    clock.current = datetime(2027, 1, 9, 12, 0)
+    _win, section = draw_since("year", tmp_path / "device")
+    shown = [said(g) for g in section.groups]
+    assert ["No activities in 2027 yet"] in shown
+    assert not any("Longest Streak" in texts_ for texts_ in shown)
+
+
+def test_the_year_also_when_the_device_s_files_could_not_be_listed(tmp_path, monkeypatch,
+                                                                   in_warsaw):
+    """From the journal all the same, under why and Try Again."""
+    from openexpress.device.storage import DeviceError
+
+    answer(True)
+    win, section = draw_since("year", tmp_path / "device")
+
+    def broken(*args, **kwargs):
+        raise DeviceError("made up: the device stopped answering")
+    monkeypatch.setattr(win.session.storage, "walk_files", broken)
+    win.load_activities()
+    assert said(section.groups[0]) == ["made up: the device stopped answering", "Try Again"]
+    assert year_shown(section) == YEAR_SHOWN["year"]
+
+
+def test_no_year_while_the_journal_is_read_nor_without_a_connection_that_held_any(
+        tmp_path, backups, monkeypatch, in_warsaw):
+    """The reading shows its progress alone; a device without any activity, its backup's alone
+    in the journal, has no year: nothing tells what the device recorded."""
+    answer(True)
+    _win, section = draw_since("reading", tmp_path / "reading")
+    assert year_shown(section) == []
+    _win, section = draw("only-in-backups", tmp_path / "backups", backups, monkeypatch)
+    assert year_shown(section) == []
+    assert not any("Longest Streak" in said(g) for g in section.groups)
+
+
+@pytest.mark.parametrize("value", [None, False])
+def test_without_the_yes_nothing_of_a_year_is_shown_nor_read(tmp_path, in_warsaw, monkeypatch,
+                                                             value):
+    """Not answered, and after a no: no year on the page though a journal is there, and the
+    journal is not read."""
+    from openexpress import activity_journal
+
+    answer(True)
+    _win, section = draw_since("year", tmp_path / "device")
+    assert year_shown(section)
+    answer(value)
+    read = []
+    monkeypatch.setattr(activity_journal, "read",
+                        lambda where: read.append(where) or activity_journal.Journal())
+    _win.load_activities()
+    assert year_shown(section) == [] and read == []
+
+
+def test_the_journal_is_read_once_for_what_is_new_and_for_the_year(tmp_path, monkeypatch,
+                                                                   in_warsaw):
+    from openexpress import activity_journal
+
+    answer(True)
+    win, section = draw_since("year", tmp_path / "device")
+    read, real = [], activity_journal.read
+    monkeypatch.setattr(activity_journal, "read", lambda where: read.append(where) or real(where))
+    win.load_activities()
+    assert year_shown(section) == YEAR_SHOWN["year"]
+    assert len(read) == 1
+
+
+def test_the_log_s_line_of_the_year_has_numbers_only(tmp_path, caplog, in_warsaw):
+    import logging
+
+    answer(True)
+    with caplog.at_level(logging.INFO, logger="openexpress"):
+        draw_since("year", tmp_path / "device")
+    lines = [r.getMessage() for r in caplog.records if "the year" in r.getMessage()]
+    assert lines == [("activities page: the year: 27 activities on 25 days, a streak of 12, "
+                      "0 days not known")]
+
+
+def test_a_new_activity_at_the_next_connection_is_in_the_year(tmp_path, monkeypatch, in_warsaw):
+    """The page drawn again in its window after the next connection: the year a fresh window
+    draws, one more in it."""
+    from openexpress import history
+
+    answer(True)
+    folder = tmp_path / "device"
+    win, section = draw_since("year", folder)
+    monkeypatch.setattr(history, "connection_key", lambda device, storage: "the next one")
+    (folder / "GARMIN" / "Activity" / "2026-10-30-13-00-00.fit").write_bytes(
+        track(datetime(2026, 10, 30, 13, 0), 1, 3, ZIGZAG, km=12.0, minutes=70, ascent=300))
+    win.session = session_of(folder)
+    win._clear_device_pages = lambda: section.clear()
+    win._clear_device_pages()
+    keep_journal(win.session)
+    win.load_activities()
+    assert year_shown(section) == [
+        ["28 activities in 2026"],
+        ["1645 km", "Distance", "122 h", "Time", "20,093 m", "Total Ascent", "12 days",
+         "Longest Streak"]]
+    _fresh, fresh = page_of(session_of(folder))
+    assert page_tree(section) == page_tree(fresh)
 
 
 # --- the bottom of the page and the tiles that open an activity --------------------------------
