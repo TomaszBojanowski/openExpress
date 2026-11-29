@@ -463,10 +463,24 @@ def _plot(area, width: int, height: int) -> Plot:
     # The names' margin (two gaps, a square and a name, 24 px and more) is always wider than the
     # half of the last time that `full` keeps beyond the plot, so this takes the margin; `full`
     # would count only with a time label wider than twice the margin, which no duration gives.
-    right = min(full, width - NAME_GAP - DOT - SQUARE_GAP - max(names) - NAME_GAP) if names \
-        else full
+    right = min(full, width - NAME_MARGIN.width(max(names))) if names else full
     times = _time_axis(series.duration, full - left, right - left, last)
     return Plot(left, top, right, bottom, times, values, faster_on_top(series.kind))
+
+
+@dataclass(frozen=True)
+class NameMargin:
+    """The margin of the zones' names right of the plot, in pixels from the plot's right edge: a
+    gap, the square (its left), a gap, the name (its left), and a gap after the widest name."""
+
+    square: float = NAME_GAP
+    name: float = NAME_GAP + DOT + SQUARE_GAP
+
+    def width(self, widest: float) -> float:
+        return self.name + widest + NAME_GAP
+
+
+NAME_MARGIN = NameMargin()
 
 
 def _time_axis(duration: float, full: float, plot: float, last: float) -> Axis:
@@ -515,10 +529,11 @@ def _draw(area, cr, width: int, height: int) -> None:
     _text(area, cr, chart_unit(kind, area.series.units), 0, 0, 0, fg)
     for at in plot.times.ticks:
         _text(area, cr, activity_clock(at), plot.x(at), plot.bottom + 4, 0.5, fg)
-    square = round(plot.right + NAME_GAP)
+    square = round(plot.right + NAME_MARGIN.square)
+    name = square + NAME_MARGIN.name - NAME_MARGIN.square
     for zone, y in _zone_names(plot, bands, text_height):
         _zone_square(cr, zone, square, y + round((text_height - DOT) / 2), fg)
-        _text(area, cr, zone_name(zone), square + DOT + SQUARE_GAP, y, 0, fg, NAME_SHADE)
+        _text(area, cr, zone_name(zone), name, y, 0, fg, NAME_SHADE)
     cr.save()
     cr.rectangle(plot.left, plot.top - 2, plot.right - plot.left, plot.bottom - plot.top + 4)
     cr.clip()
