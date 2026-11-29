@@ -76,6 +76,10 @@ flowbox.oe-tiles > flowboxchild:focus-visible {
 flowbox.oe-tiles.oe-one-a-line label.caption {
   font-size: 1em;
 }
+/* The reading of a day and the legend end where the calendar above them does. */
+flowbox.oe-calendar-bottom > flowboxchild {
+  padding: 0;
+}
 .oe-tile-shape {
   background-color: alpha(currentColor, 0.05);
   border-top-left-radius: 12px;

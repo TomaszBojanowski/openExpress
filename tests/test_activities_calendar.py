@@ -2,7 +2,8 @@
 it draws: a cell for each day known, in the column of its week and the row of its day from
 Monday down, none before the range nor after today; its shade by the day's time, as the legend
 shows the shades; the hatched days; one strip or two half-years by its width alone; the names of
-the months; and the legend and the sentences under it. Made-up days only."""
+the months; the legend and the sentences under it; and what it says of a day the mouse, a tap
+or the keys choose, to the eye and to a screen reader. Made-up days only."""
 
 import contextlib
 import itertools
@@ -61,6 +62,22 @@ def every_day(first: date, last: date) -> list[date]:
     return [first + timedelta(n) for n in range((last - first).days + 1)]
 
 
+def in_a_window(child, width: int):
+    """`child` in a presented window under a button that has the focus, as something above the
+    calendar on the page has it."""
+    from gi.repository import Gtk
+
+    box = Gtk.Box(orientation=Gtk.Orientation.VERTICAL)
+    button = Gtk.Button(label="made up")
+    box.append(button)
+    box.append(child)
+    toplevel = Gtk.Window(child=box, default_width=width, default_height=560)
+    button.grab_focus()
+    toplevel.present()
+    iterate(0.2)
+    return toplevel
+
+
 @contextlib.contextmanager
 def drawn(year, width: int = WIDE, dark: bool = False):
     """The calendar of `year` in a presented window, `width` px wide, on a card's background, and
@@ -75,9 +92,7 @@ def drawn(year, width: int = WIDE, dark: bool = False):
     calendar = Calendar(year)
     holder = Adw.Clamp(child=calendar, maximum_size=width, tightening_threshold=width,
                        valign=Gtk.Align.START)
-    toplevel = Gtk.Window(child=holder, default_width=width + 40, default_height=420)
-    toplevel.present()
-    iterate(0.2)
+    toplevel = in_a_window(holder, width + 40)
     try:
         yield calendar, colours_of(calendar, CARD[dark])
     finally:
@@ -562,3 +577,357 @@ def test_the_sentence_of_a_gap(language):
                "openExpress could record them"),
         "pl": ("Urządzenie mogło usunąć aktywności z okresu od 24.06.2026 do 12.07.2026, zanim "
                "openExpress zdążył je zapisać")}[language]
+
+
+# --- the reading of a day ---------------------------------------------------------------------------
+
+READ_DAYS = [(date(2026, 8, 10), 4 * 3600 + 16 * 60), (date(2026, 6, 14), 1200.0),
+             (date(2026, 6, 14), 3000.0), (date(2026, 11, 26), 45 * 60)]
+READING = {
+    "en": {"one": "2026-08-10: 1 activity, 4:16", "two": "2026-06-14: 2 activities, 1:10",
+           "none": "2026-05-06: no activities", "unknown": "2026-07-01: not known"},
+    "pl": {"one": "10.08.2026: 1 aktywność, 4:16", "two": "14.06.2026: 2 aktywności, 1:10",
+           "none": "06.05.2026: bez aktywności", "unknown": "01.07.2026: nieznane"}}
+ASKED = {"one": date(2026, 8, 10), "two": date(2026, 6, 14), "none": date(2026, 5, 6),
+         "unknown": date(2026, 7, 1)}
+
+
+def read_year():
+    return a_year(*READ_DAYS, gap=(date(2026, 6, 23), date(2026, 7, 13)))
+
+
+@contextlib.contextmanager
+def card_drawn(year, width: int = WIDE, dark: bool = False):
+    """The card of the calendar in a presented window, as wide as the page's column is: the
+    card, its calendar and what the calendar's pixels show."""
+    from gi.repository import Adw, Gtk
+
+    from openexpress.gui import activities_calendar
+
+    style = Adw.StyleManager.get_default()
+    style.set_color_scheme(Adw.ColorScheme.FORCE_DARK if dark else Adw.ColorScheme.FORCE_LIGHT)
+    program_style()
+    card = activities_calendar.card(year)
+    holder = Adw.Clamp(child=card, maximum_size=width + 24, tightening_threshold=width + 24,
+                       valign=Gtk.Align.START)
+    toplevel = in_a_window(holder, width + 64)
+    (calendar,) = [w for w in descendants(card)
+                   if isinstance(w, activities_calendar.Calendar)]
+    assert calendar.get_width() == width
+    try:
+        yield card, calendar, Seen(colours_of(calendar, CARD[dark]), CARD[dark])
+    finally:
+        toplevel.destroy()
+        style.set_color_scheme(Adw.ColorScheme.DEFAULT)
+
+
+def said_in(card) -> list[str]:
+    """What the labels of the card show now, top to bottom, hard spaces as plain ones."""
+    from gi.repository import Gtk
+
+    return [w.get_text().replace("\u00a0", " ") for w in descendants(card)
+            if isinstance(w, Gtk.Label) and w.get_mapped() and w.get_text()]
+
+
+def reading(card) -> str | None:
+    """The sentence of a day the card shows, the only one with a colon; None without one."""
+    found = [text for text in said_in(card) if ": " in text]
+    assert len(found) <= 1
+    return found[0] if found else None
+
+
+def controller(widget, kind: str):
+    from gi.repository import Gtk
+
+    types_ = {"motion": Gtk.EventControllerMotion, "click": Gtk.GestureClick,
+              "keys": Gtk.EventControllerKey, "focus": Gtk.EventControllerFocus}
+    model = widget.observe_controllers()
+    (found,) = [c for c in (model.get_item(n) for n in range(model.get_n_items()))
+                if isinstance(c, types_[kind])]
+    return found
+
+
+def spot(seen, day: date) -> tuple[float, float]:
+    """Where the middle of a day's cell is drawn, or would be: from the cells there are."""
+    halves = len(seen.strips) == 2
+    ((strip, column, row),) = expected([day], halves)
+    return (column * seen.pitch + seen.size / 2,
+            seen.strips[strip][0] + row * seen.pitch + seen.size / 2)
+
+
+def point(calendar, seen, day: date) -> None:
+    """The mouse moved over a day's cell."""
+    controller(calendar, "motion").emit("motion", *spot(seen, day))
+    iterate(0.02)
+
+
+def press(calendar, seen, day: date) -> None:
+    """A day's cell clicked, or tapped."""
+    controller(calendar, "click").emit("pressed", 1, *spot(seen, day))
+    iterate(0.02)
+
+
+def key(calendar, name: str) -> bool:
+    from gi.repository import Gdk
+
+    handled = controller(calendar, "keys").emit(
+        "key-pressed", getattr(Gdk, f"KEY_{name}"), 0, Gdk.ModifierType(0))
+    iterate(0.02)
+    return handled
+
+
+def marked(calendar, seen, before) -> date | None:
+    """The day whose cell the ring stands around: what changed of the pixels is centred on it;
+    None when nothing changed."""
+    after = colours_of(calendar, seen.background)
+    changed = [(x, y) for y, row in enumerate(after) for x, pixel in enumerate(row)
+               if pixel != before[y][x]]
+    if not changed:
+        return None
+    xs, ys = [x for x, _y in changed], [y for _x, y in changed]
+    middle = ((min(xs) + max(xs) + 1) / 2, (min(ys) + max(ys) + 1) / 2)
+    halves = len(seen.strips) == 2
+    for day in every_day(date(2026, 1, 1), TODAY):
+        at = spot(seen, day)
+        if abs(at[0] - middle[0]) <= 1.5 and abs(at[1] - middle[1]) <= 1.5:
+            assert max(xs) - min(xs) < seen.size + 8 and max(ys) - min(ys) < seen.size + 8
+            assert expected([day], halves)
+            return day
+    raise AssertionError(f"a mark around no day: {middle}")
+
+
+@pytest.mark.parametrize("language", ["en", "pl"])
+@pytest.mark.parametrize("width", [WIDE, NARROW])
+@pytest.mark.parametrize("asked", list(ASKED))
+def test_the_day_under_the_mouse_is_read(language, width, asked):
+    """Its date, how many activities and how long, none, or that it is not known; a ring around
+    its cell. Nothing is read before."""
+    with in_language(language), card_drawn(read_year(), width) as (card, calendar, seen):
+        assert reading(card) is None
+        point(calendar, seen, ASKED[asked])
+        assert reading(card) == READING[language][asked]
+        assert marked(calendar, seen, seen.pixels) == ASKED[asked]
+
+
+@pytest.mark.parametrize("asked", list(ASKED))
+def test_a_click_or_a_tap_reads_the_day_and_opens_nothing(asked):
+    """And the keys go on from there: the calendar has the focus."""
+    with card_drawn(read_year()) as (card, calendar, seen):
+        press(calendar, seen, ASKED[asked])
+        assert reading(card) == READING["en"][asked]
+        assert calendar.has_focus()
+        assert key(calendar, "Down")
+        assert reading(card).startswith(f"{ASKED[asked] + timedelta(1)}:")
+
+
+@pytest.mark.parametrize("width", [WIDE, NARROW])
+def test_a_day_without_a_cell_is_never_read(width):
+    """After today, before the range, the names of the months and the room between the
+    half-years: the reading stays as it was, and there is none at first."""
+    year = a_year((date(2026, 5, 4), 3600.0), oldest=date(2026, 3, 2))
+    with card_drawn(year, width) as (card, calendar, seen):
+        for day in (TODAY + timedelta(1), date(2026, 12, 25), date(2026, 12, 31)):
+            x, y = spot(seen, day)
+            for which, args in (("motion", (x, y)), ("click", (1, x, y))):
+                controller(calendar, which).emit(
+                    {"motion": "motion", "click": "pressed"}[which], *args)
+                iterate(0.02)
+            assert reading(card) is None, day
+        assert marked(calendar, seen, seen.pixels) is None
+        point(calendar, seen, date(2026, 5, 4))
+        before = reading(card)
+        assert before == "2026-05-04: 1 activity, 1:00"
+        places = [(2, 2), (seen.pitch, seen.strips[0][0] - 6), (calendar.get_width() - 1, 3)]
+        if width == NARROW:  # the room under the first half-year's Sundays, week by week
+            places += [(column * seen.pitch + 3, seen.strips[0][0] + 7 * seen.pitch + 3)
+                       for column in range(10, 26)]
+        for x, y in places:
+            controller(calendar, "motion").emit("motion", float(x), float(y))
+            iterate(0.02)
+            assert reading(card) == before, (x, y)
+        for day in (date(2026, 1, 5), date(2026, 3, 1), TODAY + timedelta(2)):
+            point(calendar, seen, day)
+            assert reading(card) == before, day
+
+
+# --- the keys ---------------------------------------------------------------------------------------
+
+def test_the_keys_go_by_a_day_down_the_column_and_by_a_week_across():
+    with card_drawn(read_year()) as (card, calendar, seen):
+        press(calendar, seen, date(2026, 8, 10))  # a Monday
+        for name, day in (("Down", date(2026, 8, 11)), ("Down", date(2026, 8, 12)),
+                          ("Up", date(2026, 8, 11)), ("Right", date(2026, 8, 18)),
+                          ("Right", date(2026, 8, 25)), ("Left", date(2026, 8, 18)),
+                          ("KP_Left", date(2026, 8, 11)), ("KP_Up", date(2026, 8, 10)),
+                          ("Up", date(2026, 8, 9)),  # over the Monday: the Sunday before
+                          ("Down", date(2026, 8, 10)), ("Home", date(2026, 1, 1)),
+                          ("End", TODAY)):
+            assert key(calendar, name), name
+            assert reading(card).startswith(f"{day}:"), (name, reading(card))
+            assert marked(calendar, seen, seen.pixels) == day, name
+
+
+def test_the_keys_stop_at_the_ends_of_what_is_known():
+    """Never before the range, after today nor past the year; the ring and the reading stay,
+    and the key is taken all the same (the focus does not leave with an arrow)."""
+    first = date(2026, 3, 4)  # a Wednesday
+    with card_drawn(a_year(oldest=first)) as (card, calendar, seen):
+        press(calendar, seen, first)
+        for name in ("Up", "Left"):
+            assert key(calendar, name)
+            assert reading(card).startswith(f"{first}:"), name
+        assert key(calendar, "End")
+        assert reading(card).startswith(f"{TODAY}:")
+        for name in ("Down", "Right"):
+            assert key(calendar, name)
+            assert reading(card).startswith(f"{TODAY}:"), name
+        assert key(calendar, "Home")
+        assert reading(card).startswith(f"{first}:")
+
+
+def test_tab_and_any_other_key_are_not_the_calendar_s():
+    with card_drawn(read_year()) as (card, calendar, _seen):
+        for name in ("Tab", "Escape", "a", "Return", "space", "Page_Down"):
+            assert not key(calendar, name), name
+        assert reading(card) is None
+
+
+def test_the_focus_from_the_keyboard_reads_the_last_day():
+    """Reached with Tab: the calendar takes the focus, and says what there is to say of today;
+    once a day is chosen, coming back says that one."""
+    with card_drawn(read_year()) as (card, calendar, seen):
+        assert calendar.get_focusable()
+        assert calendar.grab_focus()
+        iterate(0.1)
+        assert reading(card) == "2026-11-26: 1 activity, 0:45"
+        assert marked(calendar, seen, seen.pixels) == TODAY
+        key(calendar, "Up")
+        controller(calendar, "focus").emit("leave")
+        controller(calendar, "focus").emit("enter")
+        iterate(0.02)
+        assert reading(card) == "2026-11-25: no activities"
+
+
+# --- the same for a screen reader ---------------------------------------------------------------------
+
+@pytest.mark.parametrize("language", ["en", "pl"])
+def test_a_screen_reader_gets_the_sentence_the_window_shows(monkeypatch, language):
+    """The calendar's description is the sentence under it, whichever way the day came: the
+    mouse, a tap, a key."""
+    from gi.repository import Gtk
+
+    from openexpress.gui.activities_calendar import Calendar
+
+    told = []
+    real = Calendar.update_property
+
+    def update(widget, properties, values):
+        told.append(dict(zip(properties, values, strict=True)))
+        return real(widget, properties, values)
+
+    monkeypatch.setattr(Calendar, "update_property", update)
+    with in_language(language), card_drawn(read_year()) as (card, calendar, seen):
+        del told[:]
+        shown = []
+        for how, day in ((point, ASKED["one"]), (press, ASKED["unknown"]),
+                         (point, ASKED["two"]), (press, ASKED["none"])):
+            how(calendar, seen, day)
+            shown.append(reading(card))
+        key(calendar, "Down")
+        shown.append(reading(card))
+        heard = [t[Gtk.AccessibleProperty.DESCRIPTION].replace("\u00a0", " ") for t in told
+                 if Gtk.AccessibleProperty.DESCRIPTION in t]
+        assert heard == shown
+        assert shown[:4] == [READING[language][k] for k in ("one", "unknown", "two", "none")]
+
+
+# --- its room -----------------------------------------------------------------------------------------
+
+@pytest.mark.parametrize("language", ["en", "pl"])
+@pytest.mark.parametrize("dark", [False, True])
+@pytest.mark.parametrize("width", [WIDE, NARROW])
+def test_the_reading_has_room_without_widening_the_card(language, dark, width):
+    """Beside the legend in a wide card, above it in a narrow one; whole; the card no wider
+    with a reading than without, and not narrower than it needs."""
+    from gi.repository import Gtk
+
+    with in_language(language), card_drawn(read_year(), width, dark) as (card, calendar, seen):
+        least = card.measure(Gtk.Orientation.HORIZONTAL, -1)[0]
+        tall = calendar.get_height()
+        for asked, day in ASKED.items():
+            press(calendar, seen, day)
+            iterate(0.1)
+            assert card.measure(Gtk.Orientation.HORIZONTAL, -1)[0] == least <= NARROW + 24
+            assert card.get_width() == width + 24 and calendar.get_height() == tall
+            (said,) = [w for w in descendants(card) if isinstance(w, Gtk.Label)
+                       and w.get_text().replace("\u00a0", " ") == READING[language][asked]]
+            layout = said.get_layout()
+            assert not layout.is_ellipsized()
+            assert layout.get_pixel_size()[0] <= said.get_width()
+            (less,) = [w for w in descendants(card) if isinstance(w, Gtk.Label)
+                       and w.get_text() in ("Less", "Mniej")]
+            (more,) = [w for w in descendants(card) if isinstance(w, Gtk.Label)
+                       and w.get_text() in ("More", "Więcej")]
+            cells, left, right = (w.compute_bounds(card)[1] for w in (calendar, said, more))
+            assert left.get_x() == cells.get_x()  # in line with the calendar, at both its ends
+            assert (right.get_x() + right.get_width()
+                    == cells.get_x() + cells.get_width())
+            boxes = [w.compute_bounds(card)[1] for w in (said, less)]
+            middles = [b.get_y() + b.get_height() / 2 for b in boxes]
+            if width == WIDE:
+                assert abs(middles[0] - middles[1]) <= 3  # on one line
+                assert boxes[0].get_x() + boxes[0].get_width() <= boxes[1].get_x()
+            else:
+                assert boxes[0].get_y() + boxes[0].get_height() <= boxes[1].get_y()
+
+
+@pytest.mark.parametrize("language", ["en", "pl"])
+@pytest.mark.parametrize("width", [WIDE, NARROW])
+def test_the_card_stays_as_tall_from_one_day_to_the_next(language, width):
+    """Once a day is read, another one moves nothing under the calendar: a short sentence that
+    would fit beside the legend in a narrow card stands above it all the same."""
+    year = a_year(*READ_DAYS, *[(date(2026, 4, 1), 3000.0)] * 24)
+    with in_language(language), card_drawn(year, width) as (card, calendar, seen):
+        tall = set()
+        for day in (date(2026, 4, 1), ASKED["none"], ASKED["one"], ASKED["unknown"]):
+            press(calendar, seen, day)
+            iterate(0.1)
+            tall.add(card.get_height())
+        assert len(tall) == 1
+
+
+# --- nothing left behind ---------------------------------------------------------------------------
+
+def test_a_card_drawn_anew_reads_nothing_and_the_old_one_is_gone():
+    """The page drawn again, or the device unplugged: the new card has no reading, and the old
+    one's widgets do not stay."""
+    import gc
+
+    gone = []
+    with card_drawn(read_year()) as (card, calendar, seen):
+        press(calendar, seen, ASKED["one"])
+        key(calendar, "Left")
+        assert reading(card) is not None
+        calendar.weak_ref(lambda: gone.append("calendar"))
+        card.weak_ref(lambda: gone.append("card"))
+        del calendar, card, seen
+    for _time in range(5):
+        iterate(0.05)
+        gc.collect()
+    assert sorted(gone) == ["calendar", "card"]
+    with card_drawn(read_year()) as (card, _calendar, _seen):
+        assert reading(card) is None
+
+
+@pytest.mark.parametrize("language", ["en", "pl"])
+def test_the_words_of_a_day(language):
+    from openexpress.gui import words
+
+    year = read_year()
+    with in_language(language):
+        said = {k: words.day_text(year, day).replace("\u00a0", " ") for k, day in ASKED.items()}
+        assert said == READING[language]
+        five = a_year(*[(date(2026, 4, 1), 600.0)] * 5)
+        assert words.day_text(five, date(2026, 4, 1)).replace("\u00a0", " ") == {
+            "en": "2026-04-01: 5 activities, 0:50", "pl": "01.04.2026: 5 aktywności, 0:50"}[
+                language]

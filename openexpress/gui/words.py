@@ -766,6 +766,25 @@ def unknown_days_name() -> str:
     return pgettext("calendar", "Not known")
 
 
+def day_text(year, day: date) -> str:
+    """What the calendar says of a day of the year (activity_year.Year): how many activities
+    and how long, none, or that it is not known."""
+    if day in year.unknown:
+        # TRANSLATORS: a day of the calendar of the year whose activities openExpress may not
+        # know; {date} in digits, e.g. 2026-07-01
+        return _("{date}: not known").format(date=tile_day(day))
+    found = year.days.get(day)
+    if found is None:
+        # TRANSLATORS: a day of the calendar of the year without an activity; {date} in digits
+        return _("{date}: no activities").format(date=tile_day(day))
+    t = found.totals
+    # TRANSLATORS: a day of the calendar of the year: how many activities and how long they took
+    # together; {date} in digits, {time} in hours and minutes, e.g. 1:13
+    return ngettext("{date}: {count} activity, {time}", "{date}: {count} activities, {time}",
+                    t.count).format(date=tile_day(day), count=t.count,
+                                    time=hours_and_minutes(t.time))
+
+
 def gap_days_text(gap) -> str:
     """The sentence under the calendar for days not known (activity_year.Gap)."""
     # TRANSLATORS: under the calendar of the year, for its hatched days; {start} and {end} in

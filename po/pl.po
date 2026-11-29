@@ -6,7 +6,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: openexpress\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-11-29 23:28+0100\n"
+"POT-Creation-Date: 2026-11-29 23:56+0100\n"
 "PO-Revision-Date: 2026-10-11 02:36+0200\n"
 "Last-Translator: Tomasz Bojanowski\n"
 "Language-Team: none\n"
@@ -11770,6 +11770,29 @@ msgstr "Więcej"
 msgctxt "calendar"
 msgid "Not known"
 msgstr "Nieznane"
+
+#. TRANSLATORS: a day of the calendar of the year whose activities openExpress may not
+#. know; {date} in digits, e.g. 2026-07-01
+#: openexpress/gui/words.py
+#, python-brace-format
+msgid "{date}: not known"
+msgstr "{date}: nieznane"
+
+#. TRANSLATORS: a day of the calendar of the year without an activity; {date} in digits
+#: openexpress/gui/words.py
+#, python-brace-format
+msgid "{date}: no activities"
+msgstr "{date}: bez aktywności"
+
+#. TRANSLATORS: a day of the calendar of the year: how many activities and how long they took
+#. together; {date} in digits, {time} in hours and minutes, e.g. 1:13
+#: openexpress/gui/words.py
+#, python-brace-format
+msgid "{date}: {count} activity, {time}"
+msgid_plural "{date}: {count} activities, {time}"
+msgstr[0] "{date}: {count} aktywność, {time}"
+msgstr[1] "{date}: {count} aktywności, {time}"
+msgstr[2] "{date}: {count} aktywności, {time}"
 
 #. TRANSLATORS: under the calendar of the year, for its hatched days; {start} and {end} in
 #. digits, e.g. 2026-06-24; without a full stop

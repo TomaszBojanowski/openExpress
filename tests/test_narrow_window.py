@@ -1037,10 +1037,11 @@ def _year_groups(section) -> list:
     page with Show All."""
     from gi.repository import Gtk
 
+    from openexpress.gui.activities_since import Tiles
     from openexpress.i18n import _
 
     tiles = max(n for n, g in enumerate(section.groups)
-                if any(isinstance(w, Gtk.FlowBox) for w in descendants(g)))
+                if any(isinstance(w, Tiles) for w in descendants(g)))
     return [g for g in section.groups[tiles + 1:]
             if not any(isinstance(w, Gtk.Button) and w.get_label() == _("Show All")
                        for w in descendants(g))]
@@ -1084,10 +1085,10 @@ YEARS = {"whole": (datetime(2026, 1, 1, 8, 0), 290, FULL),
 @pytest.mark.parametrize("year", list(YEARS))
 def test_the_numbers_of_the_year_fit_the_narrowest_window(narrow_window, clock, language, width,
                                                           year):
-    """The year's heading, its sentence, its four numbers and its calendar: nothing cut, the
-    numbers two by two in the narrowest window and on one line in a wide one, the calendar two
-    half-years in the one and a strip in the other, the page no wider than the window; drawn
-    again, the same."""
+    """The year's heading, its sentence, its four numbers and its calendar, also with a day read:
+    nothing cut, the numbers two by two in the narrowest window and on one line in a wide one,
+    the calendar two half-years in the one and a strip in the other, the page no wider than the
+    window; drawn again, the same."""
     from gi.repository import Gtk
 
     from openexpress.gui.activities_calendar import Calendar
@@ -1144,6 +1145,22 @@ def test_the_numbers_of_the_year_fit_the_narrowest_window(narrow_window, clock, 
         if width == NARROWEST:
             assert _min_width(win.device_view) <= NARROWEST
     assert drawn[0] == drawn[1]
+    # A day read, with the mouse: its sentence whole within the window, which is no wider.
+    (motion,) = [c for c in _controllers(calendar) if isinstance(c, Gtk.EventControllerMotion)]
+    for x, y in ((min(cells[0]) + 3, max(cells[1]) + 3), (max(cells[0]) + 3, min(cells[1]) + 3)):
+        motion.emit("motion", float(x), float(y))
+        _iterate(0.2)
+        (said,) = [w for w in descendants(groups[-1]) if isinstance(w, Gtk.Label)
+                   and w.get_mapped() and ":" in w.get_text()]
+        assert said.get_layout().get_pixel_size()[0] <= said.get_width()
+        right = said.compute_bounds(win)[1]
+        assert right.get_x() + right.get_width() <= win.get_width() == width
+        assert win.get_width() >= _min_width(win.device_view) or width != NARROWEST
+
+
+def _controllers(widget) -> list:
+    model = widget.observe_controllers()
+    return [model.get_item(n) for n in range(model.get_n_items())]
 
 
 @pytest.mark.parametrize("language", ["en", "pl"])

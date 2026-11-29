@@ -835,14 +835,14 @@ def test_days_not_known_are_in_the_legend_and_in_a_sentence_of_their_own(tmp_pat
 
 
 def test_the_year_stands_between_the_tiles_and_show_all(tmp_path, in_warsaw):
-    from gi.repository import Gtk
+    from openexpress.gui.activities_since import Tiles
 
     answer(True)
     _win, section = draw_since("year", tmp_path / "device")
     shown = [said(g) for g in section.groups]
     year = shown.index(["27 activities in 2026"])
     tiles = [n for n, g in enumerate(section.groups)
-             if any(isinstance(w, Gtk.FlowBox) for w in descendants(g))]
+             if any(isinstance(w, Tiles) for w in descendants(g))]
     assert tiles == [year - 1]
     assert [n for n, texts_ in enumerate(shown) if "Show All" in texts_] == [len(shown) - 1]
     assert len(shown) == year + 4  # its heading, its numbers, its calendar, the bottom

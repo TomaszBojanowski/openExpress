@@ -4,8 +4,10 @@ shade by how long the day's activities took (activity_year.Day.shade), hatched f
 activities the device may have deleted unread; nothing for a day before the range nor after
 today. One strip of the year where it fits, else two half-years one above the other: its width
 alone decides it, so that the page drawn again is the same. Above each strip the months, under
-the calendar its legend. The words are in gui/words.py.
-Has: nothing of the window."""
+the calendar its legend and, beside it or above it, the reading of a day: the day under the
+mouse, tapped, or chosen with the keys (a day up and down, a week left and right, Home and End),
+ringed. A screen reader gets the same sentence. The words are in gui/words.py.
+Has: nothing of the window; the calendar keeps its day itself."""
 from __future__ import annotations
 
 import math
@@ -17,7 +19,7 @@ import gi
 gi.require_version("Gtk", "4.0")
 gi.require_version("PangoCairo", "1.0")
 
-from gi.repository import Graphene, Gtk, PangoCairo  # noqa: E402 - imports must follow
+from gi.repository import Gdk, Graphene, Gtk, PangoCairo  # noqa: E402 - imports must follow
 
 from openexpress.gui import words  # noqa: E402
 from openexpress.gui.activity_colours import accent_colour  # noqa: E402
@@ -34,6 +36,12 @@ NO_ACTIVITY = 0.08
 HATCH, HATCH_EDGE = 0.45, 0.3
 HATCH_STEP = 4  # pixels between the hatched cell's lines
 MONTH_SHADE = 0.6
+RING_SHADE = 0.9  # of the text's colour for the ring around the day read
+RING_WIDTH = 2  # pixels of the ring, and how far from its cell it stands
+# Pixels of the card's width from which on the reading of a day may stand beside the legend;
+# in a narrower one always above it, so that nothing moves from one day to the next.
+BESIDE_FROM = 420
+FOCUS_MARGIN = 6  # pixels of the frame of the keyboard's focus around the calendar
 SWATCH = 12  # pixels of a cell of the legend
 SWATCH_PITCH = 14
 
@@ -103,6 +111,18 @@ class Geometry:
         return column * self.pitch, (self.top(strip) + self.names
                                      + day.weekday() * self.pitch)
 
+    def day_at(self, x: float, y: float) -> date | None:
+        """The day whose cell (with the gap after it) is at a place of the calendar; None over
+        the names, between the half-years and beside the year's days."""
+        for n, (first, last) in enumerate(self.strips):
+            row = (y - self.top(n) - self.names) // self.pitch
+            if x < 0 or not 0 <= row <= 6:
+                continue
+            day = _monday(first) + timedelta(days=int(x // self.pitch) * 7 + int(row))
+            if first <= day <= last:
+                return day
+        return None
+
     def month(self, month: int) -> tuple[int, int]:
         """The left and the top of a month's name: over the first week whole in the month, over
         the strip's first for its first month."""
@@ -114,8 +134,8 @@ class Geometry:
         return left, self.top(strip)
 
 
-def _rounded(cr, x: float, y: float, size: float) -> None:
-    radius = max(2, size * 0.22)
+def _rounded(cr, x: float, y: float, size: float, radius: float | None = None) -> None:
+    radius = max(2, size * 0.22) if radius is None else radius
     cr.new_sub_path()
     cr.arc(x + size - radius, y + radius, radius, -math.pi / 2, 0)
     cr.arc(x + size - radius, y + size - radius, radius, 0, math.pi / 2)
@@ -153,16 +173,102 @@ def draw_unknown(cr, text, x: float, y: float, size: int) -> None:
     cr.stroke()
 
 
+def _at(controller, x: float, y: float) -> date | None:
+    """The day with a cell at a place of the calendar under a controller; None for none."""
+    calendar = controller.get_widget()
+    day = calendar.geometry(calendar.get_width()).day_at(x, y)
+    return day if day in calendar.days else None
+
+
+def _pointed(controller, x: float, y: float) -> None:
+    day = _at(controller, x, y)
+    if day is not None:
+        controller.get_widget().read(day)
+
+
+def _pressed(gesture, _times: int, x: float, y: float) -> None:
+    day = _at(gesture, x, y)
+    if day is not None:
+        calendar = gesture.get_widget()
+        calendar.read(day)
+        calendar.grab_focus()
+
+
+def _focused(controller) -> None:
+    """The focus from the keyboard: the last day, when none was read yet."""
+    calendar = controller.get_widget()
+    if calendar.day is None and calendar.days:
+        calendar.read(calendar.days[-1])
+    calendar.queue_draw()
+
+
+def _left(controller) -> None:
+    controller.get_widget().queue_draw()
+
+
+DAY, WEEK = timedelta(days=1), timedelta(days=7)
+STEPS = {Gdk.KEY_Up: -DAY, Gdk.KEY_KP_Up: -DAY, Gdk.KEY_Down: DAY, Gdk.KEY_KP_Down: DAY,
+         Gdk.KEY_Left: -WEEK, Gdk.KEY_KP_Left: -WEEK, Gdk.KEY_Right: WEEK,
+         Gdk.KEY_KP_Right: WEEK}
+ENDS = {Gdk.KEY_Home: 0, Gdk.KEY_KP_Home: 0, Gdk.KEY_End: -1, Gdk.KEY_KP_End: -1}
+
+
+def _key_pressed(controller, keyval: int, _keycode: int, _state) -> bool:
+    """An arrow, Home or End: another day, or the same at an end (the key is taken all the
+    same, so that an arrow never takes the focus away)."""
+    if keyval not in STEPS and keyval not in ENDS:
+        return False
+    calendar = controller.get_widget()
+    if keyval in ENDS:
+        calendar.read(calendar.days[ENDS[keyval]])
+    elif calendar.day is None:
+        calendar.read(calendar.days[-1])
+    else:
+        day = calendar.day + STEPS[keyval]
+        if day in calendar.days:
+            calendar.read(day)
+    return True
+
+
 class Calendar(Gtk.Widget):
-    """The cells of a year (`year`: activity_year.Year), with the months above them."""
+    """The cells of a year (`year`: activity_year.Year), with the months above them; the day
+    read (`day`, None none yet) is ringed and said under it and to a screen reader. Its handlers
+    reach it through their controller."""
 
     __gtype_name__ = "OpenExpressCalendar"
 
     def __init__(self, year):
-        super().__init__(hexpand=True, accessible_role=Gtk.AccessibleRole.IMG)
+        super().__init__(hexpand=True, focusable=True, accessible_role=Gtk.AccessibleRole.IMG)
         self.year = year
+        self.days = self._drawn_days()
+        self.day: date | None = None
         self.add_css_class("caption")
         self.update_property([Gtk.AccessibleProperty.LABEL], [words.calendar_name()])
+        motion = Gtk.EventControllerMotion()
+        motion.connect("motion", _pointed)
+        self.add_controller(motion)
+        click = Gtk.GestureClick()
+        click.connect("pressed", _pressed)
+        self.add_controller(click)
+        keys = Gtk.EventControllerKey()
+        keys.connect("key-pressed", _key_pressed)
+        self.add_controller(keys)
+        focus = Gtk.EventControllerFocus()
+        focus.connect("enter", _focused)
+        focus.connect("leave", _left)
+        self.add_controller(focus)
+
+    def read(self, day: date) -> None:
+        """The day read: ringed, its sentence under the calendar and to a screen reader."""
+        if day == self.day:
+            return
+        self.day = day
+        self.queue_draw()
+        text = words.day_text(self.year, day)
+        self.update_property([Gtk.AccessibleProperty.DESCRIPTION], [text])
+        card = self.get_ancestor(CalendarCard)
+        if card is not None:
+            card.say(text)
 
     def _names_height(self) -> int:
         return self.create_pango_layout("Mg").get_pixel_size()[1] + NAME_GAP
@@ -184,25 +290,42 @@ class Calendar(Gtk.Widget):
         width, height = self.get_width(), self.get_height()
         if width <= 0 or height <= 0:
             return
-        cr = snapshot.append_cairo(Graphene.Rect().init(0, 0, width, height))
+        # The ring of a cell at an edge and the frame of the focus stand out of its bounds.
+        cr = snapshot.append_cairo(Graphene.Rect().init(
+            -FOCUS_MARGIN, -FOCUS_MARGIN, width + 2 * FOCUS_MARGIN, height + 2 * FOCUS_MARGIN))
         geometry = self.geometry(width)
         self._draw_months(cr, geometry)
         text, accent = self.get_color(), accent_colour()
-        for day in self._drawn_days():
+        for day in self.days:
             x, y = geometry.place(day)
             if day in self.year.unknown:
                 draw_unknown(cr, text, x, y, geometry.cell)
             else:
                 found = self.year.days.get(day)
                 draw_cell(cr, text, accent, x, y, geometry.cell, found.shade if found else 0)
+        if self.day is not None:
+            self._draw_ring(cr, geometry, text)
+        if self.has_visible_focus():
+            cr.set_source_rgba(accent.red, accent.green, accent.blue, 0.5)
+            cr.set_line_width(2)
+            cr.rectangle(1 - FOCUS_MARGIN, 1 - FOCUS_MARGIN, width + 2 * FOCUS_MARGIN - 2,
+                         height + 2 * FOCUS_MARGIN - 2)
+            cr.stroke()
 
-    def _drawn_days(self):
-        """The days with a cell: from the first the journal knows to the last, and those with an
-        activity after it."""
+    def _draw_ring(self, cr, geometry: Geometry, text) -> None:
+        x, y = geometry.place(self.day)
+        _rounded(cr, x - RING_WIDTH, y - RING_WIDTH, geometry.cell + 2 * RING_WIDTH,
+                 max(2, geometry.cell * 0.22) + RING_WIDTH)
+        cr.set_source_rgba(text.red, text.green, text.blue, RING_SHADE)
+        cr.set_line_width(RING_WIDTH)
+        cr.stroke()
+
+    def _drawn_days(self) -> list[date]:
+        """The days with a cell, in order: from the first the journal knows to the last, and
+        those with an activity after it."""
         year = self.year
-        for n in range((year.last - year.first).days + 1):
-            yield year.first + timedelta(n)
-        yield from (day for day in year.days if day > year.last)
+        return [*(year.first + timedelta(n) for n in range((year.last - year.first).days + 1)),
+                *(day for day in year.days if day > year.last)]
 
     def _draw_months(self, cr, geometry: Geometry) -> None:
         text = self.get_color()
@@ -267,17 +390,54 @@ def legend(unknown: bool) -> Gtk.Widget:
     return box
 
 
+class _Bottom(Gtk.FlowBox):
+    """The line under the calendar: the reading of a day, then the legend; one above the other
+    when it is narrower than BESIDE_FROM."""
+
+    __gtype_name__ = "OpenExpressCalendarBottom"
+
+    def __init__(self):
+        super().__init__(selection_mode=Gtk.SelectionMode.NONE, min_children_per_line=1,
+                         max_children_per_line=2, column_spacing=12, row_spacing=4)
+        self.add_css_class("oe-plain")
+        self.add_css_class("oe-calendar-bottom")
+
+    def do_size_allocate(self, width: int, height: int, baseline: int) -> None:
+        most = 2 if width >= BESIDE_FROM else 1
+        if most != self.get_max_children_per_line():
+            self.set_max_children_per_line(most)
+        Gtk.FlowBox.do_size_allocate(self, width, height, baseline)
+
+
+class CalendarCard(Gtk.Box):
+    """The card of the calendar: its cells, the reading of a day beside the legend (above it in
+    a narrow card) and a sentence for each span of days not known."""
+
+    __gtype_name__ = "OpenExpressCalendarCard"
+
+    def __init__(self, year):
+        super().__init__()
+        self.add_css_class("card")
+        body = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=12, margin_top=12,
+                       margin_bottom=12, margin_start=12, margin_end=12)
+        body.append(Calendar(year))
+        self.reading = Gtk.Label(wrap=True, xalign=0)
+        self.reading.add_css_class("caption")
+        bottom = _Bottom()
+        self.reading_child = Gtk.FlowBoxChild(child=self.reading, focusable=False,
+                                              visible=False)
+        bottom.append(self.reading_child)
+        bottom.append(Gtk.FlowBoxChild(child=legend(bool(year.unknown)), focusable=False,
+                                       hexpand=True))
+        body.append(bottom)
+        for gap in year.gaps:
+            body.append(_word(words.gap_days_text(gap)))
+        self.append(body)
+
+    def say(self, text: str) -> None:
+        self.reading.set_label(text)
+        self.reading_child.set_visible(True)
+
+
 def card(year) -> Gtk.Widget:
-    """The card of the calendar: its cells, its legend and a sentence for each span of days not
-    known."""
-    body = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=12, margin_top=12,
-                   margin_bottom=12, margin_start=12, margin_end=12)
-    body.append(Calendar(year))
-    body.append(legend(bool(year.unknown)))
-    for gap in year.gaps:
-        said = _word(words.gap_days_text(gap))
-        body.append(said)
-    found = Gtk.Box()
-    found.add_css_class("card")
-    found.append(body)
-    return found
+    return CalendarCard(year)
