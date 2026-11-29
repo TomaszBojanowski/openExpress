@@ -6,7 +6,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: openexpress\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-11-29 09:46+0100\n"
+"POT-Creation-Date: 2026-11-29 23:28+0100\n"
 "PO-Revision-Date: 2026-10-11 02:36+0200\n"
 "Last-Translator: Tomasz Bojanowski\n"
 "Language-Team: none\n"
@@ -11655,6 +11655,132 @@ msgid_plural "{count} days"
 msgstr[0] "{count} dzień"
 msgstr[1] "{count} dni"
 msgstr[2] "{count} dni"
+
+#. TRANSLATORS: the name of the calendar of the year on the Activities page, for a screen
+#. reader
+#: openexpress/gui/words.py
+#, python-brace-format
+msgid "Activities by day"
+msgstr "Aktywności według dni"
+
+#. TRANSLATORS: January, above the calendar of the year on the Activities page: as short as
+#. your language allows, at most 5 characters
+#: openexpress/gui/words.py
+#, ignore-same, python-brace-format
+msgctxt "month"
+msgid "Jan"
+msgstr "sty"
+
+#. TRANSLATORS: the same, February
+#: openexpress/gui/words.py
+#, ignore-same, python-brace-format
+msgctxt "month"
+msgid "Feb"
+msgstr "lut"
+
+#. TRANSLATORS: the same, March
+#: openexpress/gui/words.py
+#, ignore-same, python-brace-format
+msgctxt "month"
+msgid "Mar"
+msgstr "mar"
+
+#. TRANSLATORS: the same, April
+#: openexpress/gui/words.py
+#, ignore-same, python-brace-format
+msgctxt "month"
+msgid "Apr"
+msgstr "kwi"
+
+#. TRANSLATORS: the same, May
+#: openexpress/gui/words.py
+#, ignore-same, python-brace-format
+msgctxt "month"
+msgid "May"
+msgstr "maj"
+
+#. TRANSLATORS: the same, June
+#: openexpress/gui/words.py
+#, ignore-same, python-brace-format
+msgctxt "month"
+msgid "Jun"
+msgstr "cze"
+
+#. TRANSLATORS: the same, July
+#: openexpress/gui/words.py
+#, ignore-same, python-brace-format
+msgctxt "month"
+msgid "Jul"
+msgstr "lip"
+
+#. TRANSLATORS: the same, August
+#: openexpress/gui/words.py
+#, ignore-same, python-brace-format
+msgctxt "month"
+msgid "Aug"
+msgstr "sie"
+
+#. TRANSLATORS: the same, September
+#: openexpress/gui/words.py
+#, ignore-same, python-brace-format
+msgctxt "month"
+msgid "Sep"
+msgstr "wrz"
+
+#. TRANSLATORS: the same, October
+#: openexpress/gui/words.py
+#, ignore-same, python-brace-format
+msgctxt "month"
+msgid "Oct"
+msgstr "paź"
+
+#. TRANSLATORS: the same, November
+#: openexpress/gui/words.py
+#, ignore-same, python-brace-format
+msgctxt "month"
+msgid "Nov"
+msgstr "lis"
+
+#. TRANSLATORS: the same, December
+#: openexpress/gui/words.py
+#, ignore-same, python-brace-format
+msgctxt "month"
+msgid "Dec"
+msgstr "gru"
+
+#. TRANSLATORS: under the calendar of the year, before its shades from the lightest to the
+#. strongest: less time
+#: openexpress/gui/words.py
+#, python-brace-format
+msgctxt "calendar"
+msgid "Less"
+msgstr "Mniej"
+
+#. TRANSLATORS: the same, after the shades: more time
+#: openexpress/gui/words.py
+#, python-brace-format
+msgctxt "calendar"
+msgid "More"
+msgstr "Więcej"
+
+#. TRANSLATORS: under the calendar of the year, beside a hatched cell: days whose activities
+#. the device may have deleted before openExpress could record them
+#: openexpress/gui/words.py
+#, python-brace-format
+msgctxt "calendar"
+msgid "Not known"
+msgstr "Nieznane"
+
+#. TRANSLATORS: under the calendar of the year, for its hatched days; {start} and {end} in
+#. digits, e.g. 2026-06-24; without a full stop
+#: openexpress/gui/words.py
+#, python-brace-format
+msgid ""
+"The device may have deleted activities from {start} to {end} before "
+"openExpress could record them"
+msgstr ""
+"Urządzenie mogło usunąć aktywności z okresu od {start} do {end}, zanim "
+"openExpress zdążył je zapisać"
 
 #. TRANSLATORS: the trivia of the Activities page, first sentence; {climbed}: the ascent
 #. of the new activities ("893 m climbed.")

@@ -798,28 +798,40 @@ def year_shown(section) -> list[list[str]]:
     return [] if first is None else [g for g in shown[first:] if "Show All" not in g]
 
 
+LEGEND = ["Less", "More"]  # of the calendar, without days not known
 YEAR_SHOWN = {
     "year": [["27 activities in 2026"],
              ["1633 km", "Distance", "121 h", "Time", "19,793 m", "Total Ascent", "12 days",
-              "Longest Streak"]],
+              "Longest Streak"], LEGEND],
     "year-since": [["25 activities since 2026-03-20",
                     "The activity journal covers this device from 2026-03-20"],
                    ["1483 km", "Distance", "110 h", "Time", "17,993 m", "Total Ascent",
-                    "12 days", "Longest Streak"]],
-    "year-none": [["No activities in 2026 yet"]],
+                    "12 days", "Longest Streak"], LEGEND],
+    "year-none": [["No activities in 2026 yet"], LEGEND],
     "year-statute": [["21 activities in 2026"],
                      ["934.0 mi", "Distance", "110 h", "Time", "59,055 ft", "Total Ascent",
-                      "12 days", "Longest Streak"]],
+                      "12 days", "Longest Streak"], LEGEND],
 }
 
 
 @pytest.mark.parametrize("state", list(YEAR_SHOWN))
 def test_the_numbers_of_the_year_under_what_is_new(tmp_path, in_warsaw, state):
-    """The heading of the year and its four numbers, from the journal alone (also with no file
-    on the device any more), in the device's units; last year's activities in none of them."""
+    """The heading of the year, its four numbers and its calendar, from the journal alone (also
+    with no file on the device any more), in the device's units; last year's activities in none
+    of them; no activity yet, the calendar without the numbers."""
     answer(True)
     _win, section = draw_since(state, tmp_path / "device")
     assert year_shown(section) == YEAR_SHOWN[state]
+
+
+def test_days_not_known_are_in_the_legend_and_in_a_sentence_of_their_own(tmp_path, in_warsaw):
+    """Between the newest activity at the connection before and the oldest the device has now."""
+    answer(True)
+    _win, section = draw_since("gap", tmp_path / "device")
+    assert year_shown(section)[-1] == [
+        "Not known", *LEGEND,
+        ("The device may have deleted activities from 2026-10-02 to 2026-10-23 before "
+         "openExpress could record them")]
 
 
 def test_the_year_stands_between_the_tiles_and_show_all(tmp_path, in_warsaw):
@@ -833,7 +845,7 @@ def test_the_year_stands_between_the_tiles_and_show_all(tmp_path, in_warsaw):
              if any(isinstance(w, Gtk.FlowBox) for w in descendants(g))]
     assert tiles == [year - 1]
     assert [n for n, texts_ in enumerate(shown) if "Show All" in texts_] == [len(shown) - 1]
-    assert len(shown) == year + 3  # its heading, its numbers, the bottom
+    assert len(shown) == year + 4  # its heading, its numbers, its calendar, the bottom
 
 
 def test_the_year_is_the_one_of_today(tmp_path, in_warsaw, clock):
@@ -842,7 +854,7 @@ def test_the_year_is_the_one_of_today(tmp_path, in_warsaw, clock):
     clock.current = datetime(2027, 1, 9, 12, 0)
     _win, section = draw_since("year", tmp_path / "device")
     shown = [said(g) for g in section.groups]
-    assert ["No activities in 2027 yet"] in shown
+    assert shown[shown.index(["No activities in 2027 yet"]) + 1] == LEGEND
     assert not any("Longest Streak" in texts_ for texts_ in shown)
 
 
@@ -935,7 +947,7 @@ def test_a_new_activity_at_the_next_connection_is_in_the_year(tmp_path, monkeypa
     assert year_shown(section) == [
         ["28 activities in 2026"],
         ["1645 km", "Distance", "122 h", "Time", "20,093 m", "Total Ascent", "12 days",
-         "Longest Streak"]]
+         "Longest Streak"], LEGEND]
     _fresh, fresh = page_of(session_of(folder))
     assert page_tree(section) == page_tree(fresh)
 

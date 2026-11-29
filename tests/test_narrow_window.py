@@ -17,6 +17,7 @@ from fakes import (
     DRIVE_NEW_MAP,
     DRIVE_SPACE,
     Waits,
+    colours_of,
     descendants,
     device_session,
     fill_remembered,
@@ -1045,6 +1046,29 @@ def _year_groups(section) -> list:
                        for w in descendants(g))]
 
 
+def _cell_lefts_and_tops(calendar) -> tuple[set[int], set[int]]:
+    """Where the cells of the calendar stand, from its pixels: the lefts and the tops of their
+    squares, all of the size most of them have."""
+    from collections import Counter
+
+    from gi.repository import Adw
+
+    under = (34, 34, 38) if Adw.StyleManager.get_default().get_dark() else (255, 255, 255)
+    pixels = colours_of(calendar, "#" + "".join(f"{c:02x}" for c in under))
+    runs = []  # (left, top, width) of each run of one colour that is not the background
+    for top, row in enumerate(pixels):
+        left = 0
+        for x in range(1, len(row) + 1):
+            if x == len(row) or row[x] != row[left]:
+                if row[left] != under and x - left >= 4:
+                    runs.append((left, top, x - left))
+                left = x
+    wide = Counter(w for *_at, w in runs).most_common(1)[0][0]
+    lefts = {left for left, _top, w in runs if w == wide}
+    tops = {top for left, top, w in runs if w == wide}
+    return lefts, {top for top in tops if top - 1 not in tops}
+
+
 # The year at its longest: numbers as large as a very full year's (29,000 km, 2900 hours, 391,500 m
 # and 290 days), known from its first day and from a later one (its sentence under the heading),
 # and none in the year yet.
@@ -1060,11 +1084,13 @@ YEARS = {"whole": (datetime(2026, 1, 1, 8, 0), 290, FULL),
 @pytest.mark.parametrize("year", list(YEARS))
 def test_the_numbers_of_the_year_fit_the_narrowest_window(narrow_window, clock, language, width,
                                                           year):
-    """The year's heading, its sentence and its four numbers: nothing cut, the numbers two by
-    two in the narrowest window and on one line in a wide one, the page no wider than the
-    window; drawn again, the same."""
+    """The year's heading, its sentence, its four numbers and its calendar: nothing cut, the
+    numbers two by two in the narrowest window and on one line in a wide one, the calendar two
+    half-years in the one and a strip in the other, the page no wider than the window; drawn
+    again, the same."""
     from gi.repository import Gtk
 
+    from openexpress.gui.activities_calendar import Calendar
     from openexpress.gui.app import MainWindow
     from openexpress.settings import Settings
 
@@ -1089,7 +1115,11 @@ def test_the_numbers_of_the_year_fit_the_narrowest_window(narrow_window, clock, 
         MainWindow.show_activities(win, win.activities)
         _iterate(0.3)
         groups = _year_groups(sec)
-        assert len(groups) == (1 if year == "none" else 2)
+        assert len(groups) == (2 if year == "none" else 3)
+        (calendar,) = [w for w in descendants(groups[-1]) if isinstance(w, Calendar)]
+        assert calendar.get_width() <= groups[-1].get_width()
+        cells = _cell_lefts_and_tops(calendar)
+        assert len(cells[1]) == (14 if width == NARROWEST else 7)  # rows of weekdays
         texts = []
         for group in groups:
             for label in (w for w in descendants(group)

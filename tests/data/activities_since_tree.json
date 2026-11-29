@@ -892,6 +892,125 @@
       ]
      }
     ]
+   },
+   {
+    "type": "AdwPreferencesGroup",
+    "css": [],
+    "title": "",
+    "description": "",
+    "children": [
+     {
+      "type": "GtkBox",
+      "css": [
+       "vertical"
+      ],
+      "children": [
+       {
+        "type": "GtkBox",
+        "css": [
+         "header",
+         "horizontal"
+        ],
+        "hidden": true,
+        "children": [
+         {
+          "type": "GtkBox",
+          "css": [
+           "labels",
+           "vertical"
+          ],
+          "children": [
+           {
+            "type": "GtkLabel",
+            "css": [
+             "h4",
+             "heading"
+            ],
+            "hidden": true,
+            "label": ""
+           },
+           {
+            "type": "GtkLabel",
+            "css": [
+             "body",
+             "dimmed"
+            ],
+            "hidden": true,
+            "label": ""
+           }
+          ]
+         }
+        ]
+       },
+       {
+        "type": "GtkBox",
+        "css": [
+         "vertical"
+        ],
+        "children": [
+         {
+          "type": "GtkListBox",
+          "css": [
+           "boxed-list"
+          ],
+          "hidden": true
+         },
+         {
+          "type": "GtkBox",
+          "css": [
+           "card",
+           "horizontal"
+          ],
+          "children": [
+           {
+            "type": "GtkBox",
+            "css": [
+             "vertical"
+            ],
+            "children": [
+             {
+              "type": "OpenExpressCalendar",
+              "css": [
+               "caption"
+              ]
+             },
+             {
+              "type": "GtkBox",
+              "css": [
+               "horizontal"
+              ],
+              "children": [
+               {
+                "type": "GtkLabel",
+                "css": [
+                 "caption",
+                 "dim-label"
+                ],
+                "label": "Less"
+               },
+               {
+                "type": "GtkDrawingArea",
+                "css": []
+               },
+               {
+                "type": "GtkLabel",
+                "css": [
+                 "caption",
+                 "dim-label"
+                ],
+                "label": "More"
+               }
+              ]
+             }
+            ]
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     }
+    ]
    }
   ]
  },
@@ -1862,6 +1981,125 @@
          {
           "type": "GtkBox",
           "css": [
+           "card",
+           "horizontal"
+          ],
+          "children": [
+           {
+            "type": "GtkBox",
+            "css": [
+             "vertical"
+            ],
+            "children": [
+             {
+              "type": "OpenExpressCalendar",
+              "css": [
+               "caption"
+              ]
+             },
+             {
+              "type": "GtkBox",
+              "css": [
+               "horizontal"
+              ],
+              "children": [
+               {
+                "type": "GtkLabel",
+                "css": [
+                 "caption",
+                 "dim-label"
+                ],
+                "label": "Less"
+               },
+               {
+                "type": "GtkDrawingArea",
+                "css": []
+               },
+               {
+                "type": "GtkLabel",
+                "css": [
+                 "caption",
+                 "dim-label"
+                ],
+                "label": "More"
+               }
+              ]
+             }
+            ]
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "type": "AdwPreferencesGroup",
+    "css": [],
+    "title": "",
+    "description": "",
+    "children": [
+     {
+      "type": "GtkBox",
+      "css": [
+       "vertical"
+      ],
+      "children": [
+       {
+        "type": "GtkBox",
+        "css": [
+         "header",
+         "horizontal"
+        ],
+        "hidden": true,
+        "children": [
+         {
+          "type": "GtkBox",
+          "css": [
+           "labels",
+           "vertical"
+          ],
+          "children": [
+           {
+            "type": "GtkLabel",
+            "css": [
+             "h4",
+             "heading"
+            ],
+            "hidden": true,
+            "label": ""
+           },
+           {
+            "type": "GtkLabel",
+            "css": [
+             "body",
+             "dimmed"
+            ],
+            "hidden": true,
+            "label": ""
+           }
+          ]
+         }
+        ]
+       },
+       {
+        "type": "GtkBox",
+        "css": [
+         "vertical"
+        ],
+        "children": [
+         {
+          "type": "GtkListBox",
+          "css": [
+           "boxed-list"
+          ],
+          "hidden": true
+         },
+         {
+          "type": "GtkBox",
+          "css": [
            "horizontal"
           ],
           "children": [
@@ -2389,6 +2627,125 @@
                  "dim-label"
                 ],
                 "label": "Longest Streak"
+               }
+              ]
+             }
+            ]
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "type": "AdwPreferencesGroup",
+    "css": [],
+    "title": "",
+    "description": "",
+    "children": [
+     {
+      "type": "GtkBox",
+      "css": [
+       "vertical"
+      ],
+      "children": [
+       {
+        "type": "GtkBox",
+        "css": [
+         "header",
+         "horizontal"
+        ],
+        "hidden": true,
+        "children": [
+         {
+          "type": "GtkBox",
+          "css": [
+           "labels",
+           "vertical"
+          ],
+          "children": [
+           {
+            "type": "GtkLabel",
+            "css": [
+             "h4",
+             "heading"
+            ],
+            "hidden": true,
+            "label": ""
+           },
+           {
+            "type": "GtkLabel",
+            "css": [
+             "body",
+             "dimmed"
+            ],
+            "hidden": true,
+            "label": ""
+           }
+          ]
+         }
+        ]
+       },
+       {
+        "type": "GtkBox",
+        "css": [
+         "vertical"
+        ],
+        "children": [
+         {
+          "type": "GtkListBox",
+          "css": [
+           "boxed-list"
+          ],
+          "hidden": true
+         },
+         {
+          "type": "GtkBox",
+          "css": [
+           "card",
+           "horizontal"
+          ],
+          "children": [
+           {
+            "type": "GtkBox",
+            "css": [
+             "vertical"
+            ],
+            "children": [
+             {
+              "type": "OpenExpressCalendar",
+              "css": [
+               "caption"
+              ]
+             },
+             {
+              "type": "GtkBox",
+              "css": [
+               "horizontal"
+              ],
+              "children": [
+               {
+                "type": "GtkLabel",
+                "css": [
+                 "caption",
+                 "dim-label"
+                ],
+                "label": "Less"
+               },
+               {
+                "type": "GtkDrawingArea",
+                "css": []
+               },
+               {
+                "type": "GtkLabel",
+                "css": [
+                 "caption",
+                 "dim-label"
+                ],
+                "label": "More"
                }
               ]
              }
@@ -3490,6 +3847,125 @@
                  "dim-label"
                 ],
                 "label": "Longest Streak"
+               }
+              ]
+             }
+            ]
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "type": "AdwPreferencesGroup",
+    "css": [],
+    "title": "",
+    "description": "",
+    "children": [
+     {
+      "type": "GtkBox",
+      "css": [
+       "vertical"
+      ],
+      "children": [
+       {
+        "type": "GtkBox",
+        "css": [
+         "header",
+         "horizontal"
+        ],
+        "hidden": true,
+        "children": [
+         {
+          "type": "GtkBox",
+          "css": [
+           "labels",
+           "vertical"
+          ],
+          "children": [
+           {
+            "type": "GtkLabel",
+            "css": [
+             "h4",
+             "heading"
+            ],
+            "hidden": true,
+            "label": ""
+           },
+           {
+            "type": "GtkLabel",
+            "css": [
+             "body",
+             "dimmed"
+            ],
+            "hidden": true,
+            "label": ""
+           }
+          ]
+         }
+        ]
+       },
+       {
+        "type": "GtkBox",
+        "css": [
+         "vertical"
+        ],
+        "children": [
+         {
+          "type": "GtkListBox",
+          "css": [
+           "boxed-list"
+          ],
+          "hidden": true
+         },
+         {
+          "type": "GtkBox",
+          "css": [
+           "card",
+           "horizontal"
+          ],
+          "children": [
+           {
+            "type": "GtkBox",
+            "css": [
+             "vertical"
+            ],
+            "children": [
+             {
+              "type": "OpenExpressCalendar",
+              "css": [
+               "caption"
+              ]
+             },
+             {
+              "type": "GtkBox",
+              "css": [
+               "horizontal"
+              ],
+              "children": [
+               {
+                "type": "GtkLabel",
+                "css": [
+                 "caption",
+                 "dim-label"
+                ],
+                "label": "Less"
+               },
+               {
+                "type": "GtkDrawingArea",
+                "css": []
+               },
+               {
+                "type": "GtkLabel",
+                "css": [
+                 "caption",
+                 "dim-label"
+                ],
+                "label": "More"
                }
               ]
              }
@@ -4994,6 +5470,125 @@
          {
           "type": "GtkBox",
           "css": [
+           "card",
+           "horizontal"
+          ],
+          "children": [
+           {
+            "type": "GtkBox",
+            "css": [
+             "vertical"
+            ],
+            "children": [
+             {
+              "type": "OpenExpressCalendar",
+              "css": [
+               "caption"
+              ]
+             },
+             {
+              "type": "GtkBox",
+              "css": [
+               "horizontal"
+              ],
+              "children": [
+               {
+                "type": "GtkLabel",
+                "css": [
+                 "caption",
+                 "dim-label"
+                ],
+                "label": "Less"
+               },
+               {
+                "type": "GtkDrawingArea",
+                "css": []
+               },
+               {
+                "type": "GtkLabel",
+                "css": [
+                 "caption",
+                 "dim-label"
+                ],
+                "label": "More"
+               }
+              ]
+             }
+            ]
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "type": "AdwPreferencesGroup",
+    "css": [],
+    "title": "",
+    "description": "",
+    "children": [
+     {
+      "type": "GtkBox",
+      "css": [
+       "vertical"
+      ],
+      "children": [
+       {
+        "type": "GtkBox",
+        "css": [
+         "header",
+         "horizontal"
+        ],
+        "hidden": true,
+        "children": [
+         {
+          "type": "GtkBox",
+          "css": [
+           "labels",
+           "vertical"
+          ],
+          "children": [
+           {
+            "type": "GtkLabel",
+            "css": [
+             "h4",
+             "heading"
+            ],
+            "hidden": true,
+            "label": ""
+           },
+           {
+            "type": "GtkLabel",
+            "css": [
+             "body",
+             "dimmed"
+            ],
+            "hidden": true,
+            "label": ""
+           }
+          ]
+         }
+        ]
+       },
+       {
+        "type": "GtkBox",
+        "css": [
+         "vertical"
+        ],
+        "children": [
+         {
+          "type": "GtkListBox",
+          "css": [
+           "boxed-list"
+          ],
+          "hidden": true
+         },
+         {
+          "type": "GtkBox",
+          "css": [
            "horizontal"
           ],
           "children": [
@@ -5788,6 +6383,125 @@
                  "dim-label"
                 ],
                 "label": "Longest Streak"
+               }
+              ]
+             }
+            ]
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "type": "AdwPreferencesGroup",
+    "css": [],
+    "title": "",
+    "description": "",
+    "children": [
+     {
+      "type": "GtkBox",
+      "css": [
+       "vertical"
+      ],
+      "children": [
+       {
+        "type": "GtkBox",
+        "css": [
+         "header",
+         "horizontal"
+        ],
+        "hidden": true,
+        "children": [
+         {
+          "type": "GtkBox",
+          "css": [
+           "labels",
+           "vertical"
+          ],
+          "children": [
+           {
+            "type": "GtkLabel",
+            "css": [
+             "h4",
+             "heading"
+            ],
+            "hidden": true,
+            "label": ""
+           },
+           {
+            "type": "GtkLabel",
+            "css": [
+             "body",
+             "dimmed"
+            ],
+            "hidden": true,
+            "label": ""
+           }
+          ]
+         }
+        ]
+       },
+       {
+        "type": "GtkBox",
+        "css": [
+         "vertical"
+        ],
+        "children": [
+         {
+          "type": "GtkListBox",
+          "css": [
+           "boxed-list"
+          ],
+          "hidden": true
+         },
+         {
+          "type": "GtkBox",
+          "css": [
+           "card",
+           "horizontal"
+          ],
+          "children": [
+           {
+            "type": "GtkBox",
+            "css": [
+             "vertical"
+            ],
+            "children": [
+             {
+              "type": "OpenExpressCalendar",
+              "css": [
+               "caption"
+              ]
+             },
+             {
+              "type": "GtkBox",
+              "css": [
+               "horizontal"
+              ],
+              "children": [
+               {
+                "type": "GtkLabel",
+                "css": [
+                 "caption",
+                 "dim-label"
+                ],
+                "label": "Less"
+               },
+               {
+                "type": "GtkDrawingArea",
+                "css": []
+               },
+               {
+                "type": "GtkLabel",
+                "css": [
+                 "caption",
+                 "dim-label"
+                ],
+                "label": "More"
                }
               ]
              }
@@ -7059,6 +7773,125 @@
          {
           "type": "GtkBox",
           "css": [
+           "card",
+           "horizontal"
+          ],
+          "children": [
+           {
+            "type": "GtkBox",
+            "css": [
+             "vertical"
+            ],
+            "children": [
+             {
+              "type": "OpenExpressCalendar",
+              "css": [
+               "caption"
+              ]
+             },
+             {
+              "type": "GtkBox",
+              "css": [
+               "horizontal"
+              ],
+              "children": [
+               {
+                "type": "GtkLabel",
+                "css": [
+                 "caption",
+                 "dim-label"
+                ],
+                "label": "Less"
+               },
+               {
+                "type": "GtkDrawingArea",
+                "css": []
+               },
+               {
+                "type": "GtkLabel",
+                "css": [
+                 "caption",
+                 "dim-label"
+                ],
+                "label": "More"
+               }
+              ]
+             }
+            ]
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "type": "AdwPreferencesGroup",
+    "css": [],
+    "title": "",
+    "description": "",
+    "children": [
+     {
+      "type": "GtkBox",
+      "css": [
+       "vertical"
+      ],
+      "children": [
+       {
+        "type": "GtkBox",
+        "css": [
+         "header",
+         "horizontal"
+        ],
+        "hidden": true,
+        "children": [
+         {
+          "type": "GtkBox",
+          "css": [
+           "labels",
+           "vertical"
+          ],
+          "children": [
+           {
+            "type": "GtkLabel",
+            "css": [
+             "h4",
+             "heading"
+            ],
+            "hidden": true,
+            "label": ""
+           },
+           {
+            "type": "GtkLabel",
+            "css": [
+             "body",
+             "dimmed"
+            ],
+            "hidden": true,
+            "label": ""
+           }
+          ]
+         }
+        ]
+       },
+       {
+        "type": "GtkBox",
+        "css": [
+         "vertical"
+        ],
+        "children": [
+         {
+          "type": "GtkListBox",
+          "css": [
+           "boxed-list"
+          ],
+          "hidden": true
+         },
+         {
+          "type": "GtkBox",
+          "css": [
            "horizontal"
           ],
           "children": [
@@ -8125,6 +8958,125 @@
                  "dim-label"
                 ],
                 "label": "Longest Streak"
+               }
+              ]
+             }
+            ]
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "type": "AdwPreferencesGroup",
+    "css": [],
+    "title": "",
+    "description": "",
+    "children": [
+     {
+      "type": "GtkBox",
+      "css": [
+       "vertical"
+      ],
+      "children": [
+       {
+        "type": "GtkBox",
+        "css": [
+         "header",
+         "horizontal"
+        ],
+        "hidden": true,
+        "children": [
+         {
+          "type": "GtkBox",
+          "css": [
+           "labels",
+           "vertical"
+          ],
+          "children": [
+           {
+            "type": "GtkLabel",
+            "css": [
+             "h4",
+             "heading"
+            ],
+            "hidden": true,
+            "label": ""
+           },
+           {
+            "type": "GtkLabel",
+            "css": [
+             "body",
+             "dimmed"
+            ],
+            "hidden": true,
+            "label": ""
+           }
+          ]
+         }
+        ]
+       },
+       {
+        "type": "GtkBox",
+        "css": [
+         "vertical"
+        ],
+        "children": [
+         {
+          "type": "GtkListBox",
+          "css": [
+           "boxed-list"
+          ],
+          "hidden": true
+         },
+         {
+          "type": "GtkBox",
+          "css": [
+           "card",
+           "horizontal"
+          ],
+          "children": [
+           {
+            "type": "GtkBox",
+            "css": [
+             "vertical"
+            ],
+            "children": [
+             {
+              "type": "OpenExpressCalendar",
+              "css": [
+               "caption"
+              ]
+             },
+             {
+              "type": "GtkBox",
+              "css": [
+               "horizontal"
+              ],
+              "children": [
+               {
+                "type": "GtkLabel",
+                "css": [
+                 "caption",
+                 "dim-label"
+                ],
+                "label": "Less"
+               },
+               {
+                "type": "GtkDrawingArea",
+                "css": []
+               },
+               {
+                "type": "GtkLabel",
+                "css": [
+                 "caption",
+                 "dim-label"
+                ],
+                "label": "More"
                }
               ]
              }
@@ -9377,6 +10329,125 @@
          {
           "type": "GtkBox",
           "css": [
+           "card",
+           "horizontal"
+          ],
+          "children": [
+           {
+            "type": "GtkBox",
+            "css": [
+             "vertical"
+            ],
+            "children": [
+             {
+              "type": "OpenExpressCalendar",
+              "css": [
+               "caption"
+              ]
+             },
+             {
+              "type": "GtkBox",
+              "css": [
+               "horizontal"
+              ],
+              "children": [
+               {
+                "type": "GtkLabel",
+                "css": [
+                 "caption",
+                 "dim-label"
+                ],
+                "label": "Less"
+               },
+               {
+                "type": "GtkDrawingArea",
+                "css": []
+               },
+               {
+                "type": "GtkLabel",
+                "css": [
+                 "caption",
+                 "dim-label"
+                ],
+                "label": "More"
+               }
+              ]
+             }
+            ]
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "type": "AdwPreferencesGroup",
+    "css": [],
+    "title": "",
+    "description": "",
+    "children": [
+     {
+      "type": "GtkBox",
+      "css": [
+       "vertical"
+      ],
+      "children": [
+       {
+        "type": "GtkBox",
+        "css": [
+         "header",
+         "horizontal"
+        ],
+        "hidden": true,
+        "children": [
+         {
+          "type": "GtkBox",
+          "css": [
+           "labels",
+           "vertical"
+          ],
+          "children": [
+           {
+            "type": "GtkLabel",
+            "css": [
+             "h4",
+             "heading"
+            ],
+            "hidden": true,
+            "label": ""
+           },
+           {
+            "type": "GtkLabel",
+            "css": [
+             "body",
+             "dimmed"
+            ],
+            "hidden": true,
+            "label": ""
+           }
+          ]
+         }
+        ]
+       },
+       {
+        "type": "GtkBox",
+        "css": [
+         "vertical"
+        ],
+        "children": [
+         {
+          "type": "GtkListBox",
+          "css": [
+           "boxed-list"
+          ],
+          "hidden": true
+         },
+         {
+          "type": "GtkBox",
+          "css": [
            "horizontal"
           ],
           "children": [
@@ -10551,6 +11622,125 @@
          {
           "type": "GtkBox",
           "css": [
+           "card",
+           "horizontal"
+          ],
+          "children": [
+           {
+            "type": "GtkBox",
+            "css": [
+             "vertical"
+            ],
+            "children": [
+             {
+              "type": "OpenExpressCalendar",
+              "css": [
+               "caption"
+              ]
+             },
+             {
+              "type": "GtkBox",
+              "css": [
+               "horizontal"
+              ],
+              "children": [
+               {
+                "type": "GtkLabel",
+                "css": [
+                 "caption",
+                 "dim-label"
+                ],
+                "label": "Less"
+               },
+               {
+                "type": "GtkDrawingArea",
+                "css": []
+               },
+               {
+                "type": "GtkLabel",
+                "css": [
+                 "caption",
+                 "dim-label"
+                ],
+                "label": "More"
+               }
+              ]
+             }
+            ]
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "type": "AdwPreferencesGroup",
+    "css": [],
+    "title": "",
+    "description": "",
+    "children": [
+     {
+      "type": "GtkBox",
+      "css": [
+       "vertical"
+      ],
+      "children": [
+       {
+        "type": "GtkBox",
+        "css": [
+         "header",
+         "horizontal"
+        ],
+        "hidden": true,
+        "children": [
+         {
+          "type": "GtkBox",
+          "css": [
+           "labels",
+           "vertical"
+          ],
+          "children": [
+           {
+            "type": "GtkLabel",
+            "css": [
+             "h4",
+             "heading"
+            ],
+            "hidden": true,
+            "label": ""
+           },
+           {
+            "type": "GtkLabel",
+            "css": [
+             "body",
+             "dimmed"
+            ],
+            "hidden": true,
+            "label": ""
+           }
+          ]
+         }
+        ]
+       },
+       {
+        "type": "GtkBox",
+        "css": [
+         "vertical"
+        ],
+        "children": [
+         {
+          "type": "GtkListBox",
+          "css": [
+           "boxed-list"
+          ],
+          "hidden": true
+         },
+         {
+          "type": "GtkBox",
+          "css": [
            "horizontal"
           ],
           "children": [
@@ -11399,6 +12589,125 @@
          {
           "type": "GtkBox",
           "css": [
+           "card",
+           "horizontal"
+          ],
+          "children": [
+           {
+            "type": "GtkBox",
+            "css": [
+             "vertical"
+            ],
+            "children": [
+             {
+              "type": "OpenExpressCalendar",
+              "css": [
+               "caption"
+              ]
+             },
+             {
+              "type": "GtkBox",
+              "css": [
+               "horizontal"
+              ],
+              "children": [
+               {
+                "type": "GtkLabel",
+                "css": [
+                 "caption",
+                 "dim-label"
+                ],
+                "label": "Less"
+               },
+               {
+                "type": "GtkDrawingArea",
+                "css": []
+               },
+               {
+                "type": "GtkLabel",
+                "css": [
+                 "caption",
+                 "dim-label"
+                ],
+                "label": "More"
+               }
+              ]
+             }
+            ]
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "type": "AdwPreferencesGroup",
+    "css": [],
+    "title": "",
+    "description": "",
+    "children": [
+     {
+      "type": "GtkBox",
+      "css": [
+       "vertical"
+      ],
+      "children": [
+       {
+        "type": "GtkBox",
+        "css": [
+         "header",
+         "horizontal"
+        ],
+        "hidden": true,
+        "children": [
+         {
+          "type": "GtkBox",
+          "css": [
+           "labels",
+           "vertical"
+          ],
+          "children": [
+           {
+            "type": "GtkLabel",
+            "css": [
+             "h4",
+             "heading"
+            ],
+            "hidden": true,
+            "label": ""
+           },
+           {
+            "type": "GtkLabel",
+            "css": [
+             "body",
+             "dimmed"
+            ],
+            "hidden": true,
+            "label": ""
+           }
+          ]
+         }
+        ]
+       },
+       {
+        "type": "GtkBox",
+        "css": [
+         "vertical"
+        ],
+        "children": [
+         {
+          "type": "GtkListBox",
+          "css": [
+           "boxed-list"
+          ],
+          "hidden": true
+         },
+         {
+          "type": "GtkBox",
+          "css": [
            "horizontal"
           ],
           "children": [
@@ -12101,6 +13410,145 @@
                 "label": "Longest Streak"
                }
               ]
+             }
+            ]
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "type": "AdwPreferencesGroup",
+    "css": [],
+    "title": "",
+    "description": "",
+    "children": [
+     {
+      "type": "GtkBox",
+      "css": [
+       "vertical"
+      ],
+      "children": [
+       {
+        "type": "GtkBox",
+        "css": [
+         "header",
+         "horizontal"
+        ],
+        "hidden": true,
+        "children": [
+         {
+          "type": "GtkBox",
+          "css": [
+           "labels",
+           "vertical"
+          ],
+          "children": [
+           {
+            "type": "GtkLabel",
+            "css": [
+             "h4",
+             "heading"
+            ],
+            "hidden": true,
+            "label": ""
+           },
+           {
+            "type": "GtkLabel",
+            "css": [
+             "body",
+             "dimmed"
+            ],
+            "hidden": true,
+            "label": ""
+           }
+          ]
+         }
+        ]
+       },
+       {
+        "type": "GtkBox",
+        "css": [
+         "vertical"
+        ],
+        "children": [
+         {
+          "type": "GtkListBox",
+          "css": [
+           "boxed-list"
+          ],
+          "hidden": true
+         },
+         {
+          "type": "GtkBox",
+          "css": [
+           "card",
+           "horizontal"
+          ],
+          "children": [
+           {
+            "type": "GtkBox",
+            "css": [
+             "vertical"
+            ],
+            "children": [
+             {
+              "type": "OpenExpressCalendar",
+              "css": [
+               "caption"
+              ]
+             },
+             {
+              "type": "GtkBox",
+              "css": [
+               "horizontal"
+              ],
+              "children": [
+               {
+                "type": "GtkDrawingArea",
+                "css": []
+               },
+               {
+                "type": "GtkLabel",
+                "css": [
+                 "caption",
+                 "dim-label"
+                ],
+                "label": "Not known"
+               },
+               {
+                "type": "GtkLabel",
+                "css": [
+                 "caption",
+                 "dim-label"
+                ],
+                "label": "Less"
+               },
+               {
+                "type": "GtkDrawingArea",
+                "css": []
+               },
+               {
+                "type": "GtkLabel",
+                "css": [
+                 "caption",
+                 "dim-label"
+                ],
+                "label": "More"
+               }
+              ]
+             },
+             {
+              "type": "GtkLabel",
+              "css": [
+               "caption",
+               "dim-label"
+              ],
+              "label": "The device may have deleted activities from 2026-10-02 to 2026-10-23 before openExpress could record them"
              }
             ]
            }
@@ -13236,6 +14684,125 @@
                  "dim-label"
                 ],
                 "label": "Longest Streak"
+               }
+              ]
+             }
+            ]
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "type": "AdwPreferencesGroup",
+    "css": [],
+    "title": "",
+    "description": "",
+    "children": [
+     {
+      "type": "GtkBox",
+      "css": [
+       "vertical"
+      ],
+      "children": [
+       {
+        "type": "GtkBox",
+        "css": [
+         "header",
+         "horizontal"
+        ],
+        "hidden": true,
+        "children": [
+         {
+          "type": "GtkBox",
+          "css": [
+           "labels",
+           "vertical"
+          ],
+          "children": [
+           {
+            "type": "GtkLabel",
+            "css": [
+             "h4",
+             "heading"
+            ],
+            "hidden": true,
+            "label": ""
+           },
+           {
+            "type": "GtkLabel",
+            "css": [
+             "body",
+             "dimmed"
+            ],
+            "hidden": true,
+            "label": ""
+           }
+          ]
+         }
+        ]
+       },
+       {
+        "type": "GtkBox",
+        "css": [
+         "vertical"
+        ],
+        "children": [
+         {
+          "type": "GtkListBox",
+          "css": [
+           "boxed-list"
+          ],
+          "hidden": true
+         },
+         {
+          "type": "GtkBox",
+          "css": [
+           "card",
+           "horizontal"
+          ],
+          "children": [
+           {
+            "type": "GtkBox",
+            "css": [
+             "vertical"
+            ],
+            "children": [
+             {
+              "type": "OpenExpressCalendar",
+              "css": [
+               "caption"
+              ]
+             },
+             {
+              "type": "GtkBox",
+              "css": [
+               "horizontal"
+              ],
+              "children": [
+               {
+                "type": "GtkLabel",
+                "css": [
+                 "caption",
+                 "dim-label"
+                ],
+                "label": "Less"
+               },
+               {
+                "type": "GtkDrawingArea",
+                "css": []
+               },
+               {
+                "type": "GtkLabel",
+                "css": [
+                 "caption",
+                 "dim-label"
+                ],
+                "label": "More"
                }
               ]
              }
@@ -14458,6 +16025,125 @@
          {
           "type": "GtkBox",
           "css": [
+           "card",
+           "horizontal"
+          ],
+          "children": [
+           {
+            "type": "GtkBox",
+            "css": [
+             "vertical"
+            ],
+            "children": [
+             {
+              "type": "OpenExpressCalendar",
+              "css": [
+               "caption"
+              ]
+             },
+             {
+              "type": "GtkBox",
+              "css": [
+               "horizontal"
+              ],
+              "children": [
+               {
+                "type": "GtkLabel",
+                "css": [
+                 "caption",
+                 "dim-label"
+                ],
+                "label": "Less"
+               },
+               {
+                "type": "GtkDrawingArea",
+                "css": []
+               },
+               {
+                "type": "GtkLabel",
+                "css": [
+                 "caption",
+                 "dim-label"
+                ],
+                "label": "More"
+               }
+              ]
+             }
+            ]
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "type": "AdwPreferencesGroup",
+    "css": [],
+    "title": "",
+    "description": "",
+    "children": [
+     {
+      "type": "GtkBox",
+      "css": [
+       "vertical"
+      ],
+      "children": [
+       {
+        "type": "GtkBox",
+        "css": [
+         "header",
+         "horizontal"
+        ],
+        "hidden": true,
+        "children": [
+         {
+          "type": "GtkBox",
+          "css": [
+           "labels",
+           "vertical"
+          ],
+          "children": [
+           {
+            "type": "GtkLabel",
+            "css": [
+             "h4",
+             "heading"
+            ],
+            "hidden": true,
+            "label": ""
+           },
+           {
+            "type": "GtkLabel",
+            "css": [
+             "body",
+             "dimmed"
+            ],
+            "hidden": true,
+            "label": ""
+           }
+          ]
+         }
+        ]
+       },
+       {
+        "type": "GtkBox",
+        "css": [
+         "vertical"
+        ],
+        "children": [
+         {
+          "type": "GtkListBox",
+          "css": [
+           "boxed-list"
+          ],
+          "hidden": true
+         },
+         {
+          "type": "GtkBox",
+          "css": [
            "horizontal"
           ],
           "children": [
@@ -14896,6 +16582,125 @@
              "title-2"
             ],
             "label": "No activities in 2026 yet"
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "type": "AdwPreferencesGroup",
+    "css": [],
+    "title": "",
+    "description": "",
+    "children": [
+     {
+      "type": "GtkBox",
+      "css": [
+       "vertical"
+      ],
+      "children": [
+       {
+        "type": "GtkBox",
+        "css": [
+         "header",
+         "horizontal"
+        ],
+        "hidden": true,
+        "children": [
+         {
+          "type": "GtkBox",
+          "css": [
+           "labels",
+           "vertical"
+          ],
+          "children": [
+           {
+            "type": "GtkLabel",
+            "css": [
+             "h4",
+             "heading"
+            ],
+            "hidden": true,
+            "label": ""
+           },
+           {
+            "type": "GtkLabel",
+            "css": [
+             "body",
+             "dimmed"
+            ],
+            "hidden": true,
+            "label": ""
+           }
+          ]
+         }
+        ]
+       },
+       {
+        "type": "GtkBox",
+        "css": [
+         "vertical"
+        ],
+        "children": [
+         {
+          "type": "GtkListBox",
+          "css": [
+           "boxed-list"
+          ],
+          "hidden": true
+         },
+         {
+          "type": "GtkBox",
+          "css": [
+           "card",
+           "horizontal"
+          ],
+          "children": [
+           {
+            "type": "GtkBox",
+            "css": [
+             "vertical"
+            ],
+            "children": [
+             {
+              "type": "OpenExpressCalendar",
+              "css": [
+               "caption"
+              ]
+             },
+             {
+              "type": "GtkBox",
+              "css": [
+               "horizontal"
+              ],
+              "children": [
+               {
+                "type": "GtkLabel",
+                "css": [
+                 "caption",
+                 "dim-label"
+                ],
+                "label": "Less"
+               },
+               {
+                "type": "GtkDrawingArea",
+                "css": []
+               },
+               {
+                "type": "GtkLabel",
+                "css": [
+                 "caption",
+                 "dim-label"
+                ],
+                "label": "More"
+               }
+              ]
+             }
+            ]
            }
           ]
          }
@@ -15549,6 +17354,125 @@
                  "dim-label"
                 ],
                 "label": "Longest Streak"
+               }
+              ]
+             }
+            ]
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "type": "AdwPreferencesGroup",
+    "css": [],
+    "title": "",
+    "description": "",
+    "children": [
+     {
+      "type": "GtkBox",
+      "css": [
+       "vertical"
+      ],
+      "children": [
+       {
+        "type": "GtkBox",
+        "css": [
+         "header",
+         "horizontal"
+        ],
+        "hidden": true,
+        "children": [
+         {
+          "type": "GtkBox",
+          "css": [
+           "labels",
+           "vertical"
+          ],
+          "children": [
+           {
+            "type": "GtkLabel",
+            "css": [
+             "h4",
+             "heading"
+            ],
+            "hidden": true,
+            "label": ""
+           },
+           {
+            "type": "GtkLabel",
+            "css": [
+             "body",
+             "dimmed"
+            ],
+            "hidden": true,
+            "label": ""
+           }
+          ]
+         }
+        ]
+       },
+       {
+        "type": "GtkBox",
+        "css": [
+         "vertical"
+        ],
+        "children": [
+         {
+          "type": "GtkListBox",
+          "css": [
+           "boxed-list"
+          ],
+          "hidden": true
+         },
+         {
+          "type": "GtkBox",
+          "css": [
+           "card",
+           "horizontal"
+          ],
+          "children": [
+           {
+            "type": "GtkBox",
+            "css": [
+             "vertical"
+            ],
+            "children": [
+             {
+              "type": "OpenExpressCalendar",
+              "css": [
+               "caption"
+              ]
+             },
+             {
+              "type": "GtkBox",
+              "css": [
+               "horizontal"
+              ],
+              "children": [
+               {
+                "type": "GtkLabel",
+                "css": [
+                 "caption",
+                 "dim-label"
+                ],
+                "label": "Less"
+               },
+               {
+                "type": "GtkDrawingArea",
+                "css": []
+               },
+               {
+                "type": "GtkLabel",
+                "css": [
+                 "caption",
+                 "dim-label"
+                ],
+                "label": "More"
                }
               ]
              }

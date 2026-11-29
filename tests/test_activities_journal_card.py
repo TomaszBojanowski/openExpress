@@ -281,16 +281,16 @@ def test_try_again_after_the_page_failed_draws_it_anew(tmp_path, reading, caplog
 
 # The modules of the Activities page and of an activity's page, and the words they share.
 PAGES = ("activities_journal.py", "activities_since.py", "activities_year.py",
-         "activities_page.py", "activity_page.py", "activity_overview.py", "activity_zones.py",
-         "activity_chart.py", "activity_laps.py", "activity_details.py", "activity_colours.py",
-         "activity_map.py", "words.py")
-NOT_YET = re.compile(r"\b(weeks?|calendar|records)\b", re.IGNORECASE)
+         "activities_calendar.py", "activities_page.py", "activity_page.py",
+         "activity_overview.py", "activity_zones.py", "activity_chart.py", "activity_laps.py",
+         "activity_details.py", "activity_colours.py", "activity_map.py", "words.py")
+NOT_YET = re.compile(r"\b(weeks?|records)\b", re.IGNORECASE)
 
 
 def test_no_text_of_the_activities_promises_what_is_not_there():
     """The pages of the activities show what is new since the connection before this one, the
-    numbers of the year and each activity, nothing of weeks: none of their texts promises weeks,
-    records or a calendar."""
+    numbers and the calendar of the year and each activity, nothing of weeks: none of their texts
+    promises weeks or records."""
     template = (Path(__file__).resolve().parent.parent / "po" / "openexpress.pot").read_text(
         encoding="utf-8")
     promised = []

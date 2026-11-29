@@ -1,8 +1,9 @@
 """The year on the Activities page, under what is new (gui/activities_since.py): its heading
-(how many activities in this year, or since the day the journal knows the device from) and its
-numbers in a card (distance, time, ascent and the longest streak), from the device's activity
-journal alone (activity_year.py). Nothing for a year of which the journal knows nothing.
-The words are in gui/words.py; units are the device's.
+(how many activities in this year, or since the day the journal knows the device from), its
+numbers in a card (distance, time, ascent and the longest streak) and its calendar in another
+(gui/activities_calendar.py), from the device's activity journal alone (activity_year.py).
+Nothing for a year of which the journal knows nothing. The words are in gui/words.py; units are
+the device's.
 Has: nothing of the window."""
 from __future__ import annotations
 
@@ -16,7 +17,7 @@ gi.require_version("Gtk", "4.0")
 from gi.repository import Gtk  # noqa: E402 - imports must follow gi.require_version
 
 from openexpress import activity_year  # noqa: E402
-from openexpress.gui import words  # noqa: E402
+from openexpress.gui import activities_calendar, words  # noqa: E402
 from openexpress.gui.activities_since import (  # noqa: E402
     number_cell,
     number_markup,
@@ -37,6 +38,7 @@ def show(sec, journal, units) -> None:
     _heading(sec, year)
     if year.days:
         _numbers(sec, year, units)
+    sec.group().add(activities_calendar.card(year))
     log.info("activities page: the year: %d activities on %d days, a streak of %d, "
              "%d days not known", year.totals.count, len(year.days), year.streak,
              len(year.unknown))

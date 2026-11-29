@@ -12,6 +12,7 @@ from typing import NamedTuple
 from openexpress import known_devices, last_sync, service, sync
 from openexpress.i18n import (
     N_,
+    NC_,
     _,
     caption,
     decimal,
@@ -707,6 +708,70 @@ def streak_text(days: int) -> tuple[str, str]:
     """The longest streak of the year as a template and its number ("{count} days", "9")."""
     # TRANSLATORS: the longest streak of the year on the Activities page: how many days in a row
     return npgettext("streak", "{count} day", "{count} days", days), str(days)
+
+
+def calendar_name() -> str:
+    # TRANSLATORS: the name of the calendar of the year on the Activities page, for a screen
+    # reader
+    return _("Activities by day")
+
+
+_MONTHS = (
+    # TRANSLATORS: January, above the calendar of the year on the Activities page: as short as
+    # your language allows, at most 5 characters
+    NC_("month", "Jan"),
+    # TRANSLATORS: the same, February
+    NC_("month", "Feb"),
+    # TRANSLATORS: the same, March
+    NC_("month", "Mar"),
+    # TRANSLATORS: the same, April
+    NC_("month", "Apr"),
+    # TRANSLATORS: the same, May
+    NC_("month", "May"),
+    # TRANSLATORS: the same, June
+    NC_("month", "Jun"),
+    # TRANSLATORS: the same, July
+    NC_("month", "Jul"),
+    # TRANSLATORS: the same, August
+    NC_("month", "Aug"),
+    # TRANSLATORS: the same, September
+    NC_("month", "Sep"),
+    # TRANSLATORS: the same, October
+    NC_("month", "Oct"),
+    # TRANSLATORS: the same, November
+    NC_("month", "Nov"),
+    # TRANSLATORS: the same, December
+    NC_("month", "Dec"),
+)
+
+
+def month_name(month: int) -> str:
+    """The short name of a month (1 to 12) in the program's language, whatever the system's."""
+    return pgettext("month", _MONTHS[month - 1])
+
+
+def legend_ends() -> tuple[str, str]:
+    """The words at the ends of the calendar's shades."""
+    # TRANSLATORS: under the calendar of the year, before its shades from the lightest to the
+    # strongest: less time
+    less = pgettext("calendar", "Less")
+    # TRANSLATORS: the same, after the shades: more time
+    more = pgettext("calendar", "More")
+    return less, more
+
+
+def unknown_days_name() -> str:
+    # TRANSLATORS: under the calendar of the year, beside a hatched cell: days whose activities
+    # the device may have deleted before openExpress could record them
+    return pgettext("calendar", "Not known")
+
+
+def gap_days_text(gap) -> str:
+    """The sentence under the calendar for days not known (activity_year.Gap)."""
+    # TRANSLATORS: under the calendar of the year, for its hatched days; {start} and {end} in
+    # digits, e.g. 2026-06-24; without a full stop
+    return _("The device may have deleted activities from {start} to {end} before openExpress "
+             "could record them").format(start=tile_day(gap.first), end=tile_day(gap.last))
 
 
 def _whole(text: str) -> str:
