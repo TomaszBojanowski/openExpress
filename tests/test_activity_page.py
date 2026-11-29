@@ -2282,23 +2282,37 @@ def a_walk_below_zone_1():
                             samples=samples)
 
 
-def a_run_in_waves(climbs=False):
-    """An hour of a run (made-up): its heart rate in three waves from 128 to 168 bpm, beginning
-    and ending at 148, through zones 1 to 4 (ZONE_BOUNDS); `climbs`: a hike, with its distance
-    and elevation too (the chart's switch: heart rate, elevation, pace)."""
+def waves(sport, more=None, distance=None):
+    """An hour of `sport` (made-up), a record every 5 s: its heart rate in three waves from 128 to
+    168 bpm, beginning and ending at 148, through zones 1 to 4 (ZONE_BOUNDS); `more`: what else
+    each record holds at its second."""
     import math
 
     from openexpress import fit
 
     begin = START + FIT_EPOCH
-    more = (lambda s: {"distance": s * 3.0, "speed": 3.0,
-                       "altitude": 100 + 40 * math.sin(math.pi * s / 3600)}) if climbs else (
-        lambda s: {})
     samples = tuple(fit.Sample(begin + s, heart_rate=round(148 + 20 * math.sin(
-        6 * math.pi * s / 3600)), **more(s)) for s in range(0, 3600, 5))
-    return fit.ActivityData(fit.FileState.WHOLE, start=begin, sport=HIKING if climbs else TRAINING,
-                            timer_time=3600.0, avg_heart_rate=148, max_heart_rate=168,
-                            calories=600, samples=samples, distance=10_800.0 if climbs else None)
+        6 * math.pi * s / 3600)), **(more(s) if more else {})) for s in range(0, 3600, 5))
+    return fit.ActivityData(fit.FileState.WHOLE, start=begin, sport=sport, timer_time=3600.0,
+                            avg_heart_rate=148, max_heart_rate=168, calories=600,
+                            samples=samples, distance=distance)
+
+
+def a_run_in_waves():
+    """An hour of heart rate in waves alone (the chart has only that series)."""
+    return waves(TRAINING)
+
+
+def a_hike_in_waves():
+    """The same hour as a hike, with its distance and its elevation (the chart's switch: heart
+    rate, elevation, pace)."""
+    import math
+
+    def of_the_hike(s):
+        return {"distance": s * 3.0, "speed": 3.0,
+                "altitude": 100 + 40 * math.sin(math.pi * s / 3600)}
+
+    return waves(HIKING, of_the_hike, distance=10_800.0)
 
 
 def hex_of(pixel) -> str:
@@ -2504,7 +2518,7 @@ def test_heart_rate_elevation_pace_and_heart_rate_again_in_one_window(monkeypatc
 
     style = Adw.StyleManager.get_default()
     style.set_color_scheme(Adw.ColorScheme.FORCE_LIGHT)
-    win, page = page_of(monkeypatch, zoned(a_run_in_waves(climbs=True), times=(
+    win, page = page_of(monkeypatch, zoned(a_hike_in_waves(), times=(
         0, 600, 1800, 1200, 0, 0)), sport=HIKING)
     present(win)
     try:
