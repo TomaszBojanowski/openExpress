@@ -105,6 +105,20 @@
   </supports>
   <content_rating type="oars-1.1"/>
   <releases>
+    <release version="0.15.0" date="2026-11-29">
+      <description translate="no">
+        <p>The chart of heart rate on an activity's page now names its zones beside it, and one more device is on
+        the list.</p>
+        <ul>
+          <li><em>Zones on the chart.</em> Each heart rate zone is named in the margin of the chart, after a square in
+          the zone's colour, so no name is crossed by the line, even in a narrow window.</li>
+          <li><em>Track colours.</em> The guide now explains the legend under the track: it shows the 5th and the 95th
+          percentile, so it can differ from the lowest and the highest value on the page.</li>
+          <li><em>Forerunner 955</em> added to the list of devices reported working by users.</li>
+        </ul>
+        <p>Thanks to elja1977 for the Forerunner 955 report (#86).</p>
+      </description>
+    </release>
     <release version="0.14.0" date="2026-11-28">
       <description translate="no">
         <p>An activity journal, the Activities page of what is new, and a new look for the page of each activity.</p>
