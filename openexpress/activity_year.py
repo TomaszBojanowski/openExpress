@@ -1,8 +1,9 @@
 """A year of a device from its activity journal (activity_journal.py), for the Activities page:
 the days of its activities, each on the calendar of the place they were recorded at, the shade
-of a day in the calendar by how long its activities took, the year's totals, and what of the
-year the journal knows: from which day on, and the days whose activities the device may have
-deleted before the journal read them. Nothing is read from the device and nothing is written.
+of a day in the calendar by how long its activities took, the year's totals, its longest streak
+and records, and what of the year the journal knows: from which day on, and the days whose
+activities the device may have deleted before the journal read them. Nothing is read from the
+device and nothing is written.
 What the journal knows begins with the oldest activity the device held at the first connection
 it has. An older one, of a backup, is no part of it: what the device recorded after it and
 deleted before that connection, nothing tells. Activities of a clock that was not set are no
@@ -11,7 +12,7 @@ Has: nothing of the window."""
 from __future__ import annotations
 
 from bisect import bisect_right
-from collections.abc import Iterable
+from collections.abc import Collection, Iterable
 from dataclasses import dataclass, field, replace
 from datetime import UTC, date, datetime, timedelta
 
@@ -22,6 +23,9 @@ from openexpress import since_last
 SHADES = (30 * 60, 60 * 60, 2 * 60 * 60)
 # A start before this is of a clock that was not set (that of a device begins at the end of 1989).
 CLOCK_SET = int(datetime(2000, 1, 1, tzinfo=UTC).timestamp())
+
+RUNNING, CYCLING = 1, 2  # the sports of the FIT profile a record of distance is of
+E_BIKE = (28, 47)  # the sub sports of an e-bike, whose own sport (21) is no cycling either
 
 
 @dataclass(frozen=True)
@@ -74,6 +78,28 @@ class Year:
     @property
     def totals(self) -> since_last.Totals:
         return since_last.totals([a for day in self.days.values() for a in day.activities])
+
+    @property
+    def streak(self) -> int:
+        """The most days of the year in a row with an activity. A day not known has none."""
+        longest, run, before = 0, 0, None
+        for day in self.days:
+            run = run + 1 if before is not None and day - before == timedelta(1) else 1
+            longest, before = max(longest, run), day
+        return longest
+
+
+@dataclass(frozen=True)
+class Record:
+    """A record of a year: `kind` "run" or "ride" (the longest by its distance) or "ascent" (the
+    most in a day), its value (metres) and day."""
+
+    kind: str
+    value: float
+    day: date
+    activity: dict = field(repr=False)  # of an ascent the one that climbed the most
+    count: int = 1  # how many activities it is of: those of the day that climbed
+    new: bool = False  # of an activity new since the connection before this one
 
 
 def day_of(activity: dict) -> date:
@@ -150,3 +176,40 @@ def of_journal(journal, year: int, today: date) -> Year | None:
                         if first <= d <= last and d not in whole.days)
     return replace(whole, first=first, last=last, unknown=unknown,
                    gaps=tuple(gap for gap in gaps if not unknown.isdisjoint(gap.days())))
+
+
+def _is_run(activity: dict) -> bool:
+    """On a treadmill too."""
+    return activity.get("sport") == RUNNING
+
+
+def _is_ride(activity: dict) -> bool:
+    """On a trainer too; not on an e-bike."""
+    return activity.get("sport") == CYCLING and activity.get("sub_sport") not in E_BIKE
+
+
+def _most(activities: Iterable[dict], name: str) -> dict | None:
+    """The activity with the most of `name`, of two alike the first, which is the older, as
+    `activities` are in the order they started; None when none has any."""
+    return max((a for a in activities if a.get(name)), key=lambda a: a[name], default=None)
+
+
+def records(year: Year, new: Collection[str]) -> list[Record]:
+    """The records of a year: the longest run, the longest ride and the day of the most ascent,
+    of two alike the older; those the year has none of left out. `new`: the keys of the
+    activities new since the connection before this one."""
+    found = []
+    activities = [a for day in year.days.values() for a in day.activities]
+    for kind, counts in (("run", _is_run), ("ride", _is_ride)):
+        longest = _most(filter(counts, activities), "distance")
+        if longest is not None:
+            found.append(Record(kind, longest["distance"], day_of(longest), longest,
+                                new=longest["key"] in new))
+    # The days are in order too: of two alike the first.
+    highest = max(year.days, key=lambda day: year.days[day].totals.ascent, default=None)
+    if highest is not None and year.days[highest].totals.ascent > 0:
+        day = year.days[highest]
+        climbed = [a for a in day.activities if a.get("ascent")]
+        found.append(Record("ascent", day.totals.ascent, highest, _most(climbed, "ascent"),
+                            count=len(climbed), new=any(a["key"] in new for a in climbed)))
+    return found

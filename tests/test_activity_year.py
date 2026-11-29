@@ -1,7 +1,7 @@
 """The year of a device from its activity journal (activity_year.py): its days, each on the
 calendar of the place its activities were recorded at, the shade of a day by how long its
-activities took, the totals, from which day on the journal knows it, and the days it does not
-know. Made-up journals only."""
+activities took, the totals, from which day on the journal knows it, the days it does not know,
+the longest streak and the records. Made-up journals only."""
 
 import time
 from datetime import UTC, date, datetime, timedelta
@@ -432,3 +432,184 @@ def test_a_day_after_today_is_never_unknown():
     assert year.last == date(2026, 12, 1)
     assert date(2026, 12, 20) in year.days  # ahead of this computer's clock
     assert max(year.unknown) == date(2026, 12, 1)
+
+
+# --- the longest streak ----------------------------------------------------------------------------
+
+def on(*when: date, **fields) -> list[dict]:
+    """An activity on each of these days, at noon."""
+    return [activity(f"{d}.fit", datetime(d.year, d.month, d.day, 12, 0), **fields) for d in when]
+
+
+def known_since_2025(*more: dict):
+    oldest = datetime(2025, 3, 1, 8, 0)
+    return journal_of([activity("oldest.fit", oldest, ascent=0, distance=1), *more],
+                      [held(AT, "now", oldest, NOVEMBER)])
+
+
+def streak(*when: date, year: int = 2026, today: date = TODAY) -> int:
+    return activity_year.of_journal(known_since_2025(*on(*when)), year, today).streak
+
+
+def test_the_longest_streak():
+    """The most days in a row with an activity, wherever in the year; two activities of a day
+    are one day of it."""
+    assert streak() == 0
+    assert streak(date(2026, 5, 1)) == 1
+    assert streak(date(2026, 5, 1), date(2026, 5, 3)) == 1
+    may = [date(2026, 4, 29), date(2026, 4, 30), date(2026, 5, 1), date(2026, 5, 1)]
+    assert streak(*may, date(2026, 9, 1), date(2026, 9, 2)) == 3
+    clocks = [date(2026, 3, 28), date(2026, 3, 29), date(2026, 3, 30)]
+    assert streak(*clocks) == 3
+
+
+def test_today_without_an_activity_shortens_no_streak():
+    three = [date(2026, 11, 23), date(2026, 11, 24), date(2026, 11, 25)]
+    assert streak(*three, today=date(2026, 11, 26)) == 3
+    assert streak(*three, date(2026, 11, 26), today=date(2026, 11, 26)) == 4
+
+
+def test_a_streak_is_of_its_year():
+    """Over the turn of the year each year has its part."""
+    over = [date(2025, 12, 29), date(2025, 12, 30), date(2025, 12, 31), date(2026, 1, 1),
+            date(2026, 1, 2)]
+    assert (streak(*over, year=2025), streak(*over)) == (3, 2)
+
+
+def test_a_day_not_known_ends_a_streak():
+    """Two days, one not known, two days: not a streak of five."""
+    found = on(date(2026, 6, 22), date(2026, 6, 26))
+    journal = with_a_gap(JUNE, datetime(2026, 6, 25, 6, 0), *found)
+    year = activity_year.of_journal(journal, 2026, TODAY)
+    assert year.unknown == {date(2026, 6, 24)}
+    assert list(year.days)[:4] == [date(2026, 6, 22), date(2026, 6, 23), date(2026, 6, 25),
+                                   date(2026, 6, 26)]
+    assert year.streak == 2
+
+
+def test_days_before_the_range_are_no_part_of_a_streak():
+    journal = journal_of([*on(date(2026, 7, 2), date(2026, 7, 3), **{"from": "backup"}),
+                          activity("july.fit", JULY), activity("november.fit", NOVEMBER)],
+                         [held(AT, "now", JULY, NOVEMBER)])
+    assert activity_year.of_journal(journal, 2026, TODAY).streak == 1
+
+
+# --- the records -----------------------------------------------------------------------------------
+
+CYCLING, E_BIKING, HIKING, MULTISPORT = 2, 21, 17, 18
+
+
+def records(*found: dict, new: set[str] = frozenset()) -> dict:
+    """The records of 2026 by kind: their value, day, the file of the activity they open, how
+    many activities they are of, and whether they are new."""
+    year = activity_year.of_journal(known_since_2025(*found), 2026, TODAY)
+    return {r.kind: (r.value, r.day, r.activity["file"]["name"], r.count, r.new)
+            for r in activity_year.records(year, {f"key of {name}" for name in new})}
+
+
+def a_run(name: str, when: datetime, distance, **fields) -> dict:
+    return activity(name, when, distance=distance, ascent=0, **fields)
+
+
+def test_the_longest_run_the_longest_ride_and_the_most_ascent_in_a_day():
+    found = records(a_run("short.fit", datetime(2026, 5, 1, 8, 0), 10_000),
+                    a_run("long.fit", datetime(2026, 5, 2, 8, 0), 21_300),
+                    activity("ride.fit", datetime(2026, 6, 14, 8, 0), sport=CYCLING,
+                             distance=112_400, ascent=900),
+                    activity("hike.fit", datetime(2026, 8, 10, 8, 0), sport=HIKING,
+                             distance=18_000, ascent=1160))
+    assert found == {
+        "run": (21_300, date(2026, 5, 2), "long.fit", 1, False),
+        "ride": (112_400, date(2026, 6, 14), "ride.fit", 1, False),
+        "ascent": (1160, date(2026, 8, 10), "hike.fit", 1, False)}
+    assert list(found) == ["run", "ride", "ascent"]  # in the order of the page
+
+
+def test_a_record_is_of_its_year():
+    """A longer run of the year before is no record of this one."""
+    assert records(a_run("before.fit", datetime(2025, 12, 31, 8, 0), 42_195),
+                   a_run("now.fit", datetime(2026, 1, 1, 8, 0), 5000)) == {
+        "run": (5000, date(2026, 1, 1), "now.fit", 1, False)}
+
+
+def test_without_a_run_a_ride_or_an_ascent_there_is_no_such_record():
+    assert records() == {}
+    gym = activity("gym.fit", datetime(2026, 5, 1, 8, 0), sport=10, distance=None, ascent=None)
+    assert records(gym) == {}
+    assert records(a_run("no-distance.fit", datetime(2026, 5, 1, 8, 0), None),
+                   a_run("zero.fit", datetime(2026, 5, 2, 8, 0), 0)) == {}
+
+
+def test_a_treadmill_is_a_run_and_a_trainer_a_ride():
+    found = records(a_run("treadmill.fit", datetime(2026, 5, 1, 8, 0), 12_000, sub_sport=1),
+                    a_run("trainer.fit", datetime(2026, 5, 2, 8, 0), 40_000, sport=CYCLING,
+                          sub_sport=6))
+    assert {kind: r[2] for kind, r in found.items()} == {
+        "run": "treadmill.fit", "ride": "trainer.fit"}
+
+
+@pytest.mark.parametrize(("sport", "sub_sport"), [
+    (E_BIKING, None), (E_BIKING, 28), (CYCLING, 28), (CYCLING, 47),  # an e-bike
+    (MULTISPORT, None), (11, None), (HIKING, None), (None, None),
+])
+def test_what_is_neither_a_run_nor_a_ride(sport, sub_sport):
+    """Its ascent counts in the day's all the same."""
+    found = records(activity("other.fit", datetime(2026, 5, 1, 8, 0), sport=sport,
+                             sub_sport=sub_sport, distance=90_000, ascent=700))
+    assert found == {"ascent": (700, date(2026, 5, 1), "other.fit", 1, False)}
+
+
+def test_the_ascent_of_a_day_is_of_all_its_activities():
+    """A day of two climbs is ahead of a day of one; it opens the one that climbed the most."""
+    found = records(
+        activity("morning.fit", datetime(2026, 8, 1, 7, 0), sport=HIKING, ascent=400),
+        activity("noon.fit", datetime(2026, 8, 1, 12, 0), sport=HIKING, ascent=500),
+        activity("evening.fit", datetime(2026, 8, 1, 19, 0), sport=10, ascent=None),
+        activity("one.fit", datetime(2026, 8, 10, 7, 0), sport=HIKING, ascent=800))
+    assert found["ascent"] == (900, date(2026, 8, 1), "noon.fit", 2, False)
+
+
+def test_the_day_of_an_ascent_is_that_of_the_place():
+    late = datetime(2026, 8, 10, 20, 0, tzinfo=UTC)
+    found = records(
+        activity("a.fit", late, sport=HIKING, ascent=400, utc_offset=TOKYO),
+        activity("b.fit", late + timedelta(hours=3), sport=HIKING, ascent=300, utc_offset=TOKYO))
+    assert found["ascent"] == (700, date(2026, 8, 11), "a.fit", 2, False)
+
+
+def test_of_two_alike_the_older():
+    same_day = [activity("first.fit", datetime(2026, 9, 1, 7, 0), sport=HIKING, ascent=300),
+                activity("second.fit", datetime(2026, 9, 1, 15, 0), sport=HIKING, ascent=300)]
+    found = records(
+        a_run("newer.fit", datetime(2026, 6, 1, 8, 0), 15_000),
+        a_run("older.fit", datetime(2026, 5, 1, 8, 0), 15_000),
+        activity("october.fit", datetime(2026, 10, 1, 7, 0), sport=HIKING, ascent=600),
+        *reversed(same_day), new={"newer.fit", "october.fit"})
+    assert found["run"] == (15_000, date(2026, 5, 1), "older.fit", 1, False)
+    assert found["ascent"] == (600, date(2026, 9, 1), "first.fit", 2, False)
+
+
+def test_a_record_of_a_new_activity_is_new():
+    found = records(a_run("old.fit", datetime(2026, 5, 1, 8, 0), 10_000),
+                    a_run("new.fit", datetime(2026, 11, 25, 8, 0), 10_001),
+                    activity("ride.fit", datetime(2026, 6, 14, 8, 0), sport=CYCLING,
+                             distance=50_000, ascent=900),
+                    new={"new.fit"})
+    assert {kind: r[4] for kind, r in found.items()} == {
+        "run": True, "ride": False, "ascent": False}
+
+
+def test_the_ascent_of_a_day_is_new_when_a_new_one_climbed_in_it():
+    """The morning's was there at the connection before, the evening's made the record."""
+    morning = activity("morning.fit", datetime(2026, 11, 25, 7, 0), sport=HIKING, ascent=500)
+    evening = activity("evening.fit", datetime(2026, 11, 25, 18, 0), sport=HIKING, ascent=200)
+    flat = activity("flat.fit", datetime(2026, 11, 25, 20, 0), sport=10, ascent=None)
+    assert records(morning, evening, new={"evening.fit"})["ascent"] == (
+        700, date(2026, 11, 25), "morning.fit", 2, True)
+    assert records(morning, flat, new={"flat.fit"})["ascent"][4] is False
+
+
+def test_a_record_s_activity_is_not_written_out():
+    year = activity_year.of_journal(
+        known_since_2025(a_run("a.fit", datetime(2026, 5, 1, 8, 0), 9000)), 2026, TODAY)
+    assert "a.fit" not in repr(activity_year.records(year, set()))
