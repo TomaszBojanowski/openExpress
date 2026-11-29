@@ -975,58 +975,44 @@
               ]
              },
              {
-              "type": "OpenExpressCalendarBottom",
+              "type": "GtkBox",
               "css": [
-               "horizontal",
-               "oe-calendar-bottom",
-               "oe-plain"
+               "horizontal"
               ],
               "children": [
                {
-                "type": "GtkFlowBoxChild",
-                "css": [],
+                "type": "GtkLabel",
+                "css": [
+                 "caption"
+                ],
                 "hidden": true,
+                "label": ""
+               },
+               {
+                "type": "GtkBox",
+                "css": [
+                 "horizontal"
+                ],
                 "children": [
                  {
                   "type": "GtkLabel",
                   "css": [
-                   "caption"
+                   "caption",
+                   "dim-label"
                   ],
-                  "label": ""
-                 }
-                ]
-               },
-               {
-                "type": "GtkFlowBoxChild",
-                "css": [],
-                "children": [
+                  "label": "Less"
+                 },
                  {
-                  "type": "GtkBox",
+                  "type": "GtkDrawingArea",
+                  "css": []
+                 },
+                 {
+                  "type": "GtkLabel",
                   "css": [
-                   "horizontal"
+                   "caption",
+                   "dim-label"
                   ],
-                  "children": [
-                   {
-                    "type": "GtkLabel",
-                    "css": [
-                     "caption",
-                     "dim-label"
-                    ],
-                    "label": "Less"
-                   },
-                   {
-                    "type": "GtkDrawingArea",
-                    "css": []
-                   },
-                   {
-                    "type": "GtkLabel",
-                    "css": [
-                     "caption",
-                     "dim-label"
-                    ],
-                    "label": "More"
-                   }
-                  ]
+                  "label": "More"
                  }
                 ]
                }
@@ -2028,58 +2014,44 @@
               ]
              },
              {
-              "type": "OpenExpressCalendarBottom",
+              "type": "GtkBox",
               "css": [
-               "horizontal",
-               "oe-calendar-bottom",
-               "oe-plain"
+               "horizontal"
               ],
               "children": [
                {
-                "type": "GtkFlowBoxChild",
-                "css": [],
+                "type": "GtkLabel",
+                "css": [
+                 "caption"
+                ],
                 "hidden": true,
+                "label": ""
+               },
+               {
+                "type": "GtkBox",
+                "css": [
+                 "horizontal"
+                ],
                 "children": [
                  {
                   "type": "GtkLabel",
                   "css": [
-                   "caption"
+                   "caption",
+                   "dim-label"
                   ],
-                  "label": ""
-                 }
-                ]
-               },
-               {
-                "type": "GtkFlowBoxChild",
-                "css": [],
-                "children": [
+                  "label": "Less"
+                 },
                  {
-                  "type": "GtkBox",
+                  "type": "GtkDrawingArea",
+                  "css": []
+                 },
+                 {
+                  "type": "GtkLabel",
                   "css": [
-                   "horizontal"
+                   "caption",
+                   "dim-label"
                   ],
-                  "children": [
-                   {
-                    "type": "GtkLabel",
-                    "css": [
-                     "caption",
-                     "dim-label"
-                    ],
-                    "label": "Less"
-                   },
-                   {
-                    "type": "GtkDrawingArea",
-                    "css": []
-                   },
-                   {
-                    "type": "GtkLabel",
-                    "css": [
-                     "caption",
-                     "dim-label"
-                    ],
-                    "label": "More"
-                   }
-                  ]
+                  "label": "More"
                  }
                 ]
                }
@@ -2782,58 +2754,44 @@
               ]
              },
              {
-              "type": "OpenExpressCalendarBottom",
+              "type": "GtkBox",
               "css": [
-               "horizontal",
-               "oe-calendar-bottom",
-               "oe-plain"
+               "horizontal"
               ],
               "children": [
                {
-                "type": "GtkFlowBoxChild",
-                "css": [],
+                "type": "GtkLabel",
+                "css": [
+                 "caption"
+                ],
                 "hidden": true,
+                "label": ""
+               },
+               {
+                "type": "GtkBox",
+                "css": [
+                 "horizontal"
+                ],
                 "children": [
                  {
                   "type": "GtkLabel",
                   "css": [
-                   "caption"
+                   "caption",
+                   "dim-label"
                   ],
-                  "label": ""
-                 }
-                ]
-               },
-               {
-                "type": "GtkFlowBoxChild",
-                "css": [],
-                "children": [
+                  "label": "Less"
+                 },
                  {
-                  "type": "GtkBox",
+                  "type": "GtkDrawingArea",
+                  "css": []
+                 },
+                 {
+                  "type": "GtkLabel",
                   "css": [
-                   "horizontal"
+                   "caption",
+                   "dim-label"
                   ],
-                  "children": [
-                   {
-                    "type": "GtkLabel",
-                    "css": [
-                     "caption",
-                     "dim-label"
-                    ],
-                    "label": "Less"
-                   },
-                   {
-                    "type": "GtkDrawingArea",
-                    "css": []
-                   },
-                   {
-                    "type": "GtkLabel",
-                    "css": [
-                     "caption",
-                     "dim-label"
-                    ],
-                    "label": "More"
-                   }
-                  ]
+                  "label": "More"
                  }
                 ]
                }
@@ -4032,58 +3990,44 @@
               ]
              },
              {
-              "type": "OpenExpressCalendarBottom",
+              "type": "GtkBox",
               "css": [
-               "horizontal",
-               "oe-calendar-bottom",
-               "oe-plain"
+               "horizontal"
               ],
               "children": [
                {
-                "type": "GtkFlowBoxChild",
-                "css": [],
+                "type": "GtkLabel",
+                "css": [
+                 "caption"
+                ],
                 "hidden": true,
+                "label": ""
+               },
+               {
+                "type": "GtkBox",
+                "css": [
+                 "horizontal"
+                ],
                 "children": [
                  {
                   "type": "GtkLabel",
                   "css": [
-                   "caption"
+                   "caption",
+                   "dim-label"
                   ],
-                  "label": ""
-                 }
-                ]
-               },
-               {
-                "type": "GtkFlowBoxChild",
-                "css": [],
-                "children": [
+                  "label": "Less"
+                 },
                  {
-                  "type": "GtkBox",
+                  "type": "GtkDrawingArea",
+                  "css": []
+                 },
+                 {
+                  "type": "GtkLabel",
                   "css": [
-                   "horizontal"
+                   "caption",
+                   "dim-label"
                   ],
-                  "children": [
-                   {
-                    "type": "GtkLabel",
-                    "css": [
-                     "caption",
-                     "dim-label"
-                    ],
-                    "label": "Less"
-                   },
-                   {
-                    "type": "GtkDrawingArea",
-                    "css": []
-                   },
-                   {
-                    "type": "GtkLabel",
-                    "css": [
-                     "caption",
-                     "dim-label"
-                    ],
-                    "label": "More"
-                   }
-                  ]
+                  "label": "More"
                  }
                 ]
                }
@@ -5607,58 +5551,44 @@
               ]
              },
              {
-              "type": "OpenExpressCalendarBottom",
+              "type": "GtkBox",
               "css": [
-               "horizontal",
-               "oe-calendar-bottom",
-               "oe-plain"
+               "horizontal"
               ],
               "children": [
                {
-                "type": "GtkFlowBoxChild",
-                "css": [],
+                "type": "GtkLabel",
+                "css": [
+                 "caption"
+                ],
                 "hidden": true,
+                "label": ""
+               },
+               {
+                "type": "GtkBox",
+                "css": [
+                 "horizontal"
+                ],
                 "children": [
                  {
                   "type": "GtkLabel",
                   "css": [
-                   "caption"
+                   "caption",
+                   "dim-label"
                   ],
-                  "label": ""
-                 }
-                ]
-               },
-               {
-                "type": "GtkFlowBoxChild",
-                "css": [],
-                "children": [
+                  "label": "Less"
+                 },
                  {
-                  "type": "GtkBox",
+                  "type": "GtkDrawingArea",
+                  "css": []
+                 },
+                 {
+                  "type": "GtkLabel",
                   "css": [
-                   "horizontal"
+                   "caption",
+                   "dim-label"
                   ],
-                  "children": [
-                   {
-                    "type": "GtkLabel",
-                    "css": [
-                     "caption",
-                     "dim-label"
-                    ],
-                    "label": "Less"
-                   },
-                   {
-                    "type": "GtkDrawingArea",
-                    "css": []
-                   },
-                   {
-                    "type": "GtkLabel",
-                    "css": [
-                     "caption",
-                     "dim-label"
-                    ],
-                    "label": "More"
-                   }
-                  ]
+                  "label": "More"
                  }
                 ]
                }
@@ -6628,58 +6558,44 @@
               ]
              },
              {
-              "type": "OpenExpressCalendarBottom",
+              "type": "GtkBox",
               "css": [
-               "horizontal",
-               "oe-calendar-bottom",
-               "oe-plain"
+               "horizontal"
               ],
               "children": [
                {
-                "type": "GtkFlowBoxChild",
-                "css": [],
+                "type": "GtkLabel",
+                "css": [
+                 "caption"
+                ],
                 "hidden": true,
+                "label": ""
+               },
+               {
+                "type": "GtkBox",
+                "css": [
+                 "horizontal"
+                ],
                 "children": [
                  {
                   "type": "GtkLabel",
                   "css": [
-                   "caption"
+                   "caption",
+                   "dim-label"
                   ],
-                  "label": ""
-                 }
-                ]
-               },
-               {
-                "type": "GtkFlowBoxChild",
-                "css": [],
-                "children": [
+                  "label": "Less"
+                 },
                  {
-                  "type": "GtkBox",
+                  "type": "GtkDrawingArea",
+                  "css": []
+                 },
+                 {
+                  "type": "GtkLabel",
                   "css": [
-                   "horizontal"
+                   "caption",
+                   "dim-label"
                   ],
-                  "children": [
-                   {
-                    "type": "GtkLabel",
-                    "css": [
-                     "caption",
-                     "dim-label"
-                    ],
-                    "label": "Less"
-                   },
-                   {
-                    "type": "GtkDrawingArea",
-                    "css": []
-                   },
-                   {
-                    "type": "GtkLabel",
-                    "css": [
-                     "caption",
-                     "dim-label"
-                    ],
-                    "label": "More"
-                   }
-                  ]
+                  "label": "More"
                  }
                 ]
                }
@@ -7970,58 +7886,44 @@
               ]
              },
              {
-              "type": "OpenExpressCalendarBottom",
+              "type": "GtkBox",
               "css": [
-               "horizontal",
-               "oe-calendar-bottom",
-               "oe-plain"
+               "horizontal"
               ],
               "children": [
                {
-                "type": "GtkFlowBoxChild",
-                "css": [],
+                "type": "GtkLabel",
+                "css": [
+                 "caption"
+                ],
                 "hidden": true,
+                "label": ""
+               },
+               {
+                "type": "GtkBox",
+                "css": [
+                 "horizontal"
+                ],
                 "children": [
                  {
                   "type": "GtkLabel",
                   "css": [
-                   "caption"
+                   "caption",
+                   "dim-label"
                   ],
-                  "label": ""
-                 }
-                ]
-               },
-               {
-                "type": "GtkFlowBoxChild",
-                "css": [],
-                "children": [
+                  "label": "Less"
+                 },
                  {
-                  "type": "GtkBox",
+                  "type": "GtkDrawingArea",
+                  "css": []
+                 },
+                 {
+                  "type": "GtkLabel",
                   "css": [
-                   "horizontal"
+                   "caption",
+                   "dim-label"
                   ],
-                  "children": [
-                   {
-                    "type": "GtkLabel",
-                    "css": [
-                     "caption",
-                     "dim-label"
-                    ],
-                    "label": "Less"
-                   },
-                   {
-                    "type": "GtkDrawingArea",
-                    "css": []
-                   },
-                   {
-                    "type": "GtkLabel",
-                    "css": [
-                     "caption",
-                     "dim-label"
-                    ],
-                    "label": "More"
-                   }
-                  ]
+                  "label": "More"
                  }
                 ]
                }
@@ -9263,58 +9165,44 @@
               ]
              },
              {
-              "type": "OpenExpressCalendarBottom",
+              "type": "GtkBox",
               "css": [
-               "horizontal",
-               "oe-calendar-bottom",
-               "oe-plain"
+               "horizontal"
               ],
               "children": [
                {
-                "type": "GtkFlowBoxChild",
-                "css": [],
+                "type": "GtkLabel",
+                "css": [
+                 "caption"
+                ],
                 "hidden": true,
+                "label": ""
+               },
+               {
+                "type": "GtkBox",
+                "css": [
+                 "horizontal"
+                ],
                 "children": [
                  {
                   "type": "GtkLabel",
                   "css": [
-                   "caption"
+                   "caption",
+                   "dim-label"
                   ],
-                  "label": ""
-                 }
-                ]
-               },
-               {
-                "type": "GtkFlowBoxChild",
-                "css": [],
-                "children": [
+                  "label": "Less"
+                 },
                  {
-                  "type": "GtkBox",
+                  "type": "GtkDrawingArea",
+                  "css": []
+                 },
+                 {
+                  "type": "GtkLabel",
                   "css": [
-                   "horizontal"
+                   "caption",
+                   "dim-label"
                   ],
-                  "children": [
-                   {
-                    "type": "GtkLabel",
-                    "css": [
-                     "caption",
-                     "dim-label"
-                    ],
-                    "label": "Less"
-                   },
-                   {
-                    "type": "GtkDrawingArea",
-                    "css": []
-                   },
-                   {
-                    "type": "GtkLabel",
-                    "css": [
-                     "caption",
-                     "dim-label"
-                    ],
-                    "label": "More"
-                   }
-                  ]
+                  "label": "More"
                  }
                 ]
                }
@@ -10586,58 +10474,44 @@
               ]
              },
              {
-              "type": "OpenExpressCalendarBottom",
+              "type": "GtkBox",
               "css": [
-               "horizontal",
-               "oe-calendar-bottom",
-               "oe-plain"
+               "horizontal"
               ],
               "children": [
                {
-                "type": "GtkFlowBoxChild",
-                "css": [],
+                "type": "GtkLabel",
+                "css": [
+                 "caption"
+                ],
                 "hidden": true,
+                "label": ""
+               },
+               {
+                "type": "GtkBox",
+                "css": [
+                 "horizontal"
+                ],
                 "children": [
                  {
                   "type": "GtkLabel",
                   "css": [
-                   "caption"
+                   "caption",
+                   "dim-label"
                   ],
-                  "label": ""
-                 }
-                ]
-               },
-               {
-                "type": "GtkFlowBoxChild",
-                "css": [],
-                "children": [
+                  "label": "Less"
+                 },
                  {
-                  "type": "GtkBox",
+                  "type": "GtkDrawingArea",
+                  "css": []
+                 },
+                 {
+                  "type": "GtkLabel",
                   "css": [
-                   "horizontal"
+                   "caption",
+                   "dim-label"
                   ],
-                  "children": [
-                   {
-                    "type": "GtkLabel",
-                    "css": [
-                     "caption",
-                     "dim-label"
-                    ],
-                    "label": "Less"
-                   },
-                   {
-                    "type": "GtkDrawingArea",
-                    "css": []
-                   },
-                   {
-                    "type": "GtkLabel",
-                    "css": [
-                     "caption",
-                     "dim-label"
-                    ],
-                    "label": "More"
-                   }
-                  ]
+                  "label": "More"
                  }
                 ]
                }
@@ -11909,58 +11783,44 @@
               ]
              },
              {
-              "type": "OpenExpressCalendarBottom",
+              "type": "GtkBox",
               "css": [
-               "horizontal",
-               "oe-calendar-bottom",
-               "oe-plain"
+               "horizontal"
               ],
               "children": [
                {
-                "type": "GtkFlowBoxChild",
-                "css": [],
+                "type": "GtkLabel",
+                "css": [
+                 "caption"
+                ],
                 "hidden": true,
+                "label": ""
+               },
+               {
+                "type": "GtkBox",
+                "css": [
+                 "horizontal"
+                ],
                 "children": [
                  {
                   "type": "GtkLabel",
                   "css": [
-                   "caption"
+                   "caption",
+                   "dim-label"
                   ],
-                  "label": ""
-                 }
-                ]
-               },
-               {
-                "type": "GtkFlowBoxChild",
-                "css": [],
-                "children": [
+                  "label": "Less"
+                 },
                  {
-                  "type": "GtkBox",
+                  "type": "GtkDrawingArea",
+                  "css": []
+                 },
+                 {
+                  "type": "GtkLabel",
                   "css": [
-                   "horizontal"
+                   "caption",
+                   "dim-label"
                   ],
-                  "children": [
-                   {
-                    "type": "GtkLabel",
-                    "css": [
-                     "caption",
-                     "dim-label"
-                    ],
-                    "label": "Less"
-                   },
-                   {
-                    "type": "GtkDrawingArea",
-                    "css": []
-                   },
-                   {
-                    "type": "GtkLabel",
-                    "css": [
-                     "caption",
-                     "dim-label"
-                    ],
-                    "label": "More"
-                   }
-                  ]
+                  "label": "More"
                  }
                 ]
                }
@@ -12906,58 +12766,44 @@
               ]
              },
              {
-              "type": "OpenExpressCalendarBottom",
+              "type": "GtkBox",
               "css": [
-               "horizontal",
-               "oe-calendar-bottom",
-               "oe-plain"
+               "horizontal"
               ],
               "children": [
                {
-                "type": "GtkFlowBoxChild",
-                "css": [],
+                "type": "GtkLabel",
+                "css": [
+                 "caption"
+                ],
                 "hidden": true,
+                "label": ""
+               },
+               {
+                "type": "GtkBox",
+                "css": [
+                 "horizontal"
+                ],
                 "children": [
                  {
                   "type": "GtkLabel",
                   "css": [
-                   "caption"
+                   "caption",
+                   "dim-label"
                   ],
-                  "label": ""
-                 }
-                ]
-               },
-               {
-                "type": "GtkFlowBoxChild",
-                "css": [],
-                "children": [
+                  "label": "Less"
+                 },
                  {
-                  "type": "GtkBox",
+                  "type": "GtkDrawingArea",
+                  "css": []
+                 },
+                 {
+                  "type": "GtkLabel",
                   "css": [
-                   "horizontal"
+                   "caption",
+                   "dim-label"
                   ],
-                  "children": [
-                   {
-                    "type": "GtkLabel",
-                    "css": [
-                     "caption",
-                     "dim-label"
-                    ],
-                    "label": "Less"
-                   },
-                   {
-                    "type": "GtkDrawingArea",
-                    "css": []
-                   },
-                   {
-                    "type": "GtkLabel",
-                    "css": [
-                     "caption",
-                     "dim-label"
-                    ],
-                    "label": "More"
-                   }
-                  ]
+                  "label": "More"
                  }
                 ]
                }
@@ -13833,70 +13679,56 @@
               ]
              },
              {
-              "type": "OpenExpressCalendarBottom",
+              "type": "GtkBox",
               "css": [
-               "horizontal",
-               "oe-calendar-bottom",
-               "oe-plain"
+               "horizontal"
               ],
               "children": [
                {
-                "type": "GtkFlowBoxChild",
-                "css": [],
+                "type": "GtkLabel",
+                "css": [
+                 "caption"
+                ],
                 "hidden": true,
+                "label": ""
+               },
+               {
+                "type": "GtkBox",
+                "css": [
+                 "horizontal"
+                ],
                 "children": [
+                 {
+                  "type": "GtkDrawingArea",
+                  "css": []
+                 },
                  {
                   "type": "GtkLabel",
                   "css": [
-                   "caption"
+                   "caption",
+                   "dim-label"
                   ],
-                  "label": ""
-                 }
-                ]
-               },
-               {
-                "type": "GtkFlowBoxChild",
-                "css": [],
-                "children": [
+                  "label": "Not known"
+                 },
                  {
-                  "type": "GtkBox",
+                  "type": "GtkLabel",
                   "css": [
-                   "horizontal"
+                   "caption",
+                   "dim-label"
                   ],
-                  "children": [
-                   {
-                    "type": "GtkDrawingArea",
-                    "css": []
-                   },
-                   {
-                    "type": "GtkLabel",
-                    "css": [
-                     "caption",
-                     "dim-label"
-                    ],
-                    "label": "Not known"
-                   },
-                   {
-                    "type": "GtkLabel",
-                    "css": [
-                     "caption",
-                     "dim-label"
-                    ],
-                    "label": "Less"
-                   },
-                   {
-                    "type": "GtkDrawingArea",
-                    "css": []
-                   },
-                   {
-                    "type": "GtkLabel",
-                    "css": [
-                     "caption",
-                     "dim-label"
-                    ],
-                    "label": "More"
-                   }
-                  ]
+                  "label": "Less"
+                 },
+                 {
+                  "type": "GtkDrawingArea",
+                  "css": []
+                 },
+                 {
+                  "type": "GtkLabel",
+                  "css": [
+                   "caption",
+                   "dim-label"
+                  ],
+                  "label": "More"
                  }
                 ]
                }
@@ -15139,58 +14971,44 @@
               ]
              },
              {
-              "type": "OpenExpressCalendarBottom",
+              "type": "GtkBox",
               "css": [
-               "horizontal",
-               "oe-calendar-bottom",
-               "oe-plain"
+               "horizontal"
               ],
               "children": [
                {
-                "type": "GtkFlowBoxChild",
-                "css": [],
+                "type": "GtkLabel",
+                "css": [
+                 "caption"
+                ],
                 "hidden": true,
+                "label": ""
+               },
+               {
+                "type": "GtkBox",
+                "css": [
+                 "horizontal"
+                ],
                 "children": [
                  {
                   "type": "GtkLabel",
                   "css": [
-                   "caption"
+                   "caption",
+                   "dim-label"
                   ],
-                  "label": ""
-                 }
-                ]
-               },
-               {
-                "type": "GtkFlowBoxChild",
-                "css": [],
-                "children": [
+                  "label": "Less"
+                 },
                  {
-                  "type": "GtkBox",
+                  "type": "GtkDrawingArea",
+                  "css": []
+                 },
+                 {
+                  "type": "GtkLabel",
                   "css": [
-                   "horizontal"
+                   "caption",
+                   "dim-label"
                   ],
-                  "children": [
-                   {
-                    "type": "GtkLabel",
-                    "css": [
-                     "caption",
-                     "dim-label"
-                    ],
-                    "label": "Less"
-                   },
-                   {
-                    "type": "GtkDrawingArea",
-                    "css": []
-                   },
-                   {
-                    "type": "GtkLabel",
-                    "css": [
-                     "caption",
-                     "dim-label"
-                    ],
-                    "label": "More"
-                   }
-                  ]
+                  "label": "More"
                  }
                 ]
                }
@@ -16432,58 +16250,44 @@
               ]
              },
              {
-              "type": "OpenExpressCalendarBottom",
+              "type": "GtkBox",
               "css": [
-               "horizontal",
-               "oe-calendar-bottom",
-               "oe-plain"
+               "horizontal"
               ],
               "children": [
                {
-                "type": "GtkFlowBoxChild",
-                "css": [],
+                "type": "GtkLabel",
+                "css": [
+                 "caption"
+                ],
                 "hidden": true,
+                "label": ""
+               },
+               {
+                "type": "GtkBox",
+                "css": [
+                 "horizontal"
+                ],
                 "children": [
                  {
                   "type": "GtkLabel",
                   "css": [
-                   "caption"
+                   "caption",
+                   "dim-label"
                   ],
-                  "label": ""
-                 }
-                ]
-               },
-               {
-                "type": "GtkFlowBoxChild",
-                "css": [],
-                "children": [
+                  "label": "Less"
+                 },
                  {
-                  "type": "GtkBox",
+                  "type": "GtkDrawingArea",
+                  "css": []
+                 },
+                 {
+                  "type": "GtkLabel",
                   "css": [
-                   "horizontal"
+                   "caption",
+                   "dim-label"
                   ],
-                  "children": [
-                   {
-                    "type": "GtkLabel",
-                    "css": [
-                     "caption",
-                     "dim-label"
-                    ],
-                    "label": "Less"
-                   },
-                   {
-                    "type": "GtkDrawingArea",
-                    "css": []
-                   },
-                   {
-                    "type": "GtkLabel",
-                    "css": [
-                     "caption",
-                     "dim-label"
-                    ],
-                    "label": "More"
-                   }
-                  ]
+                  "label": "More"
                  }
                 ]
                }
@@ -17093,58 +16897,44 @@
               ]
              },
              {
-              "type": "OpenExpressCalendarBottom",
+              "type": "GtkBox",
               "css": [
-               "horizontal",
-               "oe-calendar-bottom",
-               "oe-plain"
+               "horizontal"
               ],
               "children": [
                {
-                "type": "GtkFlowBoxChild",
-                "css": [],
+                "type": "GtkLabel",
+                "css": [
+                 "caption"
+                ],
                 "hidden": true,
+                "label": ""
+               },
+               {
+                "type": "GtkBox",
+                "css": [
+                 "horizontal"
+                ],
                 "children": [
                  {
                   "type": "GtkLabel",
                   "css": [
-                   "caption"
+                   "caption",
+                   "dim-label"
                   ],
-                  "label": ""
-                 }
-                ]
-               },
-               {
-                "type": "GtkFlowBoxChild",
-                "css": [],
-                "children": [
+                  "label": "Less"
+                 },
                  {
-                  "type": "GtkBox",
+                  "type": "GtkDrawingArea",
+                  "css": []
+                 },
+                 {
+                  "type": "GtkLabel",
                   "css": [
-                   "horizontal"
+                   "caption",
+                   "dim-label"
                   ],
-                  "children": [
-                   {
-                    "type": "GtkLabel",
-                    "css": [
-                     "caption",
-                     "dim-label"
-                    ],
-                    "label": "Less"
-                   },
-                   {
-                    "type": "GtkDrawingArea",
-                    "css": []
-                   },
-                   {
-                    "type": "GtkLabel",
-                    "css": [
-                     "caption",
-                     "dim-label"
-                    ],
-                    "label": "More"
-                   }
-                  ]
+                  "label": "More"
                  }
                 ]
                }
@@ -17899,58 +17689,44 @@
               ]
              },
              {
-              "type": "OpenExpressCalendarBottom",
+              "type": "GtkBox",
               "css": [
-               "horizontal",
-               "oe-calendar-bottom",
-               "oe-plain"
+               "horizontal"
               ],
               "children": [
                {
-                "type": "GtkFlowBoxChild",
-                "css": [],
+                "type": "GtkLabel",
+                "css": [
+                 "caption"
+                ],
                 "hidden": true,
+                "label": ""
+               },
+               {
+                "type": "GtkBox",
+                "css": [
+                 "horizontal"
+                ],
                 "children": [
                  {
                   "type": "GtkLabel",
                   "css": [
-                   "caption"
+                   "caption",
+                   "dim-label"
                   ],
-                  "label": ""
-                 }
-                ]
-               },
-               {
-                "type": "GtkFlowBoxChild",
-                "css": [],
-                "children": [
+                  "label": "Less"
+                 },
                  {
-                  "type": "GtkBox",
+                  "type": "GtkDrawingArea",
+                  "css": []
+                 },
+                 {
+                  "type": "GtkLabel",
                   "css": [
-                   "horizontal"
+                   "caption",
+                   "dim-label"
                   ],
-                  "children": [
-                   {
-                    "type": "GtkLabel",
-                    "css": [
-                     "caption",
-                     "dim-label"
-                    ],
-                    "label": "Less"
-                   },
-                   {
-                    "type": "GtkDrawingArea",
-                    "css": []
-                   },
-                   {
-                    "type": "GtkLabel",
-                    "css": [
-                     "caption",
-                     "dim-label"
-                    ],
-                    "label": "More"
-                   }
-                  ]
+                  "label": "More"
                  }
                 ]
                }

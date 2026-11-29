@@ -883,6 +883,64 @@ def test_the_reading_has_room_without_widening_the_card(language, dark, width):
 
 @pytest.mark.parametrize("language", ["en", "pl"])
 @pytest.mark.parametrize("width", [WIDE, NARROW])
+@pytest.mark.parametrize("gap", [None, (date(2026, 6, 23), date(2026, 7, 13))])
+def test_the_legend_ends_with_the_calendar_before_a_day_is_read_and_after(language, width, gap):
+    """On the card's one side, in line with the calendar's end, from the start."""
+    from gi.repository import Gtk
+
+    with in_language(language), card_drawn(a_year(*READ_DAYS, gap=gap),
+                                           width) as (card, calendar, seen):
+        def ends() -> tuple[float, float]:
+            (more,) = [w for w in descendants(card) if isinstance(w, Gtk.Label)
+                       and w.get_text() in ("More", "Więcej")]
+            boxes = [w.compute_bounds(card)[1] for w in (more, calendar)]
+            return tuple(b.get_x() + b.get_width() for b in boxes)
+        assert ends()[0] == ends()[1]
+        if gap is None:  # no room kept for a reading: the legend right above the card's margin
+            (less,) = [w for w in descendants(card) if isinstance(w, Gtk.Label)
+                       and w.get_text() in ("Less", "Mniej")]
+            box = less.get_parent().compute_bounds(card)[1]
+            assert box.get_y() + box.get_height() == card.get_height() - 12
+            cells = calendar.compute_bounds(card)[1]
+            assert box.get_y() == cells.get_y() + cells.get_height() + 12
+        press(calendar, seen, ASKED["one"])
+        iterate(0.1)
+        assert ends()[0] == ends()[1]
+
+
+@pytest.mark.parametrize("width", [WIDE, NARROW])
+@pytest.mark.parametrize("letters", [30, 60, 200])
+def test_a_long_sentence_of_a_day_wraps_above_the_legend(monkeypatch, width, letters):
+    """A long translation: on the legend's line while it fits, else above it; whole, never over
+    the legend nor past the card."""
+    from gi.repository import Gtk
+
+    from openexpress.gui import words
+
+    sentence = "2026-08-10: " + " ".join(["made"] * (letters // 5))
+    monkeypatch.setattr(words, "day_text", lambda year, day: sentence)
+    with card_drawn(read_year(), width) as (card, calendar, seen):
+        press(calendar, seen, ASKED["one"])
+        iterate(0.1)
+        (said,) = [w for w in descendants(card) if isinstance(w, Gtk.Label)
+                   and w.get_text() == sentence]
+        (less,) = [w for w in descendants(card) if isinstance(w, Gtk.Label)
+                   and w.get_text() == "Less"]
+        legend = less.get_parent().compute_bounds(card)[1]
+        box = said.compute_bounds(card)[1]
+        assert box.get_x() + box.get_width() <= card.get_width() - 12
+        layout = said.get_layout()
+        assert not layout.is_ellipsized() and layout.get_pixel_size()[1] <= said.get_height()
+        beside = box.get_y() + box.get_height() > legend.get_y()
+        assert beside is (width == WIDE and letters == 30)
+        if beside:
+            assert box.get_x() + box.get_width() <= legend.get_x()
+        else:
+            assert box.get_y() + box.get_height() <= legend.get_y()
+
+
+@pytest.mark.parametrize("language", ["en", "pl"])
+@pytest.mark.parametrize("width", [WIDE, NARROW])
 def test_the_card_stays_as_tall_from_one_day_to_the_next(language, width):
     """Once a day is read, another one moves nothing under the calendar: a short sentence that
     would fit beside the legend in a narrow card stands above it all the same."""

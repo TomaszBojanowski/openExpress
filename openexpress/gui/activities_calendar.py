@@ -22,6 +22,7 @@ gi.require_version("PangoCairo", "1.0")
 from gi.repository import Gdk, Graphene, Gtk, PangoCairo  # noqa: E402 - imports must follow
 
 from openexpress.gui import words  # noqa: E402
+from openexpress.gui.activities_since import rectangle  # noqa: E402
 from openexpress.gui.activity_colours import accent_colour  # noqa: E402
 
 PITCH = 10  # pixels from a cell of the strip of a whole year to the next
@@ -41,6 +42,7 @@ RING_WIDTH = 2  # pixels of the ring, and how far from its cell it stands
 # Pixels of the card's width from which on the reading of a day may stand beside the legend;
 # in a narrower one always above it, so that nothing moves from one day to the next.
 BESIDE_FROM = 420
+BOTTOM_GAP, BOTTOM_LINES = 12, 4  # pixels between the reading and the legend, and their lines
 FOCUS_MARGIN = 6  # pixels of the frame of the keyboard's focus around the calendar
 SWATCH = 12  # pixels of a cell of the legend
 SWATCH_PITCH = 14
@@ -377,7 +379,7 @@ def _word(text: str) -> Gtk.Label:
 def legend(unknown: bool) -> Gtk.Widget:
     """The legend under the calendar: the shades from less to more and, with days not known
     (`unknown`), the hatched cell."""
-    box = Gtk.Box(spacing=6, halign=Gtk.Align.END)
+    box = Gtk.Box(spacing=6)
     if unknown:
         box.append(_swatches(_draw_unknown, 1))
         not_known = _word(words.unknown_days_name())
@@ -390,23 +392,62 @@ def legend(unknown: bool) -> Gtk.Widget:
     return box
 
 
-class _Bottom(Gtk.FlowBox):
-    """The line under the calendar: the reading of a day, then the legend; one above the other
-    when it is narrower than BESIDE_FROM."""
+class BottomLayout(Gtk.LayoutManager):
+    """The line under the calendar: the reading of a day at its start (hidden until one is
+    read), the legend at its end; on one line where both fit a card as wide as BESIDE_FROM,
+    else the reading above the legend."""
 
-    __gtype_name__ = "OpenExpressCalendarBottom"
+    __gtype_name__ = "OpenExpressCalendarBottomLayout"
 
-    def __init__(self):
-        super().__init__(selection_mode=Gtk.SelectionMode.NONE, min_children_per_line=1,
-                         max_children_per_line=2, column_spacing=12, row_spacing=4)
-        self.add_css_class("oe-plain")
-        self.add_css_class("oe-calendar-bottom")
+    @staticmethod
+    def _parts(widget) -> tuple:
+        """The reading (None while hidden) and the legend."""
+        reading = widget.get_first_child()
+        return (reading if reading.should_layout() else None), widget.get_last_child()
 
-    def do_size_allocate(self, width: int, height: int, baseline: int) -> None:
-        most = 2 if width >= BESIDE_FROM else 1
-        if most != self.get_max_children_per_line():
-            self.set_max_children_per_line(most)
-        Gtk.FlowBox.do_size_allocate(self, width, height, baseline)
+    @staticmethod
+    def _wide(part) -> int:
+        return part.measure(Gtk.Orientation.HORIZONTAL, -1)[1]
+
+    @staticmethod
+    def _tall(part, width: int) -> int:
+        return part.measure(Gtk.Orientation.VERTICAL, width)[1]
+
+    def _beside(self, reading, legend_, width: int) -> bool:
+        return (width >= BESIDE_FROM
+                and self._wide(reading) + BOTTOM_GAP + self._wide(legend_) <= width)
+
+    def do_get_request_mode(self, widget):
+        return Gtk.SizeRequestMode.HEIGHT_FOR_WIDTH
+
+    def do_measure(self, widget, orientation, for_size):
+        reading, legend_ = self._parts(widget)
+        parts = [p for p in (reading, legend_) if p is not None]
+        if orientation == Gtk.Orientation.HORIZONTAL:
+            least = max(p.measure(orientation, -1)[0] for p in parts)
+            natural = sum(map(self._wide, parts)) + BOTTOM_GAP * (len(parts) - 1)
+            return least, natural, -1, -1
+        width = for_size if for_size >= 0 else 1 << 16
+        tall = [self._tall(p, min(width, self._wide(p))) for p in parts]
+        if reading is None or self._beside(reading, legend_, width):
+            return max(tall), max(tall), -1, -1
+        return sum(tall) + BOTTOM_LINES, sum(tall) + BOTTOM_LINES, -1, -1
+
+    def do_allocate(self, widget, width, height, baseline):
+        reading, legend_ = self._parts(widget)
+        end = min(width, self._wide(legend_))
+        tall = self._tall(legend_, end)
+        if reading is None:
+            legend_.size_allocate(rectangle(width - end, (height - tall) // 2, end, tall), -1)
+            return
+        said = min(width, self._wide(reading))
+        line = self._tall(reading, said)
+        if self._beside(reading, legend_, width):
+            reading.size_allocate(rectangle(0, (height - line) // 2, said, line), -1)
+            legend_.size_allocate(rectangle(width - end, (height - tall) // 2, end, tall), -1)
+            return
+        reading.size_allocate(rectangle(0, 0, said, line), -1)
+        legend_.size_allocate(rectangle(width - end, line + BOTTOM_LINES, end, tall), -1)
 
 
 class CalendarCard(Gtk.Box):
@@ -421,14 +462,12 @@ class CalendarCard(Gtk.Box):
         body = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=12, margin_top=12,
                        margin_bottom=12, margin_start=12, margin_end=12)
         body.append(Calendar(year))
-        self.reading = Gtk.Label(wrap=True, xalign=0)
+        self.reading = Gtk.Label(wrap=True, xalign=0, visible=False)
         self.reading.add_css_class("caption")
-        bottom = _Bottom()
-        self.reading_child = Gtk.FlowBoxChild(child=self.reading, focusable=False,
-                                              visible=False)
-        bottom.append(self.reading_child)
-        bottom.append(Gtk.FlowBoxChild(child=legend(bool(year.unknown)), focusable=False,
-                                       hexpand=True))
+        bottom = Gtk.Box(hexpand=True)
+        bottom.set_layout_manager(BottomLayout())
+        bottom.append(self.reading)
+        bottom.append(legend(bool(year.unknown)))
         body.append(bottom)
         for gap in year.gaps:
             body.append(_word(words.gap_days_text(gap)))
@@ -436,7 +475,7 @@ class CalendarCard(Gtk.Box):
 
     def say(self, text: str) -> None:
         self.reading.set_label(text)
-        self.reading_child.set_visible(True)
+        self.reading.set_visible(True)
 
 
 def card(year) -> Gtk.Widget:

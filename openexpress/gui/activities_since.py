@@ -76,10 +76,6 @@ flowbox.oe-tiles > flowboxchild:focus-visible {
 flowbox.oe-tiles.oe-one-a-line label.caption {
   font-size: 1em;
 }
-/* The reading of a day and the legend end where the calendar above them does. */
-flowbox.oe-calendar-bottom > flowboxchild {
-  padding: 0;
-}
 .oe-tile-shape {
   background-color: alpha(currentColor, 0.05);
   border-top-left-radius: 12px;
@@ -312,12 +308,12 @@ class NumbersLayout(Gtk.LayoutManager):
         for column, w in zip(columns, widths, strict=True):
             y = 0
             for n, cell in enumerate(column):
-                cell.size_allocate(_rectangle(x, y, w, tall[n]), -1)
+                cell.size_allocate(rectangle(x, y, w, tall[n]), -1)
                 y += tall[n]
             x += w
 
 
-def _rectangle(x: int, y: int, width: int, height: int):
+def rectangle(x: int, y: int, width: int, height: int):
     from gi.repository import Gdk
 
     found = Gdk.Rectangle()
