@@ -7,7 +7,7 @@ msgstr ""
 "Project-Id-Version: openexpress\n"
 "Report-Msgid-Bugs-To: \n"
 "POT-Creation-Date: 2026-11-30 01:17+0100\n"
-"PO-Revision-Date: 2026-11-29 22:48+0000\n"
+"PO-Revision-Date: 2026-11-30 23:27+0000\n"
 "Last-Translator: Tomasz Bojanowski "
 "<tbojanowski@users.noreply.hosted.weblate.org>\n"
 "Language-Team: German <https://hosted.weblate.org/projects/openexpress/"
@@ -11528,17 +11528,14 @@ msgstr "{metres} m"
 #. TRANSLATORS: heading of the year on the Activities page when it has no activity yet;
 #. {year} in digits, e.g. 2027
 #: openexpress/gui/words.py
-#, fuzzy, python-brace-format
-#| msgid "No activities yet"
+#, python-brace-format
 msgid "No activities in {year} yet"
-msgstr "Noch keine Aktivitäten"
+msgstr "Noch keine Aktivitäten im Jahr {year}"
 
 #. TRANSLATORS: heading of the year on the Activities page when the activities of the
 #. device are known only from a day of it on; {date} in digits, e.g. 2026-03-14
 #: openexpress/gui/words.py
-#, fuzzy, python-brace-format
-#| msgid "{count} activity since {date}"
-#| msgid_plural "{count} activities since {date}"
+#, python-brace-format
 msgctxt "year"
 msgid "{count} activity since {date}"
 msgid_plural "{count} activities since {date}"
@@ -11547,22 +11544,18 @@ msgstr[1] "{count} Aktivitäten seit {date}"
 
 #. TRANSLATORS: heading of the year on the Activities page; {year} in digits, e.g. 2026
 #: openexpress/gui/words.py
-#, fuzzy, python-brace-format
-#| msgid "{count} activity since {date}"
-#| msgid_plural "{count} activities since {date}"
+#, python-brace-format
 msgid "{count} activity in {year}"
 msgid_plural "{count} activities in {year}"
-msgstr[0] "{count} Aktivität seit {date}"
-msgstr[1] "{count} Aktivitäten seit {date}"
+msgstr[0] "{count} Aktivität im Jahr {year}"
+msgstr[1] "{count} Aktivitäten im Jahr {year}"
 
 #. TRANSLATORS: under "119 activities since 2026-03-14" on the Activities page: why not from
 #. the first of January; {date} in digits
 #: openexpress/gui/words.py
-#, fuzzy, python-brace-format
-#| msgid "{count} activity read from this device, from {date}"
-#| msgid_plural "{count} activities read from this device, from {date}"
+#, python-brace-format
 msgid "The activity journal covers this device from {date}"
-msgstr "{count} Aktivität von diesem Gerät gelesen, ab {date}"
+msgstr "Das Aktivitätstagebuch umfasst dieses Gerät ab {date}"
 
 #. TRANSLATORS: a length of time in hours
 #: openexpress/gui/words.py openexpress/i18n.py
@@ -11576,61 +11569,57 @@ msgstr "{hours} h"
 #, python-brace-format
 msgctxt "activity tile"
 msgid "Longest Streak"
-msgstr ""
+msgstr "Längste Serie"
 
 #. TRANSLATORS: the longest streak of the year on the Activities page: how many days in a row
 #: openexpress/gui/words.py
-#, fuzzy, python-brace-format
-#| msgid "{count} dump"
-#| msgid_plural "{count} dumps"
+#, python-brace-format
 msgctxt "streak"
 msgid "{count} day"
 msgid_plural "{count} days"
-msgstr[0] "{count} Abbild"
-msgstr[1] "{count} Abbilder"
+msgstr[0] "{count} Tag"
+msgstr[1] "{count} Tage"
 
 #. TRANSLATORS: above the records of a year on the Activities page; {year} in digits
 #: openexpress/gui/words.py
 #, python-brace-format
 msgid "Records in {year}"
-msgstr ""
+msgstr "Rekorde im Jahr {year}"
 
 #. TRANSLATORS: a record of the year on the Activities page: the run with the longest
 #. distance
 #: openexpress/gui/words.py
 #, python-brace-format
 msgid "Longest Run"
-msgstr ""
+msgstr "Längster Lauf"
 
 #. TRANSLATORS: a record of the year on the Activities page: the bike ride with the longest
 #. distance
 #: openexpress/gui/words.py
 #, python-brace-format
 msgid "Longest Ride"
-msgstr ""
+msgstr "Längste Fahrt"
 
 #. TRANSLATORS: a record of the year on the Activities page: the day whose activities climbed
 #. the most together
 #: openexpress/gui/words.py
 #, python-brace-format
 msgid "Most Ascent in a Day"
-msgstr ""
+msgstr "Größter Anstieg an einem Tag"
 
 #. TRANSLATORS: beside a record of the year: one of the new activities set it
 #: openexpress/gui/words.py
 #, python-brace-format
 msgctxt "record"
 msgid "New"
-msgstr ""
+msgstr "Neu"
 
 #. TRANSLATORS: the name of the calendar of the year on the Activities page, for a screen
 #. reader
 #: openexpress/gui/words.py
-#, fuzzy, python-brace-format
-#| msgctxt "tab"
-#| msgid "Activities"
+#, python-brace-format
 msgid "Activities by day"
-msgstr "Aktivitäten"
+msgstr "Aktivitäten nach Tag"
 
 #. TRANSLATORS: January, above the calendar of the year on the Activities page: as short as
 #. your language allows, at most 5 characters
@@ -11638,7 +11627,7 @@ msgstr "Aktivitäten"
 #, python-brace-format
 msgctxt "month"
 msgid "Jan"
-msgstr ""
+msgstr "Jan"
 
 #. TRANSLATORS: February, above the calendar of the year on the Activities page: as short as
 #. your language allows, at most 5 characters
@@ -11646,7 +11635,7 @@ msgstr ""
 #, python-brace-format
 msgctxt "month"
 msgid "Feb"
-msgstr ""
+msgstr "Feb"
 
 #. TRANSLATORS: March, above the calendar of the year on the Activities page: as short as
 #. your language allows, at most 5 characters
@@ -11654,7 +11643,7 @@ msgstr ""
 #, python-brace-format
 msgctxt "month"
 msgid "Mar"
-msgstr ""
+msgstr "Mär"
 
 #. TRANSLATORS: April, above the calendar of the year on the Activities page: as short as
 #. your language allows, at most 5 characters
@@ -11662,7 +11651,7 @@ msgstr ""
 #, python-brace-format
 msgctxt "month"
 msgid "Apr"
-msgstr ""
+msgstr "Apr"
 
 #. TRANSLATORS: May, above the calendar of the year on the Activities page: as short as
 #. your language allows, at most 5 characters
@@ -11670,7 +11659,7 @@ msgstr ""
 #, python-brace-format
 msgctxt "month"
 msgid "May"
-msgstr ""
+msgstr "Mai"
 
 #. TRANSLATORS: June, above the calendar of the year on the Activities page: as short as
 #. your language allows, at most 5 characters
@@ -11678,7 +11667,7 @@ msgstr ""
 #, python-brace-format
 msgctxt "month"
 msgid "Jun"
-msgstr ""
+msgstr "Jun"
 
 #. TRANSLATORS: July, above the calendar of the year on the Activities page: as short as
 #. your language allows, at most 5 characters
@@ -11686,7 +11675,7 @@ msgstr ""
 #, python-brace-format
 msgctxt "month"
 msgid "Jul"
-msgstr ""
+msgstr "Jul"
 
 #. TRANSLATORS: August, above the calendar of the year on the Activities page: as short as
 #. your language allows, at most 5 characters
@@ -11694,16 +11683,15 @@ msgstr ""
 #, python-brace-format
 msgctxt "month"
 msgid "Aug"
-msgstr ""
+msgstr "Aug"
 
 #. TRANSLATORS: September, above the calendar of the year on the Activities page: as short as
 #. your language allows, at most 5 characters
 #: openexpress/gui/words.py
-#, fuzzy, python-brace-format
-#| msgid "Setup"
+#, python-brace-format
 msgctxt "month"
 msgid "Sep"
-msgstr "Einrichtung"
+msgstr "Sep"
 
 #. TRANSLATORS: October, above the calendar of the year on the Activities page: as short as
 #. your language allows, at most 5 characters
@@ -11711,7 +11699,7 @@ msgstr "Einrichtung"
 #, python-brace-format
 msgctxt "month"
 msgid "Oct"
-msgstr ""
+msgstr "Okt"
 
 #. TRANSLATORS: November, above the calendar of the year on the Activities page: as short as
 #. your language allows, at most 5 characters
@@ -11719,17 +11707,15 @@ msgstr ""
 #, python-brace-format
 msgctxt "month"
 msgid "Nov"
-msgstr ""
+msgstr "Nov"
 
 #. TRANSLATORS: December, above the calendar of the year on the Activities page: as short as
 #. your language allows, at most 5 characters
 #: openexpress/gui/words.py
-#, fuzzy, python-brace-format
-#| msgctxt "tab"
-#| msgid "Device"
+#, python-brace-format
 msgctxt "month"
 msgid "Dec"
-msgstr "Gerät"
+msgstr "Dez"
 
 #. TRANSLATORS: under the calendar of the year, before its shades from the lightest to the
 #. strongest: less time
@@ -11737,7 +11723,7 @@ msgstr "Gerät"
 #, python-brace-format
 msgctxt "calendar"
 msgid "Less"
-msgstr ""
+msgstr "Weniger"
 
 #. TRANSLATORS: under the calendar of the year, after its shades from the lightest to the
 #. strongest: more time
@@ -11745,13 +11731,12 @@ msgstr ""
 #, python-brace-format
 msgctxt "calendar"
 msgid "More"
-msgstr ""
+msgstr "Mehr"
 
 #. TRANSLATORS: under the calendar of the year, beside a hatched cell: days whose activities
 #. the device may have deleted before openExpress could record them
 #: openexpress/gui/words.py
-#, fuzzy, python-brace-format
-#| msgid "Not known"
+#, python-brace-format
 msgctxt "calendar"
 msgid "Not known"
 msgstr "Unbekannt"
@@ -11759,41 +11744,35 @@ msgstr "Unbekannt"
 #. TRANSLATORS: a day of the calendar of the year whose activities openExpress may not
 #. know; {date} in digits, e.g. 2026-07-01
 #: openexpress/gui/words.py
-#, fuzzy, python-brace-format
-#| msgid "crashes not known"
+#, python-brace-format
 msgid "{date}: not known"
-msgstr "Abstürze unbekannt"
+msgstr "{date}: unbekannt"
 
 #. TRANSLATORS: a day of the calendar of the year without an activity; {date} in digits
 #: openexpress/gui/words.py
-#, fuzzy, python-brace-format
-#| msgid "No new activities"
+#, python-brace-format
 msgid "{date}: no activities"
-msgstr "Keine neuen Aktivitäten"
+msgstr "{date}: keine Aktivitäten"
 
 #. TRANSLATORS: a day of the calendar of the year: how many activities and how long they took
 #. together; {date} in digits, {time} in hours and minutes, e.g. 1:13
 #: openexpress/gui/words.py
-#, fuzzy, python-brace-format
-#| msgid "{count} activity since {date}"
-#| msgid_plural "{count} activities since {date}"
+#, python-brace-format
 msgid "{date}: {count} activity, {time}"
 msgid_plural "{date}: {count} activities, {time}"
-msgstr[0] "{count} Aktivität seit {date}"
-msgstr[1] "{count} Aktivitäten seit {date}"
+msgstr[0] "{date}: {count} Aktivität, {time}"
+msgstr[1] "{date}: {count} Aktivitäten, {time}"
 
 #. TRANSLATORS: under the calendar of the year, for its hatched days; {start} and {end} in
 #. digits, e.g. 2026-06-24; without a full stop
 #: openexpress/gui/words.py
-#, fuzzy, python-brace-format
-#| msgid ""
-#| "Some older activities left the device before openExpress could record them"
+#, python-brace-format
 msgid ""
 "The device may have deleted activities from {start} to {end} before "
 "openExpress could record them"
 msgstr ""
-"Einige ältere Aktivitäten haben das Gerät verlassen, bevor openExpress sie "
-"erfassen konnte"
+"Das Gerät hat möglicherweise Aktivitäten von {start} bis {end} gelöscht, "
+"bevor openExpress sie erfassen konnte"
 
 #. TRANSLATORS: the trivia of the Activities page, first sentence; {climbed}: the ascent
 #. of the new activities ("893 m climbed.")
