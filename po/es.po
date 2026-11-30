@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: openexpress 0.11.0\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-11-28 08:34+0100\n"
+"POT-Creation-Date: 2026-11-30 01:17+0100\n"
 "PO-Revision-Date: 2026-11-30 22:42+0000\n"
 "Last-Translator: Tomasz Bojanowski "
 "<tbojanowski@users.noreply.hosted.weblate.org>\n"
@@ -878,7 +878,8 @@ msgstr ""
 #: openexpress/ciq.py
 #, python-brace-format
 msgid "Remove it on the phone, in the Connect IQ or Garmin Connect app."
-msgstr "Elimínela en el teléfono, en la aplicación Connect IQ o Garmin Connect."
+msgstr ""
+"Elimínela en el teléfono, en la aplicación Connect IQ o Garmin Connect."
 
 #: openexpress/ciq.py
 #, python-brace-format
@@ -911,8 +912,10 @@ msgstr "no se encontró la carpeta GARMIN en el dispositivo"
 #, python-brace-format
 msgid "An unfinished file may have been left on the device: {paths}."
 msgid_plural "Unfinished files may have been left on the device: {paths}."
-msgstr[0] "Puede haber quedado un archivo sin terminar en el dispositivo: {paths}."
-msgstr[1] "Pueden haber quedado archivos sin terminar en el dispositivo: {paths}."
+msgstr[0] ""
+"Puede haber quedado un archivo sin terminar en el dispositivo: {paths}."
+msgstr[1] ""
+"Pueden haber quedado archivos sin terminar en el dispositivo: {paths}."
 
 #: openexpress/ciq.py
 #, python-brace-format
@@ -988,7 +991,8 @@ msgstr ""
 #: openexpress/ciq.py
 #, python-brace-format
 msgid "The app list on the device could not be updated: {error}"
-msgstr "No se pudo actualizar la lista de aplicaciones del dispositivo: {error}"
+msgstr ""
+"No se pudo actualizar la lista de aplicaciones del dispositivo: {error}"
 
 #: openexpress/ciq.py
 #, python-brace-format
@@ -1402,7 +1406,8 @@ msgstr "Espacio que se puede liberar en el dispositivo:"
 #: openexpress/cli.py
 #, python-brace-format
 msgid "older memory dumps: not known (their folder could not be listed)"
-msgstr "volcados de memoria antiguos: no se sabe (no se pudo listar su carpeta)"
+msgstr ""
+"volcados de memoria antiguos: no se sabe (no se pudo listar su carpeta)"
 
 #. TRANSLATORS: under "Space to free on the device:" when a dump's time is not known
 #: openexpress/cli.py
@@ -1450,8 +1455,8 @@ msgstr ""
 #, python-brace-format
 msgid "update file not installed by the device: {name} {version} ({size})"
 msgstr ""
-"archivo de actualización que el dispositivo no instaló: {name} {version} ("
-"{size})"
+"archivo de actualización que el dispositivo no instaló: {name} {version} "
+"({size})"
 
 #. TRANSLATORS: `diagnostics --free-space`: an update the device will install, its file
 #. kept; {file}: the name of the file on the device
@@ -1952,7 +1957,8 @@ msgstr[1] ""
 msgid "Would delete the activity journal of {device}: {count} activity."
 msgid_plural ""
 "Would delete the activity journal of {device}: {count} activities."
-msgstr[0] "Se eliminaría el diario de actividades de {device}: {count} actividad."
+msgstr[0] ""
+"Se eliminaría el diario de actividades de {device}: {count} actividad."
 msgstr[1] ""
 "Se eliminaría el diario de actividades de {device}: {count} actividades."
 
@@ -1979,7 +1985,8 @@ msgstr[1] ""
 msgid "Deleted the activity journal of {device}: {count} activity."
 msgid_plural "Deleted the activity journal of {device}: {count} activities."
 msgstr[0] "Se eliminó el diario de actividades de {device}: {count} actividad."
-msgstr[1] "Se eliminó el diario de actividades de {device}: {count} actividades."
+msgstr[1] ""
+"Se eliminó el diario de actividades de {device}: {count} actividades."
 
 #: openexpress/cli.py
 #, python-brace-format
@@ -2775,7 +2782,8 @@ msgstr "Terminado."
 msgid "Dry run: {count} file would be marked as already uploaded. Add --apply."
 msgid_plural ""
 "Dry run: {count} files would be marked as already uploaded. Add --apply."
-msgstr[0] "Simulación: {count} archivo se marcaría como ya subido. Añada --apply."
+msgstr[0] ""
+"Simulación: {count} archivo se marcaría como ya subido. Añada --apply."
 msgstr[1] ""
 "Simulación: {count} archivos se marcarían como ya subidos. Añada --apply."
 
@@ -2803,7 +2811,8 @@ msgstr "Haciendo copia de seguridad de {device} en {path}"
 #, python-brace-format
 msgid "Dry run: about {count} file would be copied. Add --apply."
 msgid_plural "Dry run: about {count} files would be copied. Add --apply."
-msgstr[0] "Simulación: se copiaría aproximadamente {count} archivo. Añada --apply."
+msgstr[0] ""
+"Simulación: se copiaría aproximadamente {count} archivo. Añada --apply."
 msgstr[1] ""
 "Simulación: se copiarían aproximadamente {count} archivos. Añada --apply."
 
@@ -2866,7 +2875,8 @@ msgstr[1] "Desconecte el dispositivo para instalarlas."
 msgid "Update copied, waiting for the device to install it:"
 msgid_plural "Updates copied, waiting for the device to install them:"
 msgstr[0] "Actualización copiada, en espera de que el dispositivo la instale:"
-msgstr[1] "Actualizaciones copiadas, en espera de que el dispositivo las instale:"
+msgstr[1] ""
+"Actualizaciones copiadas, en espera de que el dispositivo las instale:"
 
 #: openexpress/cli.py
 #, python-brace-format
@@ -3369,7 +3379,8 @@ msgstr "Las aplicaciones del dispositivo ya están en este orden."
 #: openexpress/cli.py
 #, python-brace-format
 msgid "the same apps, each as it is now; only the order changes"
-msgstr "las mismas aplicaciones, cada una como está ahora; solo cambia el orden"
+msgstr ""
+"las mismas aplicaciones, cada una como está ahora; solo cambia el orden"
 
 #: openexpress/cli.py
 #, python-brace-format
@@ -3659,8 +3670,8 @@ msgstr ""
 msgid ""
 "To remove it only from the app list of your Garmin account, use --forget."
 msgstr ""
-"Para eliminarla solo de la lista de aplicaciones de su cuenta de Garmin, "
-"use --forget."
+"Para eliminarla solo de la lista de aplicaciones de su cuenta de Garmin, use "
+"--forget."
 
 #: openexpress/cli.py
 #, python-brace-format
@@ -3873,7 +3884,8 @@ msgstr "Ningún dispositivo de esta cuenta de Garmin se carga con el sol."
 #, python-brace-format
 msgid "Activity time gained: under a minute in the last {days} day"
 msgid_plural "Activity time gained: under a minute in the last {days} days"
-msgstr[0] "Tiempo de actividad ganado: menos de un minuto en el último {days} día"
+msgstr[0] ""
+"Tiempo de actividad ganado: menos de un minuto en el último {days} día"
 msgstr[1] ""
 "Tiempo de actividad ganado: menos de un minuto en los últimos {days} días"
 
@@ -3884,7 +3896,8 @@ msgstr[1] ""
 msgid "Activity time gained: today {today} · last {days} day {total}"
 msgid_plural "Activity time gained: today {today} · last {days} days {total}"
 msgstr[0] "Tiempo de actividad ganado: hoy {today} · último {days} día {total}"
-msgstr[1] "Tiempo de actividad ganado: hoy {today} · últimos {days} días {total}"
+msgstr[1] ""
+"Tiempo de actividad ganado: hoy {today} · últimos {days} días {total}"
 
 #. TRANSLATORS: `openexpress courses`: the points of a track of a GPX file (not its
 #. waypoints)
@@ -4041,8 +4054,8 @@ msgstr "{model} ya está en la cuenta de Garmin {account}."
 msgid ""
 "{model} ({part}, software {version}) is not on the Garmin account {account}."
 msgstr ""
-"{model} ({part}, software {version}) no está en la cuenta de Garmin {account}"
-"."
+"{model} ({part}, software {version}) no está en la cuenta de Garmin "
+"{account}."
 
 #: openexpress/cli.py
 #, python-brace-format
@@ -4157,8 +4170,8 @@ msgstr[0] ""
 "Se encontró {count} archivo reproducible; {to_copy} para copiar ({size}), "
 "{already} ya en el dispositivo."
 msgstr[1] ""
-"Se encontraron {count} archivos reproducibles; {to_copy} para copiar ({size})"
-", {already} ya en el dispositivo."
+"Se encontraron {count} archivos reproducibles; {to_copy} para copiar "
+"({size}), {already} ya en el dispositivo."
 
 #. TRANSLATORS: `openexpress music add`, when none of the files found is on the device
 #. yet ({to_copy}: how many will be copied, {size}: their size)
@@ -4169,8 +4182,8 @@ msgid_plural "Found {count} playable files; {to_copy} to copy ({size})."
 msgstr[0] ""
 "Se encontró {count} archivo reproducible; {to_copy} para copiar ({size})."
 msgstr[1] ""
-"Se encontraron {count} archivos reproducibles; {to_copy} para copiar ({size})"
-"."
+"Se encontraron {count} archivos reproducibles; {to_copy} para copiar "
+"({size})."
 
 #. TRANSLATORS: CLI: the playlist file written on the device after the music was copied
 #. ({path}: its path)
@@ -4186,8 +4199,8 @@ msgid_plural "Playlist “{name}”: {count} tracks, {to_copy} to copy ({size})"
 msgstr[0] ""
 "Lista de reproducción «{name}»: {count} pista, {to_copy} para copiar ({size})"
 msgstr[1] ""
-"Lista de reproducción «{name}»: {count} pistas, {to_copy} para copiar ("
-"{size})"
+"Lista de reproducción «{name}»: {count} pistas, {to_copy} para copiar "
+"({size})"
 
 #: openexpress/cli.py
 #, python-brace-format
@@ -4745,7 +4758,8 @@ msgstr "subir solo este tipo de datos, p. ej. {example} (se puede repetir)"
 #: openexpress/cli.py
 #, python-brace-format
 msgid "also upload device diagnostics and telemetry to Garmin"
-msgstr "subir también a Garmin los diagnósticos y la telemetría del dispositivo"
+msgstr ""
+"subir también a Garmin los diagnósticos y la telemetría del dispositivo"
 
 #: openexpress/cli.py
 #, python-brace-format
@@ -5170,8 +5184,8 @@ msgstr "crear también una lista de reproducción con estos archivos"
 #, python-brace-format
 msgid "copy the files to the device (and write the playlist with --playlist)"
 msgstr ""
-"copiar los archivos al dispositivo (y escribir la lista de reproducción "
-"con --playlist)"
+"copiar los archivos al dispositivo (y escribir la lista de reproducción con "
+"--playlist)"
 
 #: openexpress/cli.py
 #, python-brace-format
@@ -5193,7 +5207,8 @@ msgstr ""
 #: openexpress/cli.py
 #, python-brace-format
 msgid "copy the tracks and write the playlist to the device"
-msgstr "copiar las pistas y escribir la lista de reproducción en el dispositivo"
+msgstr ""
+"copiar las pistas y escribir la lista de reproducción en el dispositivo"
 
 #: openexpress/cli.py
 #, python-brace-format
@@ -5226,7 +5241,8 @@ msgstr "ventana de la aplicación"
 #: openexpress/cli.py
 #, python-brace-format
 msgid "background service: sync when the device is connected"
-msgstr "servicio en segundo plano: sincronizar cuando se conecta el dispositivo"
+msgstr ""
+"servicio en segundo plano: sincronizar cuando se conecta el dispositivo"
 
 #: openexpress/cli.py
 #, python-brace-format
@@ -5493,7 +5509,8 @@ msgstr "Adición del dispositivo a la cuenta"
 #, python-brace-format
 msgid ""
 "Garmin did not accept the description of this device. Nothing was changed."
-msgstr "Garmin no aceptó la descripción de este dispositivo. No se cambió nada."
+msgstr ""
+"Garmin no aceptó la descripción de este dispositivo. No se cambió nada."
 
 #: openexpress/connect.py
 #, python-brace-format
@@ -6134,7 +6151,8 @@ msgstr "El dispositivo está arrancando…"
 #: openexpress/device/gio_storage.py
 #, python-brace-format
 msgid "Several devices connected, choose one with --device-uri: {names}"
-msgstr "Hay varios dispositivos conectados; elija uno con --device-uri: {names}"
+msgstr ""
+"Hay varios dispositivos conectados; elija uno con --device-uri: {names}"
 
 #: openexpress/device/gio_storage.py
 #, python-brace-format
@@ -6463,7 +6481,8 @@ msgid ""
 "{count} file of this device has not been uploaded yet and would be lost."
 msgid_plural ""
 "{count} files of this device have not been uploaded yet and would be lost."
-msgstr[0] "{count} archivo de este dispositivo aún no se ha subido y se perdería."
+msgstr[0] ""
+"{count} archivo de este dispositivo aún no se ha subido y se perdería."
 msgstr[1] ""
 "{count} archivos de este dispositivo aún no se han subido y se perderían."
 
@@ -6726,19 +6745,22 @@ msgid "Activities Not Read"
 msgstr "Actividades no leídas"
 
 #. TRANSLATORS: the names of the tiles on top of the page of an activity
-#: openexpress/gui/activities_since.py openexpress/gui/words.py
+#: openexpress/gui/activities_since.py openexpress/gui/activities_year.py
+#: openexpress/gui/words.py
 #, python-brace-format
 msgctxt "activity tile"
 msgid "Distance"
 msgstr "Distancia"
 
-#: openexpress/gui/activities_since.py openexpress/gui/words.py
+#: openexpress/gui/activities_since.py openexpress/gui/activities_year.py
+#: openexpress/gui/words.py
 #, python-brace-format
 msgctxt "activity tile"
 msgid "Time"
 msgstr "Tiempo"
 
-#: openexpress/gui/activities_since.py openexpress/gui/words.py
+#: openexpress/gui/activities_since.py openexpress/gui/activities_year.py
+#: openexpress/gui/words.py
 #, python-brace-format
 msgctxt "activity tile"
 msgid "Total Ascent"
@@ -8071,7 +8093,8 @@ msgstr "Obtener la imagen de la cuenta"
 #: openexpress/gui/device_page.py
 #, python-brace-format
 msgid "Your Garmin Connect account has no picture of this device"
-msgstr "Su cuenta de Garmin Connect no tiene ninguna imagen de este dispositivo"
+msgstr ""
+"Su cuenta de Garmin Connect no tiene ninguna imagen de este dispositivo"
 
 #. TRANSLATORS: heading of the error when the device's picture could not be downloaded
 #. from the account
@@ -8880,8 +8903,10 @@ msgstr[1] "{count} pistas"
 #, python-brace-format
 msgid "{count} file to copy ({size}), {already} already on the device"
 msgid_plural "{count} files to copy ({size}), {already} already on the device"
-msgstr[0] "{count} archivo para copiar ({size}), {already} ya en el dispositivo"
-msgstr[1] "{count} archivos para copiar ({size}), {already} ya en el dispositivo"
+msgstr[0] ""
+"{count} archivo para copiar ({size}), {already} ya en el dispositivo"
+msgstr[1] ""
+"{count} archivos para copiar ({size}), {already} ya en el dispositivo"
 
 #. TRANSLATORS: a line of the question before a playlist is added, when none of its
 #. files is on the device yet; {size}: their size, e.g. 1.2 GB
@@ -9400,7 +9425,8 @@ msgstr "¿Vaciar la caché?"
 #: openexpress/gui/preferences.py
 #, python-brace-format
 msgid "Choose the Garmin Express Installer for Windows (GarminExpress.exe)"
-msgstr "Elegir el instalador de Garmin Express para Windows (GarminExpress.exe)"
+msgstr ""
+"Elegir el instalador de Garmin Express para Windows (GarminExpress.exe)"
 
 #: openexpress/gui/preferences.py
 #, python-brace-format
@@ -9937,7 +9963,8 @@ msgstr "Fallos y actualizaciones"
 #: openexpress/gui/status_page.py
 #, python-brace-format
 msgid "Crashes that restarted the device, and its software updates"
-msgstr "Fallos que reiniciaron el dispositivo y sus actualizaciones de software"
+msgstr ""
+"Fallos que reiniciaron el dispositivo y sus actualizaciones de software"
 
 #. TRANSLATORS: beside "… free of …" on the page Device Status
 #: openexpress/gui/status_page.py
@@ -10760,7 +10787,8 @@ msgstr "Reinstalar componentes"
 msgid "{count} component already on the device; useful for troubleshooting"
 msgid_plural ""
 "{count} components already on the device; useful for troubleshooting"
-msgstr[0] "{count} componente ya en el dispositivo; útil para solucionar problemas"
+msgstr[0] ""
+"{count} componente ya en el dispositivo; útil para solucionar problemas"
 msgstr[1] ""
 "{count} componentes ya en el dispositivo; útil para solucionar problemas"
 
@@ -10998,9 +11026,9 @@ msgid ""
 "Check the version on the device (Settings → System → About). Ejecting it "
 "again does not help; a device report helps find out why."
 msgstr ""
-"Compruebe la versión en el dispositivo (Configuración → Sistema → Acerca de)"
-". Expulsarlo de nuevo no ayuda; un informe de dispositivo ayuda a averiguar "
-"por qué."
+"Compruebe la versión en el dispositivo (Configuración → Sistema → Acerca "
+"de). Expulsarlo de nuevo no ayuda; un informe de dispositivo ayuda a "
+"averiguar por qué."
 
 #: openexpress/gui/words.py
 #, python-brace-format
@@ -11326,7 +11354,8 @@ msgstr[1] ""
 msgid "The device stopped responding. Unplug it and plug it in again."
 msgid_plural ""
 "The devices stopped responding. Unplug them and plug them in again."
-msgstr[0] "El dispositivo dejó de responder. Desconéctelo y vuelva a conectarlo."
+msgstr[0] ""
+"El dispositivo dejó de responder. Desconéctelo y vuelva a conectarlo."
 msgstr[1] ""
 "Los dispositivos dejaron de responder. Desconéctelos y vuelva a conectarlos."
 
@@ -11486,6 +11515,276 @@ msgstr "{value} ft"
 #, python-brace-format
 msgid "{metres} m"
 msgstr "{metres} m"
+
+#. TRANSLATORS: heading of the year on the Activities page when it has no activity yet;
+#. {year} in digits, e.g. 2027
+#: openexpress/gui/words.py
+#, fuzzy, python-brace-format
+#| msgid "No activities yet"
+msgid "No activities in {year} yet"
+msgstr "Aún no hay actividades"
+
+#. TRANSLATORS: heading of the year on the Activities page when the activities of the
+#. device are known only from a day of it on; {date} in digits, e.g. 2026-03-14
+#: openexpress/gui/words.py
+#, fuzzy, python-brace-format
+#| msgid "{count} activity since {date}"
+#| msgid_plural "{count} activities since {date}"
+msgctxt "year"
+msgid "{count} activity since {date}"
+msgid_plural "{count} activities since {date}"
+msgstr[0] "{count} actividad desde el {date}"
+msgstr[1] "{count} actividades desde el {date}"
+
+#. TRANSLATORS: heading of the year on the Activities page; {year} in digits, e.g. 2026
+#: openexpress/gui/words.py
+#, fuzzy, python-brace-format
+#| msgid "{count} activity since {date}"
+#| msgid_plural "{count} activities since {date}"
+msgid "{count} activity in {year}"
+msgid_plural "{count} activities in {year}"
+msgstr[0] "{count} actividad desde el {date}"
+msgstr[1] "{count} actividades desde el {date}"
+
+#. TRANSLATORS: under "119 activities since 2026-03-14" on the Activities page: why not from
+#. the first of January; {date} in digits
+#: openexpress/gui/words.py
+#, fuzzy, python-brace-format
+#| msgid "{count} activity read from this device, from {date}"
+#| msgid_plural "{count} activities read from this device, from {date}"
+msgid "The activity journal covers this device from {date}"
+msgstr "{count} actividad leída de este dispositivo, desde el {date}"
+
+#. TRANSLATORS: a length of time in hours
+#: openexpress/gui/words.py openexpress/i18n.py
+#, python-brace-format
+msgid "{hours} h"
+msgstr "{hours} h"
+
+#. TRANSLATORS: name of a number of the year on the Activities page: the most days in a row
+#. with an activity
+#: openexpress/gui/words.py
+#, python-brace-format
+msgctxt "activity tile"
+msgid "Longest Streak"
+msgstr ""
+
+#. TRANSLATORS: the longest streak of the year on the Activities page: how many days in a row
+#: openexpress/gui/words.py
+#, fuzzy, python-brace-format
+#| msgid "{count} dump"
+#| msgid_plural "{count} dumps"
+msgctxt "streak"
+msgid "{count} day"
+msgid_plural "{count} days"
+msgstr[0] "{count} volcado"
+msgstr[1] "{count} volcados"
+
+#. TRANSLATORS: above the records of a year on the Activities page; {year} in digits
+#: openexpress/gui/words.py
+#, python-brace-format
+msgid "Records in {year}"
+msgstr ""
+
+#. TRANSLATORS: a record of the year on the Activities page: the run with the longest
+#. distance
+#: openexpress/gui/words.py
+#, python-brace-format
+msgid "Longest Run"
+msgstr ""
+
+#. TRANSLATORS: a record of the year on the Activities page: the bike ride with the longest
+#. distance
+#: openexpress/gui/words.py
+#, python-brace-format
+msgid "Longest Ride"
+msgstr ""
+
+#. TRANSLATORS: a record of the year on the Activities page: the day whose activities climbed
+#. the most together
+#: openexpress/gui/words.py
+#, python-brace-format
+msgid "Most Ascent in a Day"
+msgstr ""
+
+#. TRANSLATORS: beside a record of the year: one of the new activities set it
+#: openexpress/gui/words.py
+#, python-brace-format
+msgctxt "record"
+msgid "New"
+msgstr ""
+
+#. TRANSLATORS: the name of the calendar of the year on the Activities page, for a screen
+#. reader
+#: openexpress/gui/words.py
+#, fuzzy, python-brace-format
+#| msgctxt "tab"
+#| msgid "Activities"
+msgid "Activities by day"
+msgstr "Actividades"
+
+#. TRANSLATORS: January, above the calendar of the year on the Activities page: as short as
+#. your language allows, at most 5 characters
+#: openexpress/gui/words.py
+#, python-brace-format
+msgctxt "month"
+msgid "Jan"
+msgstr ""
+
+#. TRANSLATORS: February, above the calendar of the year on the Activities page: as short as
+#. your language allows, at most 5 characters
+#: openexpress/gui/words.py
+#, python-brace-format
+msgctxt "month"
+msgid "Feb"
+msgstr ""
+
+#. TRANSLATORS: March, above the calendar of the year on the Activities page: as short as
+#. your language allows, at most 5 characters
+#: openexpress/gui/words.py
+#, python-brace-format
+msgctxt "month"
+msgid "Mar"
+msgstr ""
+
+#. TRANSLATORS: April, above the calendar of the year on the Activities page: as short as
+#. your language allows, at most 5 characters
+#: openexpress/gui/words.py
+#, python-brace-format
+msgctxt "month"
+msgid "Apr"
+msgstr ""
+
+#. TRANSLATORS: May, above the calendar of the year on the Activities page: as short as
+#. your language allows, at most 5 characters
+#: openexpress/gui/words.py
+#, python-brace-format
+msgctxt "month"
+msgid "May"
+msgstr ""
+
+#. TRANSLATORS: June, above the calendar of the year on the Activities page: as short as
+#. your language allows, at most 5 characters
+#: openexpress/gui/words.py
+#, python-brace-format
+msgctxt "month"
+msgid "Jun"
+msgstr ""
+
+#. TRANSLATORS: July, above the calendar of the year on the Activities page: as short as
+#. your language allows, at most 5 characters
+#: openexpress/gui/words.py
+#, python-brace-format
+msgctxt "month"
+msgid "Jul"
+msgstr ""
+
+#. TRANSLATORS: August, above the calendar of the year on the Activities page: as short as
+#. your language allows, at most 5 characters
+#: openexpress/gui/words.py
+#, python-brace-format
+msgctxt "month"
+msgid "Aug"
+msgstr ""
+
+#. TRANSLATORS: September, above the calendar of the year on the Activities page: as short as
+#. your language allows, at most 5 characters
+#: openexpress/gui/words.py
+#, fuzzy, python-brace-format
+#| msgid "Setup"
+msgctxt "month"
+msgid "Sep"
+msgstr "Configuración"
+
+#. TRANSLATORS: October, above the calendar of the year on the Activities page: as short as
+#. your language allows, at most 5 characters
+#: openexpress/gui/words.py
+#, python-brace-format
+msgctxt "month"
+msgid "Oct"
+msgstr ""
+
+#. TRANSLATORS: November, above the calendar of the year on the Activities page: as short as
+#. your language allows, at most 5 characters
+#: openexpress/gui/words.py
+#, python-brace-format
+msgctxt "month"
+msgid "Nov"
+msgstr ""
+
+#. TRANSLATORS: December, above the calendar of the year on the Activities page: as short as
+#. your language allows, at most 5 characters
+#: openexpress/gui/words.py
+#, fuzzy, python-brace-format
+#| msgctxt "tab"
+#| msgid "Device"
+msgctxt "month"
+msgid "Dec"
+msgstr "Dispositivo"
+
+#. TRANSLATORS: under the calendar of the year, before its shades from the lightest to the
+#. strongest: less time
+#: openexpress/gui/words.py
+#, python-brace-format
+msgctxt "calendar"
+msgid "Less"
+msgstr ""
+
+#. TRANSLATORS: under the calendar of the year, after its shades from the lightest to the
+#. strongest: more time
+#: openexpress/gui/words.py
+#, python-brace-format
+msgctxt "calendar"
+msgid "More"
+msgstr ""
+
+#. TRANSLATORS: under the calendar of the year, beside a hatched cell: days whose activities
+#. the device may have deleted before openExpress could record them
+#: openexpress/gui/words.py
+#, fuzzy, python-brace-format
+#| msgid "Not known"
+msgctxt "calendar"
+msgid "Not known"
+msgstr "Desconocido"
+
+#. TRANSLATORS: a day of the calendar of the year whose activities openExpress may not
+#. know; {date} in digits, e.g. 2026-07-01
+#: openexpress/gui/words.py
+#, fuzzy, python-brace-format
+#| msgid "crashes not known"
+msgid "{date}: not known"
+msgstr "fallos desconocidos"
+
+#. TRANSLATORS: a day of the calendar of the year without an activity; {date} in digits
+#: openexpress/gui/words.py
+#, fuzzy, python-brace-format
+#| msgid "No new activities"
+msgid "{date}: no activities"
+msgstr "No hay actividades nuevas"
+
+#. TRANSLATORS: a day of the calendar of the year: how many activities and how long they took
+#. together; {date} in digits, {time} in hours and minutes, e.g. 1:13
+#: openexpress/gui/words.py
+#, fuzzy, python-brace-format
+#| msgid "{count} activity since {date}"
+#| msgid_plural "{count} activities since {date}"
+msgid "{date}: {count} activity, {time}"
+msgid_plural "{date}: {count} activities, {time}"
+msgstr[0] "{count} actividad desde el {date}"
+msgstr[1] "{count} actividades desde el {date}"
+
+#. TRANSLATORS: under the calendar of the year, for its hatched days; {start} and {end} in
+#. digits, e.g. 2026-06-24; without a full stop
+#: openexpress/gui/words.py
+#, fuzzy, python-brace-format
+#| msgid ""
+#| "Some older activities left the device before openExpress could record them"
+msgid ""
+"The device may have deleted activities from {start} to {end} before "
+"openExpress could record them"
+msgstr ""
+"Algunas actividades antiguas desaparecieron del dispositivo antes de que "
+"openExpress pudiera registrarlas"
 
 #. TRANSLATORS: the trivia of the Activities page, first sentence; {climbed}: the ascent
 #. of the new activities ("893 m climbed.")
@@ -12654,12 +12953,6 @@ msgctxt "thousands separator"
 msgid ","
 msgstr "."
 
-#. TRANSLATORS: a length of time in hours
-#: openexpress/i18n.py
-#, python-brace-format
-msgid "{hours} h"
-msgstr "{hours} h"
-
 #. TRANSLATORS: a length of time in minutes and seconds
 #: openexpress/i18n.py
 #, python-brace-format
@@ -13043,8 +13336,8 @@ msgid ""
 "Cannot write {path}, which other maps on the device also use ({maps}). "
 "Install the map again."
 msgstr ""
-"No se puede escribir {path}, que también usan otros mapas del dispositivo ("
-"{maps}). Instale el mapa de nuevo."
+"No se puede escribir {path}, que también usan otros mapas del dispositivo "
+"({maps}). Instale el mapa de nuevo."
 
 #: openexpress/maps.py
 #, python-brace-format
@@ -13666,8 +13959,8 @@ msgid ""
 "Could not check whether this device belongs to your Garmin account "
 "({error}). Nothing was synced."
 msgstr ""
-"No se pudo comprobar si este dispositivo pertenece a su cuenta de Garmin ("
-"{error}). No se sincronizó nada."
+"No se pudo comprobar si este dispositivo pertenece a su cuenta de Garmin "
+"({error}). No se sincronizó nada."
 
 #: openexpress/service.py
 #, python-brace-format
@@ -14829,8 +15122,8 @@ msgid ""
 "The server gave a name that cannot be used as a path on this computer: "
 "“{name}”"
 msgstr ""
-"El servidor dio un nombre que no se puede usar como ruta en este equipo: «"
-"{name}»"
+"El servidor dio un nombre que no se puede usar como ruta en este equipo: "
+"«{name}»"
 
 #: openexpress/updates.py
 #, python-brace-format
@@ -14861,7 +15154,8 @@ msgstr "Copiando la información de actualización de {name} al dispositivo"
 #: openexpress/updates.py
 #, python-brace-format
 msgid "Checking the update information of {name} on the device"
-msgstr "Comprobando la información de actualización de {name} en el dispositivo"
+msgstr ""
+"Comprobando la información de actualización de {name} en el dispositivo"
 
 #. TRANSLATORS: title of a notification of the background sync:
 #. the first sync of a device waits for the user's choice
