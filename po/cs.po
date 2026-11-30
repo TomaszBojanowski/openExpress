@@ -7,8 +7,8 @@ msgid ""
 msgstr ""
 "Project-Id-Version: openexpress 0.9.1\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-11-28 07:59+0100\n"
-"PO-Revision-Date: 2026-11-26 21:16+0000\n"
+"POT-Creation-Date: 2026-11-28 08:34+0100\n"
+"PO-Revision-Date: 2026-11-30 20:53+0000\n"
 "Last-Translator: prajzner <prajzner@users.noreply.hosted.weblate.org>\n"
 "Language-Team: Czech <https://hosted.weblate.org/projects/openexpress/"
 "openexpress/cs/>\n"
@@ -160,89 +160,76 @@ msgstr "Sport {number}"
 
 #. TRANSLATORS: kinds of a sport, by the sub sport of the FIT profile
 #: openexpress/activities.py
-#, fuzzy, python-brace-format
-#| msgctxt "sport"
-#| msgid "Training"
+#, python-brace-format
 msgctxt "sport"
 msgid "Treadmill running"
-msgstr "Trénink"
+msgstr "Běh na běžeckém pásu"
 
 #: openexpress/activities.py
-#, fuzzy, python-brace-format
-#| msgctxt "sport"
-#| msgid "Training"
+#, python-brace-format
 msgctxt "sport"
 msgid "Trail running"
-msgstr "Trénink"
+msgstr "Běh v terénu"
 
 #: openexpress/activities.py
-#, fuzzy, python-brace-format
-#| msgctxt "sport"
-#| msgid "Training"
+#, python-brace-format
 msgctxt "sport"
 msgid "Track running"
-msgstr "Trénink"
+msgstr "Běh na dráze"
 
 #: openexpress/activities.py
 #, python-brace-format
 msgctxt "sport"
 msgid "Indoor cycling"
-msgstr ""
+msgstr "Indoor cyklistika"
 
 #: openexpress/activities.py
-#, fuzzy, python-brace-format
-#| msgctxt "sport"
-#| msgid "Cycling"
+#, python-brace-format
 msgctxt "sport"
 msgid "Road cycling"
-msgstr "Cyklistika"
+msgstr "Silniční cyklistika"
 
 #: openexpress/activities.py
-#, fuzzy, python-brace-format
-#| msgctxt "sport"
-#| msgid "Mountaineering"
+#, python-brace-format
 msgctxt "sport"
 msgid "Mountain biking"
-msgstr "Horolezectví"
+msgstr "Horská cyklistika"
 
 #: openexpress/activities.py
 #, python-brace-format
 msgctxt "sport"
 msgid "Gravel cycling"
-msgstr ""
+msgstr "Gravel cyklistika"
 
 #: openexpress/activities.py
-#, fuzzy, python-brace-format
-#| msgctxt "sport"
-#| msgid "Swimming"
+#, python-brace-format
 msgctxt "sport"
 msgid "Pool swimming"
-msgstr "Plavání"
+msgstr "Plavání v bazénu"
 
 #: openexpress/activities.py
 #, python-brace-format
 msgctxt "sport"
 msgid "Open water swimming"
-msgstr ""
+msgstr "Plavání na otevřené vodě"
 
 #: openexpress/activities.py
 #, python-brace-format
 msgctxt "sport"
 msgid "Indoor rowing"
-msgstr ""
+msgstr "Veslování na trenažéru"
 
 #: openexpress/activities.py
 #, python-brace-format
 msgctxt "sport"
 msgid "Strength training"
-msgstr ""
+msgstr "Silový trénink"
 
 #: openexpress/activities.py
-#, fuzzy, python-brace-format
-#| msgid "Maintaining"
+#, python-brace-format
 msgctxt "sport"
 msgid "Cardio training"
-msgstr "Udržování"
+msgstr "Kardio trénink"
 
 #. TRANSLATORS: a step of a long task: the activity files read ("… · 2 of 30")
 #: openexpress/activities.py
@@ -1968,17 +1955,23 @@ msgid "Would delete every activity journal on this computer: {count} activity."
 msgid_plural ""
 "Would delete every activity journal on this computer: {count} activities."
 msgstr[0] ""
+"Byly by odstraněny všechny záznamy aktivit z tohoto počítače: {count} "
+"aktivita."
 msgstr[1] ""
+"Byly by odstraněny všechny záznamy aktivit z tohoto počítače: {count} "
+"aktivity."
 msgstr[2] ""
+"Byly by odstraněny všechny záznamy aktivit z tohoto počítače: {count} "
+"aktivit."
 
 #: openexpress/cli.py
 #, python-brace-format
 msgid "Would delete the activity journal of {device}: {count} activity."
 msgid_plural ""
 "Would delete the activity journal of {device}: {count} activities."
-msgstr[0] ""
-msgstr[1] ""
-msgstr[2] ""
+msgstr[0] "Byly by odstraněny záznamy aktivit zařízení {device}: {count} aktivita."
+msgstr[1] "Byly by odstraněny záznamy aktivit zařízení {device}: {count} aktivity."
+msgstr[2] "Byly by odstraněny záznamy aktivit zařízení {device}: {count} aktivit."
 
 #: openexpress/cli.py
 #, python-brace-format
@@ -1992,16 +1985,19 @@ msgid "Deleted every activity journal on this computer: {count} activity."
 msgid_plural ""
 "Deleted every activity journal on this computer: {count} activities."
 msgstr[0] ""
+"Byly odstraněny všechny záznamy aktivit z tohoto počítače: {count} aktivita."
 msgstr[1] ""
+"Byly odstraněny všechny záznamy aktivit z tohoto počítače: {count} aktivity."
 msgstr[2] ""
+"Byly odstraněny všechny záznamy aktivit z tohoto počítače: {count} aktivit."
 
 #: openexpress/cli.py
 #, python-brace-format
 msgid "Deleted the activity journal of {device}: {count} activity."
 msgid_plural "Deleted the activity journal of {device}: {count} activities."
-msgstr[0] ""
-msgstr[1] ""
-msgstr[2] ""
+msgstr[0] "Byly odstraněny záznamy aktivit zařízení {device}: {count} aktivita."
+msgstr[1] "Byly odstraněny záznamy aktivit zařízení {device}: {count} aktivity."
+msgstr[2] "Byly odstraněny záznamy aktivit zařízení {device}: {count} aktivit."
 
 #: openexpress/cli.py
 #, python-brace-format
@@ -4501,6 +4497,9 @@ msgid ""
 "this computer, also after the device deletes its file (\"on\" is your yes to "
 "it; nothing is sent)"
 msgstr ""
+"uchovávat záznamy aktivit: souhrn a průběh každé aktivity zůstanou v tomto "
+"počítači i poté, co zařízení odstraní příslušný soubor (volbou \"on\" "
+"vyjadřujete souhlas; žádná data se neodesílají)"
 
 #: openexpress/cli.py
 #, python-brace-format
@@ -4587,23 +4586,23 @@ msgid ""
 "the activity journal of the connected device: how many activities, since "
 "when, the gaps, its size"
 msgstr ""
+"záznamy aktivit připojeného zařízení: počet aktivit, počátek záznamů, mezery "
+"v záznamech a jejich velikost"
 
 #: openexpress/cli.py
-#, fuzzy, python-brace-format
-#| msgid "connection log on this computer"
+#, python-brace-format
 msgid "every activity journal on this computer"
-msgstr "záznam připojení zařízení v tomto počítači"
+msgstr "všechny záznamy aktivit v tomto počítači"
 
 #: openexpress/cli.py
 #, python-brace-format
 msgid "delete the activity journal (with --all: every one)"
-msgstr ""
+msgstr "odstranit záznamy aktivit (s volbou --all všechny)"
 
 #: openexpress/cli.py
-#, fuzzy, python-brace-format
-#| msgid "with --forget: delete its backups too"
+#, python-brace-format
 msgid "with --delete: delete it"
-msgstr "s --forget: smazat také zálohy zařízení"
+msgstr "s volbou --delete: odstranit záznamy aktivit"
 
 #: openexpress/cli.py
 #, python-brace-format
@@ -6615,7 +6614,7 @@ msgstr "za posledních 7 dní {week}"
 #: openexpress/gui/activities_journal.py
 #, python-brace-format
 msgid "Keep an Activity Journal?"
-msgstr ""
+msgstr "Uchovávat záznamy aktivit?"
 
 #. TRANSLATORS: text of the card about the activity journal; "the device's last connection":
 #. the one before the device is plugged in now
@@ -6628,26 +6627,30 @@ msgid ""
 "files. Nothing is sent anywhere. You can turn it off or delete it in "
 "Preferences."
 msgstr ""
+"openExpress může v tomto počítači uchovávat souhrn a průběh každé aktivity. "
+"Na stránce Aktivity tak uvidíte, co je nového od posledního připojení "
+"zařízení, a vaše aktivity zůstanou zachovány i poté, co zařízení odstraní "
+"staré soubory. Žádná data se nikam neodesílají. V nastavení můžete tuto "
+"funkci vypnout nebo záznamy aktivit odstranit."
 
 #. TRANSLATORS: button of the card about the activity journal: the no
 #: openexpress/gui/activities_journal.py
-#, fuzzy, python-brace-format
-#| msgid "Not known"
+#, python-brace-format
 msgid "Not Now"
-msgstr "Neznámé"
+msgstr "Teď ne"
 
 #. TRANSLATORS: button of the card about the activity journal: the yes
 #: openexpress/gui/activities_journal.py
 #, python-brace-format
 msgid "Keep a Journal"
-msgstr ""
+msgstr "Uchovávat záznamy aktivit"
 
 #. TRANSLATORS: line at the very bottom of the Activities page after the no to the
 #. activity journal, beside the button Preferences
 #: openexpress/gui/activities_journal.py
 #, python-brace-format
 msgid "An activity journal shows what is new since the last connection"
-msgstr ""
+msgstr "Záznamy aktivit zobrazují, co je nového od posledního připojení"
 
 #. TRANSLATORS: line at the very bottom of the Activities page of a device on another
 #. Garmin Connect account than the one signed in
@@ -6657,6 +6660,8 @@ msgid ""
 "The activity journal is not kept for a device on another Garmin Connect "
 "account"
 msgstr ""
+"Záznamy aktivit se neuchovávají pro zařízení přiřazené k jinému účtu Garmin "
+"Connect"
 
 #: openexpress/gui/activities_journal.py openexpress/gui/app.py
 #: openexpress/gui/preferences.py
@@ -6758,7 +6763,7 @@ msgstr[2] "Zobrazit ještě {count} aktivit"
 #: openexpress/gui/activities_page.py openexpress/gui/activities_since.py
 #, python-brace-format
 msgid "Activities Not Read"
-msgstr "Aktivitu se nepodařilo načíst"
+msgstr "Aktivity se nepodařilo načíst"
 
 #. TRANSLATORS: the names of the tiles on top of the page of an activity
 #: openexpress/gui/activities_since.py openexpress/gui/words.py
@@ -8468,8 +8473,11 @@ msgstr ""
 msgid "Its activity journal, {count} activity, is deleted too."
 msgid_plural "Its activity journal, {count} activities, is deleted too."
 msgstr[0] ""
+"Budou odstraněny také záznamy aktivit tohoto zařízení ({count} aktivita)."
 msgstr[1] ""
+"Budou odstraněny také záznamy aktivit tohoto zařízení ({count} aktivity)."
 msgstr[2] ""
+"Budou odstraněny také záznamy aktivit tohoto zařízení ({count} aktivit)."
 
 #: openexpress/gui/forget_device.py
 #, python-brace-format
@@ -9083,7 +9091,7 @@ msgstr "Deník aktivit"
 #: openexpress/gui/preferences.py
 #, python-brace-format
 msgid "Keep an Activity Journal"
-msgstr ""
+msgstr "Uchovávat záznamy aktivit"
 
 #: openexpress/gui/preferences.py
 #, python-brace-format
@@ -9091,45 +9099,47 @@ msgid ""
 "A summary and the shape of each activity stay on this computer, also after "
 "the device deletes its file"
 msgstr ""
+"Souhrn a průběh každé aktivity zůstanou v tomto počítači i poté, co zařízení "
+"odstraní příslušný soubor"
 
 #. TRANSLATORS: a toast after the activity journal was turned off in the preferences
 #: openexpress/gui/preferences.py
 #, python-brace-format
 msgid "Activity journal turned off; what it holds stays until you delete it"
 msgstr ""
+"Uchovávání záznamů aktivit bylo vypnuto. Stávající záznamy zůstanou "
+"zachovány, dokud je neodstraníte"
 
 #. TRANSLATORS: row in the preferences, with the button Delete…: every device's activity
 #. journal deleted from this computer
 #: openexpress/gui/preferences.py
 #, python-brace-format
 msgid "Delete the Activity Journal"
-msgstr ""
+msgstr "Odstranit záznamy aktivit"
 
 #. TRANSLATORS: button of the row "Delete the Activity Journal" in the preferences: asks first
 #: openexpress/gui/preferences.py
 #, python-brace-format
 msgid "Delete…"
-msgstr ""
+msgstr "Odstranit…"
 
 #. TRANSLATORS: heading of the error when the activity journal could not be deleted
 #: openexpress/gui/preferences.py
-#, fuzzy, python-brace-format
-#| msgid "Activity Not Read"
+#, python-brace-format
 msgid "Activity Journal Not Deleted"
-msgstr "Aktivitu se nepodařilo načíst"
+msgstr "Záznamy aktivit se nepodařilo odstranit"
 
 #. TRANSLATORS: a toast after the activity journal was deleted in the preferences
 #: openexpress/gui/preferences.py
-#, fuzzy, python-brace-format
-#| msgid "Activity Not Read"
+#, python-brace-format
 msgid "Activity journal deleted"
-msgstr "Aktivitu se nepodařilo načíst"
+msgstr "Záznamy aktivit byly odstraněny"
 
 #. TRANSLATORS: heading of the question before the activity journal is deleted
 #: openexpress/gui/preferences.py
 #, python-brace-format
 msgid "Delete the Activity Journal?"
-msgstr ""
+msgstr "Odstranit záznamy aktivit?"
 
 #. TRANSLATORS: the question before the activity journal is deleted
 #: openexpress/gui/preferences.py
@@ -9141,14 +9151,20 @@ msgid_plural ""
 "The journal of {count} activities is deleted from this computer. Activities "
 "the devices no longer keep cannot be read again."
 msgstr[0] ""
+"Z tohoto počítače bude odstraněn záznam {count} aktivity. Aktivity, které "
+"již nejsou uloženy v zařízeních, nebude možné znovu načíst."
 msgstr[1] ""
+"Z tohoto počítače budou odstraněny záznamy {count} aktivit. Aktivity, které "
+"již nejsou uloženy v zařízeních, nebude možné znovu načíst."
 msgstr[2] ""
+"Z tohoto počítače budou odstraněny záznamy {count} aktivit. Aktivity, které "
+"již nejsou uloženy v zařízeních, nebude možné znovu načíst."
 
 #. TRANSLATORS: button of the question before the activity journal is deleted
 #: openexpress/gui/preferences.py
 #, python-brace-format
 msgid "Delete"
-msgstr ""
+msgstr "Odstranit"
 
 #. TRANSLATORS: group in the preferences: the street map from OpenStreetMap under the track of an
 #. activity
@@ -11421,106 +11437,99 @@ msgstr[2] "Zařízení přestala odpovídat. Odpojte je a znovu připojte."
 #: openexpress/gui/words.py
 #, python-brace-format
 msgid "Since Monday"
-msgstr ""
+msgstr "Od pondělí"
 
 #. TRANSLATORS: the same, on a Tuesday two to six days back
 #: openexpress/gui/words.py
 #, python-brace-format
 msgid "Since Tuesday"
-msgstr ""
+msgstr "Od úterý"
 
 #. TRANSLATORS: the same, on a Wednesday two to six days back
 #: openexpress/gui/words.py
 #, python-brace-format
 msgid "Since Wednesday"
-msgstr ""
+msgstr "Od středy"
 
 #. TRANSLATORS: the same, on a Thursday two to six days back
 #: openexpress/gui/words.py
 #, python-brace-format
 msgid "Since Thursday"
-msgstr ""
+msgstr "Od čtvrtka"
 
 #. TRANSLATORS: the same, on a Friday two to six days back
 #: openexpress/gui/words.py
 #, python-brace-format
 msgid "Since Friday"
-msgstr ""
+msgstr "Od pátku"
 
 #. TRANSLATORS: the same, on a Saturday two to six days back
 #: openexpress/gui/words.py
 #, python-brace-format
 msgid "Since Saturday"
-msgstr ""
+msgstr "Od soboty"
 
 #. TRANSLATORS: the same, on a Sunday two to six days back
 #: openexpress/gui/words.py
 #, python-brace-format
 msgid "Since Sunday"
-msgstr ""
+msgstr "Od neděle"
 
 #. TRANSLATORS: under the heading of the Activities page: the activities since the device's
 #. connection before this one, earlier today
 #: openexpress/gui/words.py
 #, python-brace-format
 msgid "Since today"
-msgstr ""
+msgstr "Ode dneška"
 
 #. TRANSLATORS: the same, the connection before this one yesterday
 #: openexpress/gui/words.py
 #, python-brace-format
 msgid "Since yesterday"
-msgstr ""
+msgstr "Od včerejška"
 
 #. TRANSLATORS: under the heading of the Activities page: the activities since the device's
 #. connection before this one, more than six days ago; {date} in digits, e.g. 2026-11-12
 #: openexpress/gui/words.py
-#, fuzzy, python-brace-format
-#| msgid "created {date}"
+#, python-brace-format
 msgid "Since {date}"
-msgstr "vytvořeno {date}"
+msgstr "Od {date}"
 
 #. TRANSLATORS: heading of the Activities page when none started since the device's
 #. connection before this one
 #: openexpress/gui/words.py
-#, fuzzy, python-brace-format
-#| msgid "No Activities"
+#, python-brace-format
 msgid "No new activities"
-msgstr "Žádné aktivity"
+msgstr "Žádné nové aktivity"
 
 #. TRANSLATORS: above the tiles of the newest activities on the Activities page, when none is
 #. new
 #: openexpress/gui/words.py
-#, fuzzy, python-brace-format
-#| msgid "Later"
+#, python-brace-format
 msgid "Latest"
-msgstr "Později"
+msgstr "Nejnovější aktivity"
 
 #. TRANSLATORS: heading of the Activities page after the activity journal read a device for
 #. the first time (no connection of it before)
 #: openexpress/gui/words.py
-#, fuzzy, python-brace-format
-#| msgid "Activity Not Read"
+#, python-brace-format
 msgid "Activity journal started"
-msgstr "Aktivitu se nepodařilo načíst"
+msgstr "Uchovávání záznamů aktivit bylo zahájeno"
 
 #. TRANSLATORS: under "Activity journal started"; {date} in digits, e.g. 2024-11-03
 #: openexpress/gui/words.py
-#, fuzzy, python-brace-format
-#| msgid "{count} activity since {date}"
-#| msgid_plural "{count} activities since {date}"
+#, python-brace-format
 msgid "{count} activity read from this device, from {date}"
 msgid_plural "{count} activities read from this device, from {date}"
-msgstr[0] "{count} aktivita od {date}"
-msgstr[1] "{count} aktivity od {date}"
-msgstr[2] "{count} aktivit od {date}"
+msgstr[0] "{count} aktivita načtená z tohoto zařízení od {date}"
+msgstr[1] "{count} aktivity načtené z tohoto zařízení od {date}"
+msgstr[2] "{count} aktivit načtených z tohoto zařízení od {date}"
 
 #. TRANSLATORS: the Activities page while the activity journal reads the device's activities
 #: openexpress/gui/words.py
-#, fuzzy, python-brace-format
-#| msgid "Reading the Copies of the App List…"
+#, python-brace-format
 msgid "Reading the activities of this device…"
-msgstr "Načítání kopií seznamu aplikací…"
+msgstr "Načítání aktivit z tohoto zařízení…"
 
 #. TRANSLATORS: under the heading of the Activities page, when the device deleted activities
 #. the journal had not read yet (too many between two connections, or the journal was off)
@@ -11529,41 +11538,40 @@ msgstr "Načítání kopií seznamu aplikací…"
 msgid ""
 "Some older activities left the device before openExpress could record them"
 msgstr ""
+"Některé starší aktivity byly ze zařízení odstraněny dříve, než je "
+"openExpress mohl zaznamenat"
 
 #. TRANSLATORS: at the bottom of the Activities page, beside Show All: the activities still
 #. on the device that are not new
 #: openexpress/gui/words.py
-#, fuzzy, python-brace-format
-#| msgid "{count} not on the device"
+#, python-brace-format
 msgid "{count} earlier activity on this device"
 msgid_plural "{count} earlier activities on this device"
-msgstr[0] "{count} není v zařízení"
-msgstr[1] "{count} není v zařízení"
-msgstr[2] "{count} není v zařízení"
+msgstr[0] "{count} starší aktivita v tomto zařízení"
+msgstr[1] "{count} starší aktivity v tomto zařízení"
+msgstr[2] "{count} starších aktivit v tomto zařízení"
 
 #. TRANSLATORS: on the tile of an activity: Garmin Connect has this activity, as far as
 #. this computer's syncs know
 #: openexpress/gui/words.py
-#, fuzzy, python-brace-format
-#| msgid "Upload"
+#, python-brace-format
 msgctxt "upload state"
 msgid "Uploaded"
-msgstr "Nahrávání"
+msgstr "Nahráno"
 
 #. TRANSLATORS: on the tile of an activity: its upload to Garmin Connect failed and is tried
 #. again at the next sync
 #: openexpress/gui/words.py
-#, fuzzy, python-brace-format
-#| msgid "none uploaded"
+#, python-brace-format
 msgctxt "upload state"
 msgid "Not uploaded yet"
-msgstr "nic nebylo nahráno"
+msgstr "Zatím nenahráno"
 
 #. TRANSLATORS: a distance in miles on the Activities page ("33.0 mi")
 #: openexpress/gui/words.py
 #, python-brace-format
 msgid "{value} mi"
-msgstr ""
+msgstr "{value} mi"
 
 #. TRANSLATORS: a distance in kilometres on the page of an activity ("10.24 km")
 #: openexpress/gui/words.py
@@ -11575,7 +11583,7 @@ msgstr "{distance} km"
 #: openexpress/gui/words.py
 #, python-brace-format
 msgid "{value} ft"
-msgstr ""
+msgstr "{value} ft"
 
 #. TRANSLATORS: a distance or an ascent in whole metres on the page of an activity
 #: openexpress/gui/words.py
@@ -11588,15 +11596,14 @@ msgstr "{metres} m"
 #: openexpress/gui/words.py
 #, python-brace-format
 msgid "{climbed} climbed."
-msgstr ""
+msgstr "Nastoupáno {climbed}."
 
 #. TRANSLATORS: the trivia of the Activities page, first sentence; {distance}: the distance of
 #. the new activities ("53.0 km covered.")
 #: openexpress/gui/words.py
-#, fuzzy, python-brace-format
-#| msgid "{distance} km"
+#, python-brace-format
 msgid "{distance} covered."
-msgstr "{distance} km"
+msgstr "Překonaná vzdálenost: {distance}."
 
 #. TRANSLATORS: the trivia of the Activities page after "893 m climbed."; {times} is always
 #. a number with one decimal, e.g. 2.7 (also the sentences of the other heights and
@@ -11604,104 +11611,101 @@ msgstr "{distance} km"
 #: openexpress/gui/words.py
 #, python-brace-format
 msgid "That is the Statue of Liberty {times} times."
-msgstr ""
+msgstr "To odpovídá {times}násobku výšky Sochy svobody."
 
 #: openexpress/gui/words.py
 #, python-brace-format
 msgid "That is the Great Pyramid of Giza {times} times."
-msgstr ""
+msgstr "To odpovídá {times}násobku výšky Velké pyramidy v Gíze."
 
 #: openexpress/gui/words.py
 #, python-brace-format
 msgid "That is the Eiffel Tower {times} times."
-msgstr ""
+msgstr "To odpovídá {times}násobku výšky Eiffelovy věže."
 
 #: openexpress/gui/words.py
 #, python-brace-format
 msgid "That is the Empire State Building {times} times."
-msgstr ""
+msgstr "To odpovídá {times}násobku výšky Empire State Building."
 
 #: openexpress/gui/words.py
 #, python-brace-format
 msgid "That is the Burj Khalifa {times} times."
-msgstr ""
+msgstr "To odpovídá {times}násobku výšky Burdž Chalífy."
 
 #: openexpress/gui/words.py
 #, python-brace-format
 msgid "That is Table Mountain {times} times."
-msgstr ""
+msgstr "To odpovídá {times}násobku výšky Stolové hory."
 
 #: openexpress/gui/words.py
 #, python-brace-format
 msgid "That is Mont Blanc {times} times."
-msgstr ""
+msgstr "To odpovídá {times}násobku výšky Mont Blancu."
 
 #: openexpress/gui/words.py
 #, python-brace-format
 msgid "That is Kilimanjaro {times} times."
-msgstr ""
+msgstr "To odpovídá {times}násobku výšky Kilimandžára."
 
 #: openexpress/gui/words.py
 #, python-brace-format
 msgid "That is Mount Everest {times} times."
-msgstr ""
+msgstr "To odpovídá {times}násobku výšky Mount Everestu."
 
 #. TRANSLATORS: the edge of space: the Kármán line, 100 km up
 #: openexpress/gui/words.py
 #, python-brace-format
 msgid "That is the edge of space {times} times."
-msgstr ""
+msgstr "To odpovídá {times}násobku výšky hranice vesmíru."
 
 #: openexpress/gui/words.py
 #, python-brace-format
 msgid "That is a marathon {times} times."
-msgstr ""
+msgstr "To odpovídá {times}násobku délky maratonu."
 
 #: openexpress/gui/words.py
 #, python-brace-format
 msgid "That is the Panama Canal {times} times."
-msgstr ""
+msgstr "To odpovídá {times}násobku délky Panamského průplavu."
 
 #: openexpress/gui/words.py
 #, python-brace-format
 msgid "That is the Grand Canyon {times} times."
-msgstr ""
+msgstr "To odpovídá {times}násobku délky Velkého kaňonu."
 
 #: openexpress/gui/words.py
 #, python-brace-format
 msgid "That is the Rhine {times} times."
-msgstr ""
+msgstr "To odpovídá {times}násobku délky Rýna."
 
 #: openexpress/gui/words.py
 #, python-brace-format
 msgid "That is the Danube {times} times."
-msgstr ""
+msgstr "To odpovídá {times}násobku délky Dunaje."
 
 #: openexpress/gui/words.py
 #, python-brace-format
 msgid "That is the equator {times} times."
-msgstr ""
+msgstr "To odpovídá {times}násobku délky rovníku."
 
 #. TRANSLATORS: a pace, the time a mile takes ("12:56 /mi")
 #: openexpress/gui/words.py
-#, fuzzy, python-brace-format
-#| msgid "{pace} /km"
+#, python-brace-format
 msgid "{pace} /mi"
-msgstr "{pace} /km"
+msgstr "{pace} /mi"
 
 #. TRANSLATORS: a pace of a swim, the time a hundred yards take ("2:00 /100 yd")
 #: openexpress/gui/words.py
-#, fuzzy, python-brace-format
-#| msgid "{pace} /100 m"
+#, python-brace-format
 msgid "{pace} /100 yd"
-msgstr "{pace} /100 m"
+msgstr "{pace} /100 yd"
 
 #. TRANSLATORS: a speed in miles an hour ("24.9 mph")
 #: openexpress/gui/words.py
-#, fuzzy, python-brace-format
-#| msgid "{speed} km/h"
+#, python-brace-format
 msgid "{speed} mph"
-msgstr "{speed} km/h"
+msgstr "{speed} mph"
 
 #. TRANSLATORS: a pace, the time a kilometre takes ("5:10 /km")
 #: openexpress/gui/words.py
@@ -12854,10 +12858,9 @@ msgstr "Žádná nová data k nahrání"
 #. TRANSLATORS: under the heading of the Activities page, after "Since Thursday"; {when}:
 #. "5 min ago", "yesterday, 23:41", "3 days ago"
 #: openexpress/last_sync.py
-#, fuzzy, python-brace-format
-#| msgid "Queued in Garmin Connect"
+#, python-brace-format
 msgid "uploaded to Garmin Connect {when}"
-msgstr "Ve frontě v Garmin Connect"
+msgstr "nahráno do Garmin Connect {when}"
 
 #. TRANSLATORS: in the notification after a sync in the background; {errors}: up to three
 #. errors, separated by "; "
