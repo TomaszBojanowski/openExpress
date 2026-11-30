@@ -8,7 +8,7 @@ msgstr ""
 "Project-Id-Version: openexpress 0.14.0\n"
 "Report-Msgid-Bugs-To: \n"
 "POT-Creation-Date: 2026-11-28 07:59+0100\n"
-"PO-Revision-Date: 2026-11-28 20:51+0000\n"
+"PO-Revision-Date: 2026-11-29 08:50+0000\n"
 "Last-Translator: Sagi Mihaly <einschwerd@users.noreply.hosted.weblate.org>\n"
 "Language-Team: Hungarian <https://hosted.weblate.org/projects/openexpress/"
 "openexpress/hu/>\n"
@@ -107,43 +107,43 @@ msgstr ""
 #, ignore-reused, python-brace-format
 msgctxt "sport"
 msgid "Paddling"
-msgstr ""
+msgstr "Evezés"
 
 #: openexpress/activities.py
 #, python-brace-format
 msgctxt "sport"
 msgid "E-biking"
-msgstr ""
+msgstr "Elektromos kerékpározás"
 
 #: openexpress/activities.py
 #, python-brace-format
 msgctxt "sport"
 msgid "Golf"
-msgstr ""
+msgstr "Golfozás"
 
 #: openexpress/activities.py
 #, python-brace-format
 msgctxt "sport"
 msgid "Rock climbing"
-msgstr ""
+msgstr "Sziklamászás"
 
 #: openexpress/activities.py
 #, python-brace-format
 msgctxt "sport"
 msgid "Snowshoeing"
-msgstr ""
+msgstr "Hótalpazás"
 
 #: openexpress/activities.py
 #, ignore-multiple-capital, python-brace-format
 msgctxt "sport"
 msgid "Stand-up paddleboarding"
-msgstr ""
+msgstr "Állva evezés"
 
 #: openexpress/activities.py
 #, ignore-reused, python-brace-format
 msgctxt "sport"
 msgid "Kayaking"
-msgstr ""
+msgstr "Kajakozás"
 
 #: openexpress/activities.py
 #, python-brace-format
@@ -163,37 +163,37 @@ msgstr ""
 #, python-brace-format
 msgctxt "sport"
 msgid "Treadmill running"
-msgstr ""
+msgstr "Futópad"
 
 #: openexpress/activities.py
 #, python-brace-format
 msgctxt "sport"
 msgid "Trail running"
-msgstr ""
+msgstr "Terepfutás"
 
 #: openexpress/activities.py
 #, python-brace-format
 msgctxt "sport"
 msgid "Track running"
-msgstr ""
+msgstr "Futópályán Futás"
 
 #: openexpress/activities.py
 #, python-brace-format
 msgctxt "sport"
 msgid "Indoor cycling"
-msgstr ""
+msgstr "Teremkerékpározás"
 
 #: openexpress/activities.py
 #, python-brace-format
 msgctxt "sport"
 msgid "Road cycling"
-msgstr ""
+msgstr "Közúti Kerékpározás"
 
 #: openexpress/activities.py
 #, python-brace-format
 msgctxt "sport"
 msgid "Mountain biking"
-msgstr ""
+msgstr "Hegyi kerékpározás"
 
 #: openexpress/activities.py
 #, python-brace-format
@@ -205,13 +205,13 @@ msgstr ""
 #, python-brace-format
 msgctxt "sport"
 msgid "Pool swimming"
-msgstr ""
+msgstr "Medencében úszás"
 
 #: openexpress/activities.py
 #, python-brace-format
 msgctxt "sport"
 msgid "Open water swimming"
-msgstr ""
+msgstr "Nyíltvizi úszás"
 
 #: openexpress/activities.py
 #, python-brace-format
@@ -223,41 +223,41 @@ msgstr ""
 #, python-brace-format
 msgctxt "sport"
 msgid "Strength training"
-msgstr ""
+msgstr "Erő edzés"
 
 #: openexpress/activities.py
 #, python-brace-format
 msgctxt "sport"
 msgid "Cardio training"
-msgstr ""
+msgstr "Kardió edzés"
 
 #. TRANSLATORS: a step of a long task: the activity files read ("… · 2 of 30")
 #: openexpress/activities.py
 #, python-brace-format
 msgid "Reading activities"
-msgstr ""
+msgstr "Tevékenységek beolvasása"
 
 #: openexpress/applog.py
 #, python-brace-format
 msgid "server error (HTTP {status})"
-msgstr ""
+msgstr "szerverhiba (HTTP {status})"
 
 #. TRANSLATORS: a part of Garmin's servers could not be reached: the word beside its time
 #. in the popover of the server state button
 #: openexpress/applog.py openexpress/netstatus.py
 #, python-brace-format
 msgid "no connection"
-msgstr ""
+msgstr "nincs csatlakozás"
 
 #: openexpress/applog.py
 #, python-brace-format
 msgid "No log file: {error}"
-msgstr ""
+msgstr "Nincs naplófájl: {error}"
 
 #: openexpress/auth/sso.py
 #, python-brace-format
 msgid "Sign-In Page Not Working"
-msgstr ""
+msgstr "A bejelentkezés oldal nem elérhető"
 
 #: openexpress/auth/sso.py
 #, python-brace-format
@@ -266,18 +266,20 @@ msgid ""
 "sign in in your web browser, then paste the address the browser shows at the "
 "end."
 msgstr ""
+"Próbálkozzon újra vagy jelentkezzen be az ablak nélkül: terminálban, "
+"böngészőben és vágja be az internetcímet a művelet végéről."
 
 #: openexpress/auth/sso.py openexpress/gui/activities_since.py
 #: openexpress/gui/device_page.py openexpress/gui/netstatus_view.py
 #: openexpress/gui/updates_page.py
 #, python-brace-format
 msgid "Try Again"
-msgstr ""
+msgstr "Próbálkozzon újra"
 
 #: openexpress/auth/sso.py
 #, python-brace-format
 msgid "Sign In to Garmin"
-msgstr ""
+msgstr "Bejelentkezés Garmin-ba"
 
 #: openexpress/auth/sso.py
 #, python-brace-format
@@ -287,7 +289,7 @@ msgstr ""
 #: openexpress/auth/sso.py
 #, python-brace-format
 msgid "1. Open this URL in your browser:"
-msgstr ""
+msgstr "1. Link megnyitása böngészőben:"
 
 #: openexpress/auth/sso.py
 #, python-brace-format
