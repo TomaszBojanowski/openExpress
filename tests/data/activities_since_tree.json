@@ -701,17 +701,25 @@
           "hidden": true
          },
          {
-          "type": "GtkBox",
+          "type": "OpenExpressYearHeading",
           "css": [
            "vertical"
           ],
           "children": [
            {
-            "type": "GtkLabel",
+            "type": "GtkBox",
             "css": [
-             "title-2"
+             "horizontal"
             ],
-            "label": "3 activities since 2026-10-24"
+            "children": [
+             {
+              "type": "GtkLabel",
+              "css": [
+               "title-2"
+              ],
+              "label": "3 activities since 2026-10-24"
+             }
+            ]
            },
            {
             "type": "GtkLabel",
@@ -1970,17 +1978,25 @@
           "hidden": true
          },
          {
-          "type": "GtkBox",
+          "type": "OpenExpressYearHeading",
           "css": [
            "vertical"
           ],
           "children": [
            {
-            "type": "GtkLabel",
+            "type": "GtkBox",
             "css": [
-             "title-2"
+             "horizontal"
             ],
-            "label": "3 activities since 2026-10-24"
+            "children": [
+             {
+              "type": "GtkLabel",
+              "css": [
+               "title-2"
+              ],
+              "label": "3 activities since 2026-10-24"
+             }
+            ]
            },
            {
             "type": "GtkLabel",
@@ -2954,17 +2970,25 @@
           "hidden": true
          },
          {
-          "type": "GtkBox",
+          "type": "OpenExpressYearHeading",
           "css": [
            "vertical"
           ],
           "children": [
            {
-            "type": "GtkLabel",
+            "type": "GtkBox",
             "css": [
-             "title-2"
+             "horizontal"
             ],
-            "label": "1 activity since 2026-10-01"
+            "children": [
+             {
+              "type": "GtkLabel",
+              "css": [
+               "title-2"
+              ],
+              "label": "1 activity since 2026-10-01"
+             }
+            ]
            },
            {
             "type": "GtkLabel",
@@ -4434,17 +4458,25 @@
           "hidden": true
          },
          {
-          "type": "GtkBox",
+          "type": "OpenExpressYearHeading",
           "css": [
            "vertical"
           ],
           "children": [
            {
-            "type": "GtkLabel",
+            "type": "GtkBox",
             "css": [
-             "title-2"
+             "horizontal"
             ],
-            "label": "3 activities since 2026-10-24"
+            "children": [
+             {
+              "type": "GtkLabel",
+              "css": [
+               "title-2"
+              ],
+              "label": "3 activities since 2026-10-24"
+             }
+            ]
            },
            {
             "type": "GtkLabel",
@@ -6239,17 +6271,25 @@
           "hidden": true
          },
          {
-          "type": "GtkBox",
+          "type": "OpenExpressYearHeading",
           "css": [
            "vertical"
           ],
           "children": [
            {
-            "type": "GtkLabel",
+            "type": "GtkBox",
             "css": [
-             "title-2"
+             "horizontal"
             ],
-            "label": "3 activities since 2026-10-24"
+            "children": [
+             {
+              "type": "GtkLabel",
+              "css": [
+               "title-2"
+              ],
+              "label": "3 activities since 2026-10-24"
+             }
+            ]
            },
            {
             "type": "GtkLabel",
@@ -7490,17 +7530,25 @@
           "hidden": true
          },
          {
-          "type": "GtkBox",
+          "type": "OpenExpressYearHeading",
           "css": [
            "vertical"
           ],
           "children": [
            {
-            "type": "GtkLabel",
+            "type": "GtkBox",
             "css": [
-             "title-2"
+             "horizontal"
             ],
-            "label": "3 activities since 2026-10-24"
+            "children": [
+             {
+              "type": "GtkLabel",
+              "css": [
+               "title-2"
+              ],
+              "label": "3 activities since 2026-10-24"
+             }
+            ]
            },
            {
             "type": "GtkLabel",
@@ -9062,17 +9110,25 @@
           "hidden": true
          },
          {
-          "type": "GtkBox",
+          "type": "OpenExpressYearHeading",
           "css": [
            "vertical"
           ],
           "children": [
            {
-            "type": "GtkLabel",
+            "type": "GtkBox",
             "css": [
-             "title-2"
+             "horizontal"
             ],
-            "label": "8 activities since 2026-10-28"
+            "children": [
+             {
+              "type": "GtkLabel",
+              "css": [
+               "title-2"
+              ],
+              "label": "8 activities since 2026-10-28"
+             }
+            ]
            },
            {
             "type": "GtkLabel",
@@ -10601,17 +10657,25 @@
           "hidden": true
          },
          {
-          "type": "GtkBox",
+          "type": "OpenExpressYearHeading",
           "css": [
            "vertical"
           ],
           "children": [
            {
-            "type": "GtkLabel",
+            "type": "GtkBox",
             "css": [
-             "title-2"
+             "horizontal"
             ],
-            "label": "5 activities since 2026-10-28"
+            "children": [
+             {
+              "type": "GtkLabel",
+              "css": [
+               "title-2"
+              ],
+              "label": "5 activities since 2026-10-28"
+             }
+            ]
            },
            {
             "type": "GtkLabel",
@@ -12266,17 +12330,25 @@
           "hidden": true
          },
          {
-          "type": "GtkBox",
+          "type": "OpenExpressYearHeading",
           "css": [
            "vertical"
           ],
           "children": [
            {
-            "type": "GtkLabel",
+            "type": "GtkBox",
             "css": [
-             "title-2"
+             "horizontal"
             ],
-            "label": "5 activities since 2026-10-28"
+            "children": [
+             {
+              "type": "GtkLabel",
+              "css": [
+               "title-2"
+              ],
+              "label": "5 activities since 2026-10-28"
+             }
+            ]
            },
            {
             "type": "GtkLabel",
@@ -13931,17 +14003,25 @@
           "hidden": true
          },
          {
-          "type": "GtkBox",
+          "type": "OpenExpressYearHeading",
           "css": [
            "vertical"
           ],
           "children": [
            {
-            "type": "GtkLabel",
+            "type": "GtkBox",
             "css": [
-             "title-2"
+             "horizontal"
             ],
-            "label": "5 activities since 2026-10-28"
+            "children": [
+             {
+              "type": "GtkLabel",
+              "css": [
+               "title-2"
+              ],
+              "label": "5 activities since 2026-10-28"
+             }
+            ]
            },
            {
             "type": "GtkLabel",
@@ -15270,17 +15350,25 @@
           "hidden": true
          },
          {
-          "type": "GtkBox",
+          "type": "OpenExpressYearHeading",
           "css": [
            "vertical"
           ],
           "children": [
            {
-            "type": "GtkLabel",
+            "type": "GtkBox",
             "css": [
-             "title-2"
+             "horizontal"
             ],
-            "label": "1 activity since 2026-10-29"
+            "children": [
+             {
+              "type": "GtkLabel",
+              "css": [
+               "title-2"
+              ],
+              "label": "1 activity since 2026-10-29"
+             }
+            ]
            },
            {
             "type": "GtkLabel",
@@ -16443,17 +16531,25 @@
           "hidden": true
          },
          {
-          "type": "GtkBox",
+          "type": "OpenExpressYearHeading",
           "css": [
            "vertical"
           ],
           "children": [
            {
-            "type": "GtkLabel",
+            "type": "GtkBox",
             "css": [
-             "title-2"
+             "horizontal"
             ],
-            "label": "3 activities since 2026-09-01"
+            "children": [
+             {
+              "type": "GtkLabel",
+              "css": [
+               "title-2"
+              ],
+              "label": "3 activities since 2026-09-01"
+             }
+            ]
            },
            {
             "type": "GtkLabel",
@@ -17986,17 +18082,74 @@
           "hidden": true
          },
          {
-          "type": "GtkBox",
+          "type": "OpenExpressYearHeading",
           "css": [
            "vertical"
           ],
           "children": [
            {
+            "type": "GtkBox",
+            "css": [
+             "horizontal"
+            ],
+            "children": [
+             {
+              "type": "GtkLabel",
+              "css": [
+               "title-2"
+              ],
+              "label": "27 activities in 2026"
+             },
+             {
+              "type": "GtkBox",
+              "css": [
+               "horizontal",
+               "linked"
+              ],
+              "children": [
+               {
+                "type": "GtkToggleButton",
+                "css": [
+                 "text-button",
+                 "toggle"
+                ],
+                "label": "2025",
+                "icon": null,
+                "children": [
+                 {
+                  "type": "GtkLabel",
+                  "css": [],
+                  "label": "2025"
+                 }
+                ]
+               },
+               {
+                "type": "GtkToggleButton",
+                "css": [
+                 "text-button",
+                 "toggle"
+                ],
+                "label": "2026",
+                "icon": null,
+                "children": [
+                 {
+                  "type": "GtkLabel",
+                  "css": [],
+                  "label": "2026"
+                 }
+                ]
+               }
+              ]
+             }
+            ]
+           },
+           {
             "type": "GtkLabel",
             "css": [
-             "title-2"
+             "dim-label"
             ],
-            "label": "27 activities in 2026"
+            "hidden": true,
+            "label": ""
            }
           ]
          }
@@ -19598,17 +19751,25 @@
           "hidden": true
          },
          {
-          "type": "GtkBox",
+          "type": "OpenExpressYearHeading",
           "css": [
            "vertical"
           ],
           "children": [
            {
-            "type": "GtkLabel",
+            "type": "GtkBox",
             "css": [
-             "title-2"
+             "horizontal"
             ],
-            "label": "25 activities since 2026-03-20"
+            "children": [
+             {
+              "type": "GtkLabel",
+              "css": [
+               "title-2"
+              ],
+              "label": "25 activities since 2026-03-20"
+             }
+            ]
            },
            {
             "type": "GtkLabel",
@@ -20757,17 +20918,74 @@
           "hidden": true
          },
          {
-          "type": "GtkBox",
+          "type": "OpenExpressYearHeading",
           "css": [
            "vertical"
           ],
           "children": [
            {
+            "type": "GtkBox",
+            "css": [
+             "horizontal"
+            ],
+            "children": [
+             {
+              "type": "GtkLabel",
+              "css": [
+               "title-2"
+              ],
+              "label": "No activities in 2026 yet"
+             },
+             {
+              "type": "GtkBox",
+              "css": [
+               "horizontal",
+               "linked"
+              ],
+              "children": [
+               {
+                "type": "GtkToggleButton",
+                "css": [
+                 "text-button",
+                 "toggle"
+                ],
+                "label": "2025",
+                "icon": null,
+                "children": [
+                 {
+                  "type": "GtkLabel",
+                  "css": [],
+                  "label": "2025"
+                 }
+                ]
+               },
+               {
+                "type": "GtkToggleButton",
+                "css": [
+                 "text-button",
+                 "toggle"
+                ],
+                "label": "2026",
+                "icon": null,
+                "children": [
+                 {
+                  "type": "GtkLabel",
+                  "css": [],
+                  "label": "2026"
+                 }
+                ]
+               }
+              ]
+             }
+            ]
+           },
+           {
             "type": "GtkLabel",
             "css": [
-             "title-2"
+             "dim-label"
             ],
-            "label": "No activities in 2026 yet"
+            "hidden": true,
+            "label": ""
            }
           ]
          }
@@ -21384,17 +21602,74 @@
           "hidden": true
          },
          {
-          "type": "GtkBox",
+          "type": "OpenExpressYearHeading",
           "css": [
            "vertical"
           ],
           "children": [
            {
+            "type": "GtkBox",
+            "css": [
+             "horizontal"
+            ],
+            "children": [
+             {
+              "type": "GtkLabel",
+              "css": [
+               "title-2"
+              ],
+              "label": "21 activities in 2026"
+             },
+             {
+              "type": "GtkBox",
+              "css": [
+               "horizontal",
+               "linked"
+              ],
+              "children": [
+               {
+                "type": "GtkToggleButton",
+                "css": [
+                 "text-button",
+                 "toggle"
+                ],
+                "label": "2025",
+                "icon": null,
+                "children": [
+                 {
+                  "type": "GtkLabel",
+                  "css": [],
+                  "label": "2025"
+                 }
+                ]
+               },
+               {
+                "type": "GtkToggleButton",
+                "css": [
+                 "text-button",
+                 "toggle"
+                ],
+                "label": "2026",
+                "icon": null,
+                "children": [
+                 {
+                  "type": "GtkLabel",
+                  "css": [],
+                  "label": "2026"
+                 }
+                ]
+               }
+              ]
+             }
+            ]
+           },
+           {
             "type": "GtkLabel",
             "css": [
-             "title-2"
+             "dim-label"
             ],
-            "label": "21 activities in 2026"
+            "hidden": true,
+            "label": ""
            }
           ]
          }

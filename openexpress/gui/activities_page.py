@@ -218,6 +218,7 @@ class ActivitiesPage:
         # pointed at any more, so that nothing below moves or removes one of them.
         self.activities_list = self.activities_more = self.activities_note = None
         self.activities_sheet = self.activities_progress = None
+        self.activities_year_groups = []
         if activities_since.shown(self):
             activities_since.show(self, sec, found)
             return
@@ -243,6 +244,7 @@ def _not_listed(win, found, error) -> None:
     win._action_buttons = still_in_window(win._action_buttons)
     win.activities_list = win.activities_more = win.activities_note = None
     win.activities_sheet = win.activities_progress = None
+    win.activities_year_groups = []
     activities_since.show(win, sec, found, error=error_text(error))
     sec.show("content")
 

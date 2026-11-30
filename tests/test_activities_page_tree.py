@@ -799,13 +799,14 @@ def year_shown(section) -> list[list[str]]:
 
 
 LEGEND = ["Less", "More"]  # of the calendar, without days not known
+BOTH = ["2025", "2026"]  # the switch, when the year before has an activity the journal knows
 # The records of a year, as their rows show them: the title, the kind and the day, whether it is
 # new, the value.
 RUN_2026 = ["Longest Run", "Trail running · 2026-10-28", "New", "21.3 km"]
 ASCENT_2026 = ["Most Ascent in a Day", "Cycling · 2026-01-20", "900 m"]
 RIDE_2026 = ["Longest Ride", "Cycling · 2026-01-20", "75.0 km"]
 YEAR_SHOWN = {
-    "year": [["27 activities in 2026"],
+    "year": [["27 activities in 2026", *BOTH],
              ["1633 km", "Distance", "121 h", "Time", "19,793 m", "Total Ascent", "12 days",
               "Longest Streak"], LEGEND,
              ["Records in 2026", *RUN_2026, *RIDE_2026, *ASCENT_2026]],
@@ -816,8 +817,8 @@ YEAR_SHOWN = {
                    ["Records in 2026", *RUN_2026,
                     "Longest Ride", "Cycling · 2026-03-20", "75.0 km",
                     "Most Ascent in a Day", "Cycling · 2026-03-20", "900 m"]],
-    "year-none": [["No activities in 2026 yet"], LEGEND],
-    "year-statute": [["21 activities in 2026"],
+    "year-none": [["No activities in 2026 yet", *BOTH], LEGEND],
+    "year-statute": [["21 activities in 2026", *BOTH],
                      ["934.0 mi", "Distance", "110 h", "Time", "59,055 ft", "Total Ascent",
                       "12 days", "Longest Streak"], LEGEND,
                      ["Records in 2026", "Longest Run", "Running · 2026-09-02", "2.0 mi",
@@ -834,6 +835,173 @@ def test_the_numbers_of_the_year_under_what_is_new(tmp_path, in_warsaw, state):
     answer(True)
     _win, section = draw_since(state, tmp_path / "device")
     assert year_shown(section) == YEAR_SHOWN[state]
+
+
+# --- the switch of two years ---------------------------------------------------------------------
+
+YEAR_BEFORE = [["2 activities since 2025-11-02", *BOTH,
+                "The activity journal covers this device from 2025-11-02"],
+               ["150.0 km", "Distance", "11:00", "Time", "1800 m", "Total Ascent", "1 day",
+                "Longest Streak"], LEGEND,
+               ["Records in 2025", "Longest Ride", "Cycling · 2025-11-02", "75.0 km",
+                "Most Ascent in a Day", "Cycling · 2025-11-02", "900 m"]]
+
+
+def switches(section) -> dict:
+    """The buttons of the switch, by what they say."""
+    from gi.repository import Gtk
+
+    return {w.get_label(): w for g in section.groups for w in descendants(g)
+            if isinstance(w, Gtk.ToggleButton)}
+
+
+def choose(section, year: str) -> None:
+    switches(section)[year].set_active(True)
+
+
+def parts(section, count: int = 6) -> list[list[str]]:
+    """What the year's part shows, whichever year it is: the groups after the tiles, but the
+    bottom of the page."""
+    from openexpress.gui.activities_since import Tiles
+
+    tiles = max(n for n, g in enumerate(section.groups)
+                if any(isinstance(w, Tiles) for w in descendants(g)))
+    return [t for t in (said(g) for g in section.groups[tiles + 1:]) if "Show All" not in t]
+
+
+def test_the_switch_shows_the_year_before_and_this_one_again(tmp_path, in_warsaw):
+    """Digits only, this year chosen; the other one's heading, numbers, calendar and records in
+    its place; back, the page as it was."""
+    answer(True)
+    _win, section = draw_since("year", tmp_path / "device")
+    first = page_tree(section)
+    assert list(switches(section)) == BOTH
+    assert [b.get_active() for b in switches(section).values()] == [False, True]
+    choose(section, "2025")
+    assert parts(section) == YEAR_BEFORE
+    assert [b.get_active() for b in switches(section).values()] == [True, False]
+    choose(section, "2026")
+    assert parts(section) == YEAR_SHOWN["year"]
+    assert page_tree(section) == first
+
+
+def test_the_switch_changes_the_year_s_part_alone(tmp_path, in_warsaw, monkeypatch):
+    """What is new above it and the bottom of the page stay the widgets they were, the switch
+    too (it keeps the focus), and neither the device nor the journal is read."""
+    from openexpress import activity_journal
+
+    answer(True)
+    win, section = draw_since("year", tmp_path / "device")
+    before = list(section.groups)
+    heading = next(n for n, g in enumerate(before) if said(g) == YEAR_SHOWN["year"][0])
+    pressed = switches(section)
+    monkeypatch.setattr(activity_journal, "read", lambda where: pytest.fail("read"))
+    monkeypatch.setattr(win.session.storage, "walk_files",
+                        lambda *args, **kwargs: pytest.fail("listed"))
+    choose(section, "2025")
+    after = section.groups
+    assert after[:heading + 1] == before[:heading + 1] and after[-1] is before[-1]
+    assert switches(section) == pressed
+    assert said(after[-1])[-1] == "Show All"
+    assert [g.get_parent() is not None for g in after] == [True] * len(after)
+
+
+def test_a_record_of_the_year_before_opens_its_activity(tmp_path, monkeypatch, in_warsaw):
+    from openexpress.gui import activity_page
+
+    answer(True)
+    _win, section = draw_since("year", tmp_path / "device")
+    opened = []
+    monkeypatch.setattr(activity_page, "open_from_journal",
+                        lambda w, activity: opened.append(activity["file"]["name"]))
+    choose(section, "2025")
+    for row in record_rows(section):
+        row.emit("activated")
+    assert opened == ["last-year.fit", "last-year.fit"]
+
+
+def test_the_year_chosen_stays_when_the_page_is_drawn_again(tmp_path, in_warsaw):
+    """After a sync, Refresh or Try Again the year before is still the one shown; a device
+    plugged in anew has this one."""
+    from openexpress.gui.activities_journal import synced
+
+    answer(True)
+    win, section = draw_since("year", tmp_path / "device")
+    window_methods(win, [*PAGE_METHODS, "_clear_device_pages"])
+    win._update_banner = win._update_actions = lambda: None
+    choose(section, "2025")
+    win.load_activities()
+    assert parts(section) == YEAR_BEFORE
+    assert [b.get_active() for b in switches(section).values()] == [True, False]
+    synced(win)
+    assert parts(section) == YEAR_BEFORE
+    win._clear_device_pages()
+    win.load_activities()
+    assert parts(section) == YEAR_SHOWN["year"]
+
+
+def test_the_years_of_the_switch_follow_the_calendar(tmp_path, in_warsaw, clock):
+    """From the first of January the year gone by and the new one; the year before that one is
+    not chosen any more, and is on the page no more."""
+    answer(True)
+    win, section = draw_since("year", tmp_path / "device")
+    choose(section, "2025")
+    clock.current = datetime(2027, 1, 9, 12, 0)
+    win.load_activities()
+    assert list(switches(section)) == ["2026", "2027"]
+    assert parts(section) == [["No activities in 2027 yet", "2026", "2027"], LEGEND]
+    choose(section, "2026")
+    shown = parts(section)
+    assert shown[0] == ["27 activities in 2026", "2026", "2027"]
+    assert shown[1] == YEAR_SHOWN["year"][1] and shown[2] == LEGEND
+    clock.current = datetime(2028, 1, 9, 12, 0)
+    win.load_activities()
+    assert switches(section) == {}  # no activity in 2027: nothing to switch to
+    assert parts(section) == [["No activities in 2028 yet"], LEGEND]
+
+
+def test_two_years_later_the_switch_has_the_two_last(tmp_path, in_warsaw, clock):
+    """Activities of three years: the two last alone."""
+    answer(True)
+    clock.current = datetime(2028, 3, 1, 12, 0)
+    section = only(tmp_path, in_year("a", 2026, 5, 1, 8, 0), in_year("b", 2027, 6, 1, 8, 0),
+                   in_year("c", 2028, 2, 1, 8, 0))
+    assert list(switches(section)) == ["2027", "2028"]
+    assert parts(section)[0] == ["1 activity in 2028", "2027", "2028"]
+    choose(section, "2027")
+    assert parts(section)[0] == ["1 activity in 2027", "2027", "2028"]
+
+
+def test_the_year_s_widgets_go_when_the_page_is_drawn_again(tmp_path, in_warsaw):
+    """The switch holds the window and the years, never a widget: the heading and the parts of
+    the drawing before do not stay, whichever year was chosen."""
+    import gc
+
+    from openexpress.gui.activities_calendar import Calendar
+    from openexpress.gui.activities_year import YearHeading
+
+    answer(True)
+    win, section = draw_since("year", tmp_path / "device")
+    choose(section, "2025")
+    choose(section, "2026")
+    gone = []
+    for kind in (YearHeading, Calendar):
+        (widget,) = [w for g in section.groups for w in descendants(g) if isinstance(w, kind)]
+        widget.weak_ref(lambda name=kind.__name__: gone.append(name))
+    del widget
+    win.load_activities()
+    for _time in range(3):
+        gc.collect()
+    assert sorted(gone) == ["Calendar", "YearHeading"]
+
+
+def test_no_switch_without_an_activity_the_journal_knows_in_the_year_before(tmp_path, in_warsaw):
+    """Nor with one of a backup older than the device reaches."""
+    answer(True)
+    _win, section = draw_since("year-since", tmp_path / "since")
+    assert switches(section) == {}
+    _win, section = draw_since("shapes", tmp_path / "shapes")
+    assert switches(section) == {}
 
 
 def record_rows(section) -> list:
@@ -972,7 +1140,7 @@ def test_the_year_stands_between_the_tiles_and_show_all(tmp_path, in_warsaw):
     answer(True)
     _win, section = draw_since("year", tmp_path / "device")
     shown = [said(g) for g in section.groups]
-    year = shown.index(["27 activities in 2026"])
+    year = shown.index(["27 activities in 2026", *BOTH])
     tiles = [n for n, g in enumerate(section.groups)
              if any(isinstance(w, Tiles) for w in descendants(g))]
     assert tiles == [year - 1]
@@ -986,7 +1154,7 @@ def test_the_year_is_the_one_of_today(tmp_path, in_warsaw, clock):
     clock.current = datetime(2027, 1, 9, 12, 0)
     _win, section = draw_since("year", tmp_path / "device")
     shown = [said(g) for g in section.groups]
-    assert shown[shown.index(["No activities in 2027 yet"]) + 1] == LEGEND
+    assert shown[shown.index(["No activities in 2027 yet", "2026", "2027"]) + 1] == LEGEND
     assert not any("Longest Streak" in texts_ for texts_ in shown)
 
 
@@ -1077,7 +1245,7 @@ def test_a_new_activity_at_the_next_connection_is_in_the_year(tmp_path, monkeypa
     keep_journal(win.session)
     win.load_activities()
     assert year_shown(section) == [
-        ["28 activities in 2026"],
+        ["28 activities in 2026", *BOTH],
         ["1645 km", "Distance", "122 h", "Time", "20,093 m", "Total Ascent", "12 days",
          "Longest Streak"], LEGEND,
         # At the next connection the run of the one before is new no more.

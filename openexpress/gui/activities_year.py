@@ -4,8 +4,11 @@ numbers in a card (distance, time, ascent and the longest streak), its calendar 
 (gui/activities_calendar.py) and its records (the longest run, the longest ride, the most ascent
 in a day), each a row that opens the page of its activity, marked when it is new; from the
 device's activity journal alone (activity_year.py). Nothing for a year of which the journal
-knows nothing. The words are in gui/words.py; units are the device's.
-Has: nothing of the window."""
+knows nothing. Beside the heading a switch to the year before, when the journal knows an
+activity of it; the year chosen stays until the device is plugged in anew. The words are in
+gui/words.py; units are the device's.
+Has: the year chosen when it is the one before (activities_year), and the groups of the page that
+show the year (activities_year_groups)."""
 from __future__ import annotations
 
 import logging
@@ -38,33 +41,105 @@ ICON_SIZE = 24  # pixels of the icon of a record
 
 
 def show(win, sec, journal, view, found) -> None:
-    """The year of today on this computer's calendar in the section `sec`, from the device's
-    journal as the page read it; `view`: what is new of it, in which units (since_last.Since);
-    `found`: the page's listing of the device's files, None when it is not listed."""
+    """The year of today on this computer's calendar in the section `sec` (or the one before,
+    when it is the one chosen), from the device's journal as the page read it; `view`: what is
+    new of it, in which units (since_last.Since); `found`: the page's listing of the device's
+    files, None when it is not listed."""
+    win.activities_year_groups = []
     today = datetime.now().date()
+    years = _years(journal, today)
+    if not years:
+        return
+    if win.activities_year not in years:
+        win.activities_year = None
+    year = years[win.activities_year or today.year]
+    sec.group().add(YearHeading(win, year, years, view, found))
+    _show_parts(win, sec, year, view, found)
+
+
+def _years(journal, today) -> dict[int, activity_year.Year]:
+    """The years the page has, by their number, in order: the one before today's when the
+    journal knows an activity of it, then today's; none without today's."""
     year = activity_year.of_journal(journal, today.year, today)
     if year is None:
-        return
-    _heading(sec, year)
+        return {}
+    before = activity_year.of_journal(journal, today.year - 1, today)
+    found = {before.year: before} if before is not None and before.days else {}
+    return {**found, year.year: year}
+
+
+def _show_parts(win, sec, year, view, found) -> None:
+    """The groups under the heading of a year, at the end of the section."""
+    first = len(sec.groups)
     if year.days:
         _numbers(sec, year, view.units)
     sec.group().add(activities_calendar.card(year))
     _records(win, sec, year, view, found)
+    win.activities_year_groups = sec.groups[first:]
     log.info("activities page: the year: %d activities on %d days, a streak of %d, "
              "%d days not known", year.totals.count, len(year.days), year.streak,
              len(year.unknown))
 
 
-def _heading(sec, year) -> None:
-    box = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=4, margin_top=6)
-    heading = Gtk.Label(label=words.year_heading(year), wrap=True, xalign=0)
-    heading.add_css_class("title-2")
-    box.append(heading)
-    if year.since is not None:
-        known = Gtk.Label(label=words.year_known_from(year.since), wrap=True, xalign=0)
-        known.add_css_class("dim-label")
-        box.append(known)
-    sec.group().add(box)
+def _chosen(button, win, years, view, found) -> None:
+    """Another year of the switch: its parts in the place of those shown, its heading beside
+    the switch; nothing else of the page is drawn again."""
+    if not button.get_active() or win.session is None:
+        return
+    year = years[button.year]
+    win.activities_year = None if button.year == max(years) else button.year
+    button.get_ancestor(YearHeading).say(year)
+    sec = win.sections["activities"]
+    gone = win.activities_year_groups
+    after = sec.groups[sec.groups.index(gone[-1]) + 1:]  # the bottom of the page
+    for group in (*gone, *after):
+        sec.page.remove(group)
+        sec.groups.remove(group)
+    _show_parts(win, sec, year, view, found)
+    for group in after:
+        sec.page.add(group)
+        sec.groups.append(group)
+
+
+class YearHeading(Gtk.Box):
+    """The heading of the year shown, with the switch of the years when there are two, and
+    under it from which day on the journal knows it, when not from its first."""
+
+    __gtype_name__ = "OpenExpressYearHeading"
+
+    def __init__(self, win, year, years, view, found):
+        super().__init__(orientation=Gtk.Orientation.VERTICAL, spacing=4, margin_top=6)
+        line = Gtk.Box(spacing=12)
+        self.heading = Gtk.Label(wrap=True, xalign=0, hexpand=True)
+        self.heading.add_css_class("title-2")
+        line.append(self.heading)
+        if len(years) > 1:
+            line.append(_switch(win, year, years, view, found))
+        self.append(line)
+        self.known = Gtk.Label(wrap=True, xalign=0)
+        self.known.add_css_class("dim-label")
+        self.append(self.known)
+        self.say(year)
+
+    def say(self, year) -> None:
+        self.heading.set_label(words.year_heading(year))
+        self.known.set_visible(year.since is not None)
+        self.known.set_label("" if year.since is None else words.year_known_from(year.since))
+
+
+def _switch(win, year, years, view, found) -> Gtk.Widget:
+    """A button for each of the years, the one shown pressed."""
+    switch = Gtk.Box(valign=Gtk.Align.START)
+    switch.add_css_class("linked")
+    first = None
+    for number in years:
+        button = Gtk.ToggleButton(label=str(number), group=first)
+        button.year = number
+        button.set_active(number == year.year)
+        first = first or button
+        button.connect("toggled", _chosen, win, years, view, found)
+        switch.append(button)
+    return switch
 
 
 def _numbers(sec, year, units) -> None:

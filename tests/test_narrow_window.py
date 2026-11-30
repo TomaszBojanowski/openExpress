@@ -1080,6 +1080,7 @@ def _cell_lefts_and_tops(calendar) -> tuple[set[int], set[int]]:
 FULL = {"distance": 99_999.0, "ascent": 1_350, "timer_time": 35_999.0, "sub_sport": 1}
 YEARS = {"whole": (datetime(2026, 1, 1, 8, 0), 290, FULL),
          "since": (datetime(2026, 3, 14, 8, 0), 220, FULL),
+         "both": (datetime(2025, 1, 1, 8, 0), 650, FULL),
          "none": (datetime(2025, 3, 1, 8, 0), 3, {})}
 
 
@@ -1150,6 +1151,15 @@ def test_the_numbers_of_the_year_fit_the_narrowest_window(narrow_window, clock, 
         if width == NARROWEST:
             assert _min_width(win.device_view) <= NARROWEST
     assert drawn[0] == drawn[1]
+    # With the year before known, the switch of the two beside the heading, whole.
+    buttons = [w for w in descendants(groups[0]) if isinstance(w, Gtk.ToggleButton)]
+    assert [b.get_label() for b in buttons] == (
+        ["2025", "2026"] if year in ("both", "none") else [])
+    for button in buttons:
+        box = button.compute_bounds(win)[1]
+        assert box.get_x() + box.get_width() <= win.get_width()
+        (digits,) = [w for w in descendants(button) if isinstance(w, Gtk.Label)]
+        assert 0 < digits.get_layout().get_pixel_size()[0] <= digits.get_width()
     # A day read, with the mouse: its sentence whole within the window, which is no wider.
     (motion,) = [c for c in _controllers(calendar) if isinstance(c, Gtk.EventControllerMotion)]
     for x, y in ((min(cells[0]) + 3, max(cells[1]) + 3), (max(cells[0]) + 3, min(cells[1]) + 3)):
