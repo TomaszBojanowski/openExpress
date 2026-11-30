@@ -1302,6 +1302,7 @@ def test_a_tile_opens_the_page_of_its_activity(tmp_path, monkeypatch):
     assert [r.activity.name for r in opened] == ["2026-10-29-07-00-00.fit"] * 2
     assert opened[0].activity.source.value == "device"
     assert opened[0].summary.sport == 1
+    section.stack.get_root().destroy()
 
 
 def test_back_from_the_page_of_a_tile_and_the_device_unplugged(tmp_path):
@@ -1484,6 +1485,7 @@ def test_only_the_tile_answers_the_pointer_and_the_focus(tmp_path):
     assert (cell.get_width(), cell.get_height()) == (tile.get_width(), tile.get_height())
     rule = activities_since.CSS.split("flowbox.oe-tiles > flowboxchild", 1)[1].split("}", 1)[0]
     assert "background: none" in rule and "padding: 0" in rule and "outline: none" in rule
+    section.stack.get_root().destroy()
 
 
 def _iterate_until(done, seconds: float = 3.0) -> None:

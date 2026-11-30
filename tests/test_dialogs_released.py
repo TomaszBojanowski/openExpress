@@ -123,6 +123,7 @@ def test_the_language_changed_in_the_preferences_says_to_restart(monkeypatch, xd
     _settle()
     combo.set_selected(combo.get_selected() + 1)
     assert toasts == ["Restart the application to change the language"]
+    combo.get_root().destroy()  # the window of the dialog, as its host is none of libadwaita's
     host.destroy()
 
 

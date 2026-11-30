@@ -819,6 +819,33 @@ def documents_portal_stays(request):
                     f"the document portal needs a restart ({RESTART})", returncode=3)
 
 
+# --- no window of a test stays on the screen ---------------------------------------------
+
+
+def windows_shown() -> list:
+    """The top level windows on the screen now (none before GTK is there)."""
+    gtk, gdk = (sys.modules.get(f"gi.repository.{name}") for name in ("Gtk", "Gdk"))
+    if gtk is None or gdk is None or gdk.Display.get_default() is None:
+        return []
+    return [w for w in gtk.Window.get_toplevels() if w.get_mapped()]
+
+
+@pytest.fixture(autouse=True)
+def no_window_left(request):
+    """A window a test leaves on the screen takes the pointer and the keys from the windows of
+    the tests after it, a modal one all of them: the test that left it fails, its windows named,
+    and they are closed. It ends after the fixtures a test asks for, which close theirs."""
+    before = windows_shown()
+    yield
+    left = [w for w in windows_shown() if w not in before]
+    if left:
+        titles = [w.get_title() or f"a {type(w).__name__} without a title" for w in left]
+        for window in left:
+            window.destroy()
+        pytest.fail(f"{request.node.nodeid} left {len(left)} on the screen: {', '.join(titles)}",
+                    pytrace=False)
+
+
 # --- fixtures several test modules use ---------------------------------------------------
 
 
