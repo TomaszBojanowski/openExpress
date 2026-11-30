@@ -8,7 +8,7 @@ msgstr ""
 "Project-Id-Version: openexpress 0.14.0\n"
 "Report-Msgid-Bugs-To: \n"
 "POT-Creation-Date: 2026-11-28 07:59+0100\n"
-"PO-Revision-Date: 2026-11-29 08:50+0000\n"
+"PO-Revision-Date: 2026-11-29 08:53+0000\n"
 "Last-Translator: Sagi Mihaly <einschwerd@users.noreply.hosted.weblate.org>\n"
 "Language-Team: Hungarian <https://hosted.weblate.org/projects/openexpress/"
 "openexpress/hu/>\n"
@@ -302,7 +302,7 @@ msgstr ""
 #: openexpress/auth/sso.py
 #, python-brace-format
 msgid "3. Paste the URL: "
-msgstr ""
+msgstr "3. URL beillesztése: "
 
 #: openexpress/auth/sso.py
 #, ignore-end-stop, python-brace-format
@@ -314,17 +314,17 @@ msgstr ""
 #: openexpress/auth/store.py
 #, python-brace-format
 msgid "(unknown account)"
-msgstr ""
+msgstr "(ismeretlen felhasználó)"
 
 #: openexpress/auth/store.py openexpress/connect.py
 #, python-brace-format
 msgid "Not signed in. Run: openexpress login"
-msgstr ""
+msgstr "Nincs bejelentkezve. Futtassa az openexpress bejelentkezést"
 
 #: openexpress/auth/store.py
 #, python-brace-format
 msgid "The saved sign-in is damaged; sign in again."
-msgstr ""
+msgstr "Az elmentett bejelentkezés hibás; jelentkezzen be újra."
 
 #. TRANSLATORS: said when the system could not be asked to keep the computer awake while
 #. openExpress copies to the device
