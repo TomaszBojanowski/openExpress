@@ -799,36 +799,168 @@ def year_shown(section) -> list[list[str]]:
 
 
 LEGEND = ["Less", "More"]  # of the calendar, without days not known
+# The records of a year, as their rows show them: the title, the kind and the day, whether it is
+# new, the value.
+RUN_2026 = ["Longest Run", "Trail running · 2026-10-28", "New", "21.3 km"]
+ASCENT_2026 = ["Most Ascent in a Day", "Cycling · 2026-01-20", "900 m"]
+RIDE_2026 = ["Longest Ride", "Cycling · 2026-01-20", "75.0 km"]
 YEAR_SHOWN = {
     "year": [["27 activities in 2026"],
              ["1633 km", "Distance", "121 h", "Time", "19,793 m", "Total Ascent", "12 days",
-              "Longest Streak"], LEGEND],
+              "Longest Streak"], LEGEND,
+             ["Records in 2026", *RUN_2026, *RIDE_2026, *ASCENT_2026]],
     "year-since": [["25 activities since 2026-03-20",
                     "The activity journal covers this device from 2026-03-20"],
                    ["1483 km", "Distance", "110 h", "Time", "17,993 m", "Total Ascent",
-                    "12 days", "Longest Streak"], LEGEND],
+                    "12 days", "Longest Streak"], LEGEND,
+                   ["Records in 2026", *RUN_2026,
+                    "Longest Ride", "Cycling · 2026-03-20", "75.0 km",
+                    "Most Ascent in a Day", "Cycling · 2026-03-20", "900 m"]],
     "year-none": [["No activities in 2026 yet"], LEGEND],
     "year-statute": [["21 activities in 2026"],
                      ["934.0 mi", "Distance", "110 h", "Time", "59,055 ft", "Total Ascent",
-                      "12 days", "Longest Streak"], LEGEND],
+                      "12 days", "Longest Streak"], LEGEND,
+                     ["Records in 2026", "Longest Run", "Running · 2026-09-02", "2.0 mi",
+                      "Longest Ride", "Cycling · 2026-01-20", "46.6 mi",
+                      "Most Ascent in a Day", "Cycling · 2026-01-20", "2953 ft"]],
 }
 
 
 @pytest.mark.parametrize("state", list(YEAR_SHOWN))
 def test_the_numbers_of_the_year_under_what_is_new(tmp_path, in_warsaw, state):
-    """The heading of the year, its four numbers and its calendar, from the journal alone (also
-    with no file on the device any more), in the device's units; last year's activities in none
-    of them; no activity yet, the calendar without the numbers."""
+    """The heading of the year, its four numbers, its calendar and its records, from the journal
+    alone (also with no file on the device any more), in the device's units; last year's
+    activities in none of them; no activity yet, the calendar alone."""
     answer(True)
     _win, section = draw_since(state, tmp_path / "device")
     assert year_shown(section) == YEAR_SHOWN[state]
+
+
+def record_rows(section) -> list:
+    """The rows of the records, top to bottom."""
+    from gi.repository import Adw
+
+    return [w for g in section.groups for w in descendants(g) if isinstance(w, Adw.ActionRow)]
+
+
+def test_a_record_opens_the_page_of_its_activity(tmp_path, monkeypatch, in_warsaw):
+    """Its file on the device: the page from the file, as its tile does; its file gone: the
+    page from the journal. Each row is named for a screen reader by all it shows."""
+    from gi.repository import Adw, Gtk
+
+    from openexpress.gui import activity_page
+
+    named = []
+    real = Adw.ActionRow.update_property
+
+    def update(row, properties, values):
+        named.append(dict(zip(properties, values, strict=True)))
+        return real(row, properties, values)
+
+    monkeypatch.setattr(Adw.ActionRow, "update_property", update)
+    answer(True)
+    win, section = draw_since("year", tmp_path / "device")
+    files, journal = [], []
+    monkeypatch.setattr(activity_page, "open_activity", lambda w, read: files.append(read))
+    monkeypatch.setattr(activity_page, "open_from_journal",
+                        lambda w, activity: journal.append(activity))
+    rows = record_rows(section)
+    assert [r.get_title() for r in rows] == ["Longest Run", "Longest Ride",
+                                             "Most Ascent in a Day"]
+    assert all(r.get_activatable() for r in rows)
+    for row in rows:
+        row.emit("activated")
+    assert [r.activity.name for r in files] == ["2026-10-28-07-00-00.fit"]  # on the device
+    assert [a["file"]["name"] for a in journal] == ["month-1.fit", "month-1.fit"]  # gone
+    assert [n[Gtk.AccessibleProperty.LABEL].replace(NB, " ") for n in named] == [
+        " · ".join(["Longest Run", "21.3 km", "Trail running", "2026-10-28", "New"]),
+        " · ".join(["Longest Ride", "75.0 km", "Cycling", "2026-01-20"]),
+        " · ".join(["Most Ascent in a Day", "900 m", "Cycling", "2026-01-20"])]
+
+
+def test_the_records_open_nothing_while_the_files_are_not_listed(tmp_path, monkeypatch,
+                                                                 in_warsaw):
+    """Whether a file is on the device is not known: rows without an arrow, as the tiles open
+    nothing then."""
+    from gi.repository import Gtk
+
+    from openexpress.device.storage import DeviceError
+
+    answer(True)
+    win, section = draw_since("year", tmp_path / "device")
+
+    def broken(*args, **kwargs):
+        raise DeviceError("made up: the device stopped answering")
+
+    def arrows():
+        return [w for r in record_rows(section) for w in descendants(r)
+                if isinstance(w, Gtk.Image) and w.get_icon_name() == "go-next-symbolic"]
+    assert len(arrows()) == 3
+    monkeypatch.setattr(win.session.storage, "walk_files", broken)
+    win.load_activities()
+    rows = record_rows(section)
+    assert len(rows) == 3 and not any(r.get_activatable() for r in rows) and arrows() == []
+
+
+def test_the_icons_of_the_records(tmp_path, in_warsaw):
+    """The symbol of the activity's sport in its colour; of the ascent the elevation's."""
+    from gi.repository import Gtk
+
+    answer(True)
+    _win, section = draw_since("year", tmp_path / "device")
+    found = []
+    for row in record_rows(section):
+        icon = next(w for w in descendants(row) if isinstance(w, Gtk.Image))
+        found.append((icon.get_icon_name().rsplit("OpenExpress-", 1)[-1],
+                      [c for c in icon.get_css_classes() if c.startswith("oe-sport-")]))
+    assert found == [("activities-symbolic", ["oe-sport-foot"]),
+                     ("activity-sport-cycling-symbolic", ["oe-sport-cycling"]),
+                     ("activity-elevation-symbolic", ["oe-sport-cycling"])]
+
+
+def only(tmp_path, *lines: dict):
+    """The page of a device whose journal holds these activities alone, with none of their
+    files on it."""
+    from openexpress import activity_journal
+
+    answer(True)
+    win, section = page_window("activities")
+    window_methods(win, PAGE_METHODS)
+    win.progress = lambda _step: None
+    win.session = write_device(tmp_path / "device", {})
+    starts = [line["start"] for line in lines]
+    where = activity_journal.path(UNIT_ID)
+    where.parent.mkdir(parents=True, exist_ok=True)
+    held = journal_connection(BEFORE, "the connection before", min(starts), max(starts))
+    where.write_text("".join(json.dumps(line) + "\n" for line in [*lines, held]))
+    keep_journal(win.session)
+    win.load_activities()
+    return section
+
+
+def test_no_record_no_row_and_without_any_no_section(tmp_path, in_warsaw):
+    """A year of rides without an ascent has one row; one of workouts alone has no section."""
+    section = only(tmp_path / "ride", in_year("a", 2026, 5, 1, 8, 0, ascent=None))
+    assert year_shown(section)[-1] == ["Records in 2026", "Longest Ride",
+                                       "Cycling · 2026-05-01", "75.0 km"]
+    section = only(tmp_path / "gym", in_year("b", 2026, 5, 2, 8, 0, sport=10, distance=None,
+                                             ascent=None))
+    assert year_shown(section)[-1] == LEGEND and record_rows(section) == []
+
+
+def test_the_ascent_of_several_activities_says_how_many(tmp_path, in_warsaw):
+    """Of one, its kind; of more, how many they were; the row opens the one that climbed most."""
+    section = only(tmp_path, in_year("a", 2026, 5, 1, 8, 0, sport=17, ascent=400, distance=None),
+                   in_year("b", 2026, 5, 1, 15, 0, sport=17, ascent=500, distance=None))
+    assert year_shown(section)[-1] == ["Records in 2026", "Most Ascent in a Day",
+                                       "2 activities · 2026-05-01", "900 m"]
 
 
 def test_days_not_known_are_in_the_legend_and_in_a_sentence_of_their_own(tmp_path, in_warsaw):
     """Between the newest activity at the connection before and the oldest the device has now."""
     answer(True)
     _win, section = draw_since("gap", tmp_path / "device")
-    assert year_shown(section)[-1] == [
+    assert year_shown(section)[2] == [
         "Not known", *LEGEND,
         ("The device may have deleted activities from 2026-10-02 to 2026-10-23 before "
          "openExpress could record them")]
@@ -845,7 +977,7 @@ def test_the_year_stands_between_the_tiles_and_show_all(tmp_path, in_warsaw):
              if any(isinstance(w, Tiles) for w in descendants(g))]
     assert tiles == [year - 1]
     assert [n for n, texts_ in enumerate(shown) if "Show All" in texts_] == [len(shown) - 1]
-    assert len(shown) == year + 4  # its heading, its numbers, its calendar, the bottom
+    assert len(shown) == year + 5  # its heading, numbers, calendar and records, the bottom
 
 
 def test_the_year_is_the_one_of_today(tmp_path, in_warsaw, clock):
@@ -947,7 +1079,9 @@ def test_a_new_activity_at_the_next_connection_is_in_the_year(tmp_path, monkeypa
     assert year_shown(section) == [
         ["28 activities in 2026"],
         ["1645 km", "Distance", "122 h", "Time", "20,093 m", "Total Ascent", "12 days",
-         "Longest Streak"], LEGEND]
+         "Longest Streak"], LEGEND,
+        # At the next connection the run of the one before is new no more.
+        ["Records in 2026", *[w for w in RUN_2026 if w != "New"], *RIDE_2026, *ASCENT_2026]]
     _fresh, fresh = page_of(session_of(folder))
     assert page_tree(section) == page_tree(fresh)
 

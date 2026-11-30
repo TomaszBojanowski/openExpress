@@ -1027,6 +1027,236 @@
       ]
      }
     ]
+   },
+   {
+    "type": "AdwPreferencesGroup",
+    "css": [],
+    "title": "Records in 2026",
+    "description": "",
+    "children": [
+     {
+      "type": "GtkBox",
+      "css": [
+       "vertical"
+      ],
+      "children": [
+       {
+        "type": "GtkBox",
+        "css": [
+         "header",
+         "horizontal",
+         "single-line"
+        ],
+        "children": [
+         {
+          "type": "GtkBox",
+          "css": [
+           "labels",
+           "vertical"
+          ],
+          "children": [
+           {
+            "type": "GtkLabel",
+            "css": [
+             "h4",
+             "heading"
+            ],
+            "label": "Records in 2026"
+           },
+           {
+            "type": "GtkLabel",
+            "css": [
+             "body",
+             "dimmed"
+            ],
+            "hidden": true,
+            "label": ""
+           }
+          ]
+         }
+        ]
+       },
+       {
+        "type": "GtkBox",
+        "css": [
+         "vertical"
+        ],
+        "children": [
+         {
+          "type": "GtkListBox",
+          "css": [
+           "boxed-list"
+          ],
+          "children": [
+           {
+            "type": "AdwActionRow",
+            "css": [],
+            "title": "Longest Run",
+            "subtitle": "Running · 2026-10-24",
+            "activatable": false,
+            "children": [
+             {
+              "type": "GtkBox",
+              "css": [
+               "header",
+               "horizontal"
+              ],
+              "children": [
+               {
+                "type": "GtkBox",
+                "css": [
+                 "horizontal",
+                 "prefixes"
+                ],
+                "children": [
+                 {
+                  "type": "GtkImage",
+                  "css": [
+                   "oe-sport-foot"
+                  ],
+                  "icon": "io.github.tomaszbojanowski.OpenExpress-activities-symbolic"
+                 }
+                ]
+               },
+               {
+                "type": "GtkImage",
+                "css": [
+                 "icon"
+                ],
+                "hidden": true,
+                "icon": null
+               },
+               {
+                "type": "GtkBox",
+                "css": [
+                 "title",
+                 "vertical"
+                ],
+                "children": [
+                 {
+                  "type": "GtkLabel",
+                  "css": [
+                   "title"
+                  ],
+                  "label": "Longest Run"
+                 },
+                 {
+                  "type": "GtkLabel",
+                  "css": [
+                   "subtitle"
+                  ],
+                  "label": "Running · 2026-10-24"
+                 }
+                ]
+               },
+               {
+                "type": "GtkBox",
+                "css": [
+                 "horizontal",
+                 "suffixes"
+                ],
+                "children": [
+                 {
+                  "type": "GtkLabel",
+                  "css": [
+                   "heading"
+                  ],
+                  "label": "10.0 km"
+                 }
+                ]
+               }
+              ]
+             }
+            ]
+           },
+           {
+            "type": "AdwActionRow",
+            "css": [],
+            "title": "Most Ascent in a Day",
+            "subtitle": "Running · 2026-10-24",
+            "activatable": false,
+            "children": [
+             {
+              "type": "GtkBox",
+              "css": [
+               "header",
+               "horizontal"
+              ],
+              "children": [
+               {
+                "type": "GtkBox",
+                "css": [
+                 "horizontal",
+                 "prefixes"
+                ],
+                "children": [
+                 {
+                  "type": "GtkImage",
+                  "css": [
+                   "oe-sport-foot"
+                  ],
+                  "icon": "io.github.tomaszbojanowski.OpenExpress-activity-elevation-symbolic"
+                 }
+                ]
+               },
+               {
+                "type": "GtkImage",
+                "css": [
+                 "icon"
+                ],
+                "hidden": true,
+                "icon": null
+               },
+               {
+                "type": "GtkBox",
+                "css": [
+                 "title",
+                 "vertical"
+                ],
+                "children": [
+                 {
+                  "type": "GtkLabel",
+                  "css": [
+                   "title"
+                  ],
+                  "label": "Most Ascent in a Day"
+                 },
+                 {
+                  "type": "GtkLabel",
+                  "css": [
+                   "subtitle"
+                  ],
+                  "label": "Running · 2026-10-24"
+                 }
+                ]
+               },
+               {
+                "type": "GtkBox",
+                "css": [
+                 "horizontal",
+                 "suffixes"
+                ],
+                "children": [
+                 {
+                  "type": "GtkLabel",
+                  "css": [
+                   "heading"
+                  ],
+                  "label": "100 m"
+                 }
+                ]
+               }
+              ]
+             }
+            ]
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     }
+    ]
    }
   ]
  },
@@ -2070,6 +2300,250 @@
    {
     "type": "AdwPreferencesGroup",
     "css": [],
+    "title": "Records in 2026",
+    "description": "",
+    "children": [
+     {
+      "type": "GtkBox",
+      "css": [
+       "vertical"
+      ],
+      "children": [
+       {
+        "type": "GtkBox",
+        "css": [
+         "header",
+         "horizontal",
+         "single-line"
+        ],
+        "children": [
+         {
+          "type": "GtkBox",
+          "css": [
+           "labels",
+           "vertical"
+          ],
+          "children": [
+           {
+            "type": "GtkLabel",
+            "css": [
+             "h4",
+             "heading"
+            ],
+            "label": "Records in 2026"
+           },
+           {
+            "type": "GtkLabel",
+            "css": [
+             "body",
+             "dimmed"
+            ],
+            "hidden": true,
+            "label": ""
+           }
+          ]
+         }
+        ]
+       },
+       {
+        "type": "GtkBox",
+        "css": [
+         "vertical"
+        ],
+        "children": [
+         {
+          "type": "GtkListBox",
+          "css": [
+           "boxed-list"
+          ],
+          "children": [
+           {
+            "type": "AdwActionRow",
+            "css": [
+             "activatable"
+            ],
+            "title": "Longest Run",
+            "subtitle": "Running · 2026-10-24",
+            "activatable": true,
+            "children": [
+             {
+              "type": "GtkBox",
+              "css": [
+               "header",
+               "horizontal"
+              ],
+              "children": [
+               {
+                "type": "GtkBox",
+                "css": [
+                 "horizontal",
+                 "prefixes"
+                ],
+                "children": [
+                 {
+                  "type": "GtkImage",
+                  "css": [
+                   "oe-sport-foot"
+                  ],
+                  "icon": "io.github.tomaszbojanowski.OpenExpress-activities-symbolic"
+                 }
+                ]
+               },
+               {
+                "type": "GtkImage",
+                "css": [
+                 "icon"
+                ],
+                "hidden": true,
+                "icon": null
+               },
+               {
+                "type": "GtkBox",
+                "css": [
+                 "title",
+                 "vertical"
+                ],
+                "children": [
+                 {
+                  "type": "GtkLabel",
+                  "css": [
+                   "title"
+                  ],
+                  "label": "Longest Run"
+                 },
+                 {
+                  "type": "GtkLabel",
+                  "css": [
+                   "subtitle"
+                  ],
+                  "label": "Running · 2026-10-24"
+                 }
+                ]
+               },
+               {
+                "type": "GtkBox",
+                "css": [
+                 "horizontal",
+                 "suffixes"
+                ],
+                "children": [
+                 {
+                  "type": "GtkLabel",
+                  "css": [
+                   "heading"
+                  ],
+                  "label": "10.0 km"
+                 },
+                 {
+                  "type": "GtkImage",
+                  "css": [],
+                  "icon": "go-next-symbolic"
+                 }
+                ]
+               }
+              ]
+             }
+            ]
+           },
+           {
+            "type": "AdwActionRow",
+            "css": [
+             "activatable"
+            ],
+            "title": "Most Ascent in a Day",
+            "subtitle": "Running · 2026-10-24",
+            "activatable": true,
+            "children": [
+             {
+              "type": "GtkBox",
+              "css": [
+               "header",
+               "horizontal"
+              ],
+              "children": [
+               {
+                "type": "GtkBox",
+                "css": [
+                 "horizontal",
+                 "prefixes"
+                ],
+                "children": [
+                 {
+                  "type": "GtkImage",
+                  "css": [
+                   "oe-sport-foot"
+                  ],
+                  "icon": "io.github.tomaszbojanowski.OpenExpress-activity-elevation-symbolic"
+                 }
+                ]
+               },
+               {
+                "type": "GtkImage",
+                "css": [
+                 "icon"
+                ],
+                "hidden": true,
+                "icon": null
+               },
+               {
+                "type": "GtkBox",
+                "css": [
+                 "title",
+                 "vertical"
+                ],
+                "children": [
+                 {
+                  "type": "GtkLabel",
+                  "css": [
+                   "title"
+                  ],
+                  "label": "Most Ascent in a Day"
+                 },
+                 {
+                  "type": "GtkLabel",
+                  "css": [
+                   "subtitle"
+                  ],
+                  "label": "Running · 2026-10-24"
+                 }
+                ]
+               },
+               {
+                "type": "GtkBox",
+                "css": [
+                 "horizontal",
+                 "suffixes"
+                ],
+                "children": [
+                 {
+                  "type": "GtkLabel",
+                  "css": [
+                   "heading"
+                  ],
+                  "label": "100 m"
+                 },
+                 {
+                  "type": "GtkImage",
+                  "css": [],
+                  "icon": "go-next-symbolic"
+                 }
+                ]
+               }
+              ]
+             }
+            ]
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "type": "AdwPreferencesGroup",
+    "css": [],
     "title": "",
     "description": "",
     "children": [
@@ -2792,6 +3266,250 @@
                    "dim-label"
                   ],
                   "label": "More"
+                 }
+                ]
+               }
+              ]
+             }
+            ]
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "type": "AdwPreferencesGroup",
+    "css": [],
+    "title": "Records in 2026",
+    "description": "",
+    "children": [
+     {
+      "type": "GtkBox",
+      "css": [
+       "vertical"
+      ],
+      "children": [
+       {
+        "type": "GtkBox",
+        "css": [
+         "header",
+         "horizontal",
+         "single-line"
+        ],
+        "children": [
+         {
+          "type": "GtkBox",
+          "css": [
+           "labels",
+           "vertical"
+          ],
+          "children": [
+           {
+            "type": "GtkLabel",
+            "css": [
+             "h4",
+             "heading"
+            ],
+            "label": "Records in 2026"
+           },
+           {
+            "type": "GtkLabel",
+            "css": [
+             "body",
+             "dimmed"
+            ],
+            "hidden": true,
+            "label": ""
+           }
+          ]
+         }
+        ]
+       },
+       {
+        "type": "GtkBox",
+        "css": [
+         "vertical"
+        ],
+        "children": [
+         {
+          "type": "GtkListBox",
+          "css": [
+           "boxed-list"
+          ],
+          "children": [
+           {
+            "type": "AdwActionRow",
+            "css": [
+             "activatable"
+            ],
+            "title": "Longest Run",
+            "subtitle": "Running · 2026-10-01",
+            "activatable": true,
+            "children": [
+             {
+              "type": "GtkBox",
+              "css": [
+               "header",
+               "horizontal"
+              ],
+              "children": [
+               {
+                "type": "GtkBox",
+                "css": [
+                 "horizontal",
+                 "prefixes"
+                ],
+                "children": [
+                 {
+                  "type": "GtkImage",
+                  "css": [
+                   "oe-sport-foot"
+                  ],
+                  "icon": "io.github.tomaszbojanowski.OpenExpress-activities-symbolic"
+                 }
+                ]
+               },
+               {
+                "type": "GtkImage",
+                "css": [
+                 "icon"
+                ],
+                "hidden": true,
+                "icon": null
+               },
+               {
+                "type": "GtkBox",
+                "css": [
+                 "title",
+                 "vertical"
+                ],
+                "children": [
+                 {
+                  "type": "GtkLabel",
+                  "css": [
+                   "title"
+                  ],
+                  "label": "Longest Run"
+                 },
+                 {
+                  "type": "GtkLabel",
+                  "css": [
+                   "subtitle"
+                  ],
+                  "label": "Running · 2026-10-01"
+                 }
+                ]
+               },
+               {
+                "type": "GtkBox",
+                "css": [
+                 "horizontal",
+                 "suffixes"
+                ],
+                "children": [
+                 {
+                  "type": "GtkLabel",
+                  "css": [
+                   "heading"
+                  ],
+                  "label": "10.0 km"
+                 },
+                 {
+                  "type": "GtkImage",
+                  "css": [],
+                  "icon": "go-next-symbolic"
+                 }
+                ]
+               }
+              ]
+             }
+            ]
+           },
+           {
+            "type": "AdwActionRow",
+            "css": [
+             "activatable"
+            ],
+            "title": "Most Ascent in a Day",
+            "subtitle": "Running · 2026-10-01",
+            "activatable": true,
+            "children": [
+             {
+              "type": "GtkBox",
+              "css": [
+               "header",
+               "horizontal"
+              ],
+              "children": [
+               {
+                "type": "GtkBox",
+                "css": [
+                 "horizontal",
+                 "prefixes"
+                ],
+                "children": [
+                 {
+                  "type": "GtkImage",
+                  "css": [
+                   "oe-sport-foot"
+                  ],
+                  "icon": "io.github.tomaszbojanowski.OpenExpress-activity-elevation-symbolic"
+                 }
+                ]
+               },
+               {
+                "type": "GtkImage",
+                "css": [
+                 "icon"
+                ],
+                "hidden": true,
+                "icon": null
+               },
+               {
+                "type": "GtkBox",
+                "css": [
+                 "title",
+                 "vertical"
+                ],
+                "children": [
+                 {
+                  "type": "GtkLabel",
+                  "css": [
+                   "title"
+                  ],
+                  "label": "Most Ascent in a Day"
+                 },
+                 {
+                  "type": "GtkLabel",
+                  "css": [
+                   "subtitle"
+                  ],
+                  "label": "Running · 2026-10-01"
+                 }
+                ]
+               },
+               {
+                "type": "GtkBox",
+                "css": [
+                 "horizontal",
+                 "suffixes"
+                ],
+                "children": [
+                 {
+                  "type": "GtkLabel",
+                  "css": [
+                   "heading"
+                  ],
+                  "label": "100 m"
+                 },
+                 {
+                  "type": "GtkImage",
+                  "css": [],
+                  "icon": "go-next-symbolic"
                  }
                 ]
                }
@@ -4028,6 +4746,250 @@
                    "dim-label"
                   ],
                   "label": "More"
+                 }
+                ]
+               }
+              ]
+             }
+            ]
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "type": "AdwPreferencesGroup",
+    "css": [],
+    "title": "Records in 2026",
+    "description": "",
+    "children": [
+     {
+      "type": "GtkBox",
+      "css": [
+       "vertical"
+      ],
+      "children": [
+       {
+        "type": "GtkBox",
+        "css": [
+         "header",
+         "horizontal",
+         "single-line"
+        ],
+        "children": [
+         {
+          "type": "GtkBox",
+          "css": [
+           "labels",
+           "vertical"
+          ],
+          "children": [
+           {
+            "type": "GtkLabel",
+            "css": [
+             "h4",
+             "heading"
+            ],
+            "label": "Records in 2026"
+           },
+           {
+            "type": "GtkLabel",
+            "css": [
+             "body",
+             "dimmed"
+            ],
+            "hidden": true,
+            "label": ""
+           }
+          ]
+         }
+        ]
+       },
+       {
+        "type": "GtkBox",
+        "css": [
+         "vertical"
+        ],
+        "children": [
+         {
+          "type": "GtkListBox",
+          "css": [
+           "boxed-list"
+          ],
+          "children": [
+           {
+            "type": "AdwActionRow",
+            "css": [
+             "activatable"
+            ],
+            "title": "Longest Run",
+            "subtitle": "Running · 2026-10-24",
+            "activatable": true,
+            "children": [
+             {
+              "type": "GtkBox",
+              "css": [
+               "header",
+               "horizontal"
+              ],
+              "children": [
+               {
+                "type": "GtkBox",
+                "css": [
+                 "horizontal",
+                 "prefixes"
+                ],
+                "children": [
+                 {
+                  "type": "GtkImage",
+                  "css": [
+                   "oe-sport-foot"
+                  ],
+                  "icon": "io.github.tomaszbojanowski.OpenExpress-activities-symbolic"
+                 }
+                ]
+               },
+               {
+                "type": "GtkImage",
+                "css": [
+                 "icon"
+                ],
+                "hidden": true,
+                "icon": null
+               },
+               {
+                "type": "GtkBox",
+                "css": [
+                 "title",
+                 "vertical"
+                ],
+                "children": [
+                 {
+                  "type": "GtkLabel",
+                  "css": [
+                   "title"
+                  ],
+                  "label": "Longest Run"
+                 },
+                 {
+                  "type": "GtkLabel",
+                  "css": [
+                   "subtitle"
+                  ],
+                  "label": "Running · 2026-10-24"
+                 }
+                ]
+               },
+               {
+                "type": "GtkBox",
+                "css": [
+                 "horizontal",
+                 "suffixes"
+                ],
+                "children": [
+                 {
+                  "type": "GtkLabel",
+                  "css": [
+                   "heading"
+                  ],
+                  "label": "10.0 km"
+                 },
+                 {
+                  "type": "GtkImage",
+                  "css": [],
+                  "icon": "go-next-symbolic"
+                 }
+                ]
+               }
+              ]
+             }
+            ]
+           },
+           {
+            "type": "AdwActionRow",
+            "css": [
+             "activatable"
+            ],
+            "title": "Most Ascent in a Day",
+            "subtitle": "Running · 2026-10-24",
+            "activatable": true,
+            "children": [
+             {
+              "type": "GtkBox",
+              "css": [
+               "header",
+               "horizontal"
+              ],
+              "children": [
+               {
+                "type": "GtkBox",
+                "css": [
+                 "horizontal",
+                 "prefixes"
+                ],
+                "children": [
+                 {
+                  "type": "GtkImage",
+                  "css": [
+                   "oe-sport-foot"
+                  ],
+                  "icon": "io.github.tomaszbojanowski.OpenExpress-activity-elevation-symbolic"
+                 }
+                ]
+               },
+               {
+                "type": "GtkImage",
+                "css": [
+                 "icon"
+                ],
+                "hidden": true,
+                "icon": null
+               },
+               {
+                "type": "GtkBox",
+                "css": [
+                 "title",
+                 "vertical"
+                ],
+                "children": [
+                 {
+                  "type": "GtkLabel",
+                  "css": [
+                   "title"
+                  ],
+                  "label": "Most Ascent in a Day"
+                 },
+                 {
+                  "type": "GtkLabel",
+                  "css": [
+                   "subtitle"
+                  ],
+                  "label": "Running · 2026-10-24"
+                 }
+                ]
+               },
+               {
+                "type": "GtkBox",
+                "css": [
+                 "horizontal",
+                 "suffixes"
+                ],
+                "children": [
+                 {
+                  "type": "GtkLabel",
+                  "css": [
+                   "heading"
+                  ],
+                  "label": "100 m"
+                 },
+                 {
+                  "type": "GtkImage",
+                  "css": [],
+                  "icon": "go-next-symbolic"
                  }
                 ]
                }
@@ -5607,6 +6569,250 @@
    {
     "type": "AdwPreferencesGroup",
     "css": [],
+    "title": "Records in 2026",
+    "description": "",
+    "children": [
+     {
+      "type": "GtkBox",
+      "css": [
+       "vertical"
+      ],
+      "children": [
+       {
+        "type": "GtkBox",
+        "css": [
+         "header",
+         "horizontal",
+         "single-line"
+        ],
+        "children": [
+         {
+          "type": "GtkBox",
+          "css": [
+           "labels",
+           "vertical"
+          ],
+          "children": [
+           {
+            "type": "GtkLabel",
+            "css": [
+             "h4",
+             "heading"
+            ],
+            "label": "Records in 2026"
+           },
+           {
+            "type": "GtkLabel",
+            "css": [
+             "body",
+             "dimmed"
+            ],
+            "hidden": true,
+            "label": ""
+           }
+          ]
+         }
+        ]
+       },
+       {
+        "type": "GtkBox",
+        "css": [
+         "vertical"
+        ],
+        "children": [
+         {
+          "type": "GtkListBox",
+          "css": [
+           "boxed-list"
+          ],
+          "children": [
+           {
+            "type": "AdwActionRow",
+            "css": [
+             "activatable"
+            ],
+            "title": "Longest Run",
+            "subtitle": "Running · 2026-10-24",
+            "activatable": true,
+            "children": [
+             {
+              "type": "GtkBox",
+              "css": [
+               "header",
+               "horizontal"
+              ],
+              "children": [
+               {
+                "type": "GtkBox",
+                "css": [
+                 "horizontal",
+                 "prefixes"
+                ],
+                "children": [
+                 {
+                  "type": "GtkImage",
+                  "css": [
+                   "oe-sport-foot"
+                  ],
+                  "icon": "io.github.tomaszbojanowski.OpenExpress-activities-symbolic"
+                 }
+                ]
+               },
+               {
+                "type": "GtkImage",
+                "css": [
+                 "icon"
+                ],
+                "hidden": true,
+                "icon": null
+               },
+               {
+                "type": "GtkBox",
+                "css": [
+                 "title",
+                 "vertical"
+                ],
+                "children": [
+                 {
+                  "type": "GtkLabel",
+                  "css": [
+                   "title"
+                  ],
+                  "label": "Longest Run"
+                 },
+                 {
+                  "type": "GtkLabel",
+                  "css": [
+                   "subtitle"
+                  ],
+                  "label": "Running · 2026-10-24"
+                 }
+                ]
+               },
+               {
+                "type": "GtkBox",
+                "css": [
+                 "horizontal",
+                 "suffixes"
+                ],
+                "children": [
+                 {
+                  "type": "GtkLabel",
+                  "css": [
+                   "heading"
+                  ],
+                  "label": "10.0 km"
+                 },
+                 {
+                  "type": "GtkImage",
+                  "css": [],
+                  "icon": "go-next-symbolic"
+                 }
+                ]
+               }
+              ]
+             }
+            ]
+           },
+           {
+            "type": "AdwActionRow",
+            "css": [
+             "activatable"
+            ],
+            "title": "Most Ascent in a Day",
+            "subtitle": "Running · 2026-10-24",
+            "activatable": true,
+            "children": [
+             {
+              "type": "GtkBox",
+              "css": [
+               "header",
+               "horizontal"
+              ],
+              "children": [
+               {
+                "type": "GtkBox",
+                "css": [
+                 "horizontal",
+                 "prefixes"
+                ],
+                "children": [
+                 {
+                  "type": "GtkImage",
+                  "css": [
+                   "oe-sport-foot"
+                  ],
+                  "icon": "io.github.tomaszbojanowski.OpenExpress-activity-elevation-symbolic"
+                 }
+                ]
+               },
+               {
+                "type": "GtkImage",
+                "css": [
+                 "icon"
+                ],
+                "hidden": true,
+                "icon": null
+               },
+               {
+                "type": "GtkBox",
+                "css": [
+                 "title",
+                 "vertical"
+                ],
+                "children": [
+                 {
+                  "type": "GtkLabel",
+                  "css": [
+                   "title"
+                  ],
+                  "label": "Most Ascent in a Day"
+                 },
+                 {
+                  "type": "GtkLabel",
+                  "css": [
+                   "subtitle"
+                  ],
+                  "label": "Running · 2026-10-24"
+                 }
+                ]
+               },
+               {
+                "type": "GtkBox",
+                "css": [
+                 "horizontal",
+                 "suffixes"
+                ],
+                "children": [
+                 {
+                  "type": "GtkLabel",
+                  "css": [
+                   "heading"
+                  ],
+                  "label": "100 m"
+                 },
+                 {
+                  "type": "GtkImage",
+                  "css": [],
+                  "icon": "go-next-symbolic"
+                 }
+                ]
+               }
+              ]
+             }
+            ]
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "type": "AdwPreferencesGroup",
+    "css": [],
     "title": "",
     "description": "",
     "children": [
@@ -6596,6 +7802,250 @@
                    "dim-label"
                   ],
                   "label": "More"
+                 }
+                ]
+               }
+              ]
+             }
+            ]
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "type": "AdwPreferencesGroup",
+    "css": [],
+    "title": "Records in 2026",
+    "description": "",
+    "children": [
+     {
+      "type": "GtkBox",
+      "css": [
+       "vertical"
+      ],
+      "children": [
+       {
+        "type": "GtkBox",
+        "css": [
+         "header",
+         "horizontal",
+         "single-line"
+        ],
+        "children": [
+         {
+          "type": "GtkBox",
+          "css": [
+           "labels",
+           "vertical"
+          ],
+          "children": [
+           {
+            "type": "GtkLabel",
+            "css": [
+             "h4",
+             "heading"
+            ],
+            "label": "Records in 2026"
+           },
+           {
+            "type": "GtkLabel",
+            "css": [
+             "body",
+             "dimmed"
+            ],
+            "hidden": true,
+            "label": ""
+           }
+          ]
+         }
+        ]
+       },
+       {
+        "type": "GtkBox",
+        "css": [
+         "vertical"
+        ],
+        "children": [
+         {
+          "type": "GtkListBox",
+          "css": [
+           "boxed-list"
+          ],
+          "children": [
+           {
+            "type": "AdwActionRow",
+            "css": [
+             "activatable"
+            ],
+            "title": "Longest Run",
+            "subtitle": "Running · 2026-10-24",
+            "activatable": true,
+            "children": [
+             {
+              "type": "GtkBox",
+              "css": [
+               "header",
+               "horizontal"
+              ],
+              "children": [
+               {
+                "type": "GtkBox",
+                "css": [
+                 "horizontal",
+                 "prefixes"
+                ],
+                "children": [
+                 {
+                  "type": "GtkImage",
+                  "css": [
+                   "oe-sport-foot"
+                  ],
+                  "icon": "io.github.tomaszbojanowski.OpenExpress-activities-symbolic"
+                 }
+                ]
+               },
+               {
+                "type": "GtkImage",
+                "css": [
+                 "icon"
+                ],
+                "hidden": true,
+                "icon": null
+               },
+               {
+                "type": "GtkBox",
+                "css": [
+                 "title",
+                 "vertical"
+                ],
+                "children": [
+                 {
+                  "type": "GtkLabel",
+                  "css": [
+                   "title"
+                  ],
+                  "label": "Longest Run"
+                 },
+                 {
+                  "type": "GtkLabel",
+                  "css": [
+                   "subtitle"
+                  ],
+                  "label": "Running · 2026-10-24"
+                 }
+                ]
+               },
+               {
+                "type": "GtkBox",
+                "css": [
+                 "horizontal",
+                 "suffixes"
+                ],
+                "children": [
+                 {
+                  "type": "GtkLabel",
+                  "css": [
+                   "heading"
+                  ],
+                  "label": "10.0 km"
+                 },
+                 {
+                  "type": "GtkImage",
+                  "css": [],
+                  "icon": "go-next-symbolic"
+                 }
+                ]
+               }
+              ]
+             }
+            ]
+           },
+           {
+            "type": "AdwActionRow",
+            "css": [
+             "activatable"
+            ],
+            "title": "Most Ascent in a Day",
+            "subtitle": "Running · 2026-10-24",
+            "activatable": true,
+            "children": [
+             {
+              "type": "GtkBox",
+              "css": [
+               "header",
+               "horizontal"
+              ],
+              "children": [
+               {
+                "type": "GtkBox",
+                "css": [
+                 "horizontal",
+                 "prefixes"
+                ],
+                "children": [
+                 {
+                  "type": "GtkImage",
+                  "css": [
+                   "oe-sport-foot"
+                  ],
+                  "icon": "io.github.tomaszbojanowski.OpenExpress-activity-elevation-symbolic"
+                 }
+                ]
+               },
+               {
+                "type": "GtkImage",
+                "css": [
+                 "icon"
+                ],
+                "hidden": true,
+                "icon": null
+               },
+               {
+                "type": "GtkBox",
+                "css": [
+                 "title",
+                 "vertical"
+                ],
+                "children": [
+                 {
+                  "type": "GtkLabel",
+                  "css": [
+                   "title"
+                  ],
+                  "label": "Most Ascent in a Day"
+                 },
+                 {
+                  "type": "GtkLabel",
+                  "css": [
+                   "subtitle"
+                  ],
+                  "label": "Running · 2026-10-24"
+                 }
+                ]
+               },
+               {
+                "type": "GtkBox",
+                "css": [
+                 "horizontal",
+                 "suffixes"
+                ],
+                "children": [
+                 {
+                  "type": "GtkLabel",
+                  "css": [
+                   "heading"
+                  ],
+                  "label": "100 m"
+                 },
+                 {
+                  "type": "GtkImage",
+                  "css": [],
+                  "icon": "go-next-symbolic"
                  }
                 ]
                }
@@ -7942,6 +9392,266 @@
    {
     "type": "AdwPreferencesGroup",
     "css": [],
+    "title": "Records in 2026",
+    "description": "",
+    "children": [
+     {
+      "type": "GtkBox",
+      "css": [
+       "vertical"
+      ],
+      "children": [
+       {
+        "type": "GtkBox",
+        "css": [
+         "header",
+         "horizontal",
+         "single-line"
+        ],
+        "children": [
+         {
+          "type": "GtkBox",
+          "css": [
+           "labels",
+           "vertical"
+          ],
+          "children": [
+           {
+            "type": "GtkLabel",
+            "css": [
+             "h4",
+             "heading"
+            ],
+            "label": "Records in 2026"
+           },
+           {
+            "type": "GtkLabel",
+            "css": [
+             "body",
+             "dimmed"
+            ],
+            "hidden": true,
+            "label": ""
+           }
+          ]
+         }
+        ]
+       },
+       {
+        "type": "GtkBox",
+        "css": [
+         "vertical"
+        ],
+        "children": [
+         {
+          "type": "GtkListBox",
+          "css": [
+           "boxed-list"
+          ],
+          "children": [
+           {
+            "type": "AdwActionRow",
+            "css": [
+             "activatable"
+            ],
+            "title": "Longest Run",
+            "subtitle": "Running · 2026-10-28",
+            "activatable": true,
+            "children": [
+             {
+              "type": "GtkBox",
+              "css": [
+               "header",
+               "horizontal"
+              ],
+              "children": [
+               {
+                "type": "GtkBox",
+                "css": [
+                 "horizontal",
+                 "prefixes"
+                ],
+                "children": [
+                 {
+                  "type": "GtkImage",
+                  "css": [
+                   "oe-sport-foot"
+                  ],
+                  "icon": "io.github.tomaszbojanowski.OpenExpress-activities-symbolic"
+                 }
+                ]
+               },
+               {
+                "type": "GtkImage",
+                "css": [
+                 "icon"
+                ],
+                "hidden": true,
+                "icon": null
+               },
+               {
+                "type": "GtkBox",
+                "css": [
+                 "title",
+                 "vertical"
+                ],
+                "children": [
+                 {
+                  "type": "GtkLabel",
+                  "css": [
+                   "title"
+                  ],
+                  "label": "Longest Run"
+                 },
+                 {
+                  "type": "GtkLabel",
+                  "css": [
+                   "subtitle"
+                  ],
+                  "label": "Running · 2026-10-28"
+                 }
+                ]
+               },
+               {
+                "type": "GtkBox",
+                "css": [
+                 "horizontal",
+                 "suffixes"
+                ],
+                "children": [
+                 {
+                  "type": "GtkLabel",
+                  "css": [
+                   "accent",
+                   "oe-chip"
+                  ],
+                  "label": "New"
+                 },
+                 {
+                  "type": "GtkLabel",
+                  "css": [
+                   "heading"
+                  ],
+                  "label": "5.0 km"
+                 },
+                 {
+                  "type": "GtkImage",
+                  "css": [],
+                  "icon": "go-next-symbolic"
+                 }
+                ]
+               }
+              ]
+             }
+            ]
+           },
+           {
+            "type": "AdwActionRow",
+            "css": [
+             "activatable"
+            ],
+            "title": "Most Ascent in a Day",
+            "subtitle": "4 activities · 2026-10-28",
+            "activatable": true,
+            "children": [
+             {
+              "type": "GtkBox",
+              "css": [
+               "header",
+               "horizontal"
+              ],
+              "children": [
+               {
+                "type": "GtkBox",
+                "css": [
+                 "horizontal",
+                 "prefixes"
+                ],
+                "children": [
+                 {
+                  "type": "GtkImage",
+                  "css": [
+                   "oe-sport-foot"
+                  ],
+                  "icon": "io.github.tomaszbojanowski.OpenExpress-activity-elevation-symbolic"
+                 }
+                ]
+               },
+               {
+                "type": "GtkImage",
+                "css": [
+                 "icon"
+                ],
+                "hidden": true,
+                "icon": null
+               },
+               {
+                "type": "GtkBox",
+                "css": [
+                 "title",
+                 "vertical"
+                ],
+                "children": [
+                 {
+                  "type": "GtkLabel",
+                  "css": [
+                   "title"
+                  ],
+                  "label": "Most Ascent in a Day"
+                 },
+                 {
+                  "type": "GtkLabel",
+                  "css": [
+                   "subtitle"
+                  ],
+                  "label": "4 activities · 2026-10-28"
+                 }
+                ]
+               },
+               {
+                "type": "GtkBox",
+                "css": [
+                 "horizontal",
+                 "suffixes"
+                ],
+                "children": [
+                 {
+                  "type": "GtkLabel",
+                  "css": [
+                   "accent",
+                   "oe-chip"
+                  ],
+                  "label": "New"
+                 },
+                 {
+                  "type": "GtkLabel",
+                  "css": [
+                   "heading"
+                  ],
+                  "label": "80 m"
+                 },
+                 {
+                  "type": "GtkImage",
+                  "css": [],
+                  "icon": "go-next-symbolic"
+                 }
+                ]
+               }
+              ]
+             }
+            ]
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "type": "AdwPreferencesGroup",
+    "css": [],
     "title": "",
     "description": "",
     "children": [
@@ -9203,6 +10913,362 @@
                    "dim-label"
                   ],
                   "label": "More"
+                 }
+                ]
+               }
+              ]
+             }
+            ]
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "type": "AdwPreferencesGroup",
+    "css": [],
+    "title": "Records in 2026",
+    "description": "",
+    "children": [
+     {
+      "type": "GtkBox",
+      "css": [
+       "vertical"
+      ],
+      "children": [
+       {
+        "type": "GtkBox",
+        "css": [
+         "header",
+         "horizontal",
+         "single-line"
+        ],
+        "children": [
+         {
+          "type": "GtkBox",
+          "css": [
+           "labels",
+           "vertical"
+          ],
+          "children": [
+           {
+            "type": "GtkLabel",
+            "css": [
+             "h4",
+             "heading"
+            ],
+            "label": "Records in 2026"
+           },
+           {
+            "type": "GtkLabel",
+            "css": [
+             "body",
+             "dimmed"
+            ],
+            "hidden": true,
+            "label": ""
+           }
+          ]
+         }
+        ]
+       },
+       {
+        "type": "GtkBox",
+        "css": [
+         "vertical"
+        ],
+        "children": [
+         {
+          "type": "GtkListBox",
+          "css": [
+           "boxed-list"
+          ],
+          "children": [
+           {
+            "type": "AdwActionRow",
+            "css": [
+             "activatable"
+            ],
+            "title": "Longest Run",
+            "subtitle": "Trail running · 2026-10-28",
+            "activatable": true,
+            "children": [
+             {
+              "type": "GtkBox",
+              "css": [
+               "header",
+               "horizontal"
+              ],
+              "children": [
+               {
+                "type": "GtkBox",
+                "css": [
+                 "horizontal",
+                 "prefixes"
+                ],
+                "children": [
+                 {
+                  "type": "GtkImage",
+                  "css": [
+                   "oe-sport-foot"
+                  ],
+                  "icon": "io.github.tomaszbojanowski.OpenExpress-activities-symbolic"
+                 }
+                ]
+               },
+               {
+                "type": "GtkImage",
+                "css": [
+                 "icon"
+                ],
+                "hidden": true,
+                "icon": null
+               },
+               {
+                "type": "GtkBox",
+                "css": [
+                 "title",
+                 "vertical"
+                ],
+                "children": [
+                 {
+                  "type": "GtkLabel",
+                  "css": [
+                   "title"
+                  ],
+                  "label": "Longest Run"
+                 },
+                 {
+                  "type": "GtkLabel",
+                  "css": [
+                   "subtitle"
+                  ],
+                  "label": "Trail running · 2026-10-28"
+                 }
+                ]
+               },
+               {
+                "type": "GtkBox",
+                "css": [
+                 "horizontal",
+                 "suffixes"
+                ],
+                "children": [
+                 {
+                  "type": "GtkLabel",
+                  "css": [
+                   "accent",
+                   "oe-chip"
+                  ],
+                  "label": "New"
+                 },
+                 {
+                  "type": "GtkLabel",
+                  "css": [
+                   "heading"
+                  ],
+                  "label": "21.3 km"
+                 },
+                 {
+                  "type": "GtkImage",
+                  "css": [],
+                  "icon": "go-next-symbolic"
+                 }
+                ]
+               }
+              ]
+             }
+            ]
+           },
+           {
+            "type": "AdwActionRow",
+            "css": [
+             "activatable"
+            ],
+            "title": "Longest Ride",
+            "subtitle": "Road cycling · 2026-10-29",
+            "activatable": true,
+            "children": [
+             {
+              "type": "GtkBox",
+              "css": [
+               "header",
+               "horizontal"
+              ],
+              "children": [
+               {
+                "type": "GtkBox",
+                "css": [
+                 "horizontal",
+                 "prefixes"
+                ],
+                "children": [
+                 {
+                  "type": "GtkImage",
+                  "css": [
+                   "oe-sport-cycling"
+                  ],
+                  "icon": "io.github.tomaszbojanowski.OpenExpress-activity-sport-cycling-symbolic"
+                 }
+                ]
+               },
+               {
+                "type": "GtkImage",
+                "css": [
+                 "icon"
+                ],
+                "hidden": true,
+                "icon": null
+               },
+               {
+                "type": "GtkBox",
+                "css": [
+                 "title",
+                 "vertical"
+                ],
+                "children": [
+                 {
+                  "type": "GtkLabel",
+                  "css": [
+                   "title"
+                  ],
+                  "label": "Longest Ride"
+                 },
+                 {
+                  "type": "GtkLabel",
+                  "css": [
+                   "subtitle"
+                  ],
+                  "label": "Road cycling · 2026-10-29"
+                 }
+                ]
+               },
+               {
+                "type": "GtkBox",
+                "css": [
+                 "horizontal",
+                 "suffixes"
+                ],
+                "children": [
+                 {
+                  "type": "GtkLabel",
+                  "css": [
+                   "accent",
+                   "oe-chip"
+                  ],
+                  "label": "New"
+                 },
+                 {
+                  "type": "GtkLabel",
+                  "css": [
+                   "heading"
+                  ],
+                  "label": "24.8 km"
+                 },
+                 {
+                  "type": "GtkImage",
+                  "css": [],
+                  "icon": "go-next-symbolic"
+                 }
+                ]
+               }
+              ]
+             }
+            ]
+           },
+           {
+            "type": "AdwActionRow",
+            "css": [
+             "activatable"
+            ],
+            "title": "Most Ascent in a Day",
+            "subtitle": "Trail running · 2026-10-28",
+            "activatable": true,
+            "children": [
+             {
+              "type": "GtkBox",
+              "css": [
+               "header",
+               "horizontal"
+              ],
+              "children": [
+               {
+                "type": "GtkBox",
+                "css": [
+                 "horizontal",
+                 "prefixes"
+                ],
+                "children": [
+                 {
+                  "type": "GtkImage",
+                  "css": [
+                   "oe-sport-foot"
+                  ],
+                  "icon": "io.github.tomaszbojanowski.OpenExpress-activity-elevation-symbolic"
+                 }
+                ]
+               },
+               {
+                "type": "GtkImage",
+                "css": [
+                 "icon"
+                ],
+                "hidden": true,
+                "icon": null
+               },
+               {
+                "type": "GtkBox",
+                "css": [
+                 "title",
+                 "vertical"
+                ],
+                "children": [
+                 {
+                  "type": "GtkLabel",
+                  "css": [
+                   "title"
+                  ],
+                  "label": "Most Ascent in a Day"
+                 },
+                 {
+                  "type": "GtkLabel",
+                  "css": [
+                   "subtitle"
+                  ],
+                  "label": "Trail running · 2026-10-28"
+                 }
+                ]
+               },
+               {
+                "type": "GtkBox",
+                "css": [
+                 "horizontal",
+                 "suffixes"
+                ],
+                "children": [
+                 {
+                  "type": "GtkLabel",
+                  "css": [
+                   "accent",
+                   "oe-chip"
+                  ],
+                  "label": "New"
+                 },
+                 {
+                  "type": "GtkLabel",
+                  "css": [
+                   "heading"
+                  ],
+                  "label": "640 m"
+                 },
+                 {
+                  "type": "GtkImage",
+                  "css": [],
+                  "icon": "go-next-symbolic"
                  }
                 ]
                }
@@ -10530,6 +12596,362 @@
    {
     "type": "AdwPreferencesGroup",
     "css": [],
+    "title": "Records in 2026",
+    "description": "",
+    "children": [
+     {
+      "type": "GtkBox",
+      "css": [
+       "vertical"
+      ],
+      "children": [
+       {
+        "type": "GtkBox",
+        "css": [
+         "header",
+         "horizontal",
+         "single-line"
+        ],
+        "children": [
+         {
+          "type": "GtkBox",
+          "css": [
+           "labels",
+           "vertical"
+          ],
+          "children": [
+           {
+            "type": "GtkLabel",
+            "css": [
+             "h4",
+             "heading"
+            ],
+            "label": "Records in 2026"
+           },
+           {
+            "type": "GtkLabel",
+            "css": [
+             "body",
+             "dimmed"
+            ],
+            "hidden": true,
+            "label": ""
+           }
+          ]
+         }
+        ]
+       },
+       {
+        "type": "GtkBox",
+        "css": [
+         "vertical"
+        ],
+        "children": [
+         {
+          "type": "GtkListBox",
+          "css": [
+           "boxed-list"
+          ],
+          "children": [
+           {
+            "type": "AdwActionRow",
+            "css": [
+             "activatable"
+            ],
+            "title": "Longest Run",
+            "subtitle": "Trail running · 2026-10-28",
+            "activatable": true,
+            "children": [
+             {
+              "type": "GtkBox",
+              "css": [
+               "header",
+               "horizontal"
+              ],
+              "children": [
+               {
+                "type": "GtkBox",
+                "css": [
+                 "horizontal",
+                 "prefixes"
+                ],
+                "children": [
+                 {
+                  "type": "GtkImage",
+                  "css": [
+                   "oe-sport-foot"
+                  ],
+                  "icon": "io.github.tomaszbojanowski.OpenExpress-activities-symbolic"
+                 }
+                ]
+               },
+               {
+                "type": "GtkImage",
+                "css": [
+                 "icon"
+                ],
+                "hidden": true,
+                "icon": null
+               },
+               {
+                "type": "GtkBox",
+                "css": [
+                 "title",
+                 "vertical"
+                ],
+                "children": [
+                 {
+                  "type": "GtkLabel",
+                  "css": [
+                   "title"
+                  ],
+                  "label": "Longest Run"
+                 },
+                 {
+                  "type": "GtkLabel",
+                  "css": [
+                   "subtitle"
+                  ],
+                  "label": "Trail running · 2026-10-28"
+                 }
+                ]
+               },
+               {
+                "type": "GtkBox",
+                "css": [
+                 "horizontal",
+                 "suffixes"
+                ],
+                "children": [
+                 {
+                  "type": "GtkLabel",
+                  "css": [
+                   "accent",
+                   "oe-chip"
+                  ],
+                  "label": "New"
+                 },
+                 {
+                  "type": "GtkLabel",
+                  "css": [
+                   "heading"
+                  ],
+                  "label": "21.3 km"
+                 },
+                 {
+                  "type": "GtkImage",
+                  "css": [],
+                  "icon": "go-next-symbolic"
+                 }
+                ]
+               }
+              ]
+             }
+            ]
+           },
+           {
+            "type": "AdwActionRow",
+            "css": [
+             "activatable"
+            ],
+            "title": "Longest Ride",
+            "subtitle": "Road cycling · 2026-10-29",
+            "activatable": true,
+            "children": [
+             {
+              "type": "GtkBox",
+              "css": [
+               "header",
+               "horizontal"
+              ],
+              "children": [
+               {
+                "type": "GtkBox",
+                "css": [
+                 "horizontal",
+                 "prefixes"
+                ],
+                "children": [
+                 {
+                  "type": "GtkImage",
+                  "css": [
+                   "oe-sport-cycling"
+                  ],
+                  "icon": "io.github.tomaszbojanowski.OpenExpress-activity-sport-cycling-symbolic"
+                 }
+                ]
+               },
+               {
+                "type": "GtkImage",
+                "css": [
+                 "icon"
+                ],
+                "hidden": true,
+                "icon": null
+               },
+               {
+                "type": "GtkBox",
+                "css": [
+                 "title",
+                 "vertical"
+                ],
+                "children": [
+                 {
+                  "type": "GtkLabel",
+                  "css": [
+                   "title"
+                  ],
+                  "label": "Longest Ride"
+                 },
+                 {
+                  "type": "GtkLabel",
+                  "css": [
+                   "subtitle"
+                  ],
+                  "label": "Road cycling · 2026-10-29"
+                 }
+                ]
+               },
+               {
+                "type": "GtkBox",
+                "css": [
+                 "horizontal",
+                 "suffixes"
+                ],
+                "children": [
+                 {
+                  "type": "GtkLabel",
+                  "css": [
+                   "accent",
+                   "oe-chip"
+                  ],
+                  "label": "New"
+                 },
+                 {
+                  "type": "GtkLabel",
+                  "css": [
+                   "heading"
+                  ],
+                  "label": "24.8 km"
+                 },
+                 {
+                  "type": "GtkImage",
+                  "css": [],
+                  "icon": "go-next-symbolic"
+                 }
+                ]
+               }
+              ]
+             }
+            ]
+           },
+           {
+            "type": "AdwActionRow",
+            "css": [
+             "activatable"
+            ],
+            "title": "Most Ascent in a Day",
+            "subtitle": "Trail running · 2026-10-28",
+            "activatable": true,
+            "children": [
+             {
+              "type": "GtkBox",
+              "css": [
+               "header",
+               "horizontal"
+              ],
+              "children": [
+               {
+                "type": "GtkBox",
+                "css": [
+                 "horizontal",
+                 "prefixes"
+                ],
+                "children": [
+                 {
+                  "type": "GtkImage",
+                  "css": [
+                   "oe-sport-foot"
+                  ],
+                  "icon": "io.github.tomaszbojanowski.OpenExpress-activity-elevation-symbolic"
+                 }
+                ]
+               },
+               {
+                "type": "GtkImage",
+                "css": [
+                 "icon"
+                ],
+                "hidden": true,
+                "icon": null
+               },
+               {
+                "type": "GtkBox",
+                "css": [
+                 "title",
+                 "vertical"
+                ],
+                "children": [
+                 {
+                  "type": "GtkLabel",
+                  "css": [
+                   "title"
+                  ],
+                  "label": "Most Ascent in a Day"
+                 },
+                 {
+                  "type": "GtkLabel",
+                  "css": [
+                   "subtitle"
+                  ],
+                  "label": "Trail running · 2026-10-28"
+                 }
+                ]
+               },
+               {
+                "type": "GtkBox",
+                "css": [
+                 "horizontal",
+                 "suffixes"
+                ],
+                "children": [
+                 {
+                  "type": "GtkLabel",
+                  "css": [
+                   "accent",
+                   "oe-chip"
+                  ],
+                  "label": "New"
+                 },
+                 {
+                  "type": "GtkLabel",
+                  "css": [
+                   "heading"
+                  ],
+                  "label": "640 m"
+                 },
+                 {
+                  "type": "GtkImage",
+                  "css": [],
+                  "icon": "go-next-symbolic"
+                 }
+                ]
+               }
+              ]
+             }
+            ]
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "type": "AdwPreferencesGroup",
+    "css": [],
     "title": "",
     "description": "",
     "children": [
@@ -11839,6 +14261,362 @@
    {
     "type": "AdwPreferencesGroup",
     "css": [],
+    "title": "Records in 2026",
+    "description": "",
+    "children": [
+     {
+      "type": "GtkBox",
+      "css": [
+       "vertical"
+      ],
+      "children": [
+       {
+        "type": "GtkBox",
+        "css": [
+         "header",
+         "horizontal",
+         "single-line"
+        ],
+        "children": [
+         {
+          "type": "GtkBox",
+          "css": [
+           "labels",
+           "vertical"
+          ],
+          "children": [
+           {
+            "type": "GtkLabel",
+            "css": [
+             "h4",
+             "heading"
+            ],
+            "label": "Records in 2026"
+           },
+           {
+            "type": "GtkLabel",
+            "css": [
+             "body",
+             "dimmed"
+            ],
+            "hidden": true,
+            "label": ""
+           }
+          ]
+         }
+        ]
+       },
+       {
+        "type": "GtkBox",
+        "css": [
+         "vertical"
+        ],
+        "children": [
+         {
+          "type": "GtkListBox",
+          "css": [
+           "boxed-list"
+          ],
+          "children": [
+           {
+            "type": "AdwActionRow",
+            "css": [
+             "activatable"
+            ],
+            "title": "Longest Run",
+            "subtitle": "Trail running · 2026-10-28",
+            "activatable": true,
+            "children": [
+             {
+              "type": "GtkBox",
+              "css": [
+               "header",
+               "horizontal"
+              ],
+              "children": [
+               {
+                "type": "GtkBox",
+                "css": [
+                 "horizontal",
+                 "prefixes"
+                ],
+                "children": [
+                 {
+                  "type": "GtkImage",
+                  "css": [
+                   "oe-sport-foot"
+                  ],
+                  "icon": "io.github.tomaszbojanowski.OpenExpress-activities-symbolic"
+                 }
+                ]
+               },
+               {
+                "type": "GtkImage",
+                "css": [
+                 "icon"
+                ],
+                "hidden": true,
+                "icon": null
+               },
+               {
+                "type": "GtkBox",
+                "css": [
+                 "title",
+                 "vertical"
+                ],
+                "children": [
+                 {
+                  "type": "GtkLabel",
+                  "css": [
+                   "title"
+                  ],
+                  "label": "Longest Run"
+                 },
+                 {
+                  "type": "GtkLabel",
+                  "css": [
+                   "subtitle"
+                  ],
+                  "label": "Trail running · 2026-10-28"
+                 }
+                ]
+               },
+               {
+                "type": "GtkBox",
+                "css": [
+                 "horizontal",
+                 "suffixes"
+                ],
+                "children": [
+                 {
+                  "type": "GtkLabel",
+                  "css": [
+                   "accent",
+                   "oe-chip"
+                  ],
+                  "label": "New"
+                 },
+                 {
+                  "type": "GtkLabel",
+                  "css": [
+                   "heading"
+                  ],
+                  "label": "21.3 km"
+                 },
+                 {
+                  "type": "GtkImage",
+                  "css": [],
+                  "icon": "go-next-symbolic"
+                 }
+                ]
+               }
+              ]
+             }
+            ]
+           },
+           {
+            "type": "AdwActionRow",
+            "css": [
+             "activatable"
+            ],
+            "title": "Longest Ride",
+            "subtitle": "Road cycling · 2026-10-29",
+            "activatable": true,
+            "children": [
+             {
+              "type": "GtkBox",
+              "css": [
+               "header",
+               "horizontal"
+              ],
+              "children": [
+               {
+                "type": "GtkBox",
+                "css": [
+                 "horizontal",
+                 "prefixes"
+                ],
+                "children": [
+                 {
+                  "type": "GtkImage",
+                  "css": [
+                   "oe-sport-cycling"
+                  ],
+                  "icon": "io.github.tomaszbojanowski.OpenExpress-activity-sport-cycling-symbolic"
+                 }
+                ]
+               },
+               {
+                "type": "GtkImage",
+                "css": [
+                 "icon"
+                ],
+                "hidden": true,
+                "icon": null
+               },
+               {
+                "type": "GtkBox",
+                "css": [
+                 "title",
+                 "vertical"
+                ],
+                "children": [
+                 {
+                  "type": "GtkLabel",
+                  "css": [
+                   "title"
+                  ],
+                  "label": "Longest Ride"
+                 },
+                 {
+                  "type": "GtkLabel",
+                  "css": [
+                   "subtitle"
+                  ],
+                  "label": "Road cycling · 2026-10-29"
+                 }
+                ]
+               },
+               {
+                "type": "GtkBox",
+                "css": [
+                 "horizontal",
+                 "suffixes"
+                ],
+                "children": [
+                 {
+                  "type": "GtkLabel",
+                  "css": [
+                   "accent",
+                   "oe-chip"
+                  ],
+                  "label": "New"
+                 },
+                 {
+                  "type": "GtkLabel",
+                  "css": [
+                   "heading"
+                  ],
+                  "label": "24.8 km"
+                 },
+                 {
+                  "type": "GtkImage",
+                  "css": [],
+                  "icon": "go-next-symbolic"
+                 }
+                ]
+               }
+              ]
+             }
+            ]
+           },
+           {
+            "type": "AdwActionRow",
+            "css": [
+             "activatable"
+            ],
+            "title": "Most Ascent in a Day",
+            "subtitle": "Trail running · 2026-10-28",
+            "activatable": true,
+            "children": [
+             {
+              "type": "GtkBox",
+              "css": [
+               "header",
+               "horizontal"
+              ],
+              "children": [
+               {
+                "type": "GtkBox",
+                "css": [
+                 "horizontal",
+                 "prefixes"
+                ],
+                "children": [
+                 {
+                  "type": "GtkImage",
+                  "css": [
+                   "oe-sport-foot"
+                  ],
+                  "icon": "io.github.tomaszbojanowski.OpenExpress-activity-elevation-symbolic"
+                 }
+                ]
+               },
+               {
+                "type": "GtkImage",
+                "css": [
+                 "icon"
+                ],
+                "hidden": true,
+                "icon": null
+               },
+               {
+                "type": "GtkBox",
+                "css": [
+                 "title",
+                 "vertical"
+                ],
+                "children": [
+                 {
+                  "type": "GtkLabel",
+                  "css": [
+                   "title"
+                  ],
+                  "label": "Most Ascent in a Day"
+                 },
+                 {
+                  "type": "GtkLabel",
+                  "css": [
+                   "subtitle"
+                  ],
+                  "label": "Trail running · 2026-10-28"
+                 }
+                ]
+               },
+               {
+                "type": "GtkBox",
+                "css": [
+                 "horizontal",
+                 "suffixes"
+                ],
+                "children": [
+                 {
+                  "type": "GtkLabel",
+                  "css": [
+                   "accent",
+                   "oe-chip"
+                  ],
+                  "label": "New"
+                 },
+                 {
+                  "type": "GtkLabel",
+                  "css": [
+                   "heading"
+                  ],
+                  "label": "640 m"
+                 },
+                 {
+                  "type": "GtkImage",
+                  "css": [],
+                  "icon": "go-next-symbolic"
+                 }
+                ]
+               }
+              ]
+             }
+            ]
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "type": "AdwPreferencesGroup",
+    "css": [],
     "title": "",
     "description": "",
     "children": [
@@ -12822,6 +15600,266 @@
    {
     "type": "AdwPreferencesGroup",
     "css": [],
+    "title": "Records in 2026",
+    "description": "",
+    "children": [
+     {
+      "type": "GtkBox",
+      "css": [
+       "vertical"
+      ],
+      "children": [
+       {
+        "type": "GtkBox",
+        "css": [
+         "header",
+         "horizontal",
+         "single-line"
+        ],
+        "children": [
+         {
+          "type": "GtkBox",
+          "css": [
+           "labels",
+           "vertical"
+          ],
+          "children": [
+           {
+            "type": "GtkLabel",
+            "css": [
+             "h4",
+             "heading"
+            ],
+            "label": "Records in 2026"
+           },
+           {
+            "type": "GtkLabel",
+            "css": [
+             "body",
+             "dimmed"
+            ],
+            "hidden": true,
+            "label": ""
+           }
+          ]
+         }
+        ]
+       },
+       {
+        "type": "GtkBox",
+        "css": [
+         "vertical"
+        ],
+        "children": [
+         {
+          "type": "GtkListBox",
+          "css": [
+           "boxed-list"
+          ],
+          "children": [
+           {
+            "type": "AdwActionRow",
+            "css": [
+             "activatable"
+            ],
+            "title": "Longest Run",
+            "subtitle": "Trail running · 2026-10-29",
+            "activatable": true,
+            "children": [
+             {
+              "type": "GtkBox",
+              "css": [
+               "header",
+               "horizontal"
+              ],
+              "children": [
+               {
+                "type": "GtkBox",
+                "css": [
+                 "horizontal",
+                 "prefixes"
+                ],
+                "children": [
+                 {
+                  "type": "GtkImage",
+                  "css": [
+                   "oe-sport-foot"
+                  ],
+                  "icon": "io.github.tomaszbojanowski.OpenExpress-activities-symbolic"
+                 }
+                ]
+               },
+               {
+                "type": "GtkImage",
+                "css": [
+                 "icon"
+                ],
+                "hidden": true,
+                "icon": null
+               },
+               {
+                "type": "GtkBox",
+                "css": [
+                 "title",
+                 "vertical"
+                ],
+                "children": [
+                 {
+                  "type": "GtkLabel",
+                  "css": [
+                   "title"
+                  ],
+                  "label": "Longest Run"
+                 },
+                 {
+                  "type": "GtkLabel",
+                  "css": [
+                   "subtitle"
+                  ],
+                  "label": "Trail running · 2026-10-29"
+                 }
+                ]
+               },
+               {
+                "type": "GtkBox",
+                "css": [
+                 "horizontal",
+                 "suffixes"
+                ],
+                "children": [
+                 {
+                  "type": "GtkLabel",
+                  "css": [
+                   "accent",
+                   "oe-chip"
+                  ],
+                  "label": "New"
+                 },
+                 {
+                  "type": "GtkLabel",
+                  "css": [
+                   "heading"
+                  ],
+                  "label": "13.2 mi"
+                 },
+                 {
+                  "type": "GtkImage",
+                  "css": [],
+                  "icon": "go-next-symbolic"
+                 }
+                ]
+               }
+              ]
+             }
+            ]
+           },
+           {
+            "type": "AdwActionRow",
+            "css": [
+             "activatable"
+            ],
+            "title": "Most Ascent in a Day",
+            "subtitle": "Trail running · 2026-10-29",
+            "activatable": true,
+            "children": [
+             {
+              "type": "GtkBox",
+              "css": [
+               "header",
+               "horizontal"
+              ],
+              "children": [
+               {
+                "type": "GtkBox",
+                "css": [
+                 "horizontal",
+                 "prefixes"
+                ],
+                "children": [
+                 {
+                  "type": "GtkImage",
+                  "css": [
+                   "oe-sport-foot"
+                  ],
+                  "icon": "io.github.tomaszbojanowski.OpenExpress-activity-elevation-symbolic"
+                 }
+                ]
+               },
+               {
+                "type": "GtkImage",
+                "css": [
+                 "icon"
+                ],
+                "hidden": true,
+                "icon": null
+               },
+               {
+                "type": "GtkBox",
+                "css": [
+                 "title",
+                 "vertical"
+                ],
+                "children": [
+                 {
+                  "type": "GtkLabel",
+                  "css": [
+                   "title"
+                  ],
+                  "label": "Most Ascent in a Day"
+                 },
+                 {
+                  "type": "GtkLabel",
+                  "css": [
+                   "subtitle"
+                  ],
+                  "label": "Trail running · 2026-10-29"
+                 }
+                ]
+               },
+               {
+                "type": "GtkBox",
+                "css": [
+                 "horizontal",
+                 "suffixes"
+                ],
+                "children": [
+                 {
+                  "type": "GtkLabel",
+                  "css": [
+                   "accent",
+                   "oe-chip"
+                  ],
+                  "label": "New"
+                 },
+                 {
+                  "type": "GtkLabel",
+                  "css": [
+                   "heading"
+                  ],
+                  "label": "2100 ft"
+                 },
+                 {
+                  "type": "GtkImage",
+                  "css": [],
+                  "icon": "go-next-symbolic"
+                 }
+                ]
+               }
+              ]
+             }
+            ]
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "type": "AdwPreferencesGroup",
+    "css": [],
     "title": "",
     "description": "",
     "children": [
@@ -13741,6 +16779,250 @@
                "dim-label"
               ],
               "label": "The device may have deleted activities from 2026-10-02 to 2026-10-23 before openExpress could record them"
+             }
+            ]
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "type": "AdwPreferencesGroup",
+    "css": [],
+    "title": "Records in 2026",
+    "description": "",
+    "children": [
+     {
+      "type": "GtkBox",
+      "css": [
+       "vertical"
+      ],
+      "children": [
+       {
+        "type": "GtkBox",
+        "css": [
+         "header",
+         "horizontal",
+         "single-line"
+        ],
+        "children": [
+         {
+          "type": "GtkBox",
+          "css": [
+           "labels",
+           "vertical"
+          ],
+          "children": [
+           {
+            "type": "GtkLabel",
+            "css": [
+             "h4",
+             "heading"
+            ],
+            "label": "Records in 2026"
+           },
+           {
+            "type": "GtkLabel",
+            "css": [
+             "body",
+             "dimmed"
+            ],
+            "hidden": true,
+            "label": ""
+           }
+          ]
+         }
+        ]
+       },
+       {
+        "type": "GtkBox",
+        "css": [
+         "vertical"
+        ],
+        "children": [
+         {
+          "type": "GtkListBox",
+          "css": [
+           "boxed-list"
+          ],
+          "children": [
+           {
+            "type": "AdwActionRow",
+            "css": [
+             "activatable"
+            ],
+            "title": "Longest Run",
+            "subtitle": "Running · 2026-10-24",
+            "activatable": true,
+            "children": [
+             {
+              "type": "GtkBox",
+              "css": [
+               "header",
+               "horizontal"
+              ],
+              "children": [
+               {
+                "type": "GtkBox",
+                "css": [
+                 "horizontal",
+                 "prefixes"
+                ],
+                "children": [
+                 {
+                  "type": "GtkImage",
+                  "css": [
+                   "oe-sport-foot"
+                  ],
+                  "icon": "io.github.tomaszbojanowski.OpenExpress-activities-symbolic"
+                 }
+                ]
+               },
+               {
+                "type": "GtkImage",
+                "css": [
+                 "icon"
+                ],
+                "hidden": true,
+                "icon": null
+               },
+               {
+                "type": "GtkBox",
+                "css": [
+                 "title",
+                 "vertical"
+                ],
+                "children": [
+                 {
+                  "type": "GtkLabel",
+                  "css": [
+                   "title"
+                  ],
+                  "label": "Longest Run"
+                 },
+                 {
+                  "type": "GtkLabel",
+                  "css": [
+                   "subtitle"
+                  ],
+                  "label": "Running · 2026-10-24"
+                 }
+                ]
+               },
+               {
+                "type": "GtkBox",
+                "css": [
+                 "horizontal",
+                 "suffixes"
+                ],
+                "children": [
+                 {
+                  "type": "GtkLabel",
+                  "css": [
+                   "heading"
+                  ],
+                  "label": "10.0 km"
+                 },
+                 {
+                  "type": "GtkImage",
+                  "css": [],
+                  "icon": "go-next-symbolic"
+                 }
+                ]
+               }
+              ]
+             }
+            ]
+           },
+           {
+            "type": "AdwActionRow",
+            "css": [
+             "activatable"
+            ],
+            "title": "Most Ascent in a Day",
+            "subtitle": "Running · 2026-10-24",
+            "activatable": true,
+            "children": [
+             {
+              "type": "GtkBox",
+              "css": [
+               "header",
+               "horizontal"
+              ],
+              "children": [
+               {
+                "type": "GtkBox",
+                "css": [
+                 "horizontal",
+                 "prefixes"
+                ],
+                "children": [
+                 {
+                  "type": "GtkImage",
+                  "css": [
+                   "oe-sport-foot"
+                  ],
+                  "icon": "io.github.tomaszbojanowski.OpenExpress-activity-elevation-symbolic"
+                 }
+                ]
+               },
+               {
+                "type": "GtkImage",
+                "css": [
+                 "icon"
+                ],
+                "hidden": true,
+                "icon": null
+               },
+               {
+                "type": "GtkBox",
+                "css": [
+                 "title",
+                 "vertical"
+                ],
+                "children": [
+                 {
+                  "type": "GtkLabel",
+                  "css": [
+                   "title"
+                  ],
+                  "label": "Most Ascent in a Day"
+                 },
+                 {
+                  "type": "GtkLabel",
+                  "css": [
+                   "subtitle"
+                  ],
+                  "label": "Running · 2026-10-24"
+                 }
+                ]
+               },
+               {
+                "type": "GtkBox",
+                "css": [
+                 "horizontal",
+                 "suffixes"
+                ],
+                "children": [
+                 {
+                  "type": "GtkLabel",
+                  "css": [
+                   "heading"
+                  ],
+                  "label": "100 m"
+                 },
+                 {
+                  "type": "GtkImage",
+                  "css": [],
+                  "icon": "go-next-symbolic"
+                 }
+                ]
+               }
+              ]
              }
             ]
            }
@@ -15027,6 +18309,346 @@
    {
     "type": "AdwPreferencesGroup",
     "css": [],
+    "title": "Records in 2026",
+    "description": "",
+    "children": [
+     {
+      "type": "GtkBox",
+      "css": [
+       "vertical"
+      ],
+      "children": [
+       {
+        "type": "GtkBox",
+        "css": [
+         "header",
+         "horizontal",
+         "single-line"
+        ],
+        "children": [
+         {
+          "type": "GtkBox",
+          "css": [
+           "labels",
+           "vertical"
+          ],
+          "children": [
+           {
+            "type": "GtkLabel",
+            "css": [
+             "h4",
+             "heading"
+            ],
+            "label": "Records in 2026"
+           },
+           {
+            "type": "GtkLabel",
+            "css": [
+             "body",
+             "dimmed"
+            ],
+            "hidden": true,
+            "label": ""
+           }
+          ]
+         }
+        ]
+       },
+       {
+        "type": "GtkBox",
+        "css": [
+         "vertical"
+        ],
+        "children": [
+         {
+          "type": "GtkListBox",
+          "css": [
+           "boxed-list"
+          ],
+          "children": [
+           {
+            "type": "AdwActionRow",
+            "css": [
+             "activatable"
+            ],
+            "title": "Longest Run",
+            "subtitle": "Trail running · 2026-10-28",
+            "activatable": true,
+            "children": [
+             {
+              "type": "GtkBox",
+              "css": [
+               "header",
+               "horizontal"
+              ],
+              "children": [
+               {
+                "type": "GtkBox",
+                "css": [
+                 "horizontal",
+                 "prefixes"
+                ],
+                "children": [
+                 {
+                  "type": "GtkImage",
+                  "css": [
+                   "oe-sport-foot"
+                  ],
+                  "icon": "io.github.tomaszbojanowski.OpenExpress-activities-symbolic"
+                 }
+                ]
+               },
+               {
+                "type": "GtkImage",
+                "css": [
+                 "icon"
+                ],
+                "hidden": true,
+                "icon": null
+               },
+               {
+                "type": "GtkBox",
+                "css": [
+                 "title",
+                 "vertical"
+                ],
+                "children": [
+                 {
+                  "type": "GtkLabel",
+                  "css": [
+                   "title"
+                  ],
+                  "label": "Longest Run"
+                 },
+                 {
+                  "type": "GtkLabel",
+                  "css": [
+                   "subtitle"
+                  ],
+                  "label": "Trail running · 2026-10-28"
+                 }
+                ]
+               },
+               {
+                "type": "GtkBox",
+                "css": [
+                 "horizontal",
+                 "suffixes"
+                ],
+                "children": [
+                 {
+                  "type": "GtkLabel",
+                  "css": [
+                   "accent",
+                   "oe-chip"
+                  ],
+                  "label": "New"
+                 },
+                 {
+                  "type": "GtkLabel",
+                  "css": [
+                   "heading"
+                  ],
+                  "label": "21.3 km"
+                 },
+                 {
+                  "type": "GtkImage",
+                  "css": [],
+                  "icon": "go-next-symbolic"
+                 }
+                ]
+               }
+              ]
+             }
+            ]
+           },
+           {
+            "type": "AdwActionRow",
+            "css": [
+             "activatable"
+            ],
+            "title": "Longest Ride",
+            "subtitle": "Cycling · 2026-01-20",
+            "activatable": true,
+            "children": [
+             {
+              "type": "GtkBox",
+              "css": [
+               "header",
+               "horizontal"
+              ],
+              "children": [
+               {
+                "type": "GtkBox",
+                "css": [
+                 "horizontal",
+                 "prefixes"
+                ],
+                "children": [
+                 {
+                  "type": "GtkImage",
+                  "css": [
+                   "oe-sport-cycling"
+                  ],
+                  "icon": "io.github.tomaszbojanowski.OpenExpress-activity-sport-cycling-symbolic"
+                 }
+                ]
+               },
+               {
+                "type": "GtkImage",
+                "css": [
+                 "icon"
+                ],
+                "hidden": true,
+                "icon": null
+               },
+               {
+                "type": "GtkBox",
+                "css": [
+                 "title",
+                 "vertical"
+                ],
+                "children": [
+                 {
+                  "type": "GtkLabel",
+                  "css": [
+                   "title"
+                  ],
+                  "label": "Longest Ride"
+                 },
+                 {
+                  "type": "GtkLabel",
+                  "css": [
+                   "subtitle"
+                  ],
+                  "label": "Cycling · 2026-01-20"
+                 }
+                ]
+               },
+               {
+                "type": "GtkBox",
+                "css": [
+                 "horizontal",
+                 "suffixes"
+                ],
+                "children": [
+                 {
+                  "type": "GtkLabel",
+                  "css": [
+                   "heading"
+                  ],
+                  "label": "75.0 km"
+                 },
+                 {
+                  "type": "GtkImage",
+                  "css": [],
+                  "icon": "go-next-symbolic"
+                 }
+                ]
+               }
+              ]
+             }
+            ]
+           },
+           {
+            "type": "AdwActionRow",
+            "css": [
+             "activatable"
+            ],
+            "title": "Most Ascent in a Day",
+            "subtitle": "Cycling · 2026-01-20",
+            "activatable": true,
+            "children": [
+             {
+              "type": "GtkBox",
+              "css": [
+               "header",
+               "horizontal"
+              ],
+              "children": [
+               {
+                "type": "GtkBox",
+                "css": [
+                 "horizontal",
+                 "prefixes"
+                ],
+                "children": [
+                 {
+                  "type": "GtkImage",
+                  "css": [
+                   "oe-sport-cycling"
+                  ],
+                  "icon": "io.github.tomaszbojanowski.OpenExpress-activity-elevation-symbolic"
+                 }
+                ]
+               },
+               {
+                "type": "GtkImage",
+                "css": [
+                 "icon"
+                ],
+                "hidden": true,
+                "icon": null
+               },
+               {
+                "type": "GtkBox",
+                "css": [
+                 "title",
+                 "vertical"
+                ],
+                "children": [
+                 {
+                  "type": "GtkLabel",
+                  "css": [
+                   "title"
+                  ],
+                  "label": "Most Ascent in a Day"
+                 },
+                 {
+                  "type": "GtkLabel",
+                  "css": [
+                   "subtitle"
+                  ],
+                  "label": "Cycling · 2026-01-20"
+                 }
+                ]
+               },
+               {
+                "type": "GtkBox",
+                "css": [
+                 "horizontal",
+                 "suffixes"
+                ],
+                "children": [
+                 {
+                  "type": "GtkLabel",
+                  "css": [
+                   "heading"
+                  ],
+                  "label": "900 m"
+                 },
+                 {
+                  "type": "GtkImage",
+                  "css": [],
+                  "icon": "go-next-symbolic"
+                 }
+                ]
+               }
+              ]
+             }
+            ]
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "type": "AdwPreferencesGroup",
+    "css": [],
     "title": "",
     "description": "",
     "children": [
@@ -16288,6 +19910,346 @@
                    "dim-label"
                   ],
                   "label": "More"
+                 }
+                ]
+               }
+              ]
+             }
+            ]
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "type": "AdwPreferencesGroup",
+    "css": [],
+    "title": "Records in 2026",
+    "description": "",
+    "children": [
+     {
+      "type": "GtkBox",
+      "css": [
+       "vertical"
+      ],
+      "children": [
+       {
+        "type": "GtkBox",
+        "css": [
+         "header",
+         "horizontal",
+         "single-line"
+        ],
+        "children": [
+         {
+          "type": "GtkBox",
+          "css": [
+           "labels",
+           "vertical"
+          ],
+          "children": [
+           {
+            "type": "GtkLabel",
+            "css": [
+             "h4",
+             "heading"
+            ],
+            "label": "Records in 2026"
+           },
+           {
+            "type": "GtkLabel",
+            "css": [
+             "body",
+             "dimmed"
+            ],
+            "hidden": true,
+            "label": ""
+           }
+          ]
+         }
+        ]
+       },
+       {
+        "type": "GtkBox",
+        "css": [
+         "vertical"
+        ],
+        "children": [
+         {
+          "type": "GtkListBox",
+          "css": [
+           "boxed-list"
+          ],
+          "children": [
+           {
+            "type": "AdwActionRow",
+            "css": [
+             "activatable"
+            ],
+            "title": "Longest Run",
+            "subtitle": "Trail running · 2026-10-28",
+            "activatable": true,
+            "children": [
+             {
+              "type": "GtkBox",
+              "css": [
+               "header",
+               "horizontal"
+              ],
+              "children": [
+               {
+                "type": "GtkBox",
+                "css": [
+                 "horizontal",
+                 "prefixes"
+                ],
+                "children": [
+                 {
+                  "type": "GtkImage",
+                  "css": [
+                   "oe-sport-foot"
+                  ],
+                  "icon": "io.github.tomaszbojanowski.OpenExpress-activities-symbolic"
+                 }
+                ]
+               },
+               {
+                "type": "GtkImage",
+                "css": [
+                 "icon"
+                ],
+                "hidden": true,
+                "icon": null
+               },
+               {
+                "type": "GtkBox",
+                "css": [
+                 "title",
+                 "vertical"
+                ],
+                "children": [
+                 {
+                  "type": "GtkLabel",
+                  "css": [
+                   "title"
+                  ],
+                  "label": "Longest Run"
+                 },
+                 {
+                  "type": "GtkLabel",
+                  "css": [
+                   "subtitle"
+                  ],
+                  "label": "Trail running · 2026-10-28"
+                 }
+                ]
+               },
+               {
+                "type": "GtkBox",
+                "css": [
+                 "horizontal",
+                 "suffixes"
+                ],
+                "children": [
+                 {
+                  "type": "GtkLabel",
+                  "css": [
+                   "accent",
+                   "oe-chip"
+                  ],
+                  "label": "New"
+                 },
+                 {
+                  "type": "GtkLabel",
+                  "css": [
+                   "heading"
+                  ],
+                  "label": "21.3 km"
+                 },
+                 {
+                  "type": "GtkImage",
+                  "css": [],
+                  "icon": "go-next-symbolic"
+                 }
+                ]
+               }
+              ]
+             }
+            ]
+           },
+           {
+            "type": "AdwActionRow",
+            "css": [
+             "activatable"
+            ],
+            "title": "Longest Ride",
+            "subtitle": "Cycling · 2026-03-20",
+            "activatable": true,
+            "children": [
+             {
+              "type": "GtkBox",
+              "css": [
+               "header",
+               "horizontal"
+              ],
+              "children": [
+               {
+                "type": "GtkBox",
+                "css": [
+                 "horizontal",
+                 "prefixes"
+                ],
+                "children": [
+                 {
+                  "type": "GtkImage",
+                  "css": [
+                   "oe-sport-cycling"
+                  ],
+                  "icon": "io.github.tomaszbojanowski.OpenExpress-activity-sport-cycling-symbolic"
+                 }
+                ]
+               },
+               {
+                "type": "GtkImage",
+                "css": [
+                 "icon"
+                ],
+                "hidden": true,
+                "icon": null
+               },
+               {
+                "type": "GtkBox",
+                "css": [
+                 "title",
+                 "vertical"
+                ],
+                "children": [
+                 {
+                  "type": "GtkLabel",
+                  "css": [
+                   "title"
+                  ],
+                  "label": "Longest Ride"
+                 },
+                 {
+                  "type": "GtkLabel",
+                  "css": [
+                   "subtitle"
+                  ],
+                  "label": "Cycling · 2026-03-20"
+                 }
+                ]
+               },
+               {
+                "type": "GtkBox",
+                "css": [
+                 "horizontal",
+                 "suffixes"
+                ],
+                "children": [
+                 {
+                  "type": "GtkLabel",
+                  "css": [
+                   "heading"
+                  ],
+                  "label": "75.0 km"
+                 },
+                 {
+                  "type": "GtkImage",
+                  "css": [],
+                  "icon": "go-next-symbolic"
+                 }
+                ]
+               }
+              ]
+             }
+            ]
+           },
+           {
+            "type": "AdwActionRow",
+            "css": [
+             "activatable"
+            ],
+            "title": "Most Ascent in a Day",
+            "subtitle": "Cycling · 2026-03-20",
+            "activatable": true,
+            "children": [
+             {
+              "type": "GtkBox",
+              "css": [
+               "header",
+               "horizontal"
+              ],
+              "children": [
+               {
+                "type": "GtkBox",
+                "css": [
+                 "horizontal",
+                 "prefixes"
+                ],
+                "children": [
+                 {
+                  "type": "GtkImage",
+                  "css": [
+                   "oe-sport-cycling"
+                  ],
+                  "icon": "io.github.tomaszbojanowski.OpenExpress-activity-elevation-symbolic"
+                 }
+                ]
+               },
+               {
+                "type": "GtkImage",
+                "css": [
+                 "icon"
+                ],
+                "hidden": true,
+                "icon": null
+               },
+               {
+                "type": "GtkBox",
+                "css": [
+                 "title",
+                 "vertical"
+                ],
+                "children": [
+                 {
+                  "type": "GtkLabel",
+                  "css": [
+                   "title"
+                  ],
+                  "label": "Most Ascent in a Day"
+                 },
+                 {
+                  "type": "GtkLabel",
+                  "css": [
+                   "subtitle"
+                  ],
+                  "label": "Cycling · 2026-03-20"
+                 }
+                ]
+               },
+               {
+                "type": "GtkBox",
+                "css": [
+                 "horizontal",
+                 "suffixes"
+                ],
+                "children": [
+                 {
+                  "type": "GtkLabel",
+                  "css": [
+                   "heading"
+                  ],
+                  "label": "900 m"
+                 },
+                 {
+                  "type": "GtkImage",
+                  "css": [],
+                  "icon": "go-next-symbolic"
                  }
                 ]
                }
@@ -17727,6 +21689,338 @@
                    "dim-label"
                   ],
                   "label": "More"
+                 }
+                ]
+               }
+              ]
+             }
+            ]
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "type": "AdwPreferencesGroup",
+    "css": [],
+    "title": "Records in 2026",
+    "description": "",
+    "children": [
+     {
+      "type": "GtkBox",
+      "css": [
+       "vertical"
+      ],
+      "children": [
+       {
+        "type": "GtkBox",
+        "css": [
+         "header",
+         "horizontal",
+         "single-line"
+        ],
+        "children": [
+         {
+          "type": "GtkBox",
+          "css": [
+           "labels",
+           "vertical"
+          ],
+          "children": [
+           {
+            "type": "GtkLabel",
+            "css": [
+             "h4",
+             "heading"
+            ],
+            "label": "Records in 2026"
+           },
+           {
+            "type": "GtkLabel",
+            "css": [
+             "body",
+             "dimmed"
+            ],
+            "hidden": true,
+            "label": ""
+           }
+          ]
+         }
+        ]
+       },
+       {
+        "type": "GtkBox",
+        "css": [
+         "vertical"
+        ],
+        "children": [
+         {
+          "type": "GtkListBox",
+          "css": [
+           "boxed-list"
+          ],
+          "children": [
+           {
+            "type": "AdwActionRow",
+            "css": [
+             "activatable"
+            ],
+            "title": "Longest Run",
+            "subtitle": "Running · 2026-09-02",
+            "activatable": true,
+            "children": [
+             {
+              "type": "GtkBox",
+              "css": [
+               "header",
+               "horizontal"
+              ],
+              "children": [
+               {
+                "type": "GtkBox",
+                "css": [
+                 "horizontal",
+                 "prefixes"
+                ],
+                "children": [
+                 {
+                  "type": "GtkImage",
+                  "css": [
+                   "oe-sport-foot"
+                  ],
+                  "icon": "io.github.tomaszbojanowski.OpenExpress-activities-symbolic"
+                 }
+                ]
+               },
+               {
+                "type": "GtkImage",
+                "css": [
+                 "icon"
+                ],
+                "hidden": true,
+                "icon": null
+               },
+               {
+                "type": "GtkBox",
+                "css": [
+                 "title",
+                 "vertical"
+                ],
+                "children": [
+                 {
+                  "type": "GtkLabel",
+                  "css": [
+                   "title"
+                  ],
+                  "label": "Longest Run"
+                 },
+                 {
+                  "type": "GtkLabel",
+                  "css": [
+                   "subtitle"
+                  ],
+                  "label": "Running · 2026-09-02"
+                 }
+                ]
+               },
+               {
+                "type": "GtkBox",
+                "css": [
+                 "horizontal",
+                 "suffixes"
+                ],
+                "children": [
+                 {
+                  "type": "GtkLabel",
+                  "css": [
+                   "heading"
+                  ],
+                  "label": "2.0 mi"
+                 },
+                 {
+                  "type": "GtkImage",
+                  "css": [],
+                  "icon": "go-next-symbolic"
+                 }
+                ]
+               }
+              ]
+             }
+            ]
+           },
+           {
+            "type": "AdwActionRow",
+            "css": [
+             "activatable"
+            ],
+            "title": "Longest Ride",
+            "subtitle": "Cycling · 2026-01-20",
+            "activatable": true,
+            "children": [
+             {
+              "type": "GtkBox",
+              "css": [
+               "header",
+               "horizontal"
+              ],
+              "children": [
+               {
+                "type": "GtkBox",
+                "css": [
+                 "horizontal",
+                 "prefixes"
+                ],
+                "children": [
+                 {
+                  "type": "GtkImage",
+                  "css": [
+                   "oe-sport-cycling"
+                  ],
+                  "icon": "io.github.tomaszbojanowski.OpenExpress-activity-sport-cycling-symbolic"
+                 }
+                ]
+               },
+               {
+                "type": "GtkImage",
+                "css": [
+                 "icon"
+                ],
+                "hidden": true,
+                "icon": null
+               },
+               {
+                "type": "GtkBox",
+                "css": [
+                 "title",
+                 "vertical"
+                ],
+                "children": [
+                 {
+                  "type": "GtkLabel",
+                  "css": [
+                   "title"
+                  ],
+                  "label": "Longest Ride"
+                 },
+                 {
+                  "type": "GtkLabel",
+                  "css": [
+                   "subtitle"
+                  ],
+                  "label": "Cycling · 2026-01-20"
+                 }
+                ]
+               },
+               {
+                "type": "GtkBox",
+                "css": [
+                 "horizontal",
+                 "suffixes"
+                ],
+                "children": [
+                 {
+                  "type": "GtkLabel",
+                  "css": [
+                   "heading"
+                  ],
+                  "label": "46.6 mi"
+                 },
+                 {
+                  "type": "GtkImage",
+                  "css": [],
+                  "icon": "go-next-symbolic"
+                 }
+                ]
+               }
+              ]
+             }
+            ]
+           },
+           {
+            "type": "AdwActionRow",
+            "css": [
+             "activatable"
+            ],
+            "title": "Most Ascent in a Day",
+            "subtitle": "Cycling · 2026-01-20",
+            "activatable": true,
+            "children": [
+             {
+              "type": "GtkBox",
+              "css": [
+               "header",
+               "horizontal"
+              ],
+              "children": [
+               {
+                "type": "GtkBox",
+                "css": [
+                 "horizontal",
+                 "prefixes"
+                ],
+                "children": [
+                 {
+                  "type": "GtkImage",
+                  "css": [
+                   "oe-sport-cycling"
+                  ],
+                  "icon": "io.github.tomaszbojanowski.OpenExpress-activity-elevation-symbolic"
+                 }
+                ]
+               },
+               {
+                "type": "GtkImage",
+                "css": [
+                 "icon"
+                ],
+                "hidden": true,
+                "icon": null
+               },
+               {
+                "type": "GtkBox",
+                "css": [
+                 "title",
+                 "vertical"
+                ],
+                "children": [
+                 {
+                  "type": "GtkLabel",
+                  "css": [
+                   "title"
+                  ],
+                  "label": "Most Ascent in a Day"
+                 },
+                 {
+                  "type": "GtkLabel",
+                  "css": [
+                   "subtitle"
+                  ],
+                  "label": "Cycling · 2026-01-20"
+                 }
+                ]
+               },
+               {
+                "type": "GtkBox",
+                "css": [
+                 "horizontal",
+                 "suffixes"
+                ],
+                "children": [
+                 {
+                  "type": "GtkLabel",
+                  "css": [
+                   "heading"
+                  ],
+                  "label": "2953 ft"
+                 },
+                 {
+                  "type": "GtkImage",
+                  "css": [],
+                  "icon": "go-next-symbolic"
                  }
                 ]
                }

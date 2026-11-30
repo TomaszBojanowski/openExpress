@@ -139,7 +139,7 @@ def show(win, sec, found, error: str | None = None) -> None:
         _tiles(win, sec, view, known, view.new[:since_last.NEW_TILES], None)
     elif view.latest:
         _tiles(win, sec, view, known, view.latest, words.latest_text())
-    activities_year.show(sec, journal, view.units)
+    activities_year.show(win, sec, journal, view, known)
     if on_it:
         _footer(win, sec, view)
     log.info("activities page: %d new, %d with a tile, %d earlier on the device",
@@ -437,7 +437,9 @@ def read_of(found, activity: dict):
         ascent=activity.get("ascent"), has_positions=bool(activity.get("has_track"))))
 
 
-def _open(win, read, activity: dict) -> None:
+def open_page(win, read, activity: dict) -> None:
+    """The page of an activity of the journal: from its file (`read`, read_of it), else from its
+    line of the journal."""
     from openexpress.gui import activity_page  # it imports this module
 
     if read is None:
@@ -496,7 +498,7 @@ def _tile(win, view, found, activity: dict) -> Gtk.Widget:
     tile = Gtk.Button(child=content)
     tile.add_css_class("card")
     tile.update_property([Gtk.AccessibleProperty.LABEL], [caption(kind, when)])
-    tile.connect("clicked", lambda _button: _open(win, read, activity))
+    tile.connect("clicked", lambda _button: open_page(win, read, activity))
     return tile
 
 

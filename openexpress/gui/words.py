@@ -710,6 +710,51 @@ def streak_text(days: int) -> tuple[str, str]:
     return npgettext("streak", "{count} day", "{count} days", days), str(days)
 
 
+def records_heading(year: int) -> str:
+    # TRANSLATORS: above the records of a year on the Activities page; {year} in digits
+    return _("Records in {year}").format(year=year)
+
+
+def record_title(kind: str) -> str:
+    """The name of a record of the year (activity_year.Record)."""
+    if kind == "run":
+        # TRANSLATORS: a record of the year on the Activities page: the run with the longest
+        # distance
+        return _("Longest Run")
+    if kind == "ride":
+        # TRANSLATORS: the same: the bike ride with the longest distance
+        return _("Longest Ride")
+    # TRANSLATORS: the same: the day whose activities climbed the most together
+    return _("Most Ascent in a Day")
+
+
+def record_value(record, units) -> str:
+    """The value of a record in the device's units, its unit kept on its line."""
+    if record.kind == "ascent":
+        template, number = since_height(record.value, units.feet)
+        return _whole(template.format(metres=number, value=number))
+    template, number = since_distance(record.value, units.miles)
+    return _whole(template.format(distance=number, value=number))
+
+
+def record_caption(record) -> str:
+    """Under the name of a record: the kind of its activity, or how many they were, and the
+    day."""
+    from openexpress.activities import kind_name
+
+    if record.count > 1:
+        kind = ngettext("{count} activity", "{count} activities", record.count).format(
+            count=record.count)
+    else:
+        kind = kind_name(record.activity.get("sport"), record.activity.get("sub_sport"))
+    return caption(kind, tile_day(record.day))
+
+
+def new_record_text() -> str:
+    # TRANSLATORS: beside a record of the year: one of the new activities set it
+    return pgettext("record", "New")
+
+
 def calendar_name() -> str:
     # TRANSLATORS: the name of the calendar of the year on the Activities page, for a screen
     # reader

@@ -1025,6 +1025,10 @@ def _keep_year(unit_id: int, oldest: datetime, count: int, **fields) -> None:
     lines = [journal_activity(f"{n}.fit", oldest + timedelta(days=n), **fields)
              for n in range(count)]
     starts = [line["start"] for line in lines]
+    # A longer ride than any other, new; a run the longest of its kind's name.
+    if count > 3:
+        lines.append(journal_activity("ride.fit", datetime(2026, 10, 17, 8, 0), sport=2,
+                                      sub_sport=8, distance=1_234_567.0, ascent=99_999))
     lines.append(journal_connection(datetime(2026, 10, 15, 9, 0), "the connection before",
                                     min(starts), max(starts)))
     where = activity_journal.path(unit_id)
@@ -1073,7 +1077,7 @@ def _cell_lefts_and_tops(calendar) -> tuple[set[int], set[int]]:
 # The year at its longest: numbers as large as a very full year's (29,000 km, 2900 hours, 391,500 m
 # and 290 days), known from its first day and from a later one (its sentence under the heading),
 # and none in the year yet.
-FULL = {"distance": 99_999.0, "ascent": 1_350, "timer_time": 35_999.0}
+FULL = {"distance": 99_999.0, "ascent": 1_350, "timer_time": 35_999.0, "sub_sport": 1}
 YEARS = {"whole": (datetime(2026, 1, 1, 8, 0), 290, FULL),
          "since": (datetime(2026, 3, 14, 8, 0), 220, FULL),
          "none": (datetime(2025, 3, 1, 8, 0), 3, {})}
@@ -1085,8 +1089,8 @@ YEARS = {"whole": (datetime(2026, 1, 1, 8, 0), 290, FULL),
 @pytest.mark.parametrize("year", list(YEARS))
 def test_the_numbers_of_the_year_fit_the_narrowest_window(narrow_window, clock, language, width,
                                                           year):
-    """The year's heading, its sentence, its four numbers and its calendar, also with a day read:
-    nothing cut, the numbers two by two in the narrowest window and on one line in a wide one,
+    """The year's heading, its sentence, its four numbers, its calendar, also with a day read,
+    and its records (a long kind, new, the largest values): nothing cut, the numbers two by two in the narrowest window and on one line in a wide one,
     the calendar two half-years in the one and a strip in the other, the page no wider than the
     window; drawn again, the same."""
     from gi.repository import Gtk
@@ -1116,9 +1120,10 @@ def test_the_numbers_of_the_year_fit_the_narrowest_window(narrow_window, clock, 
         MainWindow.show_activities(win, win.activities)
         _iterate(0.3)
         groups = _year_groups(sec)
-        assert len(groups) == (2 if year == "none" else 3)
-        (calendar,) = [w for w in descendants(groups[-1]) if isinstance(w, Calendar)]
-        assert calendar.get_width() <= groups[-1].get_width()
+        assert len(groups) == (2 if year == "none" else 4)
+        of_calendar = groups[1 if year == "none" else 2]
+        (calendar,) = [w for w in descendants(of_calendar) if isinstance(w, Calendar)]
+        assert calendar.get_width() <= of_calendar.get_width()
         cells = _cell_lefts_and_tops(calendar)
         assert len(cells[1]) == (14 if width == NARROWEST else 7)  # rows of weekdays
         texts = []
@@ -1150,7 +1155,7 @@ def test_the_numbers_of_the_year_fit_the_narrowest_window(narrow_window, clock, 
     for x, y in ((min(cells[0]) + 3, max(cells[1]) + 3), (max(cells[0]) + 3, min(cells[1]) + 3)):
         motion.emit("motion", float(x), float(y))
         _iterate(0.2)
-        (said,) = [w for w in descendants(groups[-1]) if isinstance(w, Gtk.Label)
+        (said,) = [w for w in descendants(of_calendar) if isinstance(w, Gtk.Label)
                    and w.get_mapped() and ":" in w.get_text()]
         assert said.get_layout().get_pixel_size()[0] <= said.get_width()
         right = said.compute_bounds(win)[1]
