@@ -8,7 +8,7 @@ msgstr ""
 "Project-Id-Version: openexpress 0.10.4\n"
 "Report-Msgid-Bugs-To: \n"
 "POT-Creation-Date: 2026-11-28 08:34+0100\n"
-"PO-Revision-Date: 2026-11-30 21:59+0000\n"
+"PO-Revision-Date: 2026-11-30 22:34+0000\n"
 "Last-Translator: Tomasz Bojanowski "
 "<tbojanowski@users.noreply.hosted.weblate.org>\n"
 "Language-Team: French <https://hosted.weblate.org/projects/openexpress/"
@@ -14723,7 +14723,7 @@ msgstr "Non spécifiée"
 #: openexpress/updates.py
 #, python-brace-format
 msgid "Checking the update file"
-msgstr "Vérification du fichier de mise à jour"
+msgstr "Vérification du fichier"
 
 #. TRANSLATORS: `openexpress updates --reinstalls`, under a component whose version on
 #. the device ({on_device}) is higher than the one Garmin offers ({offered}), while the
