@@ -625,8 +625,8 @@ METRES_A_FOOT = 0.3048
 
 
 def since_distance(metres: float, miles: bool) -> tuple[str, str]:
-    """A distance of the page since the last connection, as a template and its number: one
-    decimal, in kilometres or in miles ("{distance} km", "53.0")."""
+    """A distance of the Activities page (of what is new, of the year, a tile, a record), as a
+    template and its number: one decimal, in kilometres or in miles ("{distance} km", "53.0")."""
     if miles:
         # TRANSLATORS: a distance in miles on the Activities page ("33.0 mi")
         return _("{value} mi"), decimal(f"{metres / METRES_A_MILE:.1f}")
@@ -634,8 +634,8 @@ def since_distance(metres: float, miles: bool) -> tuple[str, str]:
 
 
 def since_height(metres: float, feet: bool) -> tuple[str, str]:
-    """An ascent of the page since the last connection, as a template and its number: whole
-    metres or feet ("{metres} m", "893")."""
+    """An ascent of the Activities page (of what is new, of the year, a tile, a record), as a
+    template and its number: whole metres or feet ("{metres} m", "893")."""
     if feet:
         # TRANSLATORS: an ascent in feet on the Activities page ("2930 ft")
         return _("{value} ft"), whole(round(metres / METRES_A_FOOT))
@@ -643,8 +643,8 @@ def since_height(metres: float, feet: bool) -> tuple[str, str]:
 
 
 def hours_and_minutes(seconds: float) -> str:
-    """A time of the page since the last connection (its card, a tile), the same in every
-    language: "2:51", "0:38"."""
+    """A time of the Activities page (of what is new, of the year, a tile, a day), the same in
+    every language: "2:51", "0:38"."""
     total = max(0, round(seconds)) // 60
     return f"{total // 60}:{total % 60:02}"
 
@@ -722,9 +722,11 @@ def record_title(kind: str) -> str:
         # distance
         return _("Longest Run")
     if kind == "ride":
-        # TRANSLATORS: the same: the bike ride with the longest distance
+        # TRANSLATORS: a record of the year on the Activities page: the bike ride with the longest
+        # distance
         return _("Longest Ride")
-    # TRANSLATORS: the same: the day whose activities climbed the most together
+    # TRANSLATORS: a record of the year on the Activities page: the day whose activities climbed
+    # the most together
     return _("Most Ascent in a Day")
 
 
@@ -765,27 +767,38 @@ _MONTHS = (
     # TRANSLATORS: January, above the calendar of the year on the Activities page: as short as
     # your language allows, at most 5 characters
     NC_("month", "Jan"),
-    # TRANSLATORS: the same, February
+    # TRANSLATORS: February, above the calendar of the year on the Activities page: as short as
+    # your language allows, at most 5 characters
     NC_("month", "Feb"),
-    # TRANSLATORS: the same, March
+    # TRANSLATORS: March, above the calendar of the year on the Activities page: as short as
+    # your language allows, at most 5 characters
     NC_("month", "Mar"),
-    # TRANSLATORS: the same, April
+    # TRANSLATORS: April, above the calendar of the year on the Activities page: as short as
+    # your language allows, at most 5 characters
     NC_("month", "Apr"),
-    # TRANSLATORS: the same, May
+    # TRANSLATORS: May, above the calendar of the year on the Activities page: as short as
+    # your language allows, at most 5 characters
     NC_("month", "May"),
-    # TRANSLATORS: the same, June
+    # TRANSLATORS: June, above the calendar of the year on the Activities page: as short as
+    # your language allows, at most 5 characters
     NC_("month", "Jun"),
-    # TRANSLATORS: the same, July
+    # TRANSLATORS: July, above the calendar of the year on the Activities page: as short as
+    # your language allows, at most 5 characters
     NC_("month", "Jul"),
-    # TRANSLATORS: the same, August
+    # TRANSLATORS: August, above the calendar of the year on the Activities page: as short as
+    # your language allows, at most 5 characters
     NC_("month", "Aug"),
-    # TRANSLATORS: the same, September
+    # TRANSLATORS: September, above the calendar of the year on the Activities page: as short as
+    # your language allows, at most 5 characters
     NC_("month", "Sep"),
-    # TRANSLATORS: the same, October
+    # TRANSLATORS: October, above the calendar of the year on the Activities page: as short as
+    # your language allows, at most 5 characters
     NC_("month", "Oct"),
-    # TRANSLATORS: the same, November
+    # TRANSLATORS: November, above the calendar of the year on the Activities page: as short as
+    # your language allows, at most 5 characters
     NC_("month", "Nov"),
-    # TRANSLATORS: the same, December
+    # TRANSLATORS: December, above the calendar of the year on the Activities page: as short as
+    # your language allows, at most 5 characters
     NC_("month", "Dec"),
 )
 
@@ -800,7 +813,8 @@ def legend_ends() -> tuple[str, str]:
     # TRANSLATORS: under the calendar of the year, before its shades from the lightest to the
     # strongest: less time
     less = pgettext("calendar", "Less")
-    # TRANSLATORS: the same, after the shades: more time
+    # TRANSLATORS: under the calendar of the year, after its shades from the lightest to the
+    # strongest: more time
     more = pgettext("calendar", "More")
     return less, more
 
@@ -863,7 +877,7 @@ def tile_caption(activity: dict, units) -> str:
 
 
 def tile_day(day: date) -> str:
-    """The day of a tile, in digits ("2026-11-21"), as the program writes dates."""
+    """A day in digits ("2026-11-21"), as the program writes dates: on a tile, in the year."""
     return day.strftime(_("%Y-%m-%d"))
 
 

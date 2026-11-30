@@ -1462,6 +1462,78 @@ def colours_of(widget, background="black"):
             for y in range(height)]
 
 
+class XInput:
+    """The pointer and the keyboard of the X server of DISPLAY, moved and pressed as a person
+    does (the XTEST extension), so that the window gets every event that follows from it: what
+    stands under the pointer after the page scrolled, the keys its widgets leave to it. Only
+    for the hidden X server (the fixture x_input); OSError without its libraries."""
+
+    LEFT_BUTTON = 1
+    KEYS = types.MappingProxyType({"Left": 0xff51, "Up": 0xff52, "Right": 0xff53, "Down": 0xff54,
+                                   "Home": 0xff50, "Tab": 0xff09, "Alt": 0xffe9,
+                                   "Control": 0xffe3, "Shift": 0xffe1})
+
+    def __init__(self):
+        import ctypes
+
+        self._x, self._xtest = ctypes.CDLL("libX11.so.6"), ctypes.CDLL("libXtst.so.6")
+        pointer, number, ulong = ctypes.c_void_p, ctypes.c_int, ctypes.c_ulong
+        self._x.XOpenDisplay.restype = pointer
+        self._x.XKeysymToKeycode.restype = ctypes.c_ubyte
+        for function, arguments in (
+                (self._x.XOpenDisplay, [ctypes.c_char_p]), (self._x.XCloseDisplay, [pointer]),
+                (self._x.XSync, [pointer, number]), (self._x.XDefaultRootWindow, [pointer]),
+                (self._x.XKeysymToKeycode, [pointer, ulong]),
+                (self._xtest.XTestFakeMotionEvent, [pointer, number, number, number, ulong]),
+                (self._xtest.XTestFakeButtonEvent, [pointer, ctypes.c_uint, number, ulong]),
+                (self._xtest.XTestFakeKeyEvent, [pointer, ctypes.c_uint, number, ulong])):
+            function.argtypes = arguments
+        self._display = self._x.XOpenDisplay(os.environ["DISPLAY"].encode())
+        if not self._display:
+            raise OSError("no X server")
+
+    def _done(self) -> None:
+        self._x.XSync(self._display, 0)
+
+    def move(self, x: float, y: float) -> None:
+        """The pointer to a place of the screen."""
+        self._xtest.XTestFakeMotionEvent(self._display, -1, round(x), round(y), 0)
+        self._done()
+
+    def click(self) -> None:
+        """The left button pressed and let go where the pointer is."""
+        for down in (1, 0):
+            self._xtest.XTestFakeButtonEvent(self._display, self.LEFT_BUTTON, down, 0)
+            self._done()
+            iterate(0.1)
+
+    def key(self, name: str, *held: str) -> None:
+        """A key pressed and let go, with others held."""
+        codes = [self._x.XKeysymToKeycode(self._display, self.KEYS[k]) for k in (*held, name)]
+        for code in codes:
+            self._xtest.XTestFakeKeyEvent(self._display, code, 1, 0)
+        for code in reversed(codes):
+            self._xtest.XTestFakeKeyEvent(self._display, code, 0, 0)
+        self._done()
+        iterate(0.3)
+
+    def close(self) -> None:
+        """The pointer out of the way of the next windows (they open at the top left)."""
+        self.move(10_000, 10_000)  # the server stops it at the screen's end
+        self._x.XCloseDisplay(self._display)
+
+
+def on_screen(widget, x: float, y: float) -> tuple[float, float]:
+    """Where a place of the widget is on the hidden screen: its window stands at the top left,
+    as no window manager places it."""
+    from gi.repository import Graphene
+
+    win = widget.get_root()
+    _ok, at = widget.compute_point(win, Graphene.Point().init(x, y))
+    left, top = win.get_surface_transform()
+    return at.x + left, at.y + top
+
+
 # WCAG 2.1, 1.4.11: a mark that is not text (a line, a square, a bar) against what is next to it.
 NON_TEXT_CONTRAST = 3.0
 # The same with a twentieth more: the zones' own colours on the light card and the dark one, so

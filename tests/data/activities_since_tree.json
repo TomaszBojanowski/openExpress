@@ -16137,6 +16137,7 @@
             "css": [
              "dim-label"
             ],
+            "hidden": true,
             "label": "Some older activities left the device before openExpress could record them"
            }
           ]

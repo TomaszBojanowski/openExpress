@@ -146,17 +146,18 @@ def _oldest_held(journal, line: dict) -> int | None:
                 if a["start"] >= CLOCK_SET and read_by_then(a)), default=None)
 
 
-def _gaps(journal) -> list[Gap]:
-    """The whole days of the journal's gaps: between the day of the newest activity known and
-    that of the next one (none of a gap without a whole day between)."""
+def gap_days(journal, gap: tuple[int, int]) -> Gap:
+    """The whole days of a gap of the journal (one of activity_journal.Journal.gaps): between
+    the day of the newest activity known and that of the next one (none without a whole day
+    between)."""
     started = {a["start"]: a for a in journal.activities.values()}
 
     def day(start: int) -> date:
         # An activity whose line is lost: on this computer's calendar.
         return day_of(started.get(start) or {"start": start})
 
-    return [Gap(day(newest) + timedelta(1), day(oldest) - timedelta(1))
-            for newest, oldest in journal.gaps()]
+    newest, oldest = gap
+    return Gap(day(newest) + timedelta(1), day(oldest) - timedelta(1))
 
 
 def of_journal(journal, year: int, today: date) -> Year | None:
@@ -174,7 +175,7 @@ def of_journal(journal, year: int, today: date) -> Year | None:
         return None
     whole = of_activities(known, year)
     first, last = max(whole.first, begin_day), min(whole.last, today)
-    gaps = _gaps(journal)
+    gaps = [gap_days(journal, gap) for gap in journal.gaps()]
     unknown = frozenset(d for gap in gaps for d in gap.days()
                         if first <= d <= last and d not in whole.days)
     return replace(whole, first=first, last=last, unknown=unknown,

@@ -1134,6 +1134,183 @@ def test_days_not_known_are_in_the_legend_and_in_a_sentence_of_their_own(tmp_pat
          "openExpress could record them")]
 
 
+GENERAL = "Some older activities left the device before openExpress could record them"
+
+
+def seen_of(section) -> list[str]:
+    """What the labels of the page show now, hidden ones left out, hard spaces as plain ones."""
+    from gi.repository import Gtk
+
+    def shown(w, group) -> bool:
+        while w is not group and w.get_visible():
+            w = w.get_parent()
+        return w.get_visible()
+    return [w.get_text().replace(NB, " ") for g in section.groups for w in descendants(g)
+            if isinstance(w, Gtk.Label) and w.get_text() and shown(w, g)]
+
+
+def of_a_gap(tmp_path, newest: datetime, oldest: datetime, *before: datetime):
+    """The page of a device that held `newest` last at its connection before and holds one
+    activity of `oldest` now (and six newer), the journal with those of `before` too."""
+    from openexpress import activity_journal
+
+    answer(True)
+    win, section = page_window("activities")
+    window_methods(win, PAGE_METHODS)
+    win.progress = lambda _step: None
+    name = f"{oldest:%Y-%m-%d-%H-%M-%S}.fit"
+    win.session = write_device(tmp_path / "device", {
+        name: track(oldest, 2, 7, [], km=50, minutes=120, ascent=300)})
+    lines = [in_year(f"before-{n}", *when.timetuple()[:5])
+             for n, when in enumerate([*before, newest])]
+    where = activity_journal.path(UNIT_ID)
+    where.parent.mkdir(parents=True, exist_ok=True)
+    held = journal_connection(BEFORE, "the connection before",
+                              min(line["start"] for line in lines), lines[-1]["start"])
+    where.write_text("".join(json.dumps(line) + "\n" for line in [*lines, held]))
+    keep_journal(win.session)
+    win.load_activities()
+    return win, section
+
+
+def dated(section) -> list[str]:
+    return [t for t in seen_of(section) if t.startswith("The device may have deleted")]
+
+
+def test_a_gap_the_year_says_with_its_days_is_not_said_a_second_time(tmp_path, in_warsaw):
+    """On top nothing of it, under the calendar its sentence; also when the page is drawn
+    again."""
+    answer(True)
+    win, section = draw_since("gap", tmp_path / "device")
+    for _time in range(2):
+        assert GENERAL not in seen_of(section)
+        assert dated(section) == [
+            ("The device may have deleted activities from 2026-10-02 to 2026-10-23 before "
+             "openExpress could record them")]
+        win.load_activities()
+
+
+def test_a_gap_the_year_says_when_the_files_could_not_be_listed(tmp_path, monkeypatch, in_warsaw):
+    from openexpress.device.storage import DeviceError
+
+    answer(True)
+    win, section = draw_since("gap", tmp_path / "device")
+
+    def broken(*args, **kwargs):
+        raise DeviceError("made up: the device stopped answering")
+    monkeypatch.setattr(win.session.storage, "walk_files", broken)
+    win.load_activities()
+    assert "made up: the device stopped answering" in seen_of(section)
+    assert GENERAL not in seen_of(section) and len(dated(section)) == 1
+
+
+def test_a_gap_of_the_other_year_is_said_on_top_until_that_year_is_shown(tmp_path, in_warsaw):
+    """A gap in December, the page in the year after: the general sentence; with the switch on
+    the year of the gap, its calendar says it with its days and the general one goes; back, it
+    is there again."""
+    win, section = of_a_gap(tmp_path, datetime(2025, 12, 5, 9, 0), datetime(2025, 12, 28, 9, 0))
+    for chosen in (None, "2025", "2026", "2025"):
+        if chosen:
+            choose(section, chosen)
+        shown_there = chosen == "2025"
+        assert (GENERAL in seen_of(section)) is not shown_there, chosen
+        assert dated(section) == ([
+            ("The device may have deleted activities from 2025-12-06 to 2025-12-27 before "
+             "openExpress could record them")] if shown_there else []), chosen
+    win.load_activities()  # the year before is still the one chosen
+    assert GENERAL not in seen_of(section) and len(dated(section)) == 1
+
+
+def test_a_gap_without_a_whole_day_between_is_said_on_top(tmp_path, in_warsaw):
+    """The calendar has no day to hatch, and no sentence."""
+    _win, section = of_a_gap(tmp_path, datetime(2026, 10, 1, 9, 0), datetime(2026, 10, 2, 9, 0))
+    assert GENERAL in seen_of(section) and dated(section) == []
+
+
+def test_a_gap_without_a_year_on_the_page_is_said_on_top(tmp_path, in_warsaw):
+    """A device whose clock is not set (its activities are of 1989) has no year."""
+    _win, section = of_a_gap(tmp_path, datetime(1990, 1, 1, 9, 0), datetime(1990, 1, 20, 9, 0))
+    assert year_shown(section) == []
+    assert GENERAL in seen_of(section) and dated(section) == []
+
+
+def test_another_gap_s_sentence_does_not_hide_the_one_of_this_connection(tmp_path, in_warsaw):
+    """The calendar of the year shown says an older gap; the one found at this connection, of
+    the other year, is still said on top."""
+    from openexpress import activity_journal
+
+    answer(True)
+    win, section = of_a_gap(tmp_path, datetime(2025, 12, 5, 9, 0), datetime(2025, 12, 28, 9, 0),
+                            datetime(2025, 3, 3, 9, 0))
+    where = activity_journal.path(UNIT_ID)
+    lines = [json.loads(line) for line in where.read_text().splitlines()]
+    # A gap in the spring of 2025, of two connections before; that of December the newest.
+    older = [journal_connection(datetime(2025, 4, 1), "a", unix(2025, 3, 3), unix(2025, 3, 3, 9)),
+             journal_connection(datetime(2025, 12, 5), "b", unix(2025, 5, 1, 9),
+                                unix(2025, 12, 5, 9))]
+    lines = [line for line in lines if line["kind"] == "activity"] + older + [
+        line for line in lines if line["kind"] == "connection"
+        and line.get("conn") != "the connection before"]
+    where.write_text("".join(json.dumps(line) + "\n" for line in lines))
+    win.load_activities()
+    assert GENERAL in seen_of(section)
+    choose(section, "2025")
+    assert GENERAL not in seen_of(section) and len(dated(section)) == 2
+
+
+def test_an_older_gap_of_the_year_shown_does_not_stand_for_the_one_of_this_connection(
+        tmp_path, in_warsaw):
+    """The calendar says a gap of the spring with its days; the one found now has no whole day
+    between, so nothing under the calendar says it: the general sentence stays."""
+    from openexpress import activity_journal
+
+    win, section = of_a_gap(tmp_path, datetime(2026, 10, 1, 9, 0), datetime(2026, 10, 2, 9, 0),
+                            datetime(2026, 3, 3, 9, 0))
+    where = activity_journal.path(UNIT_ID)
+    lines = [json.loads(line) for line in where.read_text().splitlines()]
+    spring = [journal_connection(datetime(2026, 4, 1), "a", unix(2026, 3, 3, 9),
+                                 unix(2026, 3, 3, 9)),
+              journal_connection(datetime(2026, 10, 1, 12), "b", unix(2026, 5, 1, 9),
+                                 unix(2026, 10, 1, 9))]
+    lines = [line for line in lines if line["kind"] == "activity"] + spring + [
+        line for line in lines if line["kind"] == "connection"
+        and line.get("conn") != "the connection before"]
+    where.write_text("".join(json.dumps(line) + "\n" for line in lines))
+    win.load_activities()
+    assert GENERAL in seen_of(section)
+    assert dated(section) == [
+        ("The device may have deleted activities from 2026-03-04 to 2026-04-30 before "
+         "openExpress could record them")]
+
+
+@pytest.mark.parametrize("listed", [True, False])
+def test_at_the_next_connection_the_gap_is_the_year_s_alone(tmp_path, monkeypatch, in_warsaw,
+                                                            listed):
+    """The device deleted its oldest, which the journal has, by the connection after it: no gap
+    at that one, also when the files could not be listed then: no general sentence, and the
+    calendar still says the days it does not know."""
+    from openexpress import history, since_last
+    from openexpress.device.storage import DeviceError
+
+    answer(True)
+    win, section = draw_since("gap", tmp_path / "device")
+    before = dated(section)
+    monkeypatch.setattr(history, "connection_key", lambda device, storage: "the next one")
+    min((tmp_path / "device" / "GARMIN" / "Activity").iterdir()).unlink()
+    win.session = session_of(tmp_path / "device")
+    keep_journal(win.session)
+    journal = since_last.journal_of(win.session.device, win.session.storage)
+    assert since_last.of_device(win.session.device, win.session.storage, journal, None).gap is None
+    if not listed:
+        def broken(*args, **kwargs):
+            raise DeviceError("made up: the device stopped answering")
+        monkeypatch.setattr(win.session.storage, "walk_files", broken)
+    win.load_activities()
+    assert ("made up: the device stopped answering" in seen_of(section)) is not listed
+    assert GENERAL not in seen_of(section)
+    assert dated(section) == before and len(before) == 1
+
+
 def test_the_year_stands_between_the_tiles_and_show_all(tmp_path, in_warsaw):
     from openexpress.gui.activities_since import Tiles
 

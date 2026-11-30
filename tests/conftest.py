@@ -713,6 +713,22 @@ def clock(monkeypatch):
 
 
 @pytest.fixture
+def x_input():
+    """The pointer and the keys of the tests' own hidden X server (fakes.XInput). Skipped on any
+    other display, whose pointer is the user's, and without the libraries it takes."""
+    from fakes import XInput
+
+    if _xvfb is None:
+        pytest.skip("the pointer is moved on the hidden X server only")
+    try:
+        found = XInput()
+    except OSError as e:
+        pytest.skip(f"no XTEST: {e}")
+    yield found
+    found.close()
+
+
+@pytest.fixture
 def in_the_window(monkeypatch):
     """in_the_window(name, value): the name replaced in every module of the window that holds
     it (fakes.replace_in_window), not in gui.app alone; no test replaces a name in gui.app

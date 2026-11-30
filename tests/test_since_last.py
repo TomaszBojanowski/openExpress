@@ -118,7 +118,7 @@ def test_a_gap_at_this_connection():
     this one's."""
     gap = journal_of(A_WEEK, [connection(MONDAY, "b", 100, 200),
                               connection(NOW, "now", 300, 400)])
-    assert since_last.since_last(gap, "now", [], None).gap
+    assert since_last.since_last(gap, "now", [], None).gap == (200, 300)
     kept = journal_of(A_WEEK, [connection(MONDAY, "b", 100, 200),
                                connection(NOW, "now", 150, 400)])
     assert not since_last.since_last(kept, "now", [], None).gap

@@ -493,7 +493,7 @@ Under what is new stands [the year](#the-year).
 
 The first time, the page says *Activity journal started* and how many activities were read, from
 which date. When older activities left the device before the journal could read them, it says
-that too.
+that too, unless the year shown below says it with their days.
 
 ### The year
 

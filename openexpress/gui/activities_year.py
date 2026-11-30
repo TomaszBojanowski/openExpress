@@ -53,6 +53,8 @@ def show(win, sec, journal, view, found) -> None:
     if win.activities_year not in years:
         win.activities_year = None
     year = years[win.activities_year or today.year]
+    if win.activities_gap is not None:
+        win.activities_gap.days = activity_year.gap_days(journal, view.gap)
     sec.group().add(YearHeading(win, year, years, view, found))
     _show_parts(win, sec, year, view, found)
 
@@ -76,6 +78,8 @@ def _show_parts(win, sec, year, view, found) -> None:
     sec.group().add(activities_calendar.card(year))
     _records(win, sec, year, view, found)
     win.activities_year_groups = sec.groups[first:]
+    if win.activities_gap is not None:  # said here with its days: not a second time on top
+        win.activities_gap.set_visible(win.activities_gap.days not in year.gaps)
     log.info("activities page: the year: %d activities on %d days, a streak of %d, "
              "%d days not known", year.totals.count, len(year.days), year.streak,
              len(year.unknown))

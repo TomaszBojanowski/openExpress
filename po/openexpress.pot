@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: openexpress 0.15.0\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-11-30 00:24+0100\n"
+"POT-Creation-Date: 2026-11-30 01:17+0100\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -10683,13 +10683,15 @@ msgstr ""
 msgid "Longest Run"
 msgstr ""
 
-#. TRANSLATORS: the same: the bike ride with the longest distance
+#. TRANSLATORS: a record of the year on the Activities page: the bike ride with the longest
+#. distance
 #: openexpress/gui/words.py
 #, python-brace-format
 msgid "Longest Ride"
 msgstr ""
 
-#. TRANSLATORS: the same: the day whose activities climbed the most together
+#. TRANSLATORS: a record of the year on the Activities page: the day whose activities climbed
+#. the most together
 #: openexpress/gui/words.py
 #, python-brace-format
 msgid "Most Ascent in a Day"
@@ -10717,77 +10719,88 @@ msgctxt "month"
 msgid "Jan"
 msgstr ""
 
-#. TRANSLATORS: the same, February
+#. TRANSLATORS: February, above the calendar of the year on the Activities page: as short as
+#. your language allows, at most 5 characters
 #: openexpress/gui/words.py
 #, ignore-same, python-brace-format
 msgctxt "month"
 msgid "Feb"
 msgstr ""
 
-#. TRANSLATORS: the same, March
+#. TRANSLATORS: March, above the calendar of the year on the Activities page: as short as
+#. your language allows, at most 5 characters
 #: openexpress/gui/words.py
 #, ignore-same, python-brace-format
 msgctxt "month"
 msgid "Mar"
 msgstr ""
 
-#. TRANSLATORS: the same, April
+#. TRANSLATORS: April, above the calendar of the year on the Activities page: as short as
+#. your language allows, at most 5 characters
 #: openexpress/gui/words.py
 #, ignore-same, python-brace-format
 msgctxt "month"
 msgid "Apr"
 msgstr ""
 
-#. TRANSLATORS: the same, May
+#. TRANSLATORS: May, above the calendar of the year on the Activities page: as short as
+#. your language allows, at most 5 characters
 #: openexpress/gui/words.py
 #, ignore-same, python-brace-format
 msgctxt "month"
 msgid "May"
 msgstr ""
 
-#. TRANSLATORS: the same, June
+#. TRANSLATORS: June, above the calendar of the year on the Activities page: as short as
+#. your language allows, at most 5 characters
 #: openexpress/gui/words.py
 #, ignore-same, python-brace-format
 msgctxt "month"
 msgid "Jun"
 msgstr ""
 
-#. TRANSLATORS: the same, July
+#. TRANSLATORS: July, above the calendar of the year on the Activities page: as short as
+#. your language allows, at most 5 characters
 #: openexpress/gui/words.py
 #, ignore-same, python-brace-format
 msgctxt "month"
 msgid "Jul"
 msgstr ""
 
-#. TRANSLATORS: the same, August
+#. TRANSLATORS: August, above the calendar of the year on the Activities page: as short as
+#. your language allows, at most 5 characters
 #: openexpress/gui/words.py
 #, ignore-same, python-brace-format
 msgctxt "month"
 msgid "Aug"
 msgstr ""
 
-#. TRANSLATORS: the same, September
+#. TRANSLATORS: September, above the calendar of the year on the Activities page: as short as
+#. your language allows, at most 5 characters
 #: openexpress/gui/words.py
 #, ignore-same, python-brace-format
 msgctxt "month"
 msgid "Sep"
 msgstr ""
 
-#. TRANSLATORS: the same, October
+#. TRANSLATORS: October, above the calendar of the year on the Activities page: as short as
+#. your language allows, at most 5 characters
 #: openexpress/gui/words.py
 #, ignore-same, python-brace-format
 msgctxt "month"
 msgid "Oct"
 msgstr ""
 
-#. TRANSLATORS: the same, November
+#. TRANSLATORS: November, above the calendar of the year on the Activities page: as short as
+#. your language allows, at most 5 characters
 #: openexpress/gui/words.py
 #, ignore-same, python-brace-format
 msgctxt "month"
 msgid "Nov"
 msgstr ""
 
-#. TRANSLATORS: the same, December
+#. TRANSLATORS: December, above the calendar of the year on the Activities page: as short as
+#. your language allows, at most 5 characters
 #: openexpress/gui/words.py
 #, ignore-same, python-brace-format
 msgctxt "month"
@@ -10802,7 +10815,8 @@ msgctxt "calendar"
 msgid "Less"
 msgstr ""
 
-#. TRANSLATORS: the same, after the shades: more time
+#. TRANSLATORS: under the calendar of the year, after its shades from the lightest to the
+#. strongest: more time
 #: openexpress/gui/words.py
 #, python-brace-format
 msgctxt "calendar"

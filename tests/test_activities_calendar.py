@@ -12,6 +12,7 @@ from datetime import date, datetime, timedelta
 
 import pytest
 from fakes import (
+    NON_TEXT_CONTRAST,
     colours_of,
     contrast,
     descendants,
@@ -41,17 +42,18 @@ def start(day: date, hour: int = 12) -> datetime:
 
 
 def a_year(*days: tuple[date, float], oldest: date = date(2025, 3, 1), today: date = TODAY,
-           gap: tuple[date, date] | None = None, year: int | None = None):
+           gap: tuple[date, date] | None = None, year: int | None = None,
+           gaps: tuple[tuple[date, date], ...] = ()):
     """A made-up year as the journal gives it: the activities of `days` (a day and its seconds),
-    the oldest the first connection held of `oldest`; `gap`: the day of the newest activity at
-    the first connection and of the oldest at the next one."""
+    the oldest the first connection held of `oldest`; `gap` (or `gaps`, in order): the day of
+    the newest activity at a connection and of the oldest at the next one."""
     lines = [journal_activity(f"{n}.fit", start(day, 6 + n % 12), timer_time=seconds)
              for n, (day, seconds) in enumerate(days)]
     lines.append(journal_activity("oldest.fit", start(oldest)))
-    held = [(oldest, today)]
-    if gap is not None:
-        lines += [journal_activity(f"gap-{n}.fit", start(day)) for n, day in enumerate(gap)]
-        held = [(oldest, gap[0]), (gap[1], today)]
+    edges = [day for of in ((gap,) if gap else gaps) for day in of]
+    lines += [journal_activity(f"gap-{n}.fit", start(day)) for n, day in enumerate(edges)]
+    ends = [oldest, *edges, today]
+    held = list(zip(ends[::2], ends[1::2], strict=True))
     connections = [journal_connection(datetime(2026, 1, 1 + n), f"{n}",
                                       int(start(a).timestamp()), int(start(b).timestamp()))
                    for n, (a, b) in enumerate(held)]
@@ -365,6 +367,37 @@ def test_the_days_not_known_are_hatched(width, dark):
             assert len(seen.colours_in(box(day))) == 1, day  # one plain colour
 
 
+@pytest.mark.parametrize("language", ["en", "pl"])
+@pytest.mark.parametrize("width", [WIDE, NARROW])
+@pytest.mark.parametrize("dark", [False, True])
+def test_what_the_calendar_draws_is_seen_on_the_card(width, dark, language):
+    """Against the card it is on: the names of the months as text, each of them as a mark at
+    least; the hatching of each day not known as a mark, its lines (a pixel wide, at an angle,
+    so never in their full strength) not much weaker; a day without an activity faintly, yet
+    seen."""
+    year = a_year(gap=(date(2026, 6, 23), date(2026, 7, 13)))
+    with in_language(language), drawn(year, width, dark) as (_calendar, pixels):
+        seen = Seen(pixels, CARD[dark])
+        places = seen.places()
+
+        def strongest(left, top, right, bottom) -> float:
+            return max(contrast(hex_of(pixels[y][x]), CARD[dark])
+                       for y in range(top, bottom) for x in range(left, right))
+
+        def box(day):
+            (place,) = expected([day], halves=width == NARROW)
+            return places[place]
+        names = [strongest(left, rows[0] - 14, right, rows[0])
+                 for rows, spans in zip(seen.strips, seen.names(), strict=True)
+                 for left, right in spans]
+        assert len(names) == 12 and max(names) >= 4.5 and min(names) >= NON_TEXT_CONTRAST
+        for day in every_day(date(2026, 6, 24), date(2026, 7, 12)):
+            left, top, right, bottom = box(day)
+            assert strongest(left, top, right, bottom) >= NON_TEXT_CONTRAST, day
+            assert strongest(left + 2, top + 2, right - 2, bottom - 2) >= 2.5, day
+        assert contrast(hex_of(seen.middle(box(date(2026, 5, 6)))), CARD[dark]) >= 1.15
+
+
 def test_the_legend_s_hatched_cell_is_the_calendar_s():
     """With days not known the legend has one cell more, hatched as they are."""
     with legend_drawn(False) as legend:
@@ -572,11 +605,41 @@ def test_the_sentence_of_a_gap(language):
 
     with in_language(language):
         said = words.gap_days_text(activity_year.Gap(date(2026, 6, 24), date(2026, 7, 12)))
-    assert said.replace(" ", " ") == {
+    assert said.replace("\u00a0", " ") == {
         "en": ("The device may have deleted activities from 2026-06-24 to 2026-07-12 before "
                "openExpress could record them"),
         "pl": ("Urządzenie mogło usunąć aktywności z okresu od 24.06.2026 do 12.07.2026, zanim "
                "openExpress zdążył je zapisać")}[language]
+
+
+@pytest.mark.parametrize("language", ["en", "pl"])
+@pytest.mark.parametrize("width", [WIDE, NARROW])
+def test_each_gap_has_its_sentence_under_the_calendar(language, width):
+    """Two in the year: both sentences, whole, in the order of their days, under the legend."""
+    from gi.repository import Gtk
+
+    from openexpress.gui import words
+
+    year = a_year(gaps=((date(2026, 2, 9), date(2026, 2, 20)),
+                        (date(2026, 9, 10), date(2026, 10, 1))))
+    with in_language(language), card_drawn(year, width) as (card, _calendar, _seen):
+        days = [(date(2026, 2, 10), date(2026, 2, 19)), (date(2026, 9, 11), date(2026, 9, 30))]
+        shown = [w for w in descendants(card) if isinstance(w, Gtk.Label) and w.get_mapped()
+                 and any(words.tile_day(day) in w.get_text() for pair in days for day in pair)]
+        assert [[words.tile_day(day) in w.get_text() for pair in days for day in pair]
+                for w in shown] == [[True, True, False, False], [False, False, True, True]]
+        boxes = [w.compute_bounds(card)[1] for w in shown]
+        assert boxes[0].get_y() + boxes[0].get_height() <= boxes[1].get_y()
+        for w, box in zip(shown, boxes, strict=True):
+            layout = w.get_layout()
+            assert not layout.is_ellipsized()
+            assert layout.get_pixel_size()[0] <= w.get_width()
+            assert layout.get_pixel_size()[1] <= w.get_height()
+            assert box.get_x() + box.get_width() <= card.get_width()
+        (more,) = [w for w in descendants(card) if isinstance(w, Gtk.Label)
+                   and w.get_text() in ("More", "Więcej")]
+        legend = more.compute_bounds(card)[1]
+        assert legend.get_y() + legend.get_height() <= boxes[0].get_y()
 
 
 # --- the reading of a day ---------------------------------------------------------------------------
@@ -709,6 +772,85 @@ def test_the_day_under_the_mouse_is_read(language, width, asked):
         assert marked(calendar, seen, seen.pixels) == ASKED[asked]
 
 
+def changed(before, after) -> tuple[tuple, list[float]]:
+    """The box (left, top, right, bottom) of the pixels that changed, and how each contrasts
+    with what it was."""
+    places = [(x, y) for y, row in enumerate(after) for x, pixel in enumerate(row)
+              if pixel != before[y][x]]
+    xs, ys = [x for x, _y in places], [y for _x, y in places]
+    return ((min(xs), min(ys), max(xs) + 1, max(ys) + 1),
+            [contrast(hex_of(after[y][x]), hex_of(before[y][x])) for x, y in places])
+
+
+def of_the_card(card, calendar, dark: bool) -> list:
+    """The pixels of the card down to a little under the calendar, above what is under it."""
+    end = calendar.compute_bounds(card)[1]
+    return colours_of(card, CARD[dark])[:int(end.get_y() + end.get_height()) + 8]
+
+
+@pytest.mark.parametrize("dark", [False, True])
+@pytest.mark.parametrize("width", [WIDE, NARROW])
+@pytest.mark.parametrize("day", [date(2026, 6, 10), date(2026, 1, 4), date(2026, 6, 28),
+                                 date(2026, 3, 2)])
+def test_the_ring_of_the_day_read_is_seen_and_whole(width, dark, day):
+    """On every side of the cell alike, also in the first column, on a Sunday at the bottom and
+    on a Monday under the months; as a mark against what it is drawn on."""
+    with card_drawn(read_year(), width, dark) as (card, calendar, seen):
+        before = of_the_card(card, calendar, dark)
+        press(calendar, seen, day)
+        iterate(0.1)
+        box, contrasts = changed(before, of_the_card(card, calendar, dark))
+        cells = calendar.compute_bounds(card)[1]
+        x, y = spot(seen, day)
+        left, top = cells.get_x() + x - seen.size / 2, cells.get_y() + y - seen.size / 2
+        out = [left - box[0], top - box[1], box[2] - left - seen.size, box[3] - top - seen.size]
+        assert len(set(out)) == 1 and out[0] >= 2, out
+        assert max(contrasts) >= NON_TEXT_CONTRAST
+        assert len(contrasts) >= 4 * seen.size  # around the cell, not a part of it
+
+
+@pytest.mark.parametrize("dark", [False, True])
+@pytest.mark.parametrize("width", [WIDE, NARROW])
+def test_the_focus_from_the_keyboard_is_seen_around_the_calendar(width, dark):
+    """A frame on all four sides, outside the cells and within the card; none of the focus of
+    a click, and none once the focus is elsewhere."""
+    from gi.repository import Gtk
+
+    with card_drawn(read_year(), width, dark) as (card, calendar, seen):
+        toplevel = card.get_root()
+        (button,) = [w for w in descendants(toplevel) if isinstance(w, Gtk.Button)]
+        press(calendar, seen, ASKED["one"])  # what is read stays the same from here on
+        clicked = of_the_card(card, calendar, dark)
+        button.grab_focus()
+        iterate(0.1)
+        without = of_the_card(card, calendar, dark)
+        assert clicked == without
+        toplevel.set_focus_visible(True)
+        assert calendar.grab_focus()
+        toplevel.set_focus_visible(True)
+        iterate(0.1)
+        framed = of_the_card(card, calendar, dark)
+        (left, top, right, bottom), contrasts = changed(without, framed)
+        cells = calendar.compute_bounds(card)[1]
+        ends = (cells.get_x(), cells.get_y(), cells.get_x() + cells.get_width(),
+                cells.get_y() + cells.get_height())
+        assert 0 <= left < ends[0] and 0 <= top < ends[1]
+        assert ends[2] < right <= card.get_width() and ends[3] < bottom <= len(framed)
+        middle = ((left + right) // 2, (top + bottom) // 2)
+
+        def unlike(x: int, y: int) -> bool:
+            return framed[y][x] != without[y][x]
+        for x in range(left, right):
+            assert unlike(x, top) and unlike(x, bottom - 1), x
+        for y in range(top, bottom):
+            assert unlike(left, y) and unlike(right - 1, y), y
+        assert not unlike(middle[0], middle[1])  # a frame, nothing over the cells
+        assert max(contrasts) >= 2
+        button.grab_focus()
+        iterate(0.1)
+        assert of_the_card(card, calendar, dark) == without
+
+
 @pytest.mark.parametrize("asked", list(ASKED))
 def test_a_click_or_a_tap_reads_the_day_and_opens_nothing(asked):
     """And the keys go on from there: the calendar has the focus."""
@@ -790,6 +932,25 @@ def test_tab_and_any_other_key_are_not_the_calendar_s():
         for name in ("Tab", "Escape", "a", "Return", "space", "Page_Down"):
             assert not key(calendar, name), name
         assert reading(card) is None
+
+
+@pytest.mark.parametrize("held", ["ALT_MASK", "CONTROL_MASK", "SUPER_MASK", "META_MASK"])
+def test_a_key_held_with_alt_control_or_super_is_the_window_s(held):
+    """Alt and an arrow go back in the window's pages, Control and Home to the page's top: the
+    calendar takes none of them, and reads no other day. Shift alone leaves its keys to it."""
+    from gi.repository import Gdk
+
+    with card_drawn(read_year()) as (card, calendar, seen):
+        press(calendar, seen, ASKED["one"])
+        keys = controller(calendar, "keys")
+        for name in ("Left", "Right", "Up", "Down", "Home", "End", "KP_Left", "KP_Home"):
+            assert not keys.emit("key-pressed", getattr(Gdk, f"KEY_{name}"), 0,
+                                 getattr(Gdk.ModifierType, held)), name
+            iterate(0.02)
+            assert reading(card) == READING["en"]["one"], name
+        assert keys.emit("key-pressed", Gdk.KEY_Down, 0, Gdk.ModifierType.SHIFT_MASK)
+        # Caps Lock and Num Lock are no keys held.
+        assert keys.emit("key-pressed", Gdk.KEY_Up, 0, Gdk.ModifierType.LOCK_MASK)
 
 
 def test_the_focus_from_the_keyboard_reads_the_last_day():

@@ -1,12 +1,13 @@
 """The calendar of the year on the Activities page (gui/activities_year.py): a cell for each day
 the journal knows, in the column of its week and the row of its weekday from Monday down, its
 shade by how long the day's activities took (activity_year.Day.shade), hatched for a day whose
-activities the device may have deleted unread; nothing for a day before the range nor after
-today. One strip of the year where it fits, else two half-years one above the other: its width
-alone decides it, so that the page drawn again is the same. Above each strip the months, under
-the calendar its legend and, beside it or above it, the reading of a day: the day under the
-mouse, tapped, or chosen with the keys (a day up and down, a week left and right, Home and End),
-ringed. A screen reader gets the same sentence. The words are in gui/words.py.
+activities the device may have deleted unread; nothing for a day before the range, nor for one
+after today without an activity. One strip of the year where it fits, else two half-years one
+above the other: its width alone decides it, so that the page drawn again is the same. Above each
+strip the months, under the calendar its legend and, beside it or above it, the reading of a day:
+the day under the mouse, tapped, or chosen with the keys (a day up and down, a week left and
+right, Home and End), ringed. A screen reader gets the same sentence. The words are in
+gui/words.py.
 Has: nothing of the window; the calendar keeps its day itself."""
 from __future__ import annotations
 
@@ -39,8 +40,8 @@ HATCH_STEP = 4  # pixels between the hatched cell's lines
 MONTH_SHADE = 0.6
 RING_SHADE = 0.9  # of the text's colour for the ring around the day read
 RING_WIDTH = 2  # pixels of the ring, and how far from its cell it stands
-# Pixels of the card's width from which on the reading of a day may stand beside the legend;
-# in a narrower one always above it, so that nothing moves from one day to the next.
+# Pixels of the line under the calendar from which on the reading of a day may stand beside the
+# legend; on a shorter one always above it, so that nothing moves from one day to the next.
 BESIDE_FROM = 420
 BOTTOM_GAP, BOTTOM_LINES = 12, 4  # pixels between the reading and the legend, and their lines
 FOCUS_MARGIN = 6  # pixels of the frame of the keyboard's focus around the calendar
@@ -193,7 +194,20 @@ def _pressed(gesture, _times: int, x: float, y: float) -> None:
     if day is not None:
         calendar = gesture.get_widget()
         calendar.read(day)
+        _take_focus(calendar)
+
+
+def _take_focus(calendar) -> None:
+    """The focus of a click, the page not scrolled to show the whole calendar as it is for the
+    focus from the keyboard: the pointer would stand over another day, and that one be read."""
+    page = calendar.get_ancestor(Gtk.Viewport)
+    if page is None:
         calendar.grab_focus()
+        return
+    scrolls = page.get_scroll_to_focus()
+    page.set_scroll_to_focus(False)
+    calendar.grab_focus()
+    page.set_scroll_to_focus(scrolls)
 
 
 def _focused(controller) -> None:
@@ -213,12 +227,16 @@ STEPS = {Gdk.KEY_Up: -DAY, Gdk.KEY_KP_Up: -DAY, Gdk.KEY_Down: DAY, Gdk.KEY_KP_Do
          Gdk.KEY_Left: -WEEK, Gdk.KEY_KP_Left: -WEEK, Gdk.KEY_Right: WEEK,
          Gdk.KEY_KP_Right: WEEK}
 ENDS = {Gdk.KEY_Home: 0, Gdk.KEY_KP_Home: 0, Gdk.KEY_End: -1, Gdk.KEY_KP_End: -1}
+# With one of these held a key is the window's (Alt and an arrow the way back of its pages).
+NOT_THE_CALENDAR_S = (Gdk.ModifierType.ALT_MASK | Gdk.ModifierType.CONTROL_MASK
+                      | Gdk.ModifierType.SUPER_MASK | Gdk.ModifierType.HYPER_MASK
+                      | Gdk.ModifierType.META_MASK)
 
 
-def _key_pressed(controller, keyval: int, _keycode: int, _state) -> bool:
+def _key_pressed(controller, keyval: int, _keycode: int, state) -> bool:
     """An arrow, Home or End: another day, or the same at an end (the key is taken all the
     same, so that an arrow never takes the focus away)."""
-    if keyval not in STEPS and keyval not in ENDS:
+    if (keyval not in STEPS and keyval not in ENDS) or state & NOT_THE_CALENDAR_S:
         return False
     calendar = controller.get_widget()
     if keyval in ENDS:
@@ -394,8 +412,8 @@ def legend(unknown: bool) -> Gtk.Widget:
 
 class BottomLayout(Gtk.LayoutManager):
     """The line under the calendar: the reading of a day at its start (hidden until one is
-    read), the legend at its end; on one line where both fit a card as wide as BESIDE_FROM,
-    else the reading above the legend."""
+    read), the legend at its end; beside each other where both fit and it is at least
+    BESIDE_FROM wide, else the reading above the legend."""
 
     __gtype_name__ = "OpenExpressCalendarBottomLayout"
 

@@ -131,7 +131,7 @@ def show(win, sec, found, error: str | None = None) -> None:
 
         no_activities(sec)
         return
-    _heading(sec, view, s)
+    _heading(win, sec, view, s)
     known = found if error is None and found is not None and found.listing is not None else None
     if view.new:
         _numbers(sec, view)
@@ -195,7 +195,7 @@ def _upload_text(view, s) -> str | None:
     return re.sub(r"(\d) ", "\\1\u00a0", said) if said else None
 
 
-def _heading(sec, view, s) -> None:
+def _heading(win, sec, view, s) -> None:
     box = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=4)
     if view.started:
         title, under = words.journal_started_text(), (
@@ -215,6 +215,7 @@ def _heading(sec, view, s) -> None:
         gap = Gtk.Label(label=words.gap_text(), wrap=True, xalign=0)
         gap.add_css_class("dim-label")
         box.append(gap)
+        win.activities_gap = gap  # the year hides it when it says the same with its days
     sec.group().add(box)
 
 

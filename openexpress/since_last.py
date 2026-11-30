@@ -74,8 +74,9 @@ class Since:
     uploaded: frozenset[str] = frozenset()  # file names (casefold) the sync's record has
     waiting: frozenset[str] = frozenset()  # file names (casefold) kept to upload again
     # Activities may have left the device unread since the connection before this one: its
-    # oldest is newer than the newest the journal knew (activity_journal.Journal.gaps).
-    gap: bool = False
+    # oldest is newer than the newest the journal knew: these two starts, as
+    # activity_journal.Journal.gaps gives them; None without such a gap.
+    gap: tuple[int, int] | None = None
 
     @property
     def started(self) -> bool:
@@ -185,7 +186,7 @@ def since_last(journal, conn: str | None, log_lines: list[dict],
     now = next((c for c in reversed(journal.connections)
                 if conn is not None and c.get("conn") == conn), None)
     if now is not None and now.get("oldest") is not None:
-        view.gap = any(end == now["oldest"] for _start, end in journal.gaps())
+        view.gap = next((gap for gap in journal.gaps() if gap[1] == now["oldest"]), None)
     # The earlier ones: the device's files but those with a tile above them, the new ones or,
     # none new, the newest under "Latest".
     shown = {a["file"]["name"].casefold() for a in (view.new or view.latest)}

@@ -28,6 +28,7 @@ from fakes import (
     in_language,
     journal_activity,
     journal_connection,
+    on_screen,
     program_style,
     record_sync,
     start_section,
@@ -1171,6 +1172,126 @@ def test_the_numbers_of_the_year_fit_the_narrowest_window(narrow_window, clock, 
         right = said.compute_bounds(win)[1]
         assert right.get_x() + right.get_width() <= win.get_width() == width
         assert win.get_width() >= _min_width(win.device_view) or width != NARROWEST
+
+
+def _year_page(win, year: str):
+    """The Activities page of the window with the made-up year `year` (YEARS) of its device;
+    returns its section and its calendar."""
+    from openexpress.gui.activities_calendar import Calendar
+    from openexpress.gui.app import MainWindow
+
+    key = _fill(win, "activities")
+    oldest, count, fields = YEARS[year]
+    _keep_year(win.session.device.unit_id, oldest, count, **fields)
+    win.session.journal_done = True
+    win.activities.storage = win.session.storage
+    sec = win.sections[key]
+    win.navigation.set_animate_transitions(False)
+    win.navigation.push(win.device_view)
+    win.select_section(key)
+    sec.clear()
+    sec.loaded = True
+    MainWindow.show_activities(win, win.activities)
+    _iterate(0.3)
+    (calendar,) = [w for g in sec.groups for w in descendants(g) if isinstance(w, Calendar)]
+    return sec, calendar
+
+
+def _journal_kept(clock) -> None:
+    from openexpress.settings import Settings
+
+    clock.current = datetime(2026, 10, 21, 12, 0)
+    s = Settings.load()
+    s.activity_journal = True
+    s.save()
+
+
+def _day_read(calendar) -> str | None:
+    """The date of the day the card of the calendar says; None without one."""
+    from gi.repository import Gtk
+
+    from openexpress.gui.activities_calendar import CalendarCard
+
+    said = [w.get_text() for w in descendants(calendar.get_ancestor(CalendarCard))
+            if isinstance(w, Gtk.Label) and w.get_mapped() and ": " in w.get_text()]
+    return said[0].split(":")[0] if said else None
+
+
+@pytest.mark.journal_answer
+@pytest.mark.parametrize("shown", [0.5, 0.65, 1.0])
+@pytest.mark.parametrize("width", [NARROWEST, 1000])
+def test_a_click_on_a_calendar_cut_by_the_window_s_edge_reads_its_day(narrow_window, clock,
+                                                                     x_input, width, shown):
+    """With a real pointer, a part of the calendar under the window's lower edge (and whole):
+    the day clicked is read and stays read, the page does not scroll under the pointer, and the
+    calendar has the focus for the keys."""
+    from gi.repository import Gtk
+
+    _journal_kept(clock)
+    win = narrow_window("en", width=width)
+    _sec, calendar = _year_page(win, "whole")
+    lefts, tops = (sorted(places) for places in _cell_lefts_and_tops(calendar))
+    page = calendar.get_ancestor(Gtk.ScrolledWindow)
+    scroll = page.get_vadjustment()
+    top = scroll.get_value() + calendar.compute_bounds(page)[1].get_y()
+    scroll.set_value(top + calendar.get_height() * shown - scroll.get_page_size()
+                     + (40 if shown == 1.0 else 0))
+    _iterate(0.3)
+    at = scroll.get_value()
+    # A Tuesday in the first half of the year, above the window's edge: of the twentieth week.
+    x, y = on_screen(calendar, lefts[19] + 3, tops[1] + 3)
+    day = "2026-05-12"
+    x_input.move(x, 5)
+    _iterate(0.2)
+    x_input.move(x, y)
+    _iterate(0.3)
+    assert _day_read(calendar) == day
+    x_input.click()
+    _iterate(0.6)  # also the time of a scroll's animation
+    assert scroll.get_value() == at
+    assert _day_read(calendar) == day
+    x_input.move(x + 1, y)
+    _iterate(0.2)
+    assert _day_read(calendar) == day
+    assert calendar.has_focus()
+    x_input.key("Down")
+    assert _day_read(calendar) == "2026-05-13" and scroll.get_value() == at
+    # The focus from the keyboard shows the whole calendar, as that of any widget.
+    win.set_focus(None)
+    assert calendar.grab_focus()
+    _iterate(0.6)
+    box = calendar.compute_bounds(page)[1]
+    assert box.get_y() >= 0 and box.get_y() + box.get_height() <= page.get_height() + 1
+
+
+@pytest.mark.journal_answer
+@pytest.mark.parametrize("width", [NARROWEST, 1000])
+def test_the_window_s_keys_work_with_the_focus_on_the_calendar(narrow_window, clock, x_input,
+                                                               width):
+    """Real keys: an arrow reads another day, Tab and Shift+Tab leave the calendar, Alt and an
+    arrow are the window's, and Alt+Left goes back, as from any other widget."""
+    _journal_kept(clock)
+    win = narrow_window("en", width=width)
+    _sec, calendar = _year_page(win, "whole")
+    x_input.move(*on_screen(win, win.get_width() / 2, 20))  # the keys go to the window there
+    _iterate(0.3)
+    assert calendar.grab_focus()
+    _iterate(0.6)
+    today = _day_read(calendar)
+    assert today == "2026-10-21"
+    x_input.key("Left")
+    assert _day_read(calendar) == "2026-10-14"
+    for held in (("Shift",), ()):
+        x_input.key("Tab", *held)
+        assert not calendar.has_focus()
+        assert win.get_focus() is not None
+        assert calendar.grab_focus()
+    x_input.key("Right", "Alt")
+    assert _day_read(calendar) == "2026-10-14" and calendar.has_focus()
+    assert calendar.get_mapped()
+    x_input.key("Left", "Alt")
+    _iterate(0.8)  # also the time of the way back in a narrow window, to the list of the pages
+    assert not calendar.get_mapped()
 
 
 def _controllers(widget) -> list:
