@@ -8,8 +8,11 @@ it in English and Polish. Made-up journals only."""
 from datetime import UTC, datetime, timedelta
 
 import pytest
+from fakes import journal_activity as activity
+from fakes import journal_connection as connection
+from fakes import journal_of, journal_time
 
-from openexpress import activity_journal, i18n, since_last
+from openexpress import i18n, since_last
 
 DAY = 86_400
 NB = " "
@@ -21,39 +24,6 @@ def language(request):
     i18n.setup(request.param)
     yield request.param
     i18n.setup("en")
-
-
-def at(when: datetime) -> str:
-    return when.astimezone().isoformat(timespec="seconds")
-
-
-def activity(name: str, start: datetime, **fields) -> dict:
-    """A journal's line of an activity: a run of 10 km in an hour, 100 m up, by default."""
-    line = {"v": 1, "kind": "activity", "key": f"key of {name}",
-            "file": {"name": name, "size": 1000}, "from": "device", "seen": at(NOW),
-            "start": int(start.timestamp()), "utc_offset": None, "sport": 1, "sub_sport": None,
-            "timer_time": 3600.0, "elapsed_time": 3700.0, "distance": 10_000.0, "ascent": 100,
-            "units": {"distance": "metric", "elevation": "metric", "speed": "metric"},
-            "shape": None,
-            "has_track": False}
-    line.update(fields)
-    return line
-
-
-def connection(when: datetime, conn: str | None) -> dict:
-    line = {"v": 1, "kind": "connection", "at": at(when), "on_device": 3, "oldest": None,
-            "newest": None}
-    if conn is not None:
-        line["conn"] = conn
-    return line
-
-
-def journal_of(activities: list[dict], connections: list[dict]):
-    journal = activity_journal.Journal()
-    for a in activities:
-        journal.activities[a["key"]] = a
-    journal.connections = connections
-    return journal
 
 
 MONDAY = datetime(2026, 11, 23, 18, 0)
@@ -81,15 +51,17 @@ def test_this_connection_read_twice_is_still_this_one():
 def test_without_a_line_of_the_journal_the_device_log_tells():
     """The journal's first reading of a device plugged in before: the device log's connection
     before this one."""
-    log = [{"conn": "a", "time": at(datetime(2026, 11, 20, 9, 0))},
-           {"conn": "b", "time": at(MONDAY)}, {"conn": "now", "time": at(NOW)}]
+    log = [{"conn": "a", "time": journal_time(datetime(2026, 11, 20, 9, 0))},
+           {"conn": "b", "time": journal_time(MONDAY)},
+           {"conn": "now", "time": journal_time(NOW)}]
     journal = journal_of(A_WEEK, [connection(NOW, "now")])
     assert since_last.connection_before(journal, "now", log) == MONDAY.timestamp()
 
 
 def test_without_any_connection_before_the_journal_has_just_started():
     journal = journal_of(A_WEEK, [connection(NOW, "now")])
-    view = since_last.since_last(journal, "now", [{"conn": "now", "time": at(NOW)}], None)
+    log = [{"conn": "now", "time": journal_time(NOW)}]
+    view = since_last.since_last(journal, "now", log, None)
     assert view.started and view.new == []
     assert [a["file"]["name"] for a in view.latest] == ["wed.fit", "tue.fit", "mon.fit"]
     assert view.count == 4 and view.oldest == int(datetime(2025, 7, 3, 7, 0).timestamp())
@@ -144,17 +116,15 @@ def test_a_gap_at_this_connection():
     """The device's oldest now is newer than the newest the journal knew: activities may have
     left it unread since the connection before this one. A gap of an earlier connection is not
     this one's."""
-    def line(when, conn, oldest, newest):
-        found = connection(when, conn)
-        found.update(oldest=oldest, newest=newest)
-        return found
-
-    gap = journal_of(A_WEEK, [line(MONDAY, "b", 100, 200), line(NOW, "now", 300, 400)])
-    assert since_last.since_last(gap, "now", [], None).gap
-    kept = journal_of(A_WEEK, [line(MONDAY, "b", 100, 200), line(NOW, "now", 150, 400)])
+    gap = journal_of(A_WEEK, [connection(MONDAY, "b", 100, 200),
+                              connection(NOW, "now", 300, 400)])
+    assert since_last.since_last(gap, "now", [], None).gap == (200, 300)
+    kept = journal_of(A_WEEK, [connection(MONDAY, "b", 100, 200),
+                               connection(NOW, "now", 150, 400)])
     assert not since_last.since_last(kept, "now", [], None).gap
-    before = journal_of(A_WEEK, [line(MONDAY, "a", 100, 200), line(MONDAY, "b", 300, 400),
-                                 line(NOW, "now", 350, 500)])
+    before = journal_of(A_WEEK, [connection(MONDAY, "a", 100, 200),
+                                 connection(MONDAY, "b", 300, 400),
+                                 connection(NOW, "now", 350, 500)])
     assert not since_last.since_last(before, "now", [], None).gap
 
 

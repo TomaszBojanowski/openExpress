@@ -17,6 +17,7 @@ from fakes import (
     DRIVE_NEW_MAP,
     DRIVE_SPACE,
     Waits,
+    colours_of,
     descendants,
     device_session,
     fill_remembered,
@@ -25,6 +26,9 @@ from fakes import (
     gpx_track,
     gpx_waypoint,
     in_language,
+    journal_activity,
+    journal_connection,
+    on_screen,
     program_style,
     record_sync,
     start_section,
@@ -1010,6 +1014,289 @@ def test_the_card_of_numbers_is_four_in_a_row_or_two_by_two(narrow_window, clock
         win.destroy()
     assert all(counts in ([4], [2, 2]) for counts in seen.values()), seen
     assert seen[360] == [2, 2]
+
+
+def _keep_year(unit_id: int, oldest: datetime, count: int, **fields) -> None:
+    """A made-up activity journal of the device: `count` activities a day from `oldest` on, and
+    the connection that held them."""
+    from datetime import timedelta
+
+    from openexpress import activity_journal
+
+    lines = [journal_activity(f"{n}.fit", oldest + timedelta(days=n), **fields)
+             for n in range(count)]
+    starts = [line["start"] for line in lines]
+    # A longer ride than any other, new; a run the longest of its kind's name.
+    if count > 3:
+        lines.append(journal_activity("ride.fit", datetime(2026, 10, 17, 8, 0), sport=2,
+                                      sub_sport=8, distance=1_234_567.0, ascent=99_999))
+    lines.append(journal_connection(datetime(2026, 10, 15, 9, 0), "the connection before",
+                                    min(starts), max(starts)))
+    where = activity_journal.path(unit_id)
+    where.parent.mkdir(parents=True, exist_ok=True)
+    where.write_text("".join(json.dumps(line) + "\n" for line in lines))
+
+
+def _year_groups(section) -> list:
+    """The groups of the year's part as they are drawn: between the tiles and the bottom of the
+    page with Show All."""
+    from gi.repository import Gtk
+
+    from openexpress.gui.activities_since import Tiles
+    from openexpress.i18n import _
+
+    tiles = max(n for n, g in enumerate(section.groups)
+                if any(isinstance(w, Tiles) for w in descendants(g)))
+    return [g for g in section.groups[tiles + 1:]
+            if not any(isinstance(w, Gtk.Button) and w.get_label() == _("Show All")
+                       for w in descendants(g))]
+
+
+def _cell_lefts_and_tops(calendar) -> tuple[set[int], set[int]]:
+    """Where the cells of the calendar stand, from its pixels: the lefts and the tops of their
+    squares, all of the size most of them have."""
+    from collections import Counter
+
+    from gi.repository import Adw
+
+    under = (34, 34, 38) if Adw.StyleManager.get_default().get_dark() else (255, 255, 255)
+    pixels = colours_of(calendar, "#" + "".join(f"{c:02x}" for c in under))
+    runs = []  # (left, top, width) of each run of one colour that is not the background
+    for top, row in enumerate(pixels):
+        left = 0
+        for x in range(1, len(row) + 1):
+            if x == len(row) or row[x] != row[left]:
+                if row[left] != under and x - left >= 4:
+                    runs.append((left, top, x - left))
+                left = x
+    wide = Counter(w for *_at, w in runs).most_common(1)[0][0]
+    lefts = {left for left, _top, w in runs if w == wide}
+    tops = {top for left, top, w in runs if w == wide}
+    return lefts, {top for top in tops if top - 1 not in tops}
+
+
+# The year at its longest: numbers as large as a very full year's (29,000 km, 2900 hours, 391,500 m
+# and 290 days), known from its first day and from a later one (its sentence under the heading),
+# and none in the year yet.
+FULL = {"distance": 99_999.0, "ascent": 1_350, "timer_time": 35_999.0, "sub_sport": 1}
+YEARS = {"whole": (datetime(2026, 1, 1, 8, 0), 290, FULL),
+         "since": (datetime(2026, 3, 14, 8, 0), 220, FULL),
+         "both": (datetime(2025, 1, 1, 8, 0), 650, FULL),
+         "none": (datetime(2025, 3, 1, 8, 0), 3, {})}
+
+
+@pytest.mark.journal_answer
+@pytest.mark.parametrize("language", ["en", "pl"])
+@pytest.mark.parametrize("width", [NARROWEST, 1000])
+@pytest.mark.parametrize("year", list(YEARS))
+def test_the_numbers_of_the_year_fit_the_narrowest_window(narrow_window, clock, language, width,
+                                                          year):
+    """The year's heading, its sentence, its four numbers, its calendar, also with a day read,
+    and its records (a long kind, new, the largest values): nothing cut, the numbers two by two in the narrowest window and on one line in a wide one,
+    the calendar two half-years in the one and a strip in the other, the page no wider than the
+    window; drawn again, the same."""
+    from gi.repository import Gtk
+
+    from openexpress.gui.activities_calendar import Calendar
+    from openexpress.gui.app import MainWindow
+    from openexpress.settings import Settings
+
+    clock.current = datetime(2026, 10, 21, 12, 0)
+    s = Settings.load()
+    s.activity_journal = True
+    s.save()
+    win = narrow_window(language, width=width)
+    key = _fill(win, "activities")
+    oldest, count, fields = YEARS[year]
+    _keep_year(win.session.device.unit_id, oldest, count, **fields)
+    win.session.journal_done = True
+    win.activities.storage = win.session.storage
+    sec = win.sections[key]
+    win.navigation.set_animate_transitions(False)
+    win.navigation.push(win.device_view)
+    win.select_section(key)
+    drawn = []
+    for _time in range(2):
+        sec.clear()
+        sec.loaded = True
+        MainWindow.show_activities(win, win.activities)
+        _iterate(0.3)
+        groups = _year_groups(sec)
+        assert len(groups) == (2 if year == "none" else 4)
+        of_calendar = groups[1 if year == "none" else 2]
+        (calendar,) = [w for w in descendants(of_calendar) if isinstance(w, Calendar)]
+        assert calendar.get_width() <= of_calendar.get_width()
+        cells = _cell_lefts_and_tops(calendar)
+        assert len(cells[1]) == (14 if width == NARROWEST else 7)  # rows of weekdays
+        texts = []
+        for group in groups:
+            for label in (w for w in descendants(group)
+                          if isinstance(w, Gtk.Label) and w.get_mapped() and w.get_text()):
+                layout = label.get_layout()
+                assert not layout.is_ellipsized(), label.get_text()
+                assert layout.get_pixel_size()[0] <= label.get_width(), label.get_text()
+                right = label.compute_bounds(win)[1]
+                assert right.get_x() + right.get_width() <= win.get_width(), label.get_text()
+                texts.append(label.get_text())
+        drawn.append(texts)
+        if year != "none":
+            card = groups[1]
+            named = [w for w in descendants(card) if isinstance(w, Gtk.Label)
+                     and w.has_css_class("dim-label")]
+            assert len(named) == 4
+            lines = {}
+            for w in named:
+                y = round(w.compute_bounds(card)[1].get_y())
+                lines[y] = lines.get(y, 0) + 1
+            assert sorted(lines.values()) == ([2, 2] if width == NARROWEST else [4])
+        if width == NARROWEST:
+            assert _min_width(win.device_view) <= NARROWEST
+    assert drawn[0] == drawn[1]
+    # With the year before known, the switch of the two beside the heading, whole.
+    buttons = [w for w in descendants(groups[0]) if isinstance(w, Gtk.ToggleButton)]
+    assert [b.get_label() for b in buttons] == (
+        ["2025", "2026"] if year in ("both", "none") else [])
+    for button in buttons:
+        box = button.compute_bounds(win)[1]
+        assert box.get_x() + box.get_width() <= win.get_width()
+        (digits,) = [w for w in descendants(button) if isinstance(w, Gtk.Label)]
+        assert 0 < digits.get_layout().get_pixel_size()[0] <= digits.get_width()
+    # A day read, with the mouse: its sentence whole within the window, which is no wider.
+    (motion,) = [c for c in _controllers(calendar) if isinstance(c, Gtk.EventControllerMotion)]
+    for x, y in ((min(cells[0]) + 3, max(cells[1]) + 3), (max(cells[0]) + 3, min(cells[1]) + 3)):
+        motion.emit("motion", float(x), float(y))
+        _iterate(0.2)
+        (said,) = [w for w in descendants(of_calendar) if isinstance(w, Gtk.Label)
+                   and w.get_mapped() and ":" in w.get_text()]
+        assert said.get_layout().get_pixel_size()[0] <= said.get_width()
+        right = said.compute_bounds(win)[1]
+        assert right.get_x() + right.get_width() <= win.get_width() == width
+        assert win.get_width() >= _min_width(win.device_view) or width != NARROWEST
+
+
+def _year_page(win, year: str):
+    """The Activities page of the window with the made-up year `year` (YEARS) of its device;
+    returns its section and its calendar."""
+    from openexpress.gui.activities_calendar import Calendar
+    from openexpress.gui.app import MainWindow
+
+    key = _fill(win, "activities")
+    oldest, count, fields = YEARS[year]
+    _keep_year(win.session.device.unit_id, oldest, count, **fields)
+    win.session.journal_done = True
+    win.activities.storage = win.session.storage
+    sec = win.sections[key]
+    win.navigation.set_animate_transitions(False)
+    win.navigation.push(win.device_view)
+    win.select_section(key)
+    sec.clear()
+    sec.loaded = True
+    MainWindow.show_activities(win, win.activities)
+    _iterate(0.3)
+    (calendar,) = [w for g in sec.groups for w in descendants(g) if isinstance(w, Calendar)]
+    return sec, calendar
+
+
+def _journal_kept(clock) -> None:
+    from openexpress.settings import Settings
+
+    clock.current = datetime(2026, 10, 21, 12, 0)
+    s = Settings.load()
+    s.activity_journal = True
+    s.save()
+
+
+def _day_read(calendar) -> str | None:
+    """The date of the day the card of the calendar says; None without one."""
+    from gi.repository import Gtk
+
+    from openexpress.gui.activities_calendar import CalendarCard
+
+    said = [w.get_text() for w in descendants(calendar.get_ancestor(CalendarCard))
+            if isinstance(w, Gtk.Label) and w.get_mapped() and ": " in w.get_text()]
+    return said[0].split(":")[0] if said else None
+
+
+@pytest.mark.journal_answer
+@pytest.mark.parametrize("shown", [0.5, 0.65, 1.0])
+@pytest.mark.parametrize("width", [NARROWEST, 1000])
+def test_a_click_on_a_calendar_cut_by_the_window_s_edge_reads_its_day(narrow_window, clock,
+                                                                     x_input, width, shown):
+    """With a real pointer, a part of the calendar under the window's lower edge (and whole):
+    the day clicked is read and stays read, the page does not scroll under the pointer, and the
+    calendar has the focus for the keys."""
+    from gi.repository import Gtk
+
+    _journal_kept(clock)
+    win = narrow_window("en", width=width)
+    _sec, calendar = _year_page(win, "whole")
+    lefts, tops = (sorted(places) for places in _cell_lefts_and_tops(calendar))
+    page = calendar.get_ancestor(Gtk.ScrolledWindow)
+    scroll = page.get_vadjustment()
+    top = scroll.get_value() + calendar.compute_bounds(page)[1].get_y()
+    scroll.set_value(top + calendar.get_height() * shown - scroll.get_page_size()
+                     + (40 if shown == 1.0 else 0))
+    _iterate(0.3)
+    at = scroll.get_value()
+    # A Tuesday in the first half of the year, above the window's edge: of the twentieth week.
+    x, y = on_screen(calendar, lefts[19] + 3, tops[1] + 3)
+    day = "2026-05-12"
+    x_input.move(x, 5)
+    _iterate(0.2)
+    x_input.move(x, y)
+    _iterate(0.3)
+    assert _day_read(calendar) == day
+    x_input.click()
+    _iterate(0.6)  # also the time of a scroll's animation
+    assert scroll.get_value() == at
+    assert _day_read(calendar) == day
+    x_input.move(x + 1, y)
+    _iterate(0.2)
+    assert _day_read(calendar) == day
+    assert calendar.has_focus()
+    x_input.key("Down")
+    assert _day_read(calendar) == "2026-05-13" and scroll.get_value() == at
+    # The focus from the keyboard shows the whole calendar, as that of any widget.
+    win.set_focus(None)
+    assert calendar.grab_focus()
+    _iterate(0.6)
+    box = calendar.compute_bounds(page)[1]
+    assert box.get_y() >= 0 and box.get_y() + box.get_height() <= page.get_height() + 1
+
+
+@pytest.mark.journal_answer
+@pytest.mark.parametrize("width", [NARROWEST, 1000])
+def test_the_window_s_keys_work_with_the_focus_on_the_calendar(narrow_window, clock, x_input,
+                                                               width):
+    """Real keys: an arrow reads another day, Tab and Shift+Tab leave the calendar, Alt and an
+    arrow are the window's, and Alt+Left goes back, as from any other widget."""
+    _journal_kept(clock)
+    win = narrow_window("en", width=width)
+    _sec, calendar = _year_page(win, "whole")
+    x_input.move(*on_screen(win, win.get_width() / 2, 20))  # the keys go to the window there
+    _iterate(0.3)
+    assert calendar.grab_focus()
+    _iterate(0.6)
+    today = _day_read(calendar)
+    assert today == "2026-10-21"
+    x_input.key("Left")
+    assert _day_read(calendar) == "2026-10-14"
+    for held in (("Shift",), ()):
+        x_input.key("Tab", *held)
+        assert not calendar.has_focus()
+        assert win.get_focus() is not None
+        assert calendar.grab_focus()
+    x_input.key("Right", "Alt")
+    assert _day_read(calendar) == "2026-10-14" and calendar.has_focus()
+    assert calendar.get_mapped()
+    x_input.key("Left", "Alt")
+    _iterate(0.8)  # also the time of the way back in a narrow window, to the list of the pages
+    assert not calendar.get_mapped()
+
+
+def _controllers(widget) -> list:
+    model = widget.observe_controllers()
+    return [model.get_item(n) for n in range(model.get_n_items())]
 
 
 @pytest.mark.parametrize("language", ["en", "pl"])

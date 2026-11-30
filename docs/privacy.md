@@ -134,6 +134,8 @@ written for it.
   Unit ID, a path.
   It also keeps a line for each connection: how many activities the device held, its oldest
   and its newest, and a short digest that tells one connection from the next.
+- **The year** on the Activities page (its numbers, calendar and records) is worked out from the
+  journal each time the page is drawn; nothing more is kept for it, and nothing is sent.
 - **Where:** one file a device, `activities.jsonl` in the device's folder (see
   [What is kept of each device](#what-is-kept-of-each-device)), readable only by you. Like the
   rest of that folder it goes into backups of your home folder.

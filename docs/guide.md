@@ -489,9 +489,42 @@ one:
   new, the newest three under **Latest**;
 - at the bottom how many earlier activities the device holds, and **Show All**, the list below.
 
+Under what is new stands [the year](#the-year).
+
 The first time, the page says *Activity journal started* and how many activities were read, from
 which date. When older activities left the device before the journal could read them, it says
-that too.
+that too, unless the year shown below says it with their days.
+
+### The year
+
+Under what is new, the page shows the year of this device, from its journal alone (the activities
+whose files the device has deleted since are counted too):
+
+- how many activities, and their distance, time (pauses left out), ascent and longest streak, the
+  most days in a row with an activity;
+- a calendar with a cell for each day, a column for each week from Monday down, in five shades by
+  how long the day's activities took: none, less than half an hour, from half an hour, from an
+  hour and from two hours on. Point at a day or tap it, or move with the arrow keys, Home and
+  End: the page says its date, how many activities and how long, to a screen reader too. In a
+  narrow window the calendar is two half-years;
+- its records: the longest run (on a treadmill too), the longest ride (on a trainer too, not on
+  an e-bike), both by distance, and the day with the most ascent. One set by a new activity is
+  marked *New*. A click on a record, or Enter, opens the page of its activity.
+
+When the journal knows an activity of the year before, two buttons beside the heading switch
+between the two years. Activities of earlier years stay in the journal; the page does not show
+them.
+
+What the journal knows begins with the oldest activity the device held when the journal read it
+the first time. When that is after the first of January, the heading says since which day. Older
+activities, of a backup, and those of a device whose clock was not set are not counted. Days whose
+activities the device may have deleted before openExpress could record them are hatched, *Not
+known*, with a sentence under the calendar that says from when to when.
+
+<p align="center">
+  <img src="screenshots/activities-year.png" width="700"
+       alt="The year on the Activities page of a made-up watch: 145 activities in 2026, their distance, time, total ascent and longest streak, a calendar of the year in shades of blue, and the longest run, the longest ride and the most ascent in a day">
+</p>
 
 ### The list
 
@@ -563,7 +596,7 @@ of a fēnix 8.
 
 <p align="center">
   <img src="screenshots/activities.png" width="700"
-       alt="The Activities page of a made-up watch with its journal kept: what is new since the connection before this one, its numbers and a tile for each new activity">
+       alt="The Activities page of a made-up watch with its journal kept: what is new since the connection before this one, its numbers and a tile for each new activity, and under them the numbers of the year">
 </p>
 ## Device Status
 

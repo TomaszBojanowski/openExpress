@@ -6,18 +6,20 @@ from __future__ import annotations
 import math
 import re
 from dataclasses import replace
-from datetime import datetime
+from datetime import date, datetime
 from typing import NamedTuple
 
 from openexpress import known_devices, last_sync, service, sync
 from openexpress.i18n import (
     N_,
+    NC_,
     _,
     caption,
     decimal,
     full_time,
     human_size,
     ngettext,
+    npgettext,
     pgettext,
     relative_time,
     whole,
@@ -623,8 +625,8 @@ METRES_A_FOOT = 0.3048
 
 
 def since_distance(metres: float, miles: bool) -> tuple[str, str]:
-    """A distance of the page since the last connection, as a template and its number: one
-    decimal, in kilometres or in miles ("{distance} km", "53.0")."""
+    """A distance of the Activities page (of what is new, of the year, a tile, a record), as a
+    template and its number: one decimal, in kilometres or in miles ("{distance} km", "53.0")."""
     if miles:
         # TRANSLATORS: a distance in miles on the Activities page ("33.0 mi")
         return _("{value} mi"), decimal(f"{metres / METRES_A_MILE:.1f}")
@@ -632,8 +634,8 @@ def since_distance(metres: float, miles: bool) -> tuple[str, str]:
 
 
 def since_height(metres: float, feet: bool) -> tuple[str, str]:
-    """An ascent of the page since the last connection, as a template and its number: whole
-    metres or feet ("{metres} m", "893")."""
+    """An ascent of the Activities page (of what is new, of the year, a tile, a record), as a
+    template and its number: whole metres or feet ("{metres} m", "893")."""
     if feet:
         # TRANSLATORS: an ascent in feet on the Activities page ("2930 ft")
         return _("{value} ft"), whole(round(metres / METRES_A_FOOT))
@@ -641,10 +643,213 @@ def since_height(metres: float, feet: bool) -> tuple[str, str]:
 
 
 def hours_and_minutes(seconds: float) -> str:
-    """A time of the page since the last connection (its card, a tile), the same in every
-    language: "2:51", "0:38"."""
+    """A time of the Activities page (of what is new, of the year, a tile, a day), the same in
+    every language: "2:51", "0:38"."""
     total = max(0, round(seconds)) // 60
     return f"{total // 60}:{total % 60:02}"
+
+
+LONG_DISTANCE = 1000  # of the year, in the device's unit, from which on it has no decimal
+LONG_TIME = 100  # hours of the year, from which on they are whole
+
+
+def year_heading(year) -> str:
+    """The heading of the year on the Activities page (`year`: activity_year.Year): how many
+    activities in it ("145 activities in 2026"), or since the day the journal knows the device
+    from ("119 activities since 2026-03-14")."""
+    count = year.totals.count
+    if not count:
+        # TRANSLATORS: heading of the year on the Activities page when it has no activity yet;
+        # {year} in digits, e.g. 2027
+        return _("No activities in {year} yet").format(year=year.year)
+    if year.since is not None:
+        # TRANSLATORS: heading of the year on the Activities page when the activities of the
+        # device are known only from a day of it on; {date} in digits, e.g. 2026-03-14
+        return npgettext("year", "{count} activity since {date}",
+                         "{count} activities since {date}", count).format(
+                             count=count, date=tile_day(year.since))
+    # TRANSLATORS: heading of the year on the Activities page; {year} in digits, e.g. 2026
+    return ngettext("{count} activity in {year}", "{count} activities in {year}",
+                    count).format(count=count, year=year.year)
+
+
+def year_known_from(since: date) -> str:
+    # TRANSLATORS: under "119 activities since 2026-03-14" on the Activities page: why not from
+    # the first of January; {date} in digits
+    return _("The activity journal covers this device from {date}").format(date=tile_day(since))
+
+
+def year_distance(metres: float, miles: bool) -> tuple[str, str]:
+    """A distance of the year as since_distance; from LONG_DISTANCE on without its decimal, its
+    thousands apart as whole() writes them."""
+    template, number = since_distance(metres, miles)
+    far = metres / (METRES_A_MILE if miles else 1000)
+    if round(far, 1) >= LONG_DISTANCE:
+        number = whole(round(far))
+    return template, number
+
+
+def year_time(seconds: float) -> tuple[str, str]:
+    """A time of the year as a template and its number: hours and minutes ("6:50"), from
+    LONG_TIME on whole hours ("176 h")."""
+    hours = max(0, round(seconds)) // 3600
+    if hours >= LONG_TIME:
+        return _("{hours}\u00a0h"), whole(hours)
+    return "{hours}", hours_and_minutes(seconds)
+
+
+def streak_name() -> str:
+    # TRANSLATORS: name of a number of the year on the Activities page: the most days in a row
+    # with an activity
+    return pgettext("activity tile", "Longest Streak")
+
+
+def streak_text(days: int) -> tuple[str, str]:
+    """The longest streak of the year as a template and its number ("{count} days", "9")."""
+    # TRANSLATORS: the longest streak of the year on the Activities page: how many days in a row
+    return npgettext("streak", "{count} day", "{count} days", days), str(days)
+
+
+def records_heading(year: int) -> str:
+    # TRANSLATORS: above the records of a year on the Activities page; {year} in digits
+    return _("Records in {year}").format(year=year)
+
+
+def record_title(kind: str) -> str:
+    """The name of a record of the year (activity_year.Record)."""
+    if kind == "run":
+        # TRANSLATORS: a record of the year on the Activities page: the run with the longest
+        # distance
+        return _("Longest Run")
+    if kind == "ride":
+        # TRANSLATORS: a record of the year on the Activities page: the bike ride with the longest
+        # distance
+        return _("Longest Ride")
+    # TRANSLATORS: a record of the year on the Activities page: the day whose activities climbed
+    # the most together
+    return _("Most Ascent in a Day")
+
+
+def record_value(record, units) -> str:
+    """The value of a record in the device's units, its unit kept on its line."""
+    if record.kind == "ascent":
+        template, number = since_height(record.value, units.feet)
+        return _whole(template.format(metres=number, value=number))
+    template, number = since_distance(record.value, units.miles)
+    return _whole(template.format(distance=number, value=number))
+
+
+def record_caption(record) -> str:
+    """Under the name of a record: the kind of its activity, or how many they were, and the
+    day."""
+    from openexpress.activities import kind_name
+
+    if record.count > 1:
+        kind = ngettext("{count} activity", "{count} activities", record.count).format(
+            count=record.count)
+    else:
+        kind = kind_name(record.activity.get("sport"), record.activity.get("sub_sport"))
+    return caption(kind, tile_day(record.day))
+
+
+def new_record_text() -> str:
+    # TRANSLATORS: beside a record of the year: one of the new activities set it
+    return pgettext("record", "New")
+
+
+def calendar_name() -> str:
+    # TRANSLATORS: the name of the calendar of the year on the Activities page, for a screen
+    # reader
+    return _("Activities by day")
+
+
+_MONTHS = (
+    # TRANSLATORS: January, above the calendar of the year on the Activities page: as short as
+    # your language allows, at most 5 characters
+    NC_("month", "Jan"),
+    # TRANSLATORS: February, above the calendar of the year on the Activities page: as short as
+    # your language allows, at most 5 characters
+    NC_("month", "Feb"),
+    # TRANSLATORS: March, above the calendar of the year on the Activities page: as short as
+    # your language allows, at most 5 characters
+    NC_("month", "Mar"),
+    # TRANSLATORS: April, above the calendar of the year on the Activities page: as short as
+    # your language allows, at most 5 characters
+    NC_("month", "Apr"),
+    # TRANSLATORS: May, above the calendar of the year on the Activities page: as short as
+    # your language allows, at most 5 characters
+    NC_("month", "May"),
+    # TRANSLATORS: June, above the calendar of the year on the Activities page: as short as
+    # your language allows, at most 5 characters
+    NC_("month", "Jun"),
+    # TRANSLATORS: July, above the calendar of the year on the Activities page: as short as
+    # your language allows, at most 5 characters
+    NC_("month", "Jul"),
+    # TRANSLATORS: August, above the calendar of the year on the Activities page: as short as
+    # your language allows, at most 5 characters
+    NC_("month", "Aug"),
+    # TRANSLATORS: September, above the calendar of the year on the Activities page: as short as
+    # your language allows, at most 5 characters
+    NC_("month", "Sep"),
+    # TRANSLATORS: October, above the calendar of the year on the Activities page: as short as
+    # your language allows, at most 5 characters
+    NC_("month", "Oct"),
+    # TRANSLATORS: November, above the calendar of the year on the Activities page: as short as
+    # your language allows, at most 5 characters
+    NC_("month", "Nov"),
+    # TRANSLATORS: December, above the calendar of the year on the Activities page: as short as
+    # your language allows, at most 5 characters
+    NC_("month", "Dec"),
+)
+
+
+def month_name(month: int) -> str:
+    """The short name of a month (1 to 12) in the program's language, whatever the system's."""
+    return pgettext("month", _MONTHS[month - 1])
+
+
+def legend_ends() -> tuple[str, str]:
+    """The words at the ends of the calendar's shades."""
+    # TRANSLATORS: under the calendar of the year, before its shades from the lightest to the
+    # strongest: less time
+    less = pgettext("calendar", "Less")
+    # TRANSLATORS: under the calendar of the year, after its shades from the lightest to the
+    # strongest: more time
+    more = pgettext("calendar", "More")
+    return less, more
+
+
+def unknown_days_name() -> str:
+    # TRANSLATORS: under the calendar of the year, beside a hatched cell: days whose activities
+    # the device may have deleted before openExpress could record them
+    return pgettext("calendar", "Not known")
+
+
+def day_text(year, day: date) -> str:
+    """What the calendar says of a day of the year (activity_year.Year): how many activities
+    and how long, none, or that it is not known."""
+    if day in year.unknown:
+        # TRANSLATORS: a day of the calendar of the year whose activities openExpress may not
+        # know; {date} in digits, e.g. 2026-07-01
+        return _("{date}: not known").format(date=tile_day(day))
+    found = year.days.get(day)
+    if found is None:
+        # TRANSLATORS: a day of the calendar of the year without an activity; {date} in digits
+        return _("{date}: no activities").format(date=tile_day(day))
+    t = found.totals
+    # TRANSLATORS: a day of the calendar of the year: how many activities and how long they took
+    # together; {date} in digits, {time} in hours and minutes, e.g. 1:13
+    return ngettext("{date}: {count} activity, {time}", "{date}: {count} activities, {time}",
+                    t.count).format(date=tile_day(day), count=t.count,
+                                    time=hours_and_minutes(t.time))
+
+
+def gap_days_text(gap) -> str:
+    """The sentence under the calendar for days not known (activity_year.Gap)."""
+    # TRANSLATORS: under the calendar of the year, for its hatched days; {start} and {end} in
+    # digits, e.g. 2026-06-24; without a full stop
+    return _("The device may have deleted activities from {start} to {end} before openExpress "
+             "could record them").format(start=tile_day(gap.first), end=tile_day(gap.last))
 
 
 def _whole(text: str) -> str:
@@ -671,8 +876,8 @@ def tile_caption(activity: dict, units) -> str:
     return caption(*parts)
 
 
-def tile_day(day: datetime) -> str:
-    """The day of a tile, in digits ("2026-11-21"), as the program writes dates."""
+def tile_day(day: date) -> str:
+    """A day in digits ("2026-11-21"), as the program writes dates: on a tile, in the year."""
     return day.strftime(_("%Y-%m-%d"))
 
 

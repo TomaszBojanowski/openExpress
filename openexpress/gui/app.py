@@ -282,6 +282,11 @@ class MainWindow(TaskRunner, DeviceDetection, StartWindow, DevicePage, MapsPage,
         # The page the list of activities is drawn on (the section, or the page Show All
         # pushes), and the bar of the journal's progress (gui/activities_since.py).
         self.activities_sheet = self.activities_progress = None
+        # The sentence of a gap under the heading of what is new (gui/activities_since.py); the
+        # year before, when it is chosen on the Activities page (None: this one), and the groups
+        # of the page that show the year (gui/activities_year.py).
+        self.activities_gap = self.activities_year = None
+        self.activities_year_groups: list = []
         self.account_picture_offer = self.account_picture_row = None
         # The row "Device Status" of the device page and its group (device_page.status_row);
         # the page Device Status (gui/status_page.py): its facts, whether every crash and update

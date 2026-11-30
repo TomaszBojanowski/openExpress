@@ -842,6 +842,8 @@ class DevicePage:
         self.apps_count = self.music_count = None  # read again by their pages
         self.activities = self.activities_list = self.activities_more = None
         self.activities_note = self.activities_sheet = self.activities_progress = None
+        self.activities_gap = self.activities_year = None
+        self.activities_year_groups = []
         self.map_state = None
         for sec in self.sections.values():
             sec.loaded = False

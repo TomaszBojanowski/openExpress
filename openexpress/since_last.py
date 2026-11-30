@@ -74,8 +74,9 @@ class Since:
     uploaded: frozenset[str] = frozenset()  # file names (casefold) the sync's record has
     waiting: frozenset[str] = frozenset()  # file names (casefold) kept to upload again
     # Activities may have left the device unread since the connection before this one: its
-    # oldest is newer than the newest the journal knew (activity_journal.Journal.gaps).
-    gap: bool = False
+    # oldest is newer than the newest the journal knew: these two starts, as
+    # activity_journal.Journal.gaps gives them; None without such a gap.
+    gap: tuple[int, int] | None = None
 
     @property
     def started(self) -> bool:
@@ -93,7 +94,8 @@ class Since:
         return "uploaded" if name in self.uploaded else None
 
 
-def _timestamp(at: str) -> float | None:
+def timestamp(at: str) -> float | None:
+    """A moment as the journal and the device log write it; None for anything else."""
     try:
         return datetime.fromisoformat(at).timestamp()
     except (TypeError, ValueError):
@@ -106,12 +108,12 @@ def connection_before(journal, conn: str | None, log_lines: list[dict]) -> float
     last line of another connection when the journal has none; None with neither."""
     for line in reversed(journal.connections):
         if conn is None or line.get("conn") != conn:
-            at = _timestamp(line.get("at"))
+            at = timestamp(line.get("at"))
             if at is not None:
                 return at
     for line in reversed(log_lines):
         if conn is None or line.get("conn") != conn:
-            at = _timestamp(line.get("time"))
+            at = timestamp(line.get("time"))
             if at is not None:
                 return at
     return None
@@ -184,7 +186,7 @@ def since_last(journal, conn: str | None, log_lines: list[dict],
     now = next((c for c in reversed(journal.connections)
                 if conn is not None and c.get("conn") == conn), None)
     if now is not None and now.get("oldest") is not None:
-        view.gap = any(end == now["oldest"] for _start, end in journal.gaps())
+        view.gap = next((gap for gap in journal.gaps() if gap[1] == now["oldest"]), None)
     # The earlier ones: the device's files but those with a tile above them, the new ones or,
     # none new, the newest under "Latest".
     shown = {a["file"]["name"].casefold() for a in (view.new or view.latest)}
@@ -193,14 +195,21 @@ def since_last(journal, conn: str | None, log_lines: list[dict],
     return view
 
 
-def of_device(device, storage, on_device: set[str] | None) -> Since:
-    """The view of the open device from its journal, its device log and the sync's record of
-    this computer (all read here, nothing written)."""
-    from openexpress import activity_journal, history
+def journal_of(device, storage):
+    """The journal of the open device (activity_journal.Journal), read here."""
+    from openexpress import activity_journal
+    from openexpress.device.storage import is_test_drive
+
+    return activity_journal.read(activity_journal.path(device.unit_id, is_test_drive(storage)))
+
+
+def of_device(device, storage, journal, on_device: set[str] | None) -> Since:
+    """The view of the open device from its journal (`journal`: journal_of it), its device log
+    and the sync's record of this computer (both read here, nothing written)."""
+    from openexpress import history
     from openexpress.device.storage import is_test_drive
 
     test_drive = is_test_drive(storage)
-    journal = activity_journal.read(activity_journal.path(device.unit_id, test_drive))
     conn = history.connection_key(device, storage)
     log_lines = history.read(device.unit_id, test_drive).lines
     uploaded, waiting = upload_records(device.unit_id, test_drive)

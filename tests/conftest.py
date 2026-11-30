@@ -696,7 +696,8 @@ def clock(monkeypatch):
     for name in ("openexpress.i18n", "openexpress.gui.words", "openexpress.gui.start_window",
                  "openexpress.gui.device_page", "openexpress.diagnostics",
                  "openexpress.history", "openexpress.gui.status_page", "openexpress.freeing",
-                 "openexpress.status", "openexpress.readings", "openexpress.last_sync"):
+                 "openexpress.status", "openexpress.readings", "openexpress.last_sync",
+                 "openexpress.gui.activities_year"):
         try:
             module = importlib.import_module(name)
         except (ImportError, ValueError):  # no PyGObject: no window to tell the time
@@ -709,6 +710,22 @@ def clock(monkeypatch):
 
     monkeypatch.setattr(answers.ANSWERS, "clock", lambda: _Clock.current.timestamp())
     return _Clock
+
+
+@pytest.fixture
+def x_input():
+    """The pointer and the keys of the tests' own hidden X server (fakes.XInput). Skipped on any
+    other display, whose pointer is the user's, and without the libraries it takes."""
+    from fakes import XInput
+
+    if _xvfb is None:
+        pytest.skip("the pointer is moved on the hidden X server only")
+    try:
+        found = XInput()
+    except OSError as e:
+        pytest.skip(f"no XTEST: {e}")
+    yield found
+    found.close()
 
 
 @pytest.fixture
@@ -816,6 +833,33 @@ def documents_portal_stays(request):
     if before is not None and _documents_mount() != before:
         pytest.exit(f"{request.node.nodeid} took {DOCUMENTS} away or put another portal there: "
                     f"the document portal needs a restart ({RESTART})", returncode=3)
+
+
+# --- no window of a test stays on the screen ---------------------------------------------
+
+
+def windows_shown() -> list:
+    """The top level windows on the screen now (none before GTK is there)."""
+    gtk, gdk = (sys.modules.get(f"gi.repository.{name}") for name in ("Gtk", "Gdk"))
+    if gtk is None or gdk is None or gdk.Display.get_default() is None:
+        return []
+    return [w for w in gtk.Window.get_toplevels() if w.get_mapped()]
+
+
+@pytest.fixture(autouse=True)
+def no_window_left(request):
+    """A window a test leaves on the screen takes the pointer and the keys from the windows of
+    the tests after it, a modal one all of them: the test that left it fails, its windows named,
+    and they are closed. It ends after the fixtures a test asks for, which close theirs."""
+    before = windows_shown()
+    yield
+    left = [w for w in windows_shown() if w not in before]
+    if left:
+        titles = [w.get_title() or f"a {type(w).__name__} without a title" for w in left]
+        for window in left:
+            window.destroy()
+        pytest.fail(f"{request.node.nodeid} left {len(left)} on the screen: {', '.join(titles)}",
+                    pytrace=False)
 
 
 # --- fixtures several test modules use ---------------------------------------------------

@@ -55,10 +55,11 @@ was checked on other devices is in the table below. Other Garmin devices that co
   order – also on watches that hide their app folder, such as the fēnix 8.
 - Copies music, podcasts and audiobooks, with playlists.
 - Shows the activities of the device and of its backups and, with an activity journal kept on
-  this computer after your yes, what is new since the last connection. Each activity has its own
-  page in the units of the device: its numbers, the track on a map coloured by heart rate, pace
-  or elevation (streets from OpenStreetMap once you turn them on), elevation, heart rate zones,
-  charts, laps, training effect and details. Exports them as GPX.
+  this computer after your yes, what is new since the last connection and the year: its numbers,
+  a calendar of its days and its records. Each activity has its own page in the units of the
+  device: its numbers, the track on a map coloured by heart rate, pace or elevation (streets from
+  OpenStreetMap once you turn them on), elevation, heart rate zones, charts, laps, training effect
+  and details. Exports them as GPX.
 - Shows what any FIT file holds, and what a sync will write to the device.
 - Shows what needs attention on the device: its crashes, its software updates and what takes
   its space; frees up space taken by older memory dumps and updates it did not install.
@@ -84,7 +85,7 @@ was checked on other devices is in the table below. Other Garmin devices that co
 
 <p align="center">
   <img src="docs/screenshots/activities.png" width="700"
-       alt="The Activities page of a made-up watch with its journal kept: what is new since the connection before this one, its numbers and a tile for each new activity">
+       alt="The Activities page of a made-up watch with its journal kept: what is new since the connection before this one, its numbers and a tile for each new activity, and under them the numbers of the year">
 </p>
 
 <p align="center">
