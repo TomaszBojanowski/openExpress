@@ -8,8 +8,9 @@ msgstr ""
 "Project-Id-Version: openexpress 0.14.0\n"
 "Report-Msgid-Bugs-To: \n"
 "POT-Creation-Date: 2026-11-28 08:34+0100\n"
-"PO-Revision-Date: 2026-11-29 08:53+0000\n"
-"Last-Translator: Sagi Mihaly <einschwerd@users.noreply.hosted.weblate.org>\n"
+"PO-Revision-Date: 2026-11-30 22:25+0000\n"
+"Last-Translator: Tomasz Bojanowski "
+"<tbojanowski@users.noreply.hosted.weblate.org>\n"
 "Language-Team: Hungarian <https://hosted.weblate.org/projects/openexpress/"
 "openexpress/hu/>\n"
 "Language: hu\n"
@@ -319,7 +320,7 @@ msgstr "(ismeretlen felhasználó)"
 #: openexpress/auth/store.py openexpress/connect.py
 #, python-brace-format
 msgid "Not signed in. Run: openexpress login"
-msgstr "Nincs bejelentkezve. Futtassa az openexpress bejelentkezést"
+msgstr "Nincs bejelentkezve. Futtassa: openexpress login"
 
 #: openexpress/auth/store.py
 #, python-brace-format
