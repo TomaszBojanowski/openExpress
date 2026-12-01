@@ -25,6 +25,7 @@ from gi.repository import Gdk, Graphene, Gtk, PangoCairo  # noqa: E402 - imports
 from openexpress.gui import words  # noqa: E402
 from openexpress.gui.activities_since import rectangle  # noqa: E402
 from openexpress.gui.activity_colours import accent_colour  # noqa: E402
+from openexpress.gui.focus import THE_WINDOW_S  # noqa: E402
 
 PITCH = 10  # pixels from a cell of the strip of a whole year to the next
 HALVES_PITCH = 7, 19  # the same of the half-years: at least and at most
@@ -227,16 +228,12 @@ STEPS = {Gdk.KEY_Up: -DAY, Gdk.KEY_KP_Up: -DAY, Gdk.KEY_Down: DAY, Gdk.KEY_KP_Do
          Gdk.KEY_Left: -WEEK, Gdk.KEY_KP_Left: -WEEK, Gdk.KEY_Right: WEEK,
          Gdk.KEY_KP_Right: WEEK}
 ENDS = {Gdk.KEY_Home: 0, Gdk.KEY_KP_Home: 0, Gdk.KEY_End: -1, Gdk.KEY_KP_End: -1}
-# With one of these held a key is the window's (Alt and an arrow the way back of its pages).
-NOT_THE_CALENDAR_S = (Gdk.ModifierType.ALT_MASK | Gdk.ModifierType.CONTROL_MASK
-                      | Gdk.ModifierType.SUPER_MASK | Gdk.ModifierType.HYPER_MASK
-                      | Gdk.ModifierType.META_MASK)
 
 
 def _key_pressed(controller, keyval: int, _keycode: int, state) -> bool:
     """An arrow, Home or End: another day, or the same at an end (the key is taken all the
     same, so that an arrow never takes the focus away)."""
-    if (keyval not in STEPS and keyval not in ENDS) or state & NOT_THE_CALENDAR_S:
+    if (keyval not in STEPS and keyval not in ENDS) or state & THE_WINDOW_S:
         return False
     calendar = controller.get_widget()
     if keyval in ENDS:

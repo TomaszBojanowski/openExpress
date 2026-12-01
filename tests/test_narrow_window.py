@@ -1358,6 +1358,41 @@ def test_the_window_s_keys_work_with_the_focus_on_the_calendar(narrow_window, cl
     assert not calendar.get_mapped()
 
 
+def _chart_page(narrow_window, monkeypatch, width):
+    """The page of a made-up activity open over the list it was opened from, with its chart; the
+    chart, its drawing and the window."""
+    from openexpress.gui.activity_chart import ActivityChart
+
+    page = _open_long_hike(narrow_window, monkeypatch, "en", width)
+    (chart,) = [w for w in descendants(page) if isinstance(w, ActivityChart)]
+    return page, chart, chart.get_root()
+
+
+@pytest.mark.parametrize("width", [NARROWEST, 1000])
+def test_the_window_s_keys_work_with_the_focus_on_the_chart(narrow_window, monkeypatch, x_input,
+                                                            width):
+    """Real keys: an arrow moves the cursor of the chart, Alt and an arrow are the window's, so
+    that Alt+Left goes back to the list, as from any other widget."""
+    page, chart, win = _chart_page(narrow_window, monkeypatch, width)
+    area = chart.area
+    x_input.move(*on_screen(win, win.get_width() / 2, 20))  # the keys go to the window there
+    _iterate(0.3)
+    assert area.grab_focus()
+    _iterate(0.6)
+    x_input.key("Right")
+    first = chart.value_label.get_label()
+    x_input.key("Right")
+    said = chart.value_label.get_label()
+    assert first and said and said != first
+    x_input.key("Right", "Alt")
+    assert chart.value_label.get_label() == said and area.has_focus()
+    assert win.navigation.get_visible_page() is page
+    x_input.key("Left", "Alt")
+    _iterate(0.8)  # also the time of the way back
+    assert win.navigation.get_visible_page() is not page
+    assert chart.value_label.get_label() == said
+
+
 def _controllers(widget) -> list:
     model = widget.observe_controllers()
     return [model.get_item(n) for n in range(model.get_n_items())]
