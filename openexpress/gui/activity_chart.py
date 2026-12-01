@@ -31,6 +31,7 @@ from gi.repository import Gdk, GObject, Gtk, Pango, PangoCairo  # noqa: E402 - i
 from openexpress import since_last  # noqa: E402
 from openexpress.gui.activity_colours import accent_colour, plain_flow  # noqa: E402
 from openexpress.gui.activity_zones import DOT, ZONE_COLOURS  # noqa: E402
+from openexpress.gui.focus import THE_WINDOW_S, take_focus  # noqa: E402
 from openexpress.gui.palette import rgba  # noqa: E402
 from openexpress.gui.words import (  # noqa: E402
     METRES_A_FOOT,
@@ -668,7 +669,7 @@ def _drawn_runs(area, plot: Plot) -> list:
 
 def _drag_begin(gesture, x, _y) -> None:
     area = gesture.get_widget()
-    area.grab_focus()
+    take_focus(area)
     area.drag_from = x
     _place_at(area, x)
 
@@ -687,9 +688,9 @@ KEYS = {Gdk.KEY_Left: "left", Gdk.KEY_KP_Left: "left", Gdk.KEY_Right: "right",
         Gdk.KEY_End: "end", Gdk.KEY_KP_End: "end"}
 
 
-def _key_pressed(controller, keyval, _keycode, _state) -> bool:
+def _key_pressed(controller, keyval, _keycode, state) -> bool:
     key = KEYS.get(keyval)
-    if key is None:
+    if key is None or state & THE_WINDOW_S:
         return False
     area = controller.get_widget()
     area.place(cursor_after(area.series, area.cursor, key))

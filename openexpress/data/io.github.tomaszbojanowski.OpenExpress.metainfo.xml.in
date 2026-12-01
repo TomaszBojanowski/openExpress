@@ -105,6 +105,34 @@
   </supports>
   <content_rating type="oars-1.1"/>
   <releases>
+    <release version="0.16.0" date="2026-12-01">
+      <description translate="no">
+        <p>The Activities page now shows the year of a device, and the program speaks Spanish too.</p>
+        <ul>
+          <li><em>The year.</em> Under what is new: how many activities of the year the activity journal knows, with
+          their distance, time, total ascent and the longest streak, the most days in a row with an activity.</li>
+          <li><em>A calendar.</em> Each day is a cell, shaded by how long its activities took. Point at a day, tap it or
+          move with the arrow keys to read its date, how many activities it has and how long they took; a screen reader
+          gets the same sentence. Days whose activities the device may have deleted before openExpress could record them
+          are hatched.</li>
+          <li><em>Records.</em> The longest run, the longest ride and the most ascent in a day. Each opens the page of
+          its activity, and one set by a new activity is marked.</li>
+          <li><em>Two years.</em> When the journal knows an activity of the year before, two buttons beside the heading
+          switch between the two.</li>
+          <li><em>From the journal alone.</em> The year is worked out on this computer from the activity journal, which
+          is kept only after your yes; nothing more is read from the device and nothing is sent.</li>
+          <li><em>Gaps.</em> When the calendar tells a gap of the journal with its dates, the general sentence on top of
+          the page is not shown as well.</li>
+          <li><em>The chart of an activity.</em> With the focus on it, Alt and Left go back to the list, as elsewhere in
+          the window, and a click on a chart cut by the window's edge no longer scrolls the page.</li>
+          <li><em>Progress.</em> In a narrow window the words of a running task wrap instead of being cut.</li>
+          <li><em>Languages.</em> Spanish is new, German is now fully translated and the French translation was
+          redone.</li>
+        </ul>
+        <p>The French and Spanish translations are machine translations that wait for a review; anyone who would like
+        to help is welcome on Weblate.</p>
+      </description>
+    </release>
     <release version="0.15.0" date="2026-11-29">
       <description translate="no">
         <p>The chart of heart rate on an activity's page now names its zones beside it, and one more device is on

@@ -1,11 +1,13 @@
 """The window at its narrowest (MIN_WINDOW: 360 px), side panel folded: every page of the
-device view and the start page fit, in English and in the longer Polish.
+device view and the start page fit, in English and in longer languages.
 
 The real window, on the tests' hidden display, holds stand-ins: an Edge 1050 with a beta
 update, long component names, maps, apps and music. Nothing asks a device or a server."""
 import json
+import math
 import os
 import re
+import shutil
 import time
 import types
 import uuid
@@ -36,18 +38,38 @@ from fakes import (
 )
 from fakes import iterate as _iterate
 
+from openexpress import catalogs, i18n
+from openexpress.i18n import _, human_size, ngettext, pgettext
+
 NARROWEST = 360  # the width of gui_settings.MIN_WINDOW
 FONT = "Adwaita Sans 11"  # GNOME's: the widths are measured in it
 # The widest common title bar: three buttons of the window (as on Fedora's GNOME, which the
 # window was measured on); GNOME's own default has only "close".
 DECORATION = "appmenu:minimize,maximize,close"
 UNIT = 3000000001
+LANGUAGES = ["en", "pl", "fr", "es"]
 
 pytestmark = [
     pytest.mark.needs_display,
     # PyGObject's own (gi/events.py) while the test turns the GLib main loop; not our code.
     pytest.mark.filterwarnings("ignore:'asyncio.*:DeprecationWarning"),
 ]
+
+
+@pytest.fixture(scope="module", autouse=True)
+def every_language(tmp_path_factory):
+    """The languages of these tests that are not in LINGUAS too, from po/: their catalogs are
+    built beside the others, for the tests of this module alone."""
+    made, po = tmp_path_factory.mktemp("locale"), tmp_path_factory.mktemp("po")
+    shutil.copytree(i18n.LOCALE_DIR, made, dirs_exist_ok=True)
+    more = [x for x in LANGUAGES if x != "en" and x not in catalogs.languages()]
+    (po / "LINGUAS").write_text("\n".join(more) + "\n")
+    for language in more:
+        shutil.copy(catalogs.PO / f"{language}.po", po)
+    catalogs.build(made, po)
+    before, i18n.LOCALE_DIR = i18n.LOCALE_DIR, made
+    yield
+    i18n.LOCALE_DIR = before
 
 
 def _device(description, version, part):
@@ -658,6 +680,49 @@ def _min_width(widget) -> int:
     return widget.measure(Gtk.Orientation.HORIZONTAL, -1)[0]
 
 
+def _cut(label, win, width: int) -> str | None:
+    """What of a label as it is drawn has no room, in pixels, None when all of it is seen: its
+    end (an ellipsis, or letters past its own width), its lines past its height, or its place
+    past the window's `width`."""
+    from gi.repository import Pango
+
+    layout, text = label.get_layout(), label.get_text()
+    if layout.is_ellipsized():
+        whole = layout.copy()
+        whole.set_ellipsize(Pango.EllipsizeMode.NONE)
+        whole.set_width(-1)
+        takes, has = whole.get_pixel_size()[0], label.get_width()
+        return f"{text!r} takes {takes} px and has {has} px, {takes - has} px too few"
+    wide, tall = layout.get_pixel_size()
+    for takes, has, way in ((wide, label.get_width(), "wide"), (tall, label.get_height(), "tall")):
+        if takes > has:
+            return f"{text!r} is {takes} px {way} and has {has} px, {takes - has} px too few"
+    box = label.compute_bounds(win)[1]
+    end = math.ceil(box.get_x() + box.get_width())
+    if end > width:
+        return (f"{text!r} is {wide} px wide and ends at {end} px of a window of {width} px, "
+                f"{end - width} px too few")
+    return None
+
+
+def _assert_drawn_whole(page, win, width: int) -> None:
+    """Every label the page shows is seen whole in a window `width` px wide, and in the
+    narrowest window the page needs no more than that; what is not is named, with its pixels."""
+    from gi.repository import Gtk
+
+    labels = [w for w in descendants(page)
+              if isinstance(w, Gtk.Label) and w.get_mapped() and w.get_text()]
+    assert labels
+    if width == NARROWEST:  # first: a page that needs more pushes all its labels past the window
+        least, widest = _min_width(page), max(labels, key=_min_width)
+        assert least <= NARROWEST, (
+            f"the page needs {least} px and has {NARROWEST} px, {least - NARROWEST} px too few; "
+            f"the most its label {widest.get_text()!r}, {_min_width(widest)} px")
+    cut = [said for label in labels if (said := _cut(label, win, width))]
+    if cut:
+        pytest.fail("; ".join(cut))
+
+
 DEVICE_PAGES = ["device", "device-maps-noted", "device-update-copied", "device-off-account",
                 "device-primary-other", "device-readings",
                 "device-drive", "device-refused-drive", "updates-beta",
@@ -669,7 +734,7 @@ DEVICE_PAGES = ["device", "device-maps-noted", "device-update-copied", "device-o
                 "courses-uncounted", "status"]
 
 
-@pytest.mark.parametrize("language", ["en", "pl"])
+@pytest.mark.parametrize("language", LANGUAGES)
 @pytest.mark.parametrize("page", DEVICE_PAGES)
 def test_every_page_of_the_device_view_fits_the_narrowest_window(narrow_window, language,
                                                                   page):
@@ -688,7 +753,7 @@ def test_every_page_of_the_device_view_fits_the_narrowest_window(narrow_window, 
 
 
 @pytest.mark.journal_answer
-@pytest.mark.parametrize("language", ["en", "pl"])
+@pytest.mark.parametrize("language", LANGUAGES)
 @pytest.mark.parametrize("answer", [None, True])
 def test_the_card_and_the_lines_of_the_activity_journal_fit_the_narrowest_window(
         narrow_window, language, answer):
@@ -755,7 +820,7 @@ def _journal_of(unit_id: int, before) -> None:
 
 
 @pytest.mark.journal_answer
-@pytest.mark.parametrize("language", ["en", "pl"])
+@pytest.mark.parametrize("language", LANGUAGES)
 @pytest.mark.parametrize("state", ["new", "none-new", "started", "reading", "error"])
 def test_what_is_new_fits_the_narrowest_window(narrow_window, clock, language, state):
     """After the yes, the Activities page of what is new in each of its states: the heading,
@@ -800,7 +865,7 @@ def test_what_is_new_fits_the_narrowest_window(narrow_window, clock, language, s
 
 
 @pytest.mark.journal_answer
-@pytest.mark.parametrize("language", ["en", "pl"])
+@pytest.mark.parametrize("language", LANGUAGES)
 def test_what_is_new_in_a_wide_window_four_numbers_and_three_tiles_a_line(narrow_window, clock,
                                                                         language):
     """A window 1000 px wide: the four numbers of the new activities on one line, three tiles
@@ -850,7 +915,7 @@ def test_what_is_new_in_a_wide_window_four_numbers_and_three_tiles_a_line(narrow
 
 
 @pytest.mark.journal_answer
-@pytest.mark.parametrize("language", ["en", "pl"])
+@pytest.mark.parametrize("language", LANGUAGES)
 def test_a_tile_its_title_its_numbers_then_its_state_and_day(narrow_window, clock, language):
     """A window 1000 px wide, three tiles a line: the title alone on its line, as wide as the
     tile; the numbers on one line under it, never broken; at the bottom the state at the start
@@ -915,7 +980,7 @@ def _font_size(label) -> int:
 
 
 @pytest.mark.journal_answer
-@pytest.mark.parametrize("language", ["en", "pl"])
+@pytest.mark.parametrize("language", LANGUAGES)
 @pytest.mark.parametrize("width", [NARROWEST, 1000])
 def test_one_tile_a_line_has_its_numbers_state_and_day_at_the_page_s_size(narrow_window, clock,
                                                                            language, width):
@@ -973,7 +1038,7 @@ def test_one_tile_a_line_has_its_numbers_state_and_day_at_the_page_s_size(narrow
 
 
 @pytest.mark.journal_answer
-@pytest.mark.parametrize("language", ["en", "pl"])
+@pytest.mark.parametrize("language", LANGUAGES)
 def test_the_card_of_numbers_is_four_in_a_row_or_two_by_two(narrow_window, clock, language):
     """The four numbers of the new activities: all four on one line, or two lines of two;
     never three and one, at the narrowest width and at the widths between."""
@@ -1043,7 +1108,6 @@ def _year_groups(section) -> list:
     from gi.repository import Gtk
 
     from openexpress.gui.activities_since import Tiles
-    from openexpress.i18n import _
 
     tiles = max(n for n, g in enumerate(section.groups)
                 if any(isinstance(w, Tiles) for w in descendants(g)))
@@ -1086,7 +1150,7 @@ YEARS = {"whole": (datetime(2026, 1, 1, 8, 0), 290, FULL),
 
 
 @pytest.mark.journal_answer
-@pytest.mark.parametrize("language", ["en", "pl"])
+@pytest.mark.parametrize("language", LANGUAGES)
 @pytest.mark.parametrize("width", [NARROWEST, 1000])
 @pytest.mark.parametrize("year", list(YEARS))
 def test_the_numbers_of_the_year_fit_the_narrowest_window(narrow_window, clock, language, width,
@@ -1294,12 +1358,85 @@ def test_the_window_s_keys_work_with_the_focus_on_the_calendar(narrow_window, cl
     assert not calendar.get_mapped()
 
 
+def _chart_page(narrow_window, monkeypatch, width):
+    """The page of a made-up activity open over the list it was opened from, with its chart; the
+    chart, its drawing and the window."""
+    from openexpress.gui.activity_chart import ActivityChart
+
+    page = _open_long_hike(narrow_window, monkeypatch, "en", width)
+    (chart,) = [w for w in descendants(page) if isinstance(w, ActivityChart)]
+    return page, chart, chart.get_root()
+
+
+@pytest.mark.parametrize("width", [NARROWEST, 1000])
+def test_the_window_s_keys_work_with_the_focus_on_the_chart(narrow_window, monkeypatch, x_input,
+                                                            width):
+    """Real keys: an arrow moves the cursor of the chart, Alt and an arrow are the window's, so
+    that Alt+Left goes back to the list, as from any other widget."""
+    page, chart, win = _chart_page(narrow_window, monkeypatch, width)
+    area = chart.area
+    x_input.move(*on_screen(win, win.get_width() / 2, 20))  # the keys go to the window there
+    _iterate(0.3)
+    assert area.grab_focus()
+    _iterate(0.6)
+    x_input.key("Right")
+    first = chart.value_label.get_label()
+    x_input.key("Right")
+    said = chart.value_label.get_label()
+    assert first and said and said != first
+    x_input.key("Right", "Alt")
+    assert chart.value_label.get_label() == said and area.has_focus()
+    assert win.navigation.get_visible_page() is page
+    x_input.key("Left", "Alt")
+    _iterate(0.8)  # also the time of the way back
+    assert win.navigation.get_visible_page() is not page
+    assert chart.value_label.get_label() == said
+
+
+@pytest.mark.parametrize("shown", [0.5, 0.65, 1.0])
+@pytest.mark.parametrize("width", [NARROWEST, 1000])
+def test_a_click_on_a_chart_cut_by_the_window_s_edge_does_not_scroll_the_page(
+        narrow_window, monkeypatch, x_input, width, shown):
+    """With a real pointer, a part of the chart under the window's lower edge (and whole): the
+    place clicked is the cursor's and stays so, the page does not scroll under the pointer, and
+    the chart has the focus for the keys."""
+    page, chart, win = _chart_page(narrow_window, monkeypatch, width)
+    area, scrolled = chart.area, _page_scroll(page)
+    scroll = scrolled.get_vadjustment()
+    area.place(area.series.times[0])  # its value said: the line of it is there before the click
+    _iterate(0.3)
+    top = scroll.get_value() + area.compute_bounds(scrolled)[1].get_y()
+    scroll.set_value(top + area.get_height() * shown - scroll.get_page_size()
+                     + (40 if shown == 1.0 else 0))
+    _iterate(0.3)
+    at, place = scroll.get_value(), area.compute_bounds(win)[1].get_y()
+    x, y = on_screen(area, area.get_width() * 0.4, area.get_height() * min(shown, 0.3))
+    x_input.move(x, y)
+    _iterate(0.3)
+    x_input.click()
+    _iterate(0.6)  # also the time of a scroll's animation
+    assert scroll.get_value() == at and area.compute_bounds(win)[1].get_y() == place
+    said = chart.value_label.get_label()
+    assert said and area.has_focus()
+    x_input.move(x + 1, y)
+    _iterate(0.2)
+    assert chart.value_label.get_label() == said
+    x_input.key("Right")
+    assert chart.value_label.get_label() != said and scroll.get_value() == at
+    # The focus from the keyboard shows the whole chart, as that of any widget.
+    win.set_focus(None)
+    assert area.grab_focus()
+    _iterate(0.6)
+    box = area.compute_bounds(scrolled)[1]
+    assert box.get_y() >= 0 and box.get_y() + box.get_height() <= scrolled.get_height() + 1
+
+
 def _controllers(widget) -> list:
     model = widget.observe_controllers()
     return [model.get_item(n) for n in range(model.get_n_items())]
 
 
-@pytest.mark.parametrize("language", ["en", "pl"])
+@pytest.mark.parametrize("language", LANGUAGES)
 def test_the_question_before_a_course_is_copied_fits_the_narrowest_window(narrow_window,
                                                                          language):
     """The question's content as wide as the narrowest window leaves it, the name of each of
@@ -1329,7 +1466,7 @@ def test_the_question_before_a_course_is_copied_fits_the_narrowest_window(narrow
     holder.destroy()
 
 
-@pytest.mark.parametrize("language", ["en", "pl"])
+@pytest.mark.parametrize("language", LANGUAGES)
 def test_an_update_to_install_on_the_device_page_fits_the_narrowest_window(narrow_window,
                                                                           language):
     """The chip under the version and the name of the one update in the row "Device
@@ -1354,7 +1491,7 @@ def test_an_update_to_install_on_the_device_page_fits_the_narrowest_window(narro
     assert ok and bounds.get_width() >= natural
 
 
-@pytest.mark.parametrize("language", ["en", "pl"])
+@pytest.mark.parametrize("language", LANGUAGES)
 def test_the_row_of_the_primary_wearable_fits_the_narrowest_window(narrow_window, language):
     """Its title is long in Polish ("Podstawowe urządzenie noszone na ciele"); it wraps."""
     from gi.repository import Adw
@@ -1366,13 +1503,13 @@ def test_the_row_of_the_primary_wearable_fits_the_narrowest_window(narrow_window
     win.navigation.push(win.device_view)
     win.select_section("watch")
     _iterate(0.3)
-    title = {"en": "Primary Wearable", "pl": "Podstawowe urządzenie noszone na ciele"}[language]
+    title = _("Primary Wearable")
     assert title in [w.get_title() for w in descendants(win.device_view)
                      if isinstance(w, Adw.ActionRow)]
     assert _min_width(win.device_view) <= NARROWEST
 
 
-@pytest.mark.parametrize("language", ["en", "pl"])
+@pytest.mark.parametrize("language", LANGUAGES)
 def test_the_bar_with_stop_waiting_fits_the_narrowest_window(narrow_window, language):
     """The bar at the bottom while TrueUp waits, with Stop Waiting."""
     import threading
@@ -1460,7 +1597,7 @@ def _zone_bounds_break_between_words(zones) -> None:
 
 @pytest.mark.parametrize("tiles", [False, True])  # the map before the yes, and after
 @pytest.mark.parametrize("sport", [HIKING, CYCLING])
-@pytest.mark.parametrize("language", ["en", "pl"])
+@pytest.mark.parametrize("language", LANGUAGES)
 def test_the_page_of_an_activity_fits_the_narrowest_window(narrow_window, monkeypatch, language,
                                                            sport, tiles):
     """Its heading (the dot of its sport hidden), the damaged file said under it, the map with
@@ -1557,7 +1694,7 @@ def _run_through_four_zones():
 
 
 @pytest.mark.parametrize("dark", [False, True])
-@pytest.mark.parametrize("language", ["en", "pl"])
+@pytest.mark.parametrize("language", LANGUAGES)
 @pytest.mark.parametrize(("width", "times"), [(NARROWEST, (0, 1800, 3600, 5400)),
                                               (1000, tuple(range(0, 6001, 600)))])
 def test_the_chart_of_heart_rate_keeps_its_times_beside_the_names_of_the_zones(
@@ -1631,7 +1768,7 @@ def _journal_line() -> dict:
 
 
 @pytest.mark.parametrize("width", [NARROWEST, 1000])
-@pytest.mark.parametrize("language", ["en", "pl"])
+@pytest.mark.parametrize("language", LANGUAGES)
 def test_the_page_of_an_activity_from_the_journal_fits_the_narrowest_window(narrow_window,
                                                                             language, width):
     """From the journal alone, at its longest: its heading and where it comes from wrapped, its
@@ -1671,7 +1808,7 @@ def test_the_page_of_an_activity_from_the_journal_fits_the_narrowest_window(narr
         assert [w.get_layout().get_line_count() for w in beside] == [1, 1]
 
 
-@pytest.mark.parametrize("language", ["en", "pl"])
+@pytest.mark.parametrize("language", LANGUAGES)
 def test_the_page_of_an_activity_in_miles_fits_the_narrowest_window(narrow_window, monkeypatch,
                                                                     language):
     """A device set to miles and feet, the longest numbers: its splits in miles, its details
@@ -1700,7 +1837,7 @@ def test_the_page_of_an_activity_in_miles_fits_the_narrowest_window(narrow_windo
     _iterate(0.3)
     page = win.navigation.get_visible_page()
     rows = [w for w in descendants(page) if isinstance(w, Adw.ActionRow)]
-    assert rows[0].get_title() == {"en": "Mile 1", "pl": "Mila 1"}[language]
+    assert rows[0].get_title() == _("Mile {number}").format(number=1)
     (details,) = [w for w in descendants(page) if isinstance(w, DetailsList)]
     details.expander.set_expanded(True)
     _iterate(0.2)
@@ -1709,14 +1846,8 @@ def test_the_page_of_an_activity_in_miles_fits_the_narrowest_window(narrow_windo
     assert page.get_width() <= NARROWEST
 
 
-BELOW_ZONE_1 = {("en", "file"): "The whole time below Zone 1 (below 219 bpm)",
-                ("pl", "file"): "Cały czas poniżej strefy 1 (poniżej 219 bpm)",
-                ("en", "journal"): "The whole time below Zone 1",
-                ("pl", "journal"): "Cały czas poniżej strefy 1"}
-
-
 @pytest.mark.parametrize("kind", ["file", "journal"])
-@pytest.mark.parametrize("language", ["en", "pl"])
+@pytest.mark.parametrize("language", LANGUAGES)
 def test_the_whole_time_below_zone_1_fits_the_narrowest_window(narrow_window, monkeypatch,
                                                                language, kind):
     """All the time below zone 1: its one sentence (with where zone 1 begins from a file,
@@ -1751,7 +1882,10 @@ def test_the_whole_time_below_zone_1_fits_the_narrowest_window(narrow_window, mo
     (zones,) = [w for w in descendants(page) if isinstance(w, ZoneList)]
     said = [w.get_label() for w in descendants(zones) if isinstance(w, Gtk.Label)
             and not w.is_ancestor(zones.header)]
-    assert said == [BELOW_ZONE_1[language, kind]]
+    assert said == [
+        _("The whole time below Zone 1 (below {rate})").format(
+            rate=_("{rate} bpm").format(rate=219)) if kind == "file"
+        else _("The whole time below Zone 1")]
     assert _min_width(page) <= NARROWEST
     assert page.get_width() <= NARROWEST
 
@@ -1760,7 +1894,7 @@ PHONE_HEIGHT = 640  # a window as tall as a phone's screen, its header bar in it
 
 
 @pytest.mark.parametrize("kind", ["file", "journal"])
-@pytest.mark.parametrize("language", ["en", "pl"])
+@pytest.mark.parametrize("language", LANGUAGES)
 def test_the_numbers_of_an_activity_are_seen_without_scrolling(narrow_window, monkeypatch,
                                                                language, kind):
     """The narrowest window, as tall as a phone: the card of numbers right under the heading
@@ -1882,10 +2016,10 @@ def _beside_or_under(section, title: str) -> str:
     only when they do not fit on one line side by side."""
     from gi.repository import Gtk
 
-    shown = [w for w in descendants(section) if isinstance(w, Gtk.Label) and w.get_mapped()]
-    (head,) = [w for w in shown if w.get_label() == title]
-    lead = [head, *(w for w in shown if w.get_label().startswith(("Bounds", "Granice")))]
-    said = section.said
+    lead = [w for w in descendants(section.header.lead)
+            if isinstance(w, Gtk.Label) and w.get_mapped()]
+    head, said = lead[0], section.said
+    assert head.get_label() == title
 
     def box(widget):
         return widget.compute_bounds(section)[1]
@@ -1906,7 +2040,7 @@ def _beside_or_under(section, title: str) -> str:
 
 
 @pytest.mark.parametrize("width", [NARROWEST, 480, 640])
-@pytest.mark.parametrize("language", ["en", "pl"])
+@pytest.mark.parametrize("language", LANGUAGES)
 def test_the_words_beside_a_section_s_title_go_under_it_without_room(narrow_window, monkeypatch,
                                                                      language, width):
     """The headers of the heart rate zones (how the bounds were worked out, and the average and
@@ -1919,15 +2053,14 @@ def test_the_words_beside_a_section_s_title_go_under_it_without_room(narrow_wind
     (zones,) = [w for w in descendants(page) if isinstance(w, ZoneList)]
     (elevation,) = [w for w in descendants(page)
                     if isinstance(w, activity_overview.ElevationSection)]
-    titles = {"en": ("Heart Rate Zones", "Elevation"), "pl": ("Strefy tętna", "Wysokość")}
-    found = (_beside_or_under(zones, titles[language][0]),
-             _beside_or_under(elevation, titles[language][1]))
+    found = (_beside_or_under(zones, _("Heart Rate Zones")),
+             _beside_or_under(elevation, pgettext("activity chart", "Elevation")))
     if width == NARROWEST:  # the bounds' words are long: under, in either language
         assert found[0] == "under"
 
 
 @pytest.mark.parametrize("width", [NARROWEST, 480, 640])
-@pytest.mark.parametrize("language", ["en", "pl"])
+@pytest.mark.parametrize("language", LANGUAGES)
 def test_a_long_title_of_the_elevation_has_its_words_under_it(narrow_window, monkeypatch,
                                                               language, width):
     """A long translation of "Elevation" in the title of its section (the chart's switch keeps
@@ -1947,7 +2080,7 @@ def test_a_long_title_of_the_elevation_has_its_words_under_it(narrow_window, mon
         assert found == "under"
 
 
-@pytest.mark.parametrize("language", ["en", "pl"])
+@pytest.mark.parametrize("language", LANGUAGES)
 def test_the_page_device_status_opened_fits_the_narrowest_window(narrow_window, language):
     """The page with its newest crash and its details open, the kinds of file listed, Show All
     as the last row of the crashes and updates."""
@@ -1965,8 +2098,7 @@ def test_the_page_device_status_opened_fits_the_narrowest_window(narrow_window, 
         row.set_expanded(True)
     _iterate(0.3)
     assert win.status_history.get_header_suffix() is None
-    assert win.status_history_rows[-1].get_title() == {"en": "Show All",
-                                                       "pl": "Pokaż wszystko"}[language]
+    assert win.status_history_rows[-1].get_title() == _("Show All")
     assert _min_width(win.device_view) <= NARROWEST
 
 
@@ -1979,7 +2111,7 @@ def _lines_of(legend) -> list:
     return lines
 
 
-@pytest.mark.parametrize("language", ["en", "pl"])
+@pytest.mark.parametrize("language", LANGUAGES)
 def test_the_names_of_the_legend_wrap_only_in_a_narrow_window(narrow_window, language):
     """In a wide window no kind's name wraps (the longest ones: "Updates and Satellite Data",
     "Aktualizacje i dane satelitarne"), its lines all as tall; in the narrowest one a name may."""
@@ -2043,7 +2175,7 @@ def test_a_name_of_the_legend_that_wraps_makes_only_its_line_taller(narrow_windo
     assert legend.get_height() - (last.get_y() + last.get_height()) < 1
 
 
-@pytest.mark.parametrize("language", ["en", "pl", "de"])
+@pytest.mark.parametrize("language", [*LANGUAGES, "de"])
 def test_the_copy_buttons_leave_their_subtitles_room(narrow_window, language):
     """In the narrowest window the buttons of Crash Logs and Memory Dumps say only "Copy" (their
     full names for screen readers and in their tooltips): their subtitles keep the room of a
@@ -2051,7 +2183,6 @@ def test_the_copy_buttons_leave_their_subtitles_room(narrow_window, language):
     from gi.repository import Adw, Gtk
 
     from openexpress.gui.window_tasks import row_label
-    from openexpress.i18n import _
 
     win = narrow_window(language)
     win.set_default_size(NARROWEST, 800)
@@ -2072,7 +2203,7 @@ def test_the_copy_buttons_leave_their_subtitles_room(narrow_window, language):
 
 
 @pytest.mark.parametrize("why", ["logged-out", "failed"])
-@pytest.mark.parametrize("language", ["en", "pl"])
+@pytest.mark.parametrize("language", LANGUAGES)
 def test_the_sentence_about_the_account_fits_the_narrowest_window(narrow_window, language,
                                                                   why):
     """The sentence under the tiles wraps."""
@@ -2088,7 +2219,7 @@ def test_the_sentence_about_the_account_fits_the_narrowest_window(narrow_window,
 
 
 @pytest.mark.parametrize("view", ["grid", "list"])
-@pytest.mark.parametrize("language", ["en", "pl"])
+@pytest.mark.parametrize("language", LANGUAGES)
 def test_the_start_page_in_the_view_chosen_fits_the_narrowest_window(narrow_window, language,
                                                                      view):
     """Nine connected (a list when automatic), three remembered, three on the account,
@@ -2102,7 +2233,7 @@ def test_the_start_page_in_the_view_chosen_fits_the_narrowest_window(narrow_wind
     assert _min_width(win.start.page) <= NARROWEST
 
 
-@pytest.mark.parametrize("language", ["en", "pl"])
+@pytest.mark.parametrize("language", LANGUAGES)
 def test_the_menu_of_the_start_page_fits_the_narrowest_window(narrow_window, language):
     """Open, with the row of the view's buttons on top: no wider than the window, the three
     buttons side by side."""
@@ -2124,7 +2255,7 @@ def test_the_menu_of_the_start_page_fits_the_narrowest_window(narrow_window, lan
         _iterate(0.05)
 
 
-@pytest.mark.parametrize("language", ["en", "pl"])
+@pytest.mark.parametrize("language", LANGUAGES)
 def test_the_start_page_fits_the_narrowest_window(narrow_window, language):
     win = narrow_window(language)
     win.start.show(_tiles(), False)
@@ -2153,7 +2284,7 @@ def _breaks_badly(texts) -> list[str]:
     return [t for t in texts if SIZE_WITH_A_SPACE.search(t) or " ·" in t]
 
 
-@pytest.mark.parametrize("language", ["en", "pl", "de"])
+@pytest.mark.parametrize("language", [*LANGUAGES, "de"])
 def test_the_view_of_a_remembered_device_fits_the_narrowest_window(narrow_window, language):
     """The whole view: its title bar (Sync as an icon, as on the device view: its words would
     make it 375 px wide in Polish, 398 px in German) and its content, with the button "Forget
@@ -2170,7 +2301,7 @@ def test_the_view_of_a_remembered_device_fits_the_narrowest_window(narrow_window
     assert _min_width(win.remembered.page.get_child()) <= NARROWEST
 
 
-@pytest.mark.parametrize("language", ["en", "pl"])
+@pytest.mark.parametrize("language", LANGUAGES)
 @pytest.mark.parametrize("page", ["start", *DEVICE_PAGES])
 def test_captions_break_only_where_they_should(narrow_window, language, page):
     """The window at 360 px: no "4,7 / GB", and no separator at the start of a line.
@@ -2194,7 +2325,7 @@ def test_captions_break_only_where_they_should(narrow_window, language, page):
     assert _breaks_badly(texts) == []
 
 
-@pytest.mark.parametrize("language", ["en", "pl"])
+@pytest.mark.parametrize("language", LANGUAGES)
 def test_the_line_of_the_last_sync_keeps_its_separators_too(language, clock):
     """When the last sync was and its numbers, joined in the command line's words (service):
     in the window "·" stays with the part before it."""
@@ -2206,7 +2337,7 @@ def test_the_line_of_the_last_sync_keeps_its_separators_too(language, clock):
     assert line.count("\u00a0· ") == 2 and _breaks_badly([line]) == []
 
 
-@pytest.mark.parametrize("language", ["en", "pl"])
+@pytest.mark.parametrize("language", LANGUAGES)
 @pytest.mark.parametrize("page", [p for p in DEVICE_PAGES if p.startswith("updates")])
 def test_with_an_older_libadwaita_the_updates_page_fits_too(narrow_window,
                                                             language, page, in_the_window):
@@ -2223,7 +2354,7 @@ def test_with_an_older_libadwaita_the_updates_page_fits_too(narrow_window,
     assert _min_width(win.device_view) <= NARROWEST
 
 
-@pytest.mark.parametrize("language", ["en", "pl"])
+@pytest.mark.parametrize("language", LANGUAGES)
 def test_the_preferences_with_the_storage_group_fit_the_narrowest_window(narrow_window,
                                                                          monkeypatch, language):
     """The preferences of the real window, the parts of the cache counted with sizes of all
@@ -2250,7 +2381,7 @@ def test_the_preferences_with_the_storage_group_fit_the_narrowest_window(narrow_
                and everything.is_ancestor(w)]
     texts = list(_texts(page))
     assert any(t.startswith(("6.7\u00a0GB", "6,7\u00a0GB")) for t in texts)
-    assert ("Clear All" if language == "en" else "Wyczyść wszystko") in texts
+    assert _("Clear All") in texts
     assert _min_width(page) <= NARROWEST
     dialog.close()
 
@@ -2281,7 +2412,7 @@ def _tiles_with_chips():
             (tile("Varia RTL515", "ums", ready=True), "Software 3.80")]
 
 
-@pytest.mark.parametrize("language", ["en", "pl"])
+@pytest.mark.parametrize("language", LANGUAGES)
 def test_the_longest_chips_fit_the_narrowest_window_whole(narrow_window, language):
     """Two chips on a tile, the longest pairs in either language: the page fits the
     narrowest window, and in it no chip is cut short (they may go on two lines)."""
@@ -2308,7 +2439,7 @@ def test_the_longest_chips_fit_the_narrowest_window_whole(narrow_window, languag
 
 
 @pytest.mark.parametrize("wrap_box", [True, False])
-@pytest.mark.parametrize("language", ["en", "pl"])
+@pytest.mark.parametrize("language", LANGUAGES)
 def test_a_list_with_the_longest_chips_fits_the_narrowest_window(narrow_window, monkeypatch,
                                                                  language, wrap_box):
     """Nine devices connected (a list) with the longest pairs of chips: the page fits the
@@ -2409,7 +2540,50 @@ def test_chips_never_change_how_many_tiles_share_a_line(narrow_window, monkeypat
         assert [c.get_label() for c in chips if c.get_layout().is_ellipsized()] == []
 
 
-@pytest.mark.parametrize("language", ["en", "pl"])
+# The languages whose captions are long.
+EVERY_LANGUAGE = ["en", "pl", "de", "fr", "es", "cs"]
+
+
+@pytest.mark.parametrize("language", EVERY_LANGUAGE)
+def test_the_caption_of_the_progress_wraps_in_the_narrowest_window(narrow_window, language):
+    """The words of a task's progress on the bar at the bottom: in every language, whole, in the
+    narrowest window, on as many lines as they take, the window no wider; the numbers of a file
+    of any size, a component's long name and a file's long name among them."""
+    from openexpress import hidden_folders, updates
+    from openexpress.progress import Step, Waiting, checking_text, copying_text
+
+    win = narrow_window(language, width=NARROWEST)
+    win.set_default_size(NARROWEST, 800)
+    _fill(win, "device")
+    win.navigation.set_animate_transitions(False)
+    win.navigation.push(win.device_view)
+    win.split.set_show_content(True)
+    win.set_busy(True, _("Sync"), device=True)
+    long_name = "Made-up Audio Prompt Bundle, extended voices"
+    file_name = "Trojmiejski_Park_Krajobrazowy_zachodnia_czesc_bez_spacji.GPX"
+    mb = 1_000_000
+    texts = [Step(updates.checking_file_text(), 154_300_000, 154_300_000, in_bytes=True),
+             Step(hidden_folders.keeping_step_text(long_name), 70 * mb, 147 * mb, in_bytes=True),
+             Step(copying_text(long_name), 90 * mb, 154 * mb, in_bytes=True),
+             Step(checking_text(long_name), 40 * mb, 154 * mb, in_bytes=True),
+             Step(copying_text(file_name), 40 * mb, 154 * mb, in_bytes=True),
+             Waiting(_("Checking for Updates…")),
+             _("Checking for Updates…") + " " + _("This can take a few minutes.")]
+    lines = []
+    for text in texts:
+        win._show_progress(text)
+        _iterate(0.2)
+        label = win.progress_label
+        assert label.get_text() == str(text)
+        assert _cut(label, win, NARROWEST) is None, _cut(label, win, NARROWEST)
+        assert 0 < win.get_width() <= NARROWEST
+        assert _min_width(win.device_view) <= NARROWEST
+        lines.append(label.get_layout().get_line_count())
+    assert max(lines) >= 2  # some of the captions are longer than a line
+    win.set_busy(False)
+
+
+@pytest.mark.parametrize("language", LANGUAGES)
 def test_the_wait_for_trueup_is_whole_in_the_narrowest_window(narrow_window, language):
     """The words of TrueUp's wait on the bar at the bottom, beside Stop Waiting, at the
     narrowest width: never cut short, also for the longest wait (4 min 59 s); why it waits
@@ -2444,7 +2618,7 @@ def test_the_wait_for_trueup_is_whole_in_the_narrowest_window(narrow_window, lan
     assert label.get_tooltip_text() == wait.about
 
 
-@pytest.mark.parametrize("language", ["en", "pl"])
+@pytest.mark.parametrize("language", LANGUAGES)
 def test_the_banner_of_devices_that_stopped_responding_fits_the_narrowest_window(narrow_window,
                                                                                 language):
     """Two devices named, the longest words: the banner on the start page and on the device
@@ -2468,7 +2642,7 @@ def test_the_banner_of_devices_that_stopped_responding_fits_the_narrowest_window
 
 
 @pytest.mark.needs_display
-@pytest.mark.parametrize("language", ["en", "pl"])
+@pytest.mark.parametrize("language", LANGUAGES)
 def test_the_notice_of_a_device_not_supported_fits_the_narrowest_window(narrow_window,
                                                                        monkeypatch, tmp_path,
                                                                        language):
@@ -2499,7 +2673,7 @@ def test_the_notice_of_a_device_not_supported_fits_the_narrowest_window(narrow_w
 
 
 @pytest.mark.needs_display
-@pytest.mark.parametrize("language", ["en", "pl"])
+@pytest.mark.parametrize("language", LANGUAGES)
 def test_the_report_dialog_fits_the_narrowest_window(narrow_window, device_root, language):
     """Its preview of the report as wide as the window leaves a dialog's content (at most
     420 px): the dialog is no wider than the narrowest window."""
@@ -2527,7 +2701,7 @@ pytestmark = [pytest.mark.needs_display,
               pytest.mark.filterwarnings("ignore:'asyncio.*:DeprecationWarning")]
 
 
-@pytest.mark.parametrize("language", ["en", "pl"])
+@pytest.mark.parametrize("language", LANGUAGES)
 def test_the_page_from_the_records_fits_the_narrowest_window(narrow_window, language, clock):
     from openexpress import status
     from openexpress.crashes import Crash
@@ -2634,36 +2808,36 @@ def test_an_answer_that_comes_later_changes_the_page_once_and_keeps_the_page_sho
 
 # A folder: a picture of each page of the made-up navigator goes there.
 NAVIGATOR_SHOTS = os.environ.get("OPENEXPRESS_NAVIGATOR_SHOTS")
-NAVIGATOR_WORDS = {
-    "updates-navigator": {
-        "en": "openExpress cannot see the folder .System, where this device keeps its software, so "
-              "it installs nothing there. Some devices, such as car navigators, hide it from the "
-              "file manager.",
-        "pl": "openExpress nie widzi folderu .System, w\u00a0którym to urządzenie trzyma swoje "
-              "oprogramowanie, więc niczego tam nie instaluje. Niektóre urządzenia, np. "
-              "nawigacje samochodowe, ukrywają go przed menedżerem plików."},
-    "maps-navigator": {
-        "en": "Cannot be read: openExpress cannot see the folder of its files on this device",
-        "pl": "Nie można odczytać: openExpress nie widzi na tym urządzeniu folderu jej plików"},
-    # Its folder read: installed there as on a watch.
-    "updates-read-navigator": {"en": "2 updates available", "pl": "Dostępne są 2 aktualizacje"},
-    "maps-read-navigator": {
-        "en": "openExpress does not install maps into the folder .System yet",
-        "pl": "openExpress jeszcze nie instaluje map w\u00a0folderze .System"},
-    "status-navigator": {"en": "5.3\u00a0GB", "pl": "5,3\u00a0GB"},  # its maps
-    # Software 9.00 installed: its software and its time zone map among the reinstalls.
-    "updates-current-navigator": {
-        "en": "29 components already on the device; useful for troubleshooting",
-        "pl": "29 komponentów jest już na urządzeniu; przydatne przy rozwiązywaniu problemów"},
-}
-# What else its Maps page says, as on the device: what its maps take once .System is read, and
-# its own maps' folder, where nothing is added.
-OWN_MAP_FOLDER = {"en": "openExpress does not install maps into the folder Map yet",
-                  "pl": "openExpress jeszcze nie instaluje map w\u00a0folderze Map"}
-MAPS_USE = {"en": "Maps use 7.6\u00a0GB", "pl": "Mapy zajmują 7,6\u00a0GB"}
 
 
-@pytest.mark.parametrize("language", ["en", "pl"])
+def _navigator_words(page: str) -> str:
+    """What a page of the navigator says, in the window's language."""
+    return {
+        "updates-navigator": lambda: pgettext(
+            "updates page", "openExpress cannot see the folder {folder}, where this device keeps "
+            "its software, so it installs nothing there. Some devices, such as car navigators, "
+            "hide it from the file manager.").format(folder=".System"),
+        "maps-navigator": lambda: _("Cannot be read: openExpress cannot see the folder of its "
+                                    "files on this device"),
+        # Its folder read: installed there as on a watch.
+        "updates-read-navigator": lambda: ngettext(
+            "{count} update available", "{count} updates available", 2).format(count=2),
+        "maps-read-navigator": lambda: _maps_not_into(".System"),
+        "status-navigator": lambda: human_size(DRIVE_MAP["Map"]),  # its maps
+        # Software 9.00 installed: its software and its time zone map among the reinstalls.
+        "updates-current-navigator": lambda: ngettext(
+            "{count} component already on the device; useful for troubleshooting",
+            "{count} components already on the device; useful for troubleshooting",
+            29).format(count=29),
+    }[page]()
+
+
+def _maps_not_into(folder: str) -> str:
+    return _("openExpress does not install maps into the folder {folder} yet").format(
+        folder=folder)
+
+
+@pytest.mark.parametrize("language", LANGUAGES)
 @pytest.mark.parametrize("width", [NARROWEST, 1000], ids=["360", "wide"])
 @pytest.mark.parametrize("page", ["updates-navigator", "maps-navigator", "updates-read-navigator",
                                   "maps-read-navigator", "status-navigator",
@@ -2688,46 +2862,73 @@ def test_a_navigator_page_says_why_nothing_is_done(narrow_window, language, widt
     texts = [w.get_label() for w in page_widgets if isinstance(w, Gtk.Label) and w.get_label()]
     texts += [w.get_subtitle() for w in page_widgets if hasattr(w, "get_subtitle")
               and isinstance(w, Gtk.Widget) and w.get_subtitle()]
-    assert any(NAVIGATOR_WORDS[page][language] in t for t in texts)
+    assert any(_navigator_words(page) in t for t in texts)
     buttons = {w.get_label() for w in page_widgets if isinstance(w, Gtk.Button)}
-    installs = buttons & {"Install", "Zainstaluj", "Install All", "Zainstaluj wszystkie",
-                          "Update", "Aktualizuj"}
+    installs = buttons & {_("Install"), _("Install All"), _("Update")}
     # Only into the folder read, and only updates: never a map there.
     assert bool(installs) == (page == "updates-read-navigator")
     if page.startswith("maps-"):
-        assert any(OWN_MAP_FOLDER[language] in t for t in texts)
+        # What else its Maps page says, as on the device: its own maps' folder, where nothing is
+        # added, and what its maps take once .System is read.
+        assert any(_maps_not_into("Map") in t for t in texts)
         adds = [w for w in page_widgets if isinstance(w, Gtk.Button)
-                and w.get_label() in ("Add Map…", "Dodaj mapę…")]
+                and w.get_label() == _("Add Map…")]
         assert adds and not any(b.get_sensitive() for b in adds)
-        assert any(MAPS_USE[language] == t for t in texts) == (page == "maps-read-navigator")
+        uses = _("Maps use {size}").format(size=human_size(sum(DRIVE_MAP.values())))
+        assert any(uses == t for t in texts) == (page == "maps-read-navigator")
+    _assert_drawn_whole(win.sections[key].stack, win, width)
     if NAVIGATOR_SHOTS:
         window_picture(win, Path(NAVIGATOR_SHOTS)
                        / f"{page}-{language}-{'360' if width == NARROWEST else 'wide'}.png")
 
 
+@pytest.mark.parametrize("kind", ["a button", "an ellipsis"])
+def test_a_label_without_room_is_named_with_its_pixels(narrow_window, kind):
+    """What the measure of the navigator's pages says of a made-up label too long for its
+    Updates page: which one, how many pixels it takes and how many it has."""
+    from gi.repository import Gtk, Pango
+
+    long = "Made-up words that are much longer than the page of a narrow window has room for"
+    win = narrow_window("en", width=NARROWEST)
+    key = _fill(win, "updates-read-navigator")
+    win.navigation.set_animate_transitions(False)
+    win.navigation.push(win.device_view)
+    win.select_section(key)
+    _iterate(0.3)
+    page = win.sections[key].stack
+    _assert_drawn_whole(page, win, NARROWEST)
+    if kind == "a button":
+        next(w for w in descendants(page) if isinstance(w, Gtk.Button)
+             and w.get_label() == _("Install")).set_label(long)
+    else:
+        win.sections[key].groups[0].add(Gtk.Label(label=long, ellipsize=Pango.EllipsizeMode.END))
+    _iterate(0.3)
+    with pytest.raises((AssertionError, pytest.fail.Exception)) as raised:
+        _assert_drawn_whole(page, win, NARROWEST)
+    said = str(raised.value)
+    takes, has = (int(n) for n in re.search(r"(?:takes|needs) (\d+) px and has (\d+) px",
+                                            said).groups())
+    assert takes > has and f"{takes - has} px too few" in said
+    assert said.count("'") == 2 and repr(long) in said  # this label and no other
+
+
 HIDDEN_INSIDE_SHOTS = os.environ.get("OPENEXPRESS_HIDDEN_INSIDE_SHOTS")
-HIDDEN_INSIDE_LINE = {"en": "Cannot be installed without a direct USB connection",
-                      "pl": "Nie można zainstalować bez bezpośredniego połączenia USB"}
-HIDDEN_INSIDE_WHY = {
-    "en": ("and openExpress cannot open a direct USB connection to this device (the Flatpak "
-           "version needs access to USB devices for it, see the README). The others install as "
-           "usual."),
-    "pl": ("a\u00a0openExpress nie może otworzyć bezpośredniego połączenia USB z\u00a0tym urządzeniem "
-           "(wersja Flatpak potrzebuje do tego dostępu do urządzeń USB, patrz README). Pozostałe "
-           "instalują się normalnie.")}
-HIDDEN_INSIDE_GROUPS = {
-    "en": [("3 of these cannot be installed: the device keeps them in folders it hides from the "
-            "file manager, " + HIDDEN_INSIDE_WHY["en"]),
-           ("1 of these cannot be installed: the device keeps it in a folder it hides from the "
-            "file manager, " + HIDDEN_INSIDE_WHY["en"])],
-    "pl": [("3 z\u00a0nich nie można zainstalować: urządzenie trzyma je w\u00a0folderach ukrytych "
-            "przed menedżerem plików, " + HIDDEN_INSIDE_WHY["pl"]),
-           ("1 z\u00a0nich nie można zainstalować: urządzenie trzyma ją w\u00a0folderze ukrytym przed "
-            "menedżerem plików, " + HIDDEN_INSIDE_WHY["pl"])]}
-NOT_ALL = {"en": "1 update was not installed:", "pl": "Nie zainstalowano 1 aktualizacji:"}
 
 
-@pytest.mark.parametrize("language", ["en", "pl"])
+def _hidden_inside_why(count: int) -> str:
+    """Why a group of updates cannot be installed, in the window's language."""
+    return ngettext(
+        "{count} of these cannot be installed: the device keeps it in a folder it hides from the "
+        "file manager, and openExpress cannot open a direct USB connection to this device (the "
+        "Flatpak version needs access to USB devices for it, see the README). The others install "
+        "as usual.",
+        "{count} of these cannot be installed: the device keeps them in folders it hides from the "
+        "file manager, and openExpress cannot open a direct USB connection to this device (the "
+        "Flatpak version needs access to USB devices for it, see the README). The others install "
+        "as usual.", count).format(count=count)
+
+
+@pytest.mark.parametrize("language", LANGUAGES)
 @pytest.mark.parametrize("width", [NARROWEST, 900], ids=["360", "900"])
 def test_updates_the_device_hides_say_why_once_with_buttons_off(narrow_window, language, width):
     """Rows of updates whose folders the device hides inside a folder that is seen: their group
@@ -2747,7 +2948,7 @@ def test_updates_the_device_hides_say_why_once_with_buttons_off(narrow_window, l
     widgets = list(descendants(win.sections[key].stack))
     groups = [w.get_description() for w in widgets
               if isinstance(w, Adw.PreferencesGroup) and w.get_description()]
-    assert groups == HIDDEN_INSIDE_GROUPS[language]
+    assert groups == [_hidden_inside_why(3), _hidden_inside_why(1)]
     hidden = {"Made-up Audio Prompt Bundle, extended voices", "Made-up Speech Model",
               "Made-up Keyboard Model", "Made-up Font"}
     updates = {u.title for u in _hidden_inside_updates() if not u.is_system}
@@ -2756,7 +2957,8 @@ def test_updates_the_device_hides_say_why_once_with_buttons_off(narrow_window, l
     assert set(rows) == updates
     for title, row in rows.items():
         buttons = [b for b in descendants(row) if isinstance(b, Gtk.Button)]
-        said = row.get_subtitle().splitlines()[-1] == HIDDEN_INSIDE_LINE[language]
+        said = row.get_subtitle().splitlines()[-1] == _(
+            "Cannot be installed without a direct USB connection")
         assert (said, [b.get_sensitive() for b in buttons]) == (
             (True, [False]) if title in hidden else (False, [True])), title
     win.set_busy(True)  # a task's end turns on its buttons, never these
@@ -2765,7 +2967,7 @@ def test_updates_the_device_hides_say_why_once_with_buttons_off(narrow_window, l
     assert [b.get_sensitive() for t in hidden for b in descendants(rows[t])
             if isinstance(b, Gtk.Button)] == [False] * len(hidden)
     buttons = {w.get_label() for w in widgets if isinstance(w, Gtk.Button) and w.get_mapped()}
-    assert {"Install All", "Zainstaluj wszystkie"} & buttons
+    assert _("Install All") in buttons
     if width == NARROWEST:
         assert _min_width(win.sections[key].stack) <= NARROWEST
     if HIDDEN_INSIDE_SHOTS:
@@ -2781,7 +2983,7 @@ def test_updates_the_device_hides_say_why_once_with_buttons_off(narrow_window, l
         window_picture(win, Path(HIDDEN_INSIDE_SHOTS) / f"komponenty-{language}-{width}.png")
 
 
-@pytest.mark.parametrize("language", ["en", "pl"])
+@pytest.mark.parametrize("language", LANGUAGES)
 @pytest.mark.parametrize("width", [NARROWEST, 900], ids=["360", "900"])
 def test_done_says_what_was_not_installed_and_why(narrow_window, language, width):
     """The message after Install All: the device's software copied, a file the device refused
@@ -2799,7 +3001,6 @@ def test_done_says_what_was_not_installed_and_why(narrow_window, language, width
     win.navigation.set_animate_transitions(False)
     win.navigation.push(win.device_view)
     win.select_section(key)
-    from openexpress.i18n import _
 
     items = _hidden_inside_updates()
     # The device refused one file as it was written (the error's words, in the language of the
@@ -2812,7 +3013,8 @@ def test_done_says_what_was_not_installed_and_why(narrow_window, language, width
     _iterate(0.5)
     dialog = win.get_visible_dialog()
     assert isinstance(dialog, Adw.AlertDialog)
-    assert NOT_ALL[language] in dialog.get_body()
+    assert ngettext("{count} update was not installed:", "{count} updates were not installed:",
+                    1).format(count=1) in dialog.get_body()
     if width == NARROWEST:
         assert dialog.measure(Gtk.Orientation.HORIZONTAL, -1)[0] <= NARROWEST
     if HIDDEN_INSIDE_SHOTS:
@@ -2820,7 +3022,7 @@ def test_done_says_what_was_not_installed_and_why(narrow_window, language, width
     dialog.force_close()
 
 
-@pytest.mark.parametrize("language", ["en", "pl"])
+@pytest.mark.parametrize("language", LANGUAGES)
 @pytest.mark.parametrize("width", [NARROWEST, 900], ids=["360", "900"])
 def test_updates_written_through_its_own_session_are_as_any_other_and_told(narrow_window,
                                                                           language, width):
@@ -2833,7 +3035,6 @@ def test_updates_written_through_its_own_session_are_as_any_other_and_told(narro
     from gi.repository import Adw, Gtk
 
     from openexpress import hidden_folders
-    from openexpress.i18n import _
     from openexpress.progress import Step, checking_text, copying_text
 
     win = narrow_window(language, width=width)
@@ -2859,8 +3060,9 @@ def test_updates_written_through_its_own_session_are_as_any_other_and_told(narro
     for n, step in enumerate(steps, 1):
         win._show_progress(step)
         _iterate(0.2)
-        # One line, as every step of the bar: a long name ends in "…" in the narrowest window.
+        # A long name wraps, as every step of the bar: all of it is seen, in the narrowest window.
         assert win.progress_label.get_text() == str(step)
+        assert _cut(win.progress_label, win, width) is None, _cut(win.progress_label, win, width)
         if width == NARROWEST:
             assert 0 < win.get_width() <= NARROWEST
         if HIDDEN_INSIDE_SHOTS:
@@ -2868,7 +3070,7 @@ def test_updates_written_through_its_own_session_are_as_any_other_and_told(narro
     win.set_busy(False)
 
 
-@pytest.mark.parametrize("language", ["en", "pl"])
+@pytest.mark.parametrize("language", LANGUAGES)
 @pytest.mark.parametrize("width", [NARROWEST, 900], ids=["360", "900"])
 def test_the_check_of_a_file_on_the_device_says_how_far_it_is(narrow_window, language, width):
     """While the Updates page reads a file on the device whole to compare it with the server's,
@@ -2877,7 +3079,6 @@ def test_the_check_of_a_file_on_the_device_says_how_far_it_is(narrow_window, lan
     from pathlib import Path
 
     from openexpress import updates
-    from openexpress.i18n import _
     from openexpress.progress import Step
 
     win = narrow_window(language, width=width)
@@ -2892,7 +3093,8 @@ def test_the_check_of_a_file_on_the_device_says_how_far_it_is(narrow_window, lan
         win._show_progress(step)
         _iterate(0.3)
         label = win.progress_label  # the numbers whole, the largest file too
-        assert label.get_text() == str(step) and not label.get_layout().is_ellipsized(), str(step)
+        assert label.get_text() == str(step)
+        assert _cut(label, win, width) is None, _cut(label, win, width)
     if width == NARROWEST:
         assert 0 < win.get_width() <= NARROWEST
     if HIDDEN_INSIDE_SHOTS:
@@ -2904,26 +3106,20 @@ def test_the_check_of_a_file_on_the_device_says_how_far_it_is(narrow_window, lan
 # Reinstall: (title, the words, a button). With OPENEXPRESS_REINSTALL_SHOTS=FOLDER, a picture of
 # each page, the rows unfolded.
 REINSTALL_SHOTS = os.environ.get("OPENEXPRESS_REINSTALL_SHOTS")
+SAME_FILE = "On the device {on_device} · Garmin offers {offered}, the same file"
+OLDER = "On the device {on_device} · Garmin offers {offered}, an older version"
+NOT_COMPARED = OLDER + "; the file on the device could not be compared"
 OLDER_ROWS = {
-    "updates-older": [("Emoji Font, Twemoji Extended 20px RGB565", {
-        "en": "On the device 2.10\u00a0· Garmin offers 2.00, the same file",
-        "pl": "Na urządzeniu 2.10\u00a0· Garmin oferuje 2.00, ten sam plik"}, True)],
+    "updates-older": [
+        ("Emoji Font, Twemoji Extended 20px RGB565", SAME_FILE, ("2.10", "2.00"), True)],
     "updates-older-navigator": [
-        ("Vehicle, 3D Arrow-Blue", {
-            "en": "On the device 2.40\u00a0· Garmin offers 2.20, an older version",
-            "pl": "Na urządzeniu 2.40\u00a0· Garmin oferuje 2.20, starszą wersję"}, False),
-        ("Vehicle, Compact-Blue", {
-            "en": "On the device 2.40\u00a0· Garmin offers 2.20, the same file",
-            "pl": "Na urządzeniu 2.40\u00a0· Garmin oferuje 2.20, ten sam plik"}, True),
-        ("Vehicle, Monster Truck-Blue", {
-            "en": "On the device 2.40\u00a0· Garmin offers 2.20, an older version; the file on "
-                  "the device could not be compared",
-            "pl": "Na urządzeniu 2.40\u00a0· Garmin oferuje 2.20, starszą wersję; pliku na "
-                  "urządzeniu nie udało się porównać"}, False)],
+        ("Vehicle, 3D Arrow-Blue", OLDER, ("2.40", "2.20"), False),
+        ("Vehicle, Compact-Blue", SAME_FILE, ("2.40", "2.20"), True),
+        ("Vehicle, Monster Truck-Blue", NOT_COMPARED, ("2.40", "2.20"), False)],
 }
 
 
-@pytest.mark.parametrize("language", ["en", "pl"])
+@pytest.mark.parametrize("language", LANGUAGES)
 @pytest.mark.parametrize("page", ["updates-older", "updates-older-navigator"])
 def test_a_component_offered_older_than_the_devices_says_both_numbers(narrow_window, language,
                                                                       page):
@@ -2945,11 +3141,12 @@ def test_a_component_offered_older_than_the_devices_says_both_numbers(narrow_win
     _iterate(0.3)
     rows = {r.get_title(): r for r in descendants(win.sections["updates"].stack)
             if isinstance(r, Adw.ActionRow) and not isinstance(r, Adw.ExpanderRow)}
-    for title, words, button in OLDER_ROWS[page]:
+    for title, words, (on_device, offered), button in OLDER_ROWS[page]:
         row = rows[title]
-        assert row.get_subtitle().startswith(words[language])
+        said = _(words).format(on_device=on_device, offered=offered)
+        assert row.get_subtitle().startswith(said.replace(" ·", "\u00a0·"))
         labels = {w.get_label() for w in descendants(row) if isinstance(w, Gtk.Button)}
-        assert bool(labels & {"Reinstall", "Zainstaluj ponownie"}) == button
+        assert (_("Reinstall") in labels) == button
     assert _min_width(win.device_view) <= NARROWEST
     if REINSTALL_SHOTS:
         win.set_default_size(NARROWEST, 1400 if page == "updates-older" else 2900)
@@ -2969,19 +3166,15 @@ def test_a_component_offered_older_than_the_devices_says_both_numbers(narrow_win
 # them, what it needs; in the narrowest window. With OPENEXPRESS_NAVIGATOR_SHOTS, a picture of
 # each.
 NAVIGATOR_AFTER_COPY = {
-    "done": {"en": "Keep the device powered until it has installed its software: connect it to "
-                   "its car cable or a USB charger, or make sure its battery is well charged.",
-             "pl": "Urządzenie musi mieć zasilanie, dopóki nie zainstaluje oprogramowania: "
-                   "podłącz je kablem samochodowym lub do ładowarki USB albo upewnij się, że "
-                   "bateria jest dobrze naładowana."},
-    "untaken": {"en": "If the update is still listed when you plug the device in again, a device "
-                      "report helps find out why.",
-                "pl": "Jeśli po ponownym podłączeniu aktualizacja nadal będzie na liście, raport "
-                      "o\u00a0urządzeniu pomoże ustalić dlaczego."},
+    "done": "Keep the device powered until it has installed its software: connect it to its car "
+            "cable or a USB charger, or make sure its battery is well charged.",
+    "untaken": "Unplug the device from the computer, connect it to its car cable or a USB charger, "
+               "turn it on and wait until it has installed the update. If the update is still "
+               "listed when you plug the device in again, a device report helps find out why.",
 }
 
 
-@pytest.mark.parametrize("language", ["en", "pl"])
+@pytest.mark.parametrize("language", LANGUAGES)
 @pytest.mark.parametrize("shown", ["done", "untaken"])
 def test_after_a_navigator_copy_the_window_says_what_it_needs(narrow_window, language, shown):
     from pathlib import Path
@@ -3015,7 +3208,7 @@ def test_after_a_navigator_copy_the_window_says_what_it_needs(narrow_window, lan
         _iterate(0.3)
         texts = [w.get_label() for w in descendants(win.sections["updates"].stack)
                  if isinstance(w, Gtk.Label) and w.get_label()]
-    assert any(NAVIGATOR_AFTER_COPY[shown][language] in t for t in texts)
+    assert any(_(NAVIGATOR_AFTER_COPY[shown]) in t for t in texts)
     assert _min_width(win.device_view) <= NARROWEST
     if NAVIGATOR_SHOTS:
         window_picture(win, Path(NAVIGATOR_SHOTS) / f"after-copy-{shown}-{language}-360.png")

@@ -261,8 +261,8 @@ def test_the_language_of_a_file_named_otherwise_is_given(tmp_path):
 
 def test_the_name_of_each_language_in_that_language():
     """Not a text to translate: each name in its own spelling, from the program's table."""
-    names = [i18n.language_name(c) for c in ("en", "pl", "cs", "de", "fr")]
-    assert names == ["English", "Polski", "Čeština", "Deutsch", "Français"]
+    names = [i18n.language_name(c) for c in ("en", "pl", "cs", "de", "es", "fr")]
+    assert names == ["English", "Polski", "Čeština", "Deutsch", "Español", "Français"]
     assert i18n.language_name("xx") == "xx"  # a language without a name there: its code
 
 
