@@ -3,15 +3,20 @@ the language of the system, as Garmin Express does with the culture of Windows."
 
 import json
 import uuid
+from urllib.parse import parse_qs, urlsplit
 
 import pytest
 import requests
+from conftest import DEVICE_XML
+from fakes import caught_requests
 
-from openexpress import i18n, paths
+from openexpress import catalogs, ciq, i18n, paths
 from openexpress.auth import sso
+from openexpress.auth.store import ConnectAuth
 from openexpress.cli import main
 from openexpress.connect import GarminClient
-from openexpress.settings import Settings
+from openexpress.device.xmldevice import parse
+from openexpress.settings import Consumer, Settings, language_tag
 
 SIGN_IN = ("https://sso.garmin.com/mobile/sso/{}/sign-in"
            "?clientId=GarminExpress_WIN_ShowLegalTerms")
@@ -109,6 +114,68 @@ def test_garmin_s_servers_are_told_the_language_of_the_system(monkeypatch):
     client._omt("GET", "Rce/x", "x")
     assert [(h["Garmin-Client-LocaleCode"], h["Accept-Language"]) for h in sent] == [
         ("de-DE", "de-DE"), ("de-DE", "de-DE")]
+
+
+WITH_A_COUNTRY = pytest.mark.parametrize("language, locale", [("es", "es_ES"), ("cs", "cs_CZ")])
+
+
+def chosen(monkeypatch, language) -> GarminClient:
+    """A client with the language chosen in Preferences on a German system, its requests
+    signed with made-up keys."""
+    system(monkeypatch, GERMAN, program=language)
+    settings = Settings.load()
+    client = GarminClient(settings, Consumer("made-up-key", "made-up-secret"),
+                          ConnectAuth("made-up-token", "made-up-token-secret",
+                                      settings.environment))
+    client.verified_unit_id = 1234567890  # the Id of DEVICE_XML
+    return client
+
+
+@WITH_A_COUNTRY
+def test_the_sign_in_page_gets_a_chosen_language_with_its_country(monkeypatch, language, locale):
+    chosen(monkeypatch, language)
+    assert sso.sign_in_url(Settings()) == SIGN_IN.format(locale)
+    assert sso.browser_languages() == [locale, language]
+
+
+@WITH_A_COUNTRY
+def test_the_update_and_map_service_gets_a_chosen_language_with_its_country(monkeypatch, language,
+                                                                            locale):
+    """Each of its requests, as it leaves, in both headers: the upload settings, the device's
+    facts, the software updates, the maps (also all of them anew) and their activation."""
+    client, sent = chosen(monkeypatch, language), caught_requests(monkeypatch)
+    xml, tag = DEVICE_XML.encode(), locale.replace("_", "-")
+    client.upload_settings(1234567890)
+    client.unit_info(1234567890, "006-B0000-00")
+    client.software_updates(xml)
+    client.universal_maps(xml)
+    client.universal_maps(xml, reinstall=True)
+    client.activate_maps(xml, [])
+    assert [(r.headers["garmin-client-localecode"], r.headers["accept-language"])
+            for r in sent] == [(tag, tag)] * 6
+
+
+@WITH_A_COUNTRY
+def test_the_store_gets_a_chosen_language_with_its_country(monkeypatch, language, locale):
+    """In the address of the list of apps and in the body of the question about updates."""
+    client, sent = chosen(monkeypatch, language), caught_requests(monkeypatch)
+    device, tag = parse(DEVICE_XML.encode()), locale.replace("_", "-")
+    store = ciq.StoreApi(client)
+    store.account_apps(device, language_tag(client.settings.locale))
+    store.updates(device, [], language_tag(client.settings.locale))
+    downloads, updates = sent
+    assert parse_qs(urlsplit(downloads.url).query)["locale"] == [tag]
+    assert json.loads(updates.body)["locale"] == tag
+
+
+def test_every_language_of_the_program_has_its_country():
+    """A language added to po/LINGUAS needs its country in i18n._USUAL_COUNTRY too: without it
+    Garmin would get the language alone once it is chosen in Preferences."""
+    missing = [c for c in catalogs.languages() if c not in i18n._USUAL_COUNTRY]
+    assert not missing, "no country for " + ", ".join(
+        f"{i18n.language_name(c)} ({c})" for c in missing)
+    for code, locale in i18n._USUAL_COUNTRY.items():
+        assert locale.split("_")[0] == code and locale.split("_")[1].isupper(), locale
 
 
 def test_a_locale_saved_by_an_older_version_does_not_decide(monkeypatch):

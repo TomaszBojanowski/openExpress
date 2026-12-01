@@ -48,6 +48,7 @@ FONT = "Adwaita Sans 11"  # GNOME's: the widths are measured in it
 DECORATION = "appmenu:minimize,maximize,close"
 UNIT = 3000000001
 LANGUAGES = ["en", "pl", "fr", "es"]
+EVERY_LANGUAGE = ["en", "pl", "de", "fr", "es", "cs"]  # also those with long words
 
 pytestmark = [
     pytest.mark.needs_display,
@@ -970,9 +971,155 @@ def test_a_tile_its_title_its_numbers_then_its_state_and_day(narrow_window, cloc
         assert abs(right.get_x() + right.get_width() - row.get_width()) <= 1
         if len(rest) == 2:  # a state at the start, the day at the end
             with_state += 1
-            assert rest[0].get_parent() is row
+            assert rest[0].is_ancestor(row)
             assert rest[0].compute_bounds(row)[1].get_x() < right.get_x()
     assert with_state == 1
+
+
+STATES = {"uploaded": ["uploaded"] * 5, "waiting": ["waiting"] * 5,
+          "mixed": ["waiting", "uploaded", "uploaded", "waiting", "uploaded"]}
+
+
+def _tiles_of(narrow_window, clock, monkeypatch, language, width, states):
+    """The tiles of the Activities page of a made-up watch (five activities since the connection
+    before this one), with their upload states as `states` (STATES); the window, the grid of the
+    tiles and the tiles."""
+    from datetime import datetime
+
+    from gi.repository import Gtk
+
+    from openexpress import since_last
+    from openexpress.gui.app import MainWindow
+    from openexpress.settings import Settings
+
+    clock.current = datetime(2026, 10, 21, 12, 0)
+    s = Settings.load()
+    s.activity_journal = True
+    s.save()
+    win = narrow_window(language, width=width)
+    key = _fill(win, "activities")
+    unit_id = win.session.device.unit_id
+    _journal_of(unit_id, datetime(2026, 10, 15, 9, 0))
+    order = [f"activity-{n}.fit" for n in range(4, -1, -1)]
+    told = dict(zip(order, STATES[states], strict=True))
+    monkeypatch.setattr(since_last.Since, "upload_state",
+                        lambda self, a: told[a["file"]["name"]])
+    win.session.journal_done = True
+    win.activities.storage = win.session.storage
+    win.sections[key].clear()
+    win.sections[key].loaded = True
+    MainWindow.show_activities(win, win.activities)
+    win.navigation.set_animate_transitions(False)
+    win.navigation.push(win.device_view)
+    win.select_section(key)
+    _iterate(0.4)
+    (grid,) = [w for g in win.sections[key].groups for w in descendants(g)
+               if isinstance(w, Gtk.FlowBox)]
+    shown, child = [], grid.get_first_child()
+    while child is not None:
+        shown.append(child)
+        child = child.get_next_sibling()
+    return win, grid, shown
+
+
+def _foot_of(tile):
+    """The line at the bottom of a tile: its box, the label of the state (None without one) and
+    the label of the day."""
+    from gi.repository import Gtk
+
+    labels = [w for w in descendants(tile) if isinstance(w, Gtk.Label) and w.get_label()]
+    day = labels[-1]
+    state = next((w for w in labels if w.has_css_class("success") or w.has_css_class("warning")),
+                 None)
+    return day.get_parent(), state, day
+
+
+def _box_in(widget, outer):
+    bounds = widget.compute_bounds(outer)[1]
+    return (bounds.get_x(), bounds.get_y(), bounds.get_x() + bounds.get_width(),
+            bounds.get_y() + bounds.get_height())
+
+
+@pytest.mark.journal_answer
+@pytest.mark.parametrize("states", list(STATES))
+@pytest.mark.parametrize("language", EVERY_LANGUAGE)
+@pytest.mark.parametrize("width", [NARROWEST, 1000])
+def test_the_tiles_of_a_line_are_as_tall_whatever_their_words(narrow_window, clock, monkeypatch,
+                                                              language, width, states):
+    """In every language and state: three tiles stand on a line in a wide window and one in the
+    narrowest, those of a line as tall as each other, the day under the state or not; every word
+    is seen whole, within its tile, and the state and the day stand apart."""
+    from gi.repository import Gtk
+
+    win, grid, shown = _tiles_of(narrow_window, clock, monkeypatch, language, width, states)
+    places = [_box_in(tile, grid) for tile in shown]
+    lines = {}
+    for place in places:
+        lines.setdefault(round(place[1]), []).append(place)
+    per_line = [len(line) for _top, line in sorted(lines.items())]
+    assert per_line[0] == (3 if width == 1000 else 1), per_line
+    for line in lines.values():
+        assert len({round(place[3] - place[1]) for place in line}) == 1
+    for tile in shown:
+        for label in (w for w in descendants(tile) if isinstance(w, Gtk.Label) and w.get_label()):
+            assert _cut(label, win, width) is None, _cut(label, win, width)
+        foot, state, day = _foot_of(tile)
+        inside, at = _box_in(tile, grid), _box_in(foot, grid)
+        assert at[0] >= inside[0] and at[2] <= inside[2] + 1 and at[3] <= inside[3] + 1
+        if state is None:
+            continue
+        s, d = _box_in(state, foot), _box_in(day, foot)
+        assert d[1] >= s[3] - 1 or d[0] >= s[2] + 1, (s, d)  # under it, or after it
+
+
+@pytest.mark.journal_answer
+@pytest.mark.parametrize("states", ["uploaded", "waiting"])
+@pytest.mark.parametrize("language", EVERY_LANGUAGE)
+def test_the_state_of_a_tile_is_on_one_line_when_it_fits(narrow_window, clock, monkeypatch,
+                                                         language, states):
+    """In the narrowest window, where one tile fills the line and the state has room beside the
+    day: on one line, not wrapped to the width of its longest word."""
+    from gi.repository import Gtk
+
+    _win, grid, shown = _tiles_of(narrow_window, clock, monkeypatch, language, NARROWEST, states)
+    for tile in shown:
+        _foot, state, day = _foot_of(tile)
+        row = state.get_parent()
+        alone = Gtk.Label(label=state.get_label())
+        alone.add_css_class("caption")
+        needed = alone.measure(Gtk.Orientation.HORIZONTAL, -1)[1] + 20 + 4 + day.get_width() + 4
+        if needed <= row.get_parent().get_width():
+            assert state.get_layout().get_line_count() == 1, (language, state.get_text())
+
+
+@pytest.mark.journal_answer
+@pytest.mark.parametrize("states", ["uploaded", "waiting"])
+@pytest.mark.parametrize("language", EVERY_LANGUAGE)
+@pytest.mark.parametrize("width", [NARROWEST, 1000])
+def test_the_day_of_a_tile_stands_beside_its_state_only_on_one_line(narrow_window, clock,
+                                                                    monkeypatch, language, width,
+                                                                    states):
+    """The day is at the end, beside the state, when the state fits on one line next to it; else
+    under it, at the start, and the state has the whole width of the tile and wraps only when it
+    does not fit in that: never the state on two lines with the day beside it."""
+    _win, _grid, shown = _tiles_of(narrow_window, clock, monkeypatch, language, width, states)
+    for tile in shown:
+        foot, state, day = _foot_of(tile)
+        assert state is not None
+        s, d, row = _box_in(state, foot), _box_in(day, foot), state.get_parent()
+        one_line = state.get_layout().copy()
+        one_line.set_width(-1)
+        needed = one_line.get_pixel_size()[0] + (s[0] - _box_in(row, foot)[0])
+        lines = state.get_layout().get_line_count()
+        if d[1] >= s[3] - 1:
+            assert abs(d[0] - _box_in(row, foot)[0]) <= 1, (s, d)
+            assert needed + 4 + day.get_layout().get_pixel_size()[0] > foot.get_width()
+            if needed <= foot.get_width():
+                assert lines == 1, (language, state.get_text(), lines)
+        else:
+            assert lines == 1, (language, state.get_text(), lines)
+            assert abs(d[2] - foot.get_width()) <= 1, (s, d)
+            assert needed + 4 + day.get_layout().get_pixel_size()[0] <= foot.get_width() + 1
 
 
 def _font_size(label) -> int:
@@ -2540,8 +2687,88 @@ def test_chips_never_change_how_many_tiles_share_a_line(narrow_window, monkeypat
         assert [c.get_label() for c in chips if c.get_layout().is_ellipsized()] == []
 
 
-# The languages whose captions are long.
-EVERY_LANGUAGE = ["en", "pl", "de", "fr", "es", "cs"]
+def _bar_of(narrow_window, language, width):
+    """The bar at the bottom of a device's view of a window `width` px wide, its task running."""
+    win = narrow_window(language, width=width)
+    _fill(win, "device")
+    win.navigation.set_animate_transitions(False)
+    win.navigation.push(win.device_view)
+    if win.split.get_collapsed():
+        win.split.set_show_content(True)
+    win.set_busy(True, "", device=True)
+    _iterate(0.4)
+    return win
+
+
+def _amounts(total: int) -> list[int]:
+    """Amounts of a step up to `total` bytes, from none to all of it: at every unit's edges and
+    evenly between."""
+    edges = [x * unit for unit in (1_000, 1_000_000, 1_000_000_000)
+             for x in (1, 9, 10, 99, 100, 999) if x * unit < total]
+    return sorted({0, total, *edges, *(round(total * k / 60) for k in range(61))})
+
+
+@pytest.mark.parametrize("language, width, head, total, amounts", [
+    ("es", NARROWEST, "extended", 999_900_000, (399_500_000, 400_000_000)),
+    ("pl", 400, "region", 1_500_000_000, (1_000_000_000, 1_100_000_000)),
+])
+def test_the_bar_is_as_tall_whatever_the_numbers_of_its_step(narrow_window, language, width, head,
+                                                             total, amounts):
+    """Two amounts between which the words of the step took one line more, or less: the bar of the
+    window is as tall for both, as it is drawn."""
+    from openexpress.progress import Step, checking_text, downloading_text
+
+    win = _bar_of(narrow_window, language, width)
+    words = {"extended": checking_text("Audio Prompt Bundle, Extended Voices"),
+             "region": downloading_text("TopoActive Central Europe")}[head]
+    heights = []
+    for amount in amounts:
+        step = Step(words, amount, total, in_bytes=True)
+        win._show_progress(step)
+        _iterate(0.4)
+        heights.append(win.action_bar.get_height())
+        assert win.progress_label.get_text() == str(step)
+        assert _cut(win.progress_label, win, width) is None
+    assert len(set(heights)) == 1, heights
+
+
+@pytest.mark.parametrize("width", [NARROWEST, 400, 480, 1000])
+@pytest.mark.parametrize("language", EVERY_LANGUAGE)
+def test_the_words_of_a_step_keep_their_room_and_their_lines(narrow_window, language, width):
+    """For every amount of a step the room for its words is as tall as for any other, and the
+    words take the lines they take without it: in the largest of units too, at the width the
+    words have in the window."""
+    from gi.repository import Gtk, Pango
+
+    from openexpress import updates
+    from openexpress.gui import window_tasks
+    from openexpress.progress import Step, checking_text, copying_text, downloading_text
+
+    win = _bar_of(narrow_window, language, width)
+    label, room = win.progress_label, win.progress_room
+    win._show_progress(Step("made up", 1, 2))
+    _iterate(0.4)
+    at = room.get_width()
+    plain = Gtk.Label(xalign=0, wrap=True, wrap_mode=Pango.WrapMode.WORD_CHAR)
+    heads = [copying_text("Audio Prompt Bundle, Extended Voices"),
+             checking_text("Made-up Audio Prompt Bundle, extended voices"),
+             downloading_text("TopoActive Central Europe"), updates.checking_file_text()]
+    for head in heads:
+        for total in (12_300_000, 61_800_000, 147_000_000, 999_900_000, 1_500_000_000):
+            heights = set()
+            for amount in _amounts(total):
+                step = Step(head, amount, total, in_bytes=True)
+                window_tasks.show_label(win, step)
+                heights.add(room.measure(Gtk.Orientation.VERTICAL, at)[1])
+                plain.set_text(str(step))
+                alone = plain.measure(Gtk.Orientation.VERTICAL, at)[1]
+                ours = label.measure(Gtk.Orientation.VERTICAL, at)[1]
+                assert ours == alone, (str(step), alone, ours)  # no line more than today
+            assert len(heights) == 1, (head, total, sorted(heights))
+    for step in (Step("Made-up files", 3, 8), Step("Made-up files", 250, 250)):
+        window_tasks.show_label(win, step)
+        assert room.measure(Gtk.Orientation.VERTICAL, at)[1] >= label.measure(
+            Gtk.Orientation.VERTICAL, at)[1]
 
 
 @pytest.mark.parametrize("language", EVERY_LANGUAGE)

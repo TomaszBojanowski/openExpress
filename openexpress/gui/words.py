@@ -673,6 +673,13 @@ def year_heading(year) -> str:
                     count).format(count=count, year=year.year)
 
 
+def year_switch_name() -> str:
+    """The name of the group of the buttons of the years beside the heading of the year."""
+    # TRANSLATORS: for screen readers: the name of the group of the buttons that choose the year
+    # shown ("2025", "2026"), beside "145 activities in 2026" on the Activities page
+    return pgettext("year switch", "Year")
+
+
 def year_known_from(since: date) -> str:
     # TRANSLATORS: under "119 activities since 2026-03-14" on the Activities page: why not from
     # the first of January; {date} in digits

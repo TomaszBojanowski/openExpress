@@ -170,6 +170,9 @@ def show_label(win, text: str, about: str = "") -> None:
     """The words of the bar at the bottom, and its tooltip (none without `about`)."""
     win.progress_label.set_text(text)
     win.progress_label.set_tooltip_text(about or None)
+    room = getattr(win, "progress_room", None)
+    if room is not None:  # none in the stand-ins of the tests
+        room.keep(text.samples() if isinstance(text, Step) else [])
 
 
 def show_stop_waiting(win, visible: bool) -> None:

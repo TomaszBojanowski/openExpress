@@ -15,6 +15,11 @@ THE_WINDOW_S = (Gdk.ModifierType.ALT_MASK | Gdk.ModifierType.CONTROL_MASK
                 | Gdk.ModifierType.SUPER_MASK | Gdk.ModifierType.HYPER_MASK
                 | Gdk.ModifierType.META_MASK)
 
+# The strength of the accent colour of the frame a drawing has around it while it has the focus
+# from the keyboard: 3 : 1 at least to a card and to the page in every accent colour of the
+# desktop, in the light style and the dark one.
+FRAME_SHADE = 0.8
+
 
 def take_focus(drawing) -> None:
     """The focus of a click, the page not scrolled to show the whole drawing as it is for the

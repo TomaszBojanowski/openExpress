@@ -8,6 +8,7 @@
   An unofficial Linux app for Garmin watches and bike computers: sync with Garmin Connect,
   software updates, maps, Connect IQ apps and music over USB.
   <br><a href="https://openexpress.bojanowski.me">openexpress.bojanowski.me</a>
+  <br><a href="#supported-devices">Supported devices</a> · <a href="#install">Install</a>
 </p>
 
 <p align="center">

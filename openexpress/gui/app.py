@@ -48,6 +48,7 @@ from openexpress.gui.netstatus_view import (  # noqa: E402
     stop_watching_network,
 )
 from openexpress.gui.preferences import KEYS, Preferences  # noqa: E402
+from openexpress.gui.progress_room import ProgressRoom  # noqa: E402
 from openexpress.gui.report_dialog import ReportDialog  # noqa: E402
 from openexpress.gui.start import SMALL_DEVICE_ICON, RememberedPage, StartPage  # noqa: E402
 from openexpress.gui.start_window import StartView, StartWindow  # noqa: E402
@@ -251,6 +252,7 @@ class MainWindow(TaskRunner, DeviceDetection, StartWindow, DevicePage, MapsPage,
         self.content_header = self.refresh_button = self.sync_button = None
         self.sync_icon_button = self.sync_buttons = self.banner = self.pages = None
         self.progress_bar = self.progress_label = self.busy_spinner = None
+        self.progress_room = None
         self.unplug_label = self.action_bar = self.stop_wait_button = None
         self.content_page = self.start = self.device_view = None
         self.navigation = self.remembered = self.toasts = self.page_toasts = None
@@ -399,12 +401,14 @@ class MainWindow(TaskRunner, DeviceDetection, StartWindow, DevicePage, MapsPage,
         self.progress_bar = Gtk.ProgressBar(show_text=False, hexpand=True)
         # The whole of it, on as many lines as it takes in a narrow window; a long file name is
         # broken inside.
-        self.progress_label = Gtk.Label(xalign=0, wrap=True, hexpand=True,
+        self.progress_label = Gtk.Label(xalign=0, yalign=0, wrap=True, hexpand=True,
                                         wrap_mode=Pango.WrapMode.WORD_CHAR)
+        # As tall as the longest words of the step shown, so that its numbers move nothing.
+        self.progress_room = ProgressRoom(self.progress_label)
         # One indicator at a time: the spinner until the task tells its progress, then the bar.
         self.busy_spinner = new_spinner()
         box = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=4, hexpand=True)
-        box.append(self.progress_label)
+        box.append(self.progress_room)
         box.append(self.progress_bar)
         # Shown for as long as a task works with the device.
         self.unplug_label = Gtk.Label(label=_("Do not unplug the device"), xalign=0,

@@ -1151,6 +1151,31 @@ def response(status=200, body=b"[]"):
     return r
 
 
+def caught_requests(monkeypatch) -> list:
+    """Every request the HTTP library would send, as it would leave (its address with the query,
+    its headers by their names in lower case, its body), caught: the answer is an empty list to
+    the store, else an empty object."""
+    import io
+
+    import requests
+
+    seen = []
+
+    def send(adapter, request, **kw):
+        body = request.body
+        seen.append(types.SimpleNamespace(
+            url=request.url, headers={k.casefold(): v for k, v in request.headers.items()},
+            body=body.decode() if isinstance(body, bytes) else body or ""))
+        resp = requests.Response()
+        resp.request, resp.url, resp.status_code = request, request.url, 200
+        resp.headers["Content-Type"] = "application/json"
+        resp.raw = io.BytesIO(b"[]" if "appstore" in request.url else b"{}")
+        return resp
+
+    monkeypatch.setattr(requests.adapters.HTTPAdapter, "send", send)
+    return seen
+
+
 class RecordingSession:
     """Stands in for requests.Session: records every request, answers from `routes`."""
 
@@ -1630,6 +1655,27 @@ def contrast(a: str, b: str) -> float:
 
 
 _STYLED: set = set()  # the displays that have the program's own style
+
+
+# The accent colours of the desktop; None: a libadwaita before 1.6, which has its own blue.
+ACCENTS = ["BLUE", "TEAL", "GREEN", "YELLOW", "ORANGE", "RED", "PINK", "PURPLE", "SLATE", None]
+
+
+def accent_drawn(accent: str | None, dark: bool):
+    """The colour of the chart's line and of a focus frame for an accent colour of ACCENTS, in
+    the light style or the dark one; skipped where the libadwaita has no accent colours."""
+    from gi.repository import Adw
+
+    from openexpress.gui.activity_colours import LINE_BLUE
+    from openexpress.gui.palette import rgba
+
+    if accent is None:
+        return rgba(LINE_BLUE[dark])
+    if not hasattr(Adw, "AccentColor"):
+        import pytest
+
+        pytest.skip("libadwaita before 1.6 has one accent colour")
+    return Adw.AccentColor.to_standalone_rgba(getattr(Adw.AccentColor, accent), dark)
 
 
 def program_style() -> None:

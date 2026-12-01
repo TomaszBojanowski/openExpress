@@ -34,6 +34,13 @@ class TimedWait(Waiting):
         return message
 
 
+def _edges(total: int) -> list[float]:
+    """Amounts of bytes up to `total` whose words may be the longest: the last of each unit's
+    three lengths ("9.9 MB", "99.9 MB", "999.9 MB", then "1.0 GB"), and `total` itself."""
+    return [*(x * unit for unit in (1e3, 1e6, 1e9) for x in (9.9, 99.9, 999.9)
+              if x * unit < total), total]
+
+
 class Step(str):
     """A step of a long task as a person reads it: what is done and to what (`head`: a name a
     person knows - a type of data, a map - never the name of a file), then how far: "<head> ·
@@ -68,6 +75,18 @@ class Step(str):
         step.head, step.done, step.total, step.in_bytes = head, done, total, in_bytes
         step.bytes_done, step.bytes_total = bytes_done, bytes_total
         return step
+
+    def samples(self) -> list[str]:
+        """The words of this step at the amounts that may make them longest: at the edges of
+        every unit the amount of bytes goes through, and with all of it done."""
+        if self.total is None:
+            return [str(self)]
+        if self.in_bytes:
+            return [str(Step(self.head, amount, self.total, in_bytes=True))
+                    for amount in _edges(self.total)]
+        return [str(Step(self.head, self.total, self.total, bytes_done=amount,
+                         bytes_total=self.bytes_total))
+                for amount in (_edges(self.bytes_total) if self.bytes_total else [None])]
 
     @property
     def measure(self) -> tuple[int | None, int | None]:

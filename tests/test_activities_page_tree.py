@@ -30,6 +30,7 @@ from fakes import (
     descendants,
     fit_activity,
     fit_file,
+    in_language,
     journal_activity,
     journal_connection,
     page_window,
@@ -885,6 +886,33 @@ def test_the_switch_shows_the_year_before_and_this_one_again(tmp_path, in_warsaw
     assert page_tree(section) == first
 
 
+@pytest.mark.parametrize("language, name", [("en", "Year"), ("pl", "Rok")])
+def test_the_switch_is_a_group_with_a_name_for_a_screen_reader(tmp_path, in_warsaw, monkeypatch,
+                                                               language, name):
+    """The buttons say the digits only; what they are of, the group of them says."""
+    from gi.repository import Gtk
+
+    told = []
+    real = Gtk.Widget.update_property
+
+    def update(widget, properties, values):
+        told.append((widget, dict(zip(properties, values, strict=True))))
+        return real(widget, properties, values)
+
+    monkeypatch.setattr(Gtk.Widget, "update_property", update, raising=False)
+    answer(True)
+    with in_language(language):
+        _win, section = draw_since("year", tmp_path / "device")
+    buttons = list(switches(section).values())
+    group = buttons[0].get_parent()
+    assert {b.get_parent() for b in buttons} == {group}
+    assert group.get_accessible_role() == Gtk.AccessibleRole.GROUP
+    assert [said for widget, said in told if widget is group] == [
+        {Gtk.AccessibleProperty.LABEL: name}]
+    assert [b.get_label() for b in buttons] == BOTH
+    assert {b.get_accessible_role() for b in buttons} == {Gtk.AccessibleRole.TOGGLE_BUTTON}
+
+
 def test_the_switch_changes_the_year_s_part_alone(tmp_path, in_warsaw, monkeypatch):
     """What is new above it and the bottom of the page stay the widgets they were, the switch
     too (it keeps the focus), and neither the device nor the journal is read."""
@@ -1480,6 +1508,38 @@ def test_a_tile_opens_the_page_of_its_activity(tmp_path, monkeypatch):
     assert opened[0].activity.source.value == "device"
     assert opened[0].summary.sport == 1
     section.stack.get_root().destroy()
+
+
+@pytest.mark.parametrize("language", ["en", "pl"])
+def test_a_tile_says_its_upload_state_to_a_screen_reader(tmp_path, monkeypatch, in_warsaw,
+                                                         language):
+    """Its name: its kind, its day and the words of its state; without a state the first two."""
+    from gi.repository import Gtk
+
+    said = []
+    real = Gtk.Button.update_property
+
+    def update(widget, properties, values):
+        said.append(dict(zip(properties, values, strict=True)).get(
+            Gtk.AccessibleProperty.LABEL))
+        return real(widget, properties, values)
+
+    monkeypatch.setattr(Gtk.Button, "update_property", update, raising=False)
+    answer(True)
+    uploaded = {"en": "Uploaded", "pl": "Wysłana"}[language]
+    waiting = {"en": "Not uploaded yet", "pl": "Jeszcze niewysłana"}[language]
+    with in_language(language):
+        _win, section = draw_since("uploads", tmp_path / "device")
+    names = [str(name).replace(NB, " ") for name in said if name]
+    assert tile_buttons(section)
+    assert any(name.endswith(f" · {uploaded}") for name in names), names
+    assert any(name.endswith(f" · {waiting}") for name in names), names
+    del said[:]
+    with in_language(language):
+        _win, section = draw_since("many", tmp_path / "many")
+    names = [str(name).replace(NB, " ") for name in said if name]
+    assert len(names) >= 6
+    assert not any(uploaded in name or waiting in name for name in names)
 
 
 def test_back_from_the_page_of_a_tile_and_the_device_unplugged(tmp_path):
