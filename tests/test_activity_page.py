@@ -16,6 +16,7 @@ from pathlib import Path
 
 import pytest
 from fakes import (
+    ACCENTS,
     FIT_EPOCH,
     FIT_HEART_RECORD,
     FIT_SESSION,
@@ -24,6 +25,7 @@ from fakes import (
     FitData,
     FitDefinition,
     RunNow,
+    accent_drawn,
     chart_plot,
     colours_of,
     contrast,
@@ -2432,6 +2434,33 @@ def test_the_names_are_beside_the_plot_and_the_times_under_it(monkeypatch):
                        for a in times for b in boxes)
         assert max(right for _left, _top, right, _bottom in times) <= area.get_width()
         assert again == pixels
+
+
+@pytest.mark.parametrize("dark", [False, True])
+@pytest.mark.parametrize("accent", ACCENTS)
+def test_the_frame_of_the_focus_of_the_chart_stands_out_in_each_accent_colour(
+        monkeypatch, in_the_window, accent, dark):
+    """On the page, as drawn, on all four sides, for every accent colour of the desktop and the
+    blue of a libadwaita that has none."""
+    colour = accent_drawn(accent, dark)
+    in_the_window("accent_colour", lambda: colour)
+    with zone_chart(monkeypatch, zoned(a_run_in_waves(), times=(0, 600, 1800, 1200, 0, 0)),
+                    dark=dark) as (chart, background):
+        area = chart.area
+        without = colours_of(area, background)
+        toplevel = area.get_root()
+        toplevel.set_focus_visible(True)
+        assert area.grab_focus()
+        toplevel.set_focus_visible(True)
+        turn(0.2)
+        framed = colours_of(area, background)
+        width, height = len(framed[0]), len(framed)
+        edges = [(x, y) for x in range(width) for y in (0, 1, height - 2, height - 1)]
+        edges += [(x, y) for y in range(height) for x in (0, 1, width - 2, width - 1)]
+        on_the_page = [(x, y) for x, y in edges if hex_of(without[y][x]) == background]
+        assert len(on_the_page) > 0.8 * len(edges)  # but for the words the frame passes over
+        found = [contrast(hex_of(framed[y][x]), background) for x, y in on_the_page]
+        assert min(found) >= NON_TEXT_CONTRAST, (accent, round(min(found), 2))
 
 
 @pytest.mark.parametrize("dark", [False, True])

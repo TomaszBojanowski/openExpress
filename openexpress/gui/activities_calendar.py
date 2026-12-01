@@ -25,7 +25,7 @@ from gi.repository import Gdk, Graphene, Gtk, PangoCairo  # noqa: E402 - imports
 from openexpress.gui import words  # noqa: E402
 from openexpress.gui.activities_since import rectangle  # noqa: E402
 from openexpress.gui.activity_colours import accent_colour  # noqa: E402
-from openexpress.gui.focus import THE_WINDOW_S, take_focus  # noqa: E402
+from openexpress.gui.focus import FRAME_SHADE, THE_WINDOW_S, take_focus  # noqa: E402
 
 PITCH = 10  # pixels from a cell of the strip of a whole year to the next
 HALVES_PITCH = 7, 19  # the same of the half-years: at least and at most
@@ -310,7 +310,7 @@ class Calendar(Gtk.Widget):
         if self.day is not None:
             self._draw_ring(cr, geometry, text)
         if self.has_visible_focus():
-            cr.set_source_rgba(accent.red, accent.green, accent.blue, 0.5)
+            cr.set_source_rgba(accent.red, accent.green, accent.blue, FRAME_SHADE)
             cr.set_line_width(2)
             cr.rectangle(1 - FOCUS_MARGIN, 1 - FOCUS_MARGIN, width + 2 * FOCUS_MARGIN - 2,
                          height + 2 * FOCUS_MARGIN - 2)

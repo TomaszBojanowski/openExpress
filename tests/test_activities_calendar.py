@@ -12,7 +12,9 @@ from datetime import date, datetime, timedelta
 
 import pytest
 from fakes import (
+    ACCENTS,
     NON_TEXT_CONTRAST,
+    accent_drawn,
     colours_of,
     contrast,
     descendants,
@@ -29,6 +31,7 @@ from openexpress import activity_year
 pytestmark = pytest.mark.needs_display
 
 CARD = {False: "#ffffff", True: "#36363a"}  # a card of libadwaita, in the light style and dark
+PAGE = {False: "#fafafb", True: "#222226"}  # the window under it, which its card lets through
 WIDE, NARROW = 537, 312  # the calendar in a wide window's card and in the narrowest window's
 TODAY = date(2026, 11, 26)
 NAMES = {"en": ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov",
@@ -782,10 +785,11 @@ def changed(before, after) -> tuple[tuple, list[float]]:
             [contrast(hex_of(after[y][x]), hex_of(before[y][x])) for x, y in places])
 
 
-def of_the_card(card, calendar, dark: bool) -> list:
-    """The pixels of the card down to a little under the calendar, above what is under it."""
+def of_the_card(card, calendar, dark: bool, under: str | None = None) -> list:
+    """The pixels of the card down to a little under the calendar, above what is under it
+    (`under`, its colour as seen when not given)."""
     end = calendar.compute_bounds(card)[1]
-    return colours_of(card, CARD[dark])[:int(end.get_y() + end.get_height()) + 8]
+    return colours_of(card, under or CARD[dark])[:int(end.get_y() + end.get_height()) + 8]
 
 
 @pytest.mark.parametrize("dark", [False, True])
@@ -849,6 +853,34 @@ def test_the_focus_from_the_keyboard_is_seen_around_the_calendar(width, dark):
         button.grab_focus()
         iterate(0.1)
         assert of_the_card(card, calendar, dark) == without
+
+
+@pytest.mark.parametrize("dark", [False, True])
+@pytest.mark.parametrize("accent", ACCENTS)
+def test_the_frame_of_the_focus_stands_out_in_each_accent_colour(in_the_window, accent, dark):
+    """On the card, as drawn, on all four sides, for every accent colour of the desktop and the
+    blue of a libadwaita that has none."""
+    from gi.repository import Gtk
+
+    colour = accent_drawn(accent, dark)
+    in_the_window("accent_colour", lambda: colour)
+    with card_drawn(read_year(), WIDE, dark) as (card, calendar, seen):
+        press(calendar, seen, ASKED["one"])
+        toplevel = card.get_root()
+        (button,) = [w for w in descendants(toplevel) if isinstance(w, Gtk.Button)]
+        button.grab_focus()
+        iterate(0.1)
+        without = of_the_card(card, calendar, dark, PAGE[dark])
+        toplevel.set_focus_visible(True)
+        assert calendar.grab_focus()
+        toplevel.set_focus_visible(True)
+        iterate(0.1)
+        framed = of_the_card(card, calendar, dark, PAGE[dark])
+        (left, top, right, bottom), _found = changed(without, framed)
+        edges = [(x, y) for x in range(left, right) for y in (top, top + 1, bottom - 2, bottom - 1)]
+        edges += [(x, y) for y in range(top, bottom) for x in (left, left + 1, right - 2, right - 1)]
+        found = [contrast(hex_of(framed[y][x]), hex_of(without[y][x])) for x, y in edges]
+        assert min(found) >= NON_TEXT_CONTRAST, (accent, round(min(found), 2))
 
 
 @pytest.mark.parametrize("asked", list(ASKED))

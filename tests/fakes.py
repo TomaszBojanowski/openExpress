@@ -1657,6 +1657,27 @@ def contrast(a: str, b: str) -> float:
 _STYLED: set = set()  # the displays that have the program's own style
 
 
+# The accent colours of the desktop; None: a libadwaita before 1.6, which has its own blue.
+ACCENTS = ["BLUE", "TEAL", "GREEN", "YELLOW", "ORANGE", "RED", "PINK", "PURPLE", "SLATE", None]
+
+
+def accent_drawn(accent: str | None, dark: bool):
+    """The colour of the chart's line and of a focus frame for an accent colour of ACCENTS, in
+    the light style or the dark one; skipped where the libadwaita has no accent colours."""
+    from gi.repository import Adw
+
+    from openexpress.gui.activity_colours import LINE_BLUE
+    from openexpress.gui.palette import rgba
+
+    if accent is None:
+        return rgba(LINE_BLUE[dark])
+    if not hasattr(Adw, "AccentColor"):
+        import pytest
+
+        pytest.skip("libadwaita before 1.6 has one accent colour")
+    return Adw.AccentColor.to_standalone_rgba(getattr(Adw.AccentColor, accent), dark)
+
+
 def program_style() -> None:
     """The program's own style (gui/start.py: the chips, the tiles, the colours of the sports),
     as the application loads it before its window (App), once for each display: measured or
