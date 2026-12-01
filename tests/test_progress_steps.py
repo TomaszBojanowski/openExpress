@@ -41,6 +41,22 @@ def test_the_bar_of_a_step_with_bytes_follows_the_bytes(told):
     assert bar == [(100, 300)]
 
 
+def test_the_samples_of_a_step_go_through_every_unit():
+    """The words whose room the bar keeps: at the longest amount of each unit the step goes
+    through, and at the end, where its numbers are the whole of it; a step with a count alone, at
+    all of it; none for a step without an amount."""
+    samples = Step("Copying", 5 * 10**6, 15 * 10**8, in_bytes=True).samples()
+    assert [s.split("· ")[1].split(" of")[0] for s in samples] == [
+        f"{n}{NB}{unit}" for unit in ("kB", "MB") for n in ("9.9", "99.9", "999.9")
+        ] + [f"{n}{NB}GB" for n in ("1.5",)]
+    assert Step("Copying", 5 * 10**6, 15 * 10**8, in_bytes=True).samples()[-1].endswith(
+        f"1.5{NB}GB of 1.5{NB}GB")
+    assert Step("Uploading", 3, 250).samples() == [f"Uploading{NB}· 250 of 250"]
+    counted = Step("Copying", 3, 25, bytes_done=10, bytes_total=10**9).samples()
+    assert all(f"{NB}· 25 of 25{NB}· " in s for s in counted) and len(counted) == 7
+    assert Step("Looking").samples() == ["Looking"]
+
+
 def test_a_step_in_polish():
     with in_language("pl"):
         assert Step("Wysyłanie: aktywności", 3, 8) == f"Wysyłanie: aktywności{NB}· 3 z{NB}8"

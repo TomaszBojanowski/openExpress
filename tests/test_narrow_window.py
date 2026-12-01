@@ -2685,6 +2685,90 @@ def test_chips_never_change_how_many_tiles_share_a_line(narrow_window, monkeypat
         assert [c.get_label() for c in chips if c.get_layout().is_ellipsized()] == []
 
 
+def _bar_of(narrow_window, language, width):
+    """The bar at the bottom of a device's view of a window `width` px wide, its task running."""
+    win = narrow_window(language, width=width)
+    _fill(win, "device")
+    win.navigation.set_animate_transitions(False)
+    win.navigation.push(win.device_view)
+    if win.split.get_collapsed():
+        win.split.set_show_content(True)
+    win.set_busy(True, "", device=True)
+    _iterate(0.4)
+    return win
+
+
+def _amounts(total: int) -> list[int]:
+    """Amounts of a step up to `total` bytes, from none to all of it: at every unit's edges and
+    evenly between."""
+    edges = [x * unit for unit in (1_000, 1_000_000, 1_000_000_000)
+             for x in (1, 9, 10, 99, 100, 999) if x * unit < total]
+    return sorted({0, total, *edges, *(round(total * k / 60) for k in range(61))})
+
+
+@pytest.mark.parametrize("language, width, head, total, amounts", [
+    ("es", NARROWEST, "extended", 999_900_000, (399_500_000, 400_000_000)),
+    ("pl", 400, "region", 1_500_000_000, (1_000_000_000, 1_100_000_000)),
+])
+def test_the_bar_is_as_tall_whatever_the_numbers_of_its_step(narrow_window, language, width, head,
+                                                             total, amounts):
+    """Two amounts between which the words of the step took one line more, or less: the bar of the
+    window is as tall for both, as it is drawn."""
+    from openexpress.progress import Step, checking_text, downloading_text
+
+    win = _bar_of(narrow_window, language, width)
+    words = {"extended": checking_text("Audio Prompt Bundle, Extended Voices"),
+             "region": downloading_text("TopoActive Central Europe")}[head]
+    heights = []
+    for amount in amounts:
+        step = Step(words, amount, total, in_bytes=True)
+        win._show_progress(step)
+        _iterate(0.4)
+        heights.append(win.action_bar.get_height())
+        assert win.progress_label.get_text() == str(step)
+        assert _cut(win.progress_label, win, width) is None
+    assert len(set(heights)) == 1, heights
+
+
+@pytest.mark.parametrize("width", [NARROWEST, 400, 480, 1000])
+@pytest.mark.parametrize("language", EVERY_LANGUAGE)
+def test_the_words_of_a_step_keep_their_room_and_their_lines(narrow_window, language, width):
+    """For every amount of a step the room for its words is as tall as for any other, and the
+    words take the lines they take without it: in the largest of units too, at the width the
+    words have in the window."""
+    from gi.repository import Gtk, Pango
+
+    from openexpress import updates
+    from openexpress.gui import window_tasks
+    from openexpress.progress import Step, checking_text, copying_text, downloading_text
+
+    win = _bar_of(narrow_window, language, width)
+    label, room = win.progress_label, win.progress_room
+    win._show_progress(Step("made up", 1, 2))
+    _iterate(0.4)
+    at = room.get_width()
+    plain = Gtk.Label(xalign=0, wrap=True, wrap_mode=Pango.WrapMode.WORD_CHAR)
+    heads = [copying_text("Audio Prompt Bundle, Extended Voices"),
+             checking_text("Made-up Audio Prompt Bundle, extended voices"),
+             downloading_text("TopoActive Central Europe"), updates.checking_file_text()]
+    for head in heads:
+        for total in (12_300_000, 61_800_000, 147_000_000, 999_900_000, 1_500_000_000):
+            heights = set()
+            for amount in _amounts(total):
+                step = Step(head, amount, total, in_bytes=True)
+                window_tasks.show_label(win, step)
+                heights.add(room.measure(Gtk.Orientation.VERTICAL, at)[1])
+                plain.set_text(str(step))
+                alone = plain.measure(Gtk.Orientation.VERTICAL, at)[1]
+                ours = label.measure(Gtk.Orientation.VERTICAL, at)[1]
+                assert ours == alone, (str(step), alone, ours)  # no line more than today
+            assert len(heights) == 1, (head, total, sorted(heights))
+    for step in (Step("Made-up files", 3, 8), Step("Made-up files", 250, 250)):
+        window_tasks.show_label(win, step)
+        assert room.measure(Gtk.Orientation.VERTICAL, at)[1] >= label.measure(
+            Gtk.Orientation.VERTICAL, at)[1]
+
+
 @pytest.mark.parametrize("language", EVERY_LANGUAGE)
 def test_the_caption_of_the_progress_wraps_in_the_narrowest_window(narrow_window, language):
     """The words of a task's progress on the bar at the bottom: in every language, whole, in the
