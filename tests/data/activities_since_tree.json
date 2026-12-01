@@ -12143,19 +12143,27 @@
                     ],
                     "children": [
                      {
-                      "type": "GtkImage",
+                      "type": "GtkBox",
                       "css": [
-                       "warning"
+                       "horizontal"
                       ],
-                      "icon": "dialog-warning-symbolic"
-                     },
-                     {
-                      "type": "GtkLabel",
-                      "css": [
-                       "caption",
-                       "warning"
-                      ],
-                      "label": "Not uploaded yet"
+                      "children": [
+                       {
+                        "type": "GtkImage",
+                        "css": [
+                         "warning"
+                        ],
+                        "icon": "dialog-warning-symbolic"
+                       },
+                       {
+                        "type": "GtkLabel",
+                        "css": [
+                         "caption",
+                         "warning"
+                        ],
+                        "label": "Not uploaded yet"
+                       }
+                      ]
                      },
                      {
                       "type": "GtkLabel",
@@ -12227,19 +12235,27 @@
                     ],
                     "children": [
                      {
-                      "type": "GtkImage",
+                      "type": "GtkBox",
                       "css": [
-                       "success"
+                       "horizontal"
                       ],
-                      "icon": "object-select-symbolic"
-                     },
-                     {
-                      "type": "GtkLabel",
-                      "css": [
-                       "caption",
-                       "success"
-                      ],
-                      "label": "Uploaded"
+                      "children": [
+                       {
+                        "type": "GtkImage",
+                        "css": [
+                         "success"
+                        ],
+                        "icon": "object-select-symbolic"
+                       },
+                       {
+                        "type": "GtkLabel",
+                        "css": [
+                         "caption",
+                         "success"
+                        ],
+                        "label": "Uploaded"
+                       }
+                      ]
                      },
                      {
                       "type": "GtkLabel",
@@ -13816,19 +13832,27 @@
                     ],
                     "children": [
                      {
-                      "type": "GtkImage",
+                      "type": "GtkBox",
                       "css": [
-                       "warning"
+                       "horizontal"
                       ],
-                      "icon": "dialog-warning-symbolic"
-                     },
-                     {
-                      "type": "GtkLabel",
-                      "css": [
-                       "caption",
-                       "warning"
-                      ],
-                      "label": "Not uploaded yet"
+                      "children": [
+                       {
+                        "type": "GtkImage",
+                        "css": [
+                         "warning"
+                        ],
+                        "icon": "dialog-warning-symbolic"
+                       },
+                       {
+                        "type": "GtkLabel",
+                        "css": [
+                         "caption",
+                         "warning"
+                        ],
+                        "label": "Not uploaded yet"
+                       }
+                      ]
                      },
                      {
                       "type": "GtkLabel",
@@ -13900,19 +13924,27 @@
                     ],
                     "children": [
                      {
-                      "type": "GtkImage",
+                      "type": "GtkBox",
                       "css": [
-                       "success"
+                       "horizontal"
                       ],
-                      "icon": "object-select-symbolic"
-                     },
-                     {
-                      "type": "GtkLabel",
-                      "css": [
-                       "caption",
-                       "success"
-                      ],
-                      "label": "Uploaded"
+                      "children": [
+                       {
+                        "type": "GtkImage",
+                        "css": [
+                         "success"
+                        ],
+                        "icon": "object-select-symbolic"
+                       },
+                       {
+                        "type": "GtkLabel",
+                        "css": [
+                         "caption",
+                         "success"
+                        ],
+                        "label": "Uploaded"
+                       }
+                      ]
                      },
                      {
                       "type": "GtkLabel",

@@ -314,6 +314,69 @@ class NumbersLayout(Gtk.LayoutManager):
             x += w
 
 
+class FootLayout(Gtk.LayoutManager):
+    """The bottom of a tile: its upload state and its day, side by side when they fit in its
+    width, the day at the end; else the day on a line of its own under the state, at the start.
+    It asks for no more than the wider of the two, so that three tiles share a line in every
+    language."""
+
+    __gtype_name__ = "OpenExpressTileFootLayout"
+
+    GAP = 4  # pixels between the state and the day beside it
+    LINE = 2  # between the state and the day under it
+
+    @staticmethod
+    def _cells(widget) -> list:
+        return [c for c in _children(widget) if c.should_layout()]
+
+    def _under(self, cells, width: int) -> bool:
+        if len(cells) < 2 or width < 0:
+            return False
+        natural = sum(c.measure(Gtk.Orientation.HORIZONTAL, -1)[1] for c in cells)
+        return natural + self.GAP > width
+
+    def _widths(self, cells, width: int) -> list[int]:
+        """The width of each cell, side by side: the day's own, the rest the state's."""
+        day = cells[-1].measure(Gtk.Orientation.HORIZONTAL, -1)[1]
+        return [max(0, width - self.GAP - day), day] if len(cells) > 1 else [width]
+
+    def do_get_request_mode(self, widget):
+        return Gtk.SizeRequestMode.HEIGHT_FOR_WIDTH
+
+    def do_measure(self, widget, orientation, for_size):
+        cells = self._cells(widget)
+        if not cells:
+            return 0, 0, -1, -1
+        if orientation == Gtk.Orientation.HORIZONTAL:
+            least = max(c.measure(orientation, -1)[0] for c in cells)
+            return least, max(c.measure(orientation, -1)[1] for c in cells), -1, -1
+        if self._under(cells, for_size):
+            tall = sum(c.measure(orientation, for_size)[1] for c in cells) + self.LINE
+        elif for_size < 0:
+            tall = max(c.measure(orientation, -1)[1] for c in cells)
+        else:
+            tall = max(c.measure(orientation, w)[1]
+                       for c, w in zip(cells, self._widths(cells, for_size), strict=True))
+        return tall, tall, -1, -1
+
+    def do_allocate(self, widget, width, height, baseline):
+        cells = self._cells(widget)
+        if self._under(cells, width):
+            y = 0
+            for cell in cells:
+                tall = cell.measure(Gtk.Orientation.VERTICAL, width)[1]
+                cell.size_allocate(rectangle(0, y, width, tall), -1)
+                y += tall + self.LINE
+            return
+        x = 0
+        for cell, w in zip(cells, self._widths(cells, width), strict=True):
+            if cell is cells[-1]:  # the day, or it alone, at the end
+                w = min(w, cell.measure(Gtk.Orientation.HORIZONTAL, -1)[1])
+                x = width - w
+            cell.size_allocate(rectangle(x, 0, w, height), -1)
+            x += w + self.GAP
+
+
 def rectangle(x: int, y: int, width: int, height: int):
     from gi.repository import Gdk
 
@@ -451,9 +514,10 @@ def open_page(win, read, activity: dict) -> None:
 
 def _tile(win, view, found, activity: dict) -> Gtk.Widget:
     """A tile: a button that opens the page of its activity (a click, or Enter), named by its
-    kind and day: from its file, or from its line of the journal when the file is gone from the
-    device and its backups. `found`: the page's listing of them; None, not listed (its reading
-    failed): a card that opens nothing, whether the file is there not being known."""
+    kind, its day and its upload state: from its file, or from its line of the journal when the
+    file is gone from the device and its backups. `found`: the page's listing of them; None, not
+    listed (its reading failed): a card that opens nothing, whether the file is there not being
+    known."""
     content = Gtk.Box(orientation=Gtk.Orientation.VERTICAL)
     content.append(_shape(activity))
     body = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=4, margin_top=10,
@@ -471,22 +535,27 @@ def _tile(win, view, found, activity: dict) -> Gtk.Widget:
         said.add_css_class("dim-label")
         said.add_css_class("caption")
         body.append(said)
-    # At the bottom the upload state at the start, the day at the end.
-    bottom = Gtk.Box(spacing=4)
+    # At the bottom the upload state at the start and the day at the end, or under it without
+    # room (FootLayout).
+    bottom = Gtk.Box()
+    bottom.set_layout_manager(FootLayout())
     state = view.upload_state(activity)
     if state is not None:
         style = "success" if state == "uploaded" else "warning"
         icon = "object-select-symbolic" if state == "uploaded" else "dialog-warning-symbolic"
         image = Gtk.Image(icon_name=icon, accessible_role=Gtk.AccessibleRole.PRESENTATION)
         image.add_css_class(style)
-        bottom.append(image)
+        # A short natural width, so that three tiles share a line; all the width it is given.
         words_ = Gtk.Label(label=words.upload_state_text(state), wrap=True, xalign=0,
-                           max_width_chars=6)
+                           max_width_chars=6, hexpand=True)
         words_.add_css_class(style)
         words_.add_css_class("caption")
-        bottom.append(words_)
+        told = Gtk.Box(spacing=4)
+        told.append(image)
+        told.append(words_)
+        bottom.append(told)
     when = words.tile_day(since_last.local_day(activity))
-    day = Gtk.Label(label=when, xalign=1, hexpand=True, halign=Gtk.Align.END)
+    day = Gtk.Label(label=when, xalign=0)
     day.add_css_class("dim-label")
     day.add_css_class("caption")
     bottom.append(day)
@@ -498,7 +567,8 @@ def _tile(win, view, found, activity: dict) -> Gtk.Widget:
     read = read_of(found, activity)
     tile = Gtk.Button(child=content)
     tile.add_css_class("card")
-    tile.update_property([Gtk.AccessibleProperty.LABEL], [caption(kind, when)])
+    uploaded = words.upload_state_text(state) if state is not None else ""
+    tile.update_property([Gtk.AccessibleProperty.LABEL], [caption(kind, when, uploaded)])
     tile.connect("clicked", lambda _button: open_page(win, read, activity))
     return tile
 

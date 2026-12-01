@@ -1510,6 +1510,38 @@ def test_a_tile_opens_the_page_of_its_activity(tmp_path, monkeypatch):
     section.stack.get_root().destroy()
 
 
+@pytest.mark.parametrize("language", ["en", "pl"])
+def test_a_tile_says_its_upload_state_to_a_screen_reader(tmp_path, monkeypatch, in_warsaw,
+                                                         language):
+    """Its name: its kind, its day and the words of its state; without a state the first two."""
+    from gi.repository import Gtk
+
+    said = []
+    real = Gtk.Button.update_property
+
+    def update(widget, properties, values):
+        said.append(dict(zip(properties, values, strict=True)).get(
+            Gtk.AccessibleProperty.LABEL))
+        return real(widget, properties, values)
+
+    monkeypatch.setattr(Gtk.Button, "update_property", update, raising=False)
+    answer(True)
+    uploaded = {"en": "Uploaded", "pl": "Wysłana"}[language]
+    waiting = {"en": "Not uploaded yet", "pl": "Jeszcze niewysłana"}[language]
+    with in_language(language):
+        _win, section = draw_since("uploads", tmp_path / "device")
+    names = [str(name).replace(NB, " ") for name in said if name]
+    assert tile_buttons(section)
+    assert any(name.endswith(f" · {uploaded}") for name in names), names
+    assert any(name.endswith(f" · {waiting}") for name in names), names
+    del said[:]
+    with in_language(language):
+        _win, section = draw_since("many", tmp_path / "many")
+    names = [str(name).replace(NB, " ") for name in said if name]
+    assert len(names) >= 6
+    assert not any(uploaded in name or waiting in name for name in names)
+
+
 def test_back_from_the_page_of_a_tile_and_the_device_unplugged(tmp_path):
     """The page of a tile's activity pushed; back: the page of what is new as it was, also
     drawn again; opened again, the device unplugged: the page goes with the device view."""
