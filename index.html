@@ -31,7 +31,7 @@
     <h1>openExpress</h1>
     <p class="summary">Manage your Garmin device on Linux</p>
     <p class="lead">An unofficial app for Garmin watches and bike computers: sync with Garmin Connect, software updates, maps, Connect IQ apps and music, over USB.</p>
-    <p class="new"><a href="#activities">New in 0.15.0: the chart of heart rate names its zones beside it</a></p>
+    <p class="new"><a href="#activities">New in 0.16.0: the year of your device on the Activities page</a></p>
     <p class="unofficial">Unofficial and independent: not affiliated with, endorsed by or supported by Garmin.</p>
     <p class="actions">
       <a class="button install" href="https://flatpak.bojanowski.me/io.github.tomaszbojanowski.OpenExpress.flatpakref">Install</a>
@@ -148,16 +148,25 @@ flatpak install --user bojanowski io.github.tomaszbojanowski.OpenExpress</code><
         <figcaption>Elevation and heart rate zones</figcaption>
       </figure>
     </div>
-    <p>With an activity journal, which openExpress keeps on this computer only after your yes, the Activities page shows what is new since the device's last connection: how many activities, their distance, time and ascent, and a tile for each of the newest six. The journal keeps a summary and the shape of each activity, without its place, and still has them after the device deletes its old files. It sends nothing anywhere; you can turn it off or delete it in Preferences.</p>
-    <div class="shot-row single">
-      <figure class="shot">
+    <p>With an activity journal, which openExpress keeps on this computer only after your yes, the Activities page shows what is new since the device's last connection: how many activities, their distance, time and ascent, and a tile for each of the newest six. Under it stands the year: its numbers and longest streak; a calendar with a cell for each day, shaded by how long its activities took, where you can point at a day, or move with the arrow keys, to read how many activities it has and how long they took; its records; and a switch between two years. The journal keeps a summary and the shape of each activity, without its place, and still has them after the device deletes its old files. It sends nothing anywhere; you can turn it off or delete it in Preferences.</p>
+    <div class="shot-row pair">
+      <figure class="shot" style="--ratio: 1.351">
         <a class="zoom" href="screenshots/full/light-activities-new.webp" data-dark="screenshots/full/dark-activities-new.webp">
           <picture>
             <source media="(prefers-color-scheme: dark)" srcset="screenshots/dark-activities-new.webp">
-            <img src="screenshots/light-activities-new.webp" width="1400" height="1036" loading="lazy" alt="The Activities page of a made-up watch with its journal kept: three new activities since Friday, uploaded to Garmin Connect just now, their distance, time and total ascent in a card, the climb compared with the Burj Khalifa, and a tile for each: a hike, a road ride and a trail run, each with the shape of its track">
+            <img src="screenshots/light-activities-new.webp" width="1400" height="1036" loading="lazy" alt="The Activities page of a made-up watch with its journal kept: three new activities since Friday, uploaded to Garmin Connect just now, their distance, time and total ascent in a card, the climb compared with the Burj Khalifa, and a tile for each: a hike, a road ride and a trail run, each with the shape of its track; under them the numbers of the year">
           </picture>
         </a>
         <figcaption>What is new since the last connection</figcaption>
+      </figure>
+      <figure class="shot" style="--ratio: 1.351">
+        <a class="zoom" href="screenshots/full/light-activities-year.webp" data-dark="screenshots/full/dark-activities-year.webp">
+          <picture>
+            <source media="(prefers-color-scheme: dark)" srcset="screenshots/dark-activities-year.webp">
+            <img src="screenshots/light-activities-year.webp" width="1400" height="1036" loading="lazy" alt="The year on the Activities page of a made-up watch: 145 activities in 2026, their distance, time, total ascent and longest streak, a calendar of the year in shades of blue, and the longest run, the longest ride and the most ascent in a day">
+          </picture>
+        </a>
+        <figcaption>The year: its numbers, calendar and records</figcaption>
       </figure>
     </div>
     <p class="note">The screenshots show made-up activities, drawn by the program from made-up data. Until you turn the map on, a track is drawn on a plain grid, as here.</p>
@@ -347,7 +356,7 @@ flatpak install --user bojanowski io.github.tomaszbojanowski.OpenExpress</code><
       <li>Sync in the background</li>
       <li>No telemetry</li>
       <li>Light and dark style</li>
-      <li>English, Polish, German, Czech and French</li>
+      <li>English, Polish, German, Czech, French and Spanish</li>
     </ul>
   </section>
 
@@ -374,7 +383,7 @@ flatpak install --user bojanowski io.github.tomaszbojanowski.OpenExpress</code><
         </div>
       </li>
     </ul>
-    <p class="note">Current version: <a href="https://github.com/TomaszBojanowski/openExpress/releases/tag/v0.15.0">0.15.0</a>. Updates arrive with <code>flatpak update</code> or in GNOME Software. Without the repository, download the <code>.flatpak</code> bundle from <a href="https://github.com/TomaszBojanowski/openExpress/releases">Releases</a>; a bundle does not update itself. <a href="https://github.com/TomaszBojanowski/openExpress/blob/main/docs/install.md">Other ways to install</a>.</p>
+    <p class="note">Current version: <a href="https://github.com/TomaszBojanowski/openExpress/releases/tag/v0.16.0">0.16.0</a>. Updates arrive with <code>flatpak update</code> or in GNOME Software. Without the repository, download the <code>.flatpak</code> bundle from <a href="https://github.com/TomaszBojanowski/openExpress/releases">Releases</a>; a bundle does not update itself. <a href="https://github.com/TomaszBojanowski/openExpress/blob/main/docs/install.md">Other ways to install</a>.</p>
   </section>
 
   <section class="privacy" aria-labelledby="privacy-title">
