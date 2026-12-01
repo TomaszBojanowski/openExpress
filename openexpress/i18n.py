@@ -55,6 +55,7 @@ LANGUAGE_NAMES = {
     "pl": "Polski",
     "cs": "Čeština",
     "de": "Deutsch",
+    "es": "Español",
     "fr": "Français",
 }
 
