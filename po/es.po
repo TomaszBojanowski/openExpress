@@ -8,7 +8,7 @@ msgstr ""
 "Project-Id-Version: openexpress 0.11.0\n"
 "Report-Msgid-Bugs-To: \n"
 "POT-Creation-Date: 2026-12-01 19:53+0100\n"
-"PO-Revision-Date: 2026-11-30 23:28+0000\n"
+"PO-Revision-Date: 2026-12-01 23:06+0000\n"
 "Last-Translator: Tomasz Bojanowski "
 "<tbojanowski@users.noreply.hosted.weblate.org>\n"
 "Language-Team: Spanish <https://hosted.weblate.org/projects/openexpress/"
@@ -18,7 +18,7 @@ msgstr ""
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
 "Plural-Forms: nplurals=2; plural=n != 1;\n"
-"X-Generator: Weblate 2026.12.dev0\n"
+"X-Generator: Weblate 2026.12.1.dev0\n"
 
 #: openexpress/activities.py
 #, python-brace-format
@@ -11547,7 +11547,7 @@ msgstr[1] "{count} actividades en {year}"
 #, python-brace-format
 msgctxt "year switch"
 msgid "Year"
-msgstr ""
+msgstr "Año"
 
 #. TRANSLATORS: under "119 activities since 2026-03-14" on the Activities page: why not from
 #. the first of January; {date} in digits
