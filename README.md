@@ -55,11 +55,12 @@ was checked on other devices is in the table below. Other Garmin devices that co
   order – also on watches that hide their app folder, such as the fēnix 8.
 - Copies music, podcasts and audiobooks, with playlists.
 - Shows the activities of the device and of its backups and, with an activity journal kept on
-  this computer after your yes, what is new since the last connection and the year: its numbers,
-  a calendar of its days and its records. Each activity has its own page in the units of the
-  device: its numbers, the track on a map coloured by heart rate, pace or elevation (streets from
-  OpenStreetMap once you turn them on), elevation, heart rate zones, charts, laps, training effect
-  and details. Exports them as GPX.
+  this computer after your yes, what is new since the last connection. Each activity has its own
+  page in the units of the device: its numbers, the track on a map coloured by heart rate, pace or
+  elevation (streets from OpenStreetMap once you turn them on), elevation, heart rate zones,
+  charts, laps, training effect and details. Exports them as GPX.
+- Shows the year of a device from that journal: its numbers, a calendar whose days you can read
+  one by one, its records and a switch between two years.
 - Shows what any FIT file holds, and what a sync will write to the device.
 - Shows what needs attention on the device: its crashes, its software updates and what takes
   its space; frees up space taken by older memory dumps and updates it did not install.
@@ -86,6 +87,11 @@ was checked on other devices is in the table below. Other Garmin devices that co
 <p align="center">
   <img src="docs/screenshots/activities.png" width="700"
        alt="The Activities page of a made-up watch with its journal kept: what is new since the connection before this one, its numbers and a tile for each new activity, and under them the numbers of the year">
+</p>
+
+<p align="center">
+  <img src="docs/screenshots/activities-year.png" width="700"
+       alt="The year on the Activities page of a made-up watch: its numbers and longest streak, a calendar of the year in shades of blue, and the longest run, the longest ride and the most ascent in a day">
 </p>
 
 <p align="center">
@@ -278,8 +284,8 @@ also when everything works.
 
 <a href="https://hosted.weblate.org/projects/openexpress/"><img alt="Translation status on Hosted Weblate" src="https://hosted.weblate.org/widget/openexpress/openexpress/svg-badge.svg"></a>
 
-openExpress speaks English, Polish, German, Czech and French; texts not translated yet stay in
-English. To add your language or correct one, translate it in your browser on
+openExpress speaks English, Polish, German, Czech, French and Spanish; texts not translated yet
+stay in English. To add your language or correct one, translate it in your browser on
 [Hosted Weblate](https://hosted.weblate.org/projects/openexpress/):
 [Translating openExpress](docs/translating.md). Polish is kept by the project itself: send a
 correction as an issue or a pull request. To see your translation in the program before a
