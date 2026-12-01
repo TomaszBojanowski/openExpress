@@ -196,8 +196,12 @@ code, pre {
 
 .install:hover, .source:hover { filter: brightness(1.12); }
 
+/* Where the devices it was tried on are listed: one line under the buttons. */
+.check { margin: 14px 0 0; }
+.check a { color: inherit; text-decoration: underline; text-underline-offset: 3px; }
+
 .hint {
-  margin: 22px 0 8px;
+  margin: 14px 0 8px;
   font-size: 0.92rem;
   color: var(--hero-dim);
 }
