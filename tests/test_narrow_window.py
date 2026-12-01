@@ -1093,31 +1093,33 @@ def test_the_state_of_a_tile_is_on_one_line_when_it_fits(narrow_window, clock, m
 
 
 @pytest.mark.journal_answer
-@pytest.mark.parametrize("language", EVERY_LANGUAGE)
 @pytest.mark.parametrize("states", ["uploaded", "waiting"])
+@pytest.mark.parametrize("language", EVERY_LANGUAGE)
 @pytest.mark.parametrize("width", [NARROWEST, 1000])
-def test_the_day_of_a_tile_stands_at_the_end_or_under_its_state(narrow_window, clock, monkeypatch,
-                                                                language, width, states):
-    """Beside the state, at the end of the tile, when both fit; else on a line of its own under
-    the state, at the start, where the state begins: one line only of the two in either case."""
-    from gi.repository import Gtk
-
+def test_the_day_of_a_tile_stands_beside_its_state_only_on_one_line(narrow_window, clock,
+                                                                    monkeypatch, language, width,
+                                                                    states):
+    """The day is at the end, beside the state, when the state fits on one line next to it; else
+    under it, at the start, and the state has the whole width of the tile and wraps only when it
+    does not fit in that: never the state on two lines with the day beside it."""
     _win, _grid, shown = _tiles_of(narrow_window, clock, monkeypatch, language, width, states)
-    under = 0
     for tile in shown:
         foot, state, day = _foot_of(tile)
         assert state is not None
         s, d, row = _box_in(state, foot), _box_in(day, foot), state.get_parent()
-        needed = sum(w.measure(Gtk.Orientation.HORIZONTAL, -1)[1] for w in (row, day)) + 4
-        if needed > foot.get_width():
-            under += 1
-            assert d[1] >= s[3] - 1 and abs(d[0] - _box_in(row, foot)[0]) <= 1, (s, d)
+        one_line = state.get_layout().copy()
+        one_line.set_width(-1)
+        needed = one_line.get_pixel_size()[0] + (s[0] - _box_in(row, foot)[0])
+        lines = state.get_layout().get_line_count()
+        if d[1] >= s[3] - 1:
+            assert abs(d[0] - _box_in(row, foot)[0]) <= 1, (s, d)
+            assert needed + 4 + day.get_layout().get_pixel_size()[0] > foot.get_width()
+            if needed <= foot.get_width():
+                assert lines == 1, (language, state.get_text(), lines)
         else:
-            assert d[1] < s[3] and abs(d[2] - foot.get_width()) <= 1, (s, d)
-    if width == NARROWEST or language != "de":
-        assert under == 0
-    else:
-        assert under >= 4  # the long words of German do not fit beside most days
+            assert lines == 1, (language, state.get_text(), lines)
+            assert abs(d[2] - foot.get_width()) <= 1, (s, d)
+            assert needed + 4 + day.get_layout().get_pixel_size()[0] <= foot.get_width() + 1
 
 
 def _font_size(label) -> int:

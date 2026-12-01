@@ -315,10 +315,10 @@ class NumbersLayout(Gtk.LayoutManager):
 
 
 class FootLayout(Gtk.LayoutManager):
-    """The bottom of a tile: its upload state and its day, side by side when they fit in its
-    width, the day at the end; else the day on a line of its own under the state, at the start.
-    It asks for no more than the wider of the two, so that three tiles share a line in every
-    language."""
+    """The bottom of a tile: its upload state and its day, side by side when the state fits on
+    one line beside the day, the day at the end; else the day on a line of its own under the
+    state, at the start, and the state has all the width. It asks for no more than the longest
+    word of the state, or the day, so that three tiles share a line in every language."""
 
     __gtype_name__ = "OpenExpressTileFootLayout"
 
@@ -349,7 +349,7 @@ class FootLayout(Gtk.LayoutManager):
             return 0, 0, -1, -1
         if orientation == Gtk.Orientation.HORIZONTAL:
             least = max(c.measure(orientation, -1)[0] for c in cells)
-            return least, max(c.measure(orientation, -1)[1] for c in cells), -1, -1
+            return least, least, -1, -1
         if self._under(cells, for_size):
             tall = sum(c.measure(orientation, for_size)[1] for c in cells) + self.LINE
         elif for_size < 0:
@@ -545,9 +545,7 @@ def _tile(win, view, found, activity: dict) -> Gtk.Widget:
         icon = "object-select-symbolic" if state == "uploaded" else "dialog-warning-symbolic"
         image = Gtk.Image(icon_name=icon, accessible_role=Gtk.AccessibleRole.PRESENTATION)
         image.add_css_class(style)
-        # A short natural width, so that three tiles share a line; all the width it is given.
-        words_ = Gtk.Label(label=words.upload_state_text(state), wrap=True, xalign=0,
-                           max_width_chars=6, hexpand=True)
+        words_ = Gtk.Label(label=words.upload_state_text(state), wrap=True, xalign=0)
         words_.add_css_class(style)
         words_.add_css_class("caption")
         told = Gtk.Box(spacing=4)
