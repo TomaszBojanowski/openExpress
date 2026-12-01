@@ -237,8 +237,10 @@ def chosen_language() -> str | None:
     return _chosen
 
 
-# The country Garmin gets for a language the system names without one.
-_USUAL_COUNTRY = {"en": "en_US", "de": "de_DE", "pl": "pl_PL", "fr": "fr_FR"}
+# The country Garmin gets for a language named without one: chosen in Preferences, or the
+# system's. Every language of po/LINGUAS has one.
+_USUAL_COUNTRY = {"en": "en_US", "de": "de_DE", "pl": "pl_PL", "fr": "fr_FR", "es": "es_ES",
+                  "cs": "cs_CZ"}
 
 
 def _glib():

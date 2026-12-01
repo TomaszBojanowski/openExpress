@@ -1151,6 +1151,31 @@ def response(status=200, body=b"[]"):
     return r
 
 
+def caught_requests(monkeypatch) -> list:
+    """Every request the HTTP library would send, as it would leave (its address with the query,
+    its headers by their names in lower case, its body), caught: the answer is an empty list to
+    the store, else an empty object."""
+    import io
+
+    import requests
+
+    seen = []
+
+    def send(adapter, request, **kw):
+        body = request.body
+        seen.append(types.SimpleNamespace(
+            url=request.url, headers={k.casefold(): v for k, v in request.headers.items()},
+            body=body.decode() if isinstance(body, bytes) else body or ""))
+        resp = requests.Response()
+        resp.request, resp.url, resp.status_code = request, request.url, 200
+        resp.headers["Content-Type"] = "application/json"
+        resp.raw = io.BytesIO(b"[]" if "appstore" in request.url else b"{}")
+        return resp
+
+    monkeypatch.setattr(requests.adapters.HTTPAdapter, "send", send)
+    return seen
+
+
 class RecordingSession:
     """Stands in for requests.Session: records every request, answers from `routes`."""
 

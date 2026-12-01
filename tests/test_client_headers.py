@@ -5,11 +5,9 @@ Garmin-Client-* with X-garmin-client-id, no language; the Connect IQ Store X-gar
 only; all a User-Agent naming openExpress. Requests are caught before they leave; key, token
 and device are made up."""
 
-import io
-
 import pytest
-import requests
 from conftest import DEVICE_XML
+from fakes import caught_requests
 
 import openexpress
 from openexpress import ciq
@@ -24,19 +22,8 @@ OURS = f"openexpress/{openexpress.__version__} (Linux)"
 
 @pytest.fixture
 def sent(monkeypatch):
-    """The headers of every request the HTTP library would send: (address, headers)."""
-    seen = []
-
-    def send(adapter, request, **kw):
-        seen.append((request.url, {k.casefold(): v for k, v in request.headers.items()}))
-        resp = requests.Response()
-        resp.request, resp.url, resp.status_code = request, request.url, 200
-        resp.headers["Content-Type"] = "application/json"
-        resp.raw = io.BytesIO(b"[]" if "appstore" in request.url else b"{}")
-        return resp
-
-    monkeypatch.setattr(requests.adapters.HTTPAdapter, "send", send)
-    return seen
+    """Every request the HTTP library would send."""
+    return caught_requests(monkeypatch)
 
 
 def _client() -> GarminClient:
@@ -62,7 +49,8 @@ def test_requests_to_the_update_and_map_service_carry_no_client_id(sent):
     client.universal_maps(xml)
     client.activate_maps(xml, [])
     assert len(sent) == 5
-    for url, h in sent:
+    for request in sent:
+        url, h = request.url, request.headers
         assert url.startswith("https://omt.garmin.com/"), url
         assert "x-garmin-client-id" not in h, url
         assert h["garmin-client-localecode"] == h["accept-language"] == "de-DE", url
@@ -73,7 +61,9 @@ def test_requests_to_garmin_connect_and_the_store_carry_the_client_id(sent):
     client = _client()
     client.user_profile()
     ciq.StoreApi(client).account_apps(parse(DEVICE_XML.encode()), language_tag("de_DE"))
-    (connect_url, connect), (store_url, store) = sent
+    to_connect, to_store = sent
+    connect_url, connect = to_connect.url, to_connect.headers
+    store_url, store = to_store.url, to_store.headers
     assert connect_url.startswith("https://connectapi.garmin.com/")
     assert connect["x-garmin-client-id"] == "EXPRESS" and connect["garmin-client-name"] == "express"
     assert "garmin-client-localecode" not in connect and "accept-language" not in connect
