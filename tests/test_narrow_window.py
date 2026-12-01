@@ -1358,6 +1358,79 @@ def test_the_window_s_keys_work_with_the_focus_on_the_calendar(narrow_window, cl
     assert not calendar.get_mapped()
 
 
+def _chart_page(narrow_window, monkeypatch, width):
+    """The page of a made-up activity open over the list it was opened from, with its chart; the
+    chart, its drawing and the window."""
+    from openexpress.gui.activity_chart import ActivityChart
+
+    page = _open_long_hike(narrow_window, monkeypatch, "en", width)
+    (chart,) = [w for w in descendants(page) if isinstance(w, ActivityChart)]
+    return page, chart, chart.get_root()
+
+
+@pytest.mark.parametrize("width", [NARROWEST, 1000])
+def test_the_window_s_keys_work_with_the_focus_on_the_chart(narrow_window, monkeypatch, x_input,
+                                                            width):
+    """Real keys: an arrow moves the cursor of the chart, Alt and an arrow are the window's, so
+    that Alt+Left goes back to the list, as from any other widget."""
+    page, chart, win = _chart_page(narrow_window, monkeypatch, width)
+    area = chart.area
+    x_input.move(*on_screen(win, win.get_width() / 2, 20))  # the keys go to the window there
+    _iterate(0.3)
+    assert area.grab_focus()
+    _iterate(0.6)
+    x_input.key("Right")
+    first = chart.value_label.get_label()
+    x_input.key("Right")
+    said = chart.value_label.get_label()
+    assert first and said and said != first
+    x_input.key("Right", "Alt")
+    assert chart.value_label.get_label() == said and area.has_focus()
+    assert win.navigation.get_visible_page() is page
+    x_input.key("Left", "Alt")
+    _iterate(0.8)  # also the time of the way back
+    assert win.navigation.get_visible_page() is not page
+    assert chart.value_label.get_label() == said
+
+
+@pytest.mark.parametrize("shown", [0.5, 0.65, 1.0])
+@pytest.mark.parametrize("width", [NARROWEST, 1000])
+def test_a_click_on_a_chart_cut_by_the_window_s_edge_does_not_scroll_the_page(
+        narrow_window, monkeypatch, x_input, width, shown):
+    """With a real pointer, a part of the chart under the window's lower edge (and whole): the
+    place clicked is the cursor's and stays so, the page does not scroll under the pointer, and
+    the chart has the focus for the keys."""
+    page, chart, win = _chart_page(narrow_window, monkeypatch, width)
+    area, scrolled = chart.area, _page_scroll(page)
+    scroll = scrolled.get_vadjustment()
+    area.place(area.series.times[0])  # its value said: the line of it is there before the click
+    _iterate(0.3)
+    top = scroll.get_value() + area.compute_bounds(scrolled)[1].get_y()
+    scroll.set_value(top + area.get_height() * shown - scroll.get_page_size()
+                     + (40 if shown == 1.0 else 0))
+    _iterate(0.3)
+    at, place = scroll.get_value(), area.compute_bounds(win)[1].get_y()
+    x, y = on_screen(area, area.get_width() * 0.4, area.get_height() * min(shown, 0.3))
+    x_input.move(x, y)
+    _iterate(0.3)
+    x_input.click()
+    _iterate(0.6)  # also the time of a scroll's animation
+    assert scroll.get_value() == at and area.compute_bounds(win)[1].get_y() == place
+    said = chart.value_label.get_label()
+    assert said and area.has_focus()
+    x_input.move(x + 1, y)
+    _iterate(0.2)
+    assert chart.value_label.get_label() == said
+    x_input.key("Right")
+    assert chart.value_label.get_label() != said and scroll.get_value() == at
+    # The focus from the keyboard shows the whole chart, as that of any widget.
+    win.set_focus(None)
+    assert area.grab_focus()
+    _iterate(0.6)
+    box = area.compute_bounds(scrolled)[1]
+    assert box.get_y() >= 0 and box.get_y() + box.get_height() <= scrolled.get_height() + 1
+
+
 def _controllers(widget) -> list:
     model = widget.observe_controllers()
     return [model.get_item(n) for n in range(model.get_n_items())]
@@ -2467,6 +2540,49 @@ def test_chips_never_change_how_many_tiles_share_a_line(narrow_window, monkeypat
         assert [c.get_label() for c in chips if c.get_layout().is_ellipsized()] == []
 
 
+# The languages whose captions are long.
+EVERY_LANGUAGE = ["en", "pl", "de", "fr", "es", "cs"]
+
+
+@pytest.mark.parametrize("language", EVERY_LANGUAGE)
+def test_the_caption_of_the_progress_wraps_in_the_narrowest_window(narrow_window, language):
+    """The words of a task's progress on the bar at the bottom: in every language, whole, in the
+    narrowest window, on as many lines as they take, the window no wider; the numbers of a file
+    of any size, a component's long name and a file's long name among them."""
+    from openexpress import hidden_folders, updates
+    from openexpress.progress import Step, Waiting, checking_text, copying_text
+
+    win = narrow_window(language, width=NARROWEST)
+    win.set_default_size(NARROWEST, 800)
+    _fill(win, "device")
+    win.navigation.set_animate_transitions(False)
+    win.navigation.push(win.device_view)
+    win.split.set_show_content(True)
+    win.set_busy(True, _("Sync"), device=True)
+    long_name = "Made-up Audio Prompt Bundle, extended voices"
+    file_name = "Trojmiejski_Park_Krajobrazowy_zachodnia_czesc_bez_spacji.GPX"
+    mb = 1_000_000
+    texts = [Step(updates.checking_file_text(), 154_300_000, 154_300_000, in_bytes=True),
+             Step(hidden_folders.keeping_step_text(long_name), 70 * mb, 147 * mb, in_bytes=True),
+             Step(copying_text(long_name), 90 * mb, 154 * mb, in_bytes=True),
+             Step(checking_text(long_name), 40 * mb, 154 * mb, in_bytes=True),
+             Step(copying_text(file_name), 40 * mb, 154 * mb, in_bytes=True),
+             Waiting(_("Checking for Updates…")),
+             _("Checking for Updates…") + " " + _("This can take a few minutes.")]
+    lines = []
+    for text in texts:
+        win._show_progress(text)
+        _iterate(0.2)
+        label = win.progress_label
+        assert label.get_text() == str(text)
+        assert _cut(label, win, NARROWEST) is None, _cut(label, win, NARROWEST)
+        assert 0 < win.get_width() <= NARROWEST
+        assert _min_width(win.device_view) <= NARROWEST
+        lines.append(label.get_layout().get_line_count())
+    assert max(lines) >= 2  # some of the captions are longer than a line
+    win.set_busy(False)
+
+
 @pytest.mark.parametrize("language", LANGUAGES)
 def test_the_wait_for_trueup_is_whole_in_the_narrowest_window(narrow_window, language):
     """The words of TrueUp's wait on the bar at the bottom, beside Stop Waiting, at the
@@ -2944,8 +3060,9 @@ def test_updates_written_through_its_own_session_are_as_any_other_and_told(narro
     for n, step in enumerate(steps, 1):
         win._show_progress(step)
         _iterate(0.2)
-        # One line, as every step of the bar: a long name ends in "…" in the narrowest window.
+        # A long name wraps, as every step of the bar: all of it is seen, in the narrowest window.
         assert win.progress_label.get_text() == str(step)
+        assert _cut(win.progress_label, win, width) is None, _cut(win.progress_label, win, width)
         if width == NARROWEST:
             assert 0 < win.get_width() <= NARROWEST
         if HIDDEN_INSIDE_SHOTS:
