@@ -1393,6 +1393,44 @@ def test_the_window_s_keys_work_with_the_focus_on_the_chart(narrow_window, monke
     assert chart.value_label.get_label() == said
 
 
+@pytest.mark.parametrize("shown", [0.5, 0.65, 1.0])
+@pytest.mark.parametrize("width", [NARROWEST, 1000])
+def test_a_click_on_a_chart_cut_by_the_window_s_edge_does_not_scroll_the_page(
+        narrow_window, monkeypatch, x_input, width, shown):
+    """With a real pointer, a part of the chart under the window's lower edge (and whole): the
+    place clicked is the cursor's and stays so, the page does not scroll under the pointer, and
+    the chart has the focus for the keys."""
+    page, chart, win = _chart_page(narrow_window, monkeypatch, width)
+    area, scrolled = chart.area, _page_scroll(page)
+    scroll = scrolled.get_vadjustment()
+    area.place(area.series.times[0])  # its value said: the line of it is there before the click
+    _iterate(0.3)
+    top = scroll.get_value() + area.compute_bounds(scrolled)[1].get_y()
+    scroll.set_value(top + area.get_height() * shown - scroll.get_page_size()
+                     + (40 if shown == 1.0 else 0))
+    _iterate(0.3)
+    at, place = scroll.get_value(), area.compute_bounds(win)[1].get_y()
+    x, y = on_screen(area, area.get_width() * 0.4, area.get_height() * min(shown, 0.3))
+    x_input.move(x, y)
+    _iterate(0.3)
+    x_input.click()
+    _iterate(0.6)  # also the time of a scroll's animation
+    assert scroll.get_value() == at and area.compute_bounds(win)[1].get_y() == place
+    said = chart.value_label.get_label()
+    assert said and area.has_focus()
+    x_input.move(x + 1, y)
+    _iterate(0.2)
+    assert chart.value_label.get_label() == said
+    x_input.key("Right")
+    assert chart.value_label.get_label() != said and scroll.get_value() == at
+    # The focus from the keyboard shows the whole chart, as that of any widget.
+    win.set_focus(None)
+    assert area.grab_focus()
+    _iterate(0.6)
+    box = area.compute_bounds(scrolled)[1]
+    assert box.get_y() >= 0 and box.get_y() + box.get_height() <= scrolled.get_height() + 1
+
+
 def _controllers(widget) -> list:
     model = widget.observe_controllers()
     return [model.get_item(n) for n in range(model.get_n_items())]

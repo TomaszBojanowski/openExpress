@@ -25,7 +25,7 @@ from gi.repository import Gdk, Graphene, Gtk, PangoCairo  # noqa: E402 - imports
 from openexpress.gui import words  # noqa: E402
 from openexpress.gui.activities_since import rectangle  # noqa: E402
 from openexpress.gui.activity_colours import accent_colour  # noqa: E402
-from openexpress.gui.focus import THE_WINDOW_S  # noqa: E402
+from openexpress.gui.focus import THE_WINDOW_S, take_focus  # noqa: E402
 
 PITCH = 10  # pixels from a cell of the strip of a whole year to the next
 HALVES_PITCH = 7, 19  # the same of the half-years: at least and at most
@@ -195,20 +195,7 @@ def _pressed(gesture, _times: int, x: float, y: float) -> None:
     if day is not None:
         calendar = gesture.get_widget()
         calendar.read(day)
-        _take_focus(calendar)
-
-
-def _take_focus(calendar) -> None:
-    """The focus of a click, the page not scrolled to show the whole calendar as it is for the
-    focus from the keyboard: the pointer would stand over another day, and that one be read."""
-    page = calendar.get_ancestor(Gtk.Viewport)
-    if page is None:
-        calendar.grab_focus()
-        return
-    scrolls = page.get_scroll_to_focus()
-    page.set_scroll_to_focus(False)
-    calendar.grab_focus()
-    page.set_scroll_to_focus(scrolls)
+        take_focus(calendar)
 
 
 def _focused(controller) -> None:
