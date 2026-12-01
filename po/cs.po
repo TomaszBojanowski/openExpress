@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: openexpress 0.9.1\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-01 06:59+0100\n"
+"POT-Creation-Date: 2026-12-01 19:53+0100\n"
 "PO-Revision-Date: 2026-12-01 21:11+0000\n"
 "Last-Translator: prajzner <prajzner@users.noreply.hosted.weblate.org>\n"
 "Language-Team: Czech <https://hosted.weblate.org/projects/openexpress/"
@@ -11625,6 +11625,14 @@ msgid_plural "{count} activities in {year}"
 msgstr[0] "{count} aktivita v roce {year}"
 msgstr[1] "{count} aktivity v roce {year}"
 msgstr[2] "{count} aktivit v roce {year}"
+
+#. TRANSLATORS: for screen readers: the name of the group of the buttons that choose the year
+#. shown ("2025", "2026"), beside "145 activities in 2026" on the Activities page
+#: openexpress/gui/words.py
+#, python-brace-format
+msgctxt "year switch"
+msgid "Year"
+msgstr ""
 
 #. TRANSLATORS: under "119 activities since 2026-03-14" on the Activities page: why not from
 #. the first of January; {date} in digits
