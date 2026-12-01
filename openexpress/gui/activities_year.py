@@ -132,8 +132,10 @@ class YearHeading(Gtk.Box):
 
 
 def _switch(win, year, years, view, found) -> Gtk.Widget:
-    """A button for each of the years, the one shown pressed."""
-    switch = Gtk.Box(valign=Gtk.Align.START)
+    """A button for each of the years, the one shown pressed: a group named for a screen reader,
+    which says the digits of the buttons only."""
+    switch = Gtk.Box(valign=Gtk.Align.START, accessible_role=Gtk.AccessibleRole.GROUP)
+    switch.update_property([Gtk.AccessibleProperty.LABEL], [words.year_switch_name()])
     switch.add_css_class("linked")
     first = None
     for number in years:

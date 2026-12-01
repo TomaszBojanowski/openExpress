@@ -30,6 +30,7 @@ from fakes import (
     descendants,
     fit_activity,
     fit_file,
+    in_language,
     journal_activity,
     journal_connection,
     page_window,
@@ -883,6 +884,33 @@ def test_the_switch_shows_the_year_before_and_this_one_again(tmp_path, in_warsaw
     choose(section, "2026")
     assert parts(section) == YEAR_SHOWN["year"]
     assert page_tree(section) == first
+
+
+@pytest.mark.parametrize("language, name", [("en", "Year"), ("pl", "Rok")])
+def test_the_switch_is_a_group_with_a_name_for_a_screen_reader(tmp_path, in_warsaw, monkeypatch,
+                                                               language, name):
+    """The buttons say the digits only; what they are of, the group of them says."""
+    from gi.repository import Gtk
+
+    told = []
+    real = Gtk.Widget.update_property
+
+    def update(widget, properties, values):
+        told.append((widget, dict(zip(properties, values, strict=True))))
+        return real(widget, properties, values)
+
+    monkeypatch.setattr(Gtk.Widget, "update_property", update, raising=False)
+    answer(True)
+    with in_language(language):
+        _win, section = draw_since("year", tmp_path / "device")
+    buttons = list(switches(section).values())
+    group = buttons[0].get_parent()
+    assert {b.get_parent() for b in buttons} == {group}
+    assert group.get_accessible_role() == Gtk.AccessibleRole.GROUP
+    assert [said for widget, said in told if widget is group] == [
+        {Gtk.AccessibleProperty.LABEL: name}]
+    assert [b.get_label() for b in buttons] == BOTH
+    assert {b.get_accessible_role() for b in buttons} == {Gtk.AccessibleRole.TOGGLE_BUTTON}
 
 
 def test_the_switch_changes_the_year_s_part_alone(tmp_path, in_warsaw, monkeypatch):
