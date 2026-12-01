@@ -2540,6 +2540,49 @@ def test_chips_never_change_how_many_tiles_share_a_line(narrow_window, monkeypat
         assert [c.get_label() for c in chips if c.get_layout().is_ellipsized()] == []
 
 
+# The languages whose captions are long.
+EVERY_LANGUAGE = ["en", "pl", "de", "fr", "es", "cs"]
+
+
+@pytest.mark.parametrize("language", EVERY_LANGUAGE)
+def test_the_caption_of_the_progress_wraps_in_the_narrowest_window(narrow_window, language):
+    """The words of a task's progress on the bar at the bottom: in every language, whole, in the
+    narrowest window, on as many lines as they take, the window no wider; the numbers of a file
+    of any size, a component's long name and a file's long name among them."""
+    from openexpress import hidden_folders, updates
+    from openexpress.progress import Step, Waiting, checking_text, copying_text
+
+    win = narrow_window(language, width=NARROWEST)
+    win.set_default_size(NARROWEST, 800)
+    _fill(win, "device")
+    win.navigation.set_animate_transitions(False)
+    win.navigation.push(win.device_view)
+    win.split.set_show_content(True)
+    win.set_busy(True, _("Sync"), device=True)
+    long_name = "Made-up Audio Prompt Bundle, extended voices"
+    file_name = "Trojmiejski_Park_Krajobrazowy_zachodnia_czesc_bez_spacji.GPX"
+    mb = 1_000_000
+    texts = [Step(updates.checking_file_text(), 154_300_000, 154_300_000, in_bytes=True),
+             Step(hidden_folders.keeping_step_text(long_name), 70 * mb, 147 * mb, in_bytes=True),
+             Step(copying_text(long_name), 90 * mb, 154 * mb, in_bytes=True),
+             Step(checking_text(long_name), 40 * mb, 154 * mb, in_bytes=True),
+             Step(copying_text(file_name), 40 * mb, 154 * mb, in_bytes=True),
+             Waiting(_("Checking for Updates…")),
+             _("Checking for Updates…") + " " + _("This can take a few minutes.")]
+    lines = []
+    for text in texts:
+        win._show_progress(text)
+        _iterate(0.2)
+        label = win.progress_label
+        assert label.get_text() == str(text)
+        assert _cut(label, win, NARROWEST) is None, _cut(label, win, NARROWEST)
+        assert 0 < win.get_width() <= NARROWEST
+        assert _min_width(win.device_view) <= NARROWEST
+        lines.append(label.get_layout().get_line_count())
+    assert max(lines) >= 2  # some of the captions are longer than a line
+    win.set_busy(False)
+
+
 @pytest.mark.parametrize("language", LANGUAGES)
 def test_the_wait_for_trueup_is_whole_in_the_narrowest_window(narrow_window, language):
     """The words of TrueUp's wait on the bar at the bottom, beside Stop Waiting, at the
@@ -3017,8 +3060,9 @@ def test_updates_written_through_its_own_session_are_as_any_other_and_told(narro
     for n, step in enumerate(steps, 1):
         win._show_progress(step)
         _iterate(0.2)
-        # One line, as every step of the bar: a long name ends in "…" in the narrowest window.
+        # A long name wraps, as every step of the bar: all of it is seen, in the narrowest window.
         assert win.progress_label.get_text() == str(step)
+        assert _cut(win.progress_label, win, width) is None, _cut(win.progress_label, win, width)
         if width == NARROWEST:
             assert 0 < win.get_width() <= NARROWEST
         if HIDDEN_INSIDE_SHOTS:

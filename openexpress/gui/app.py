@@ -15,7 +15,7 @@ gi.require_version("Gtk", "4.0")
 gi.require_version("Adw", "1")
 gi.require_version("Gio", "2.0")
 gi.require_version("Gdk", "4.0")
-from gi.repository import Adw, Gdk, Gio, GLib, Gtk  # noqa: E402 - imports must follow gi.require_version
+from gi.repository import Adw, Gdk, Gio, GLib, Gtk, Pango  # noqa: E402 - imports must follow gi.require_version
 
 from openexpress import desktop, netstatus, service  # noqa: E402
 from openexpress.connect import NotAccountDevice  # noqa: E402
@@ -397,7 +397,10 @@ class MainWindow(TaskRunner, DeviceDetection, StartWindow, DevicePage, MapsPage,
         content_view.set_content(self.page_toasts)
 
         self.progress_bar = Gtk.ProgressBar(show_text=False, hexpand=True)
-        self.progress_label = Gtk.Label(xalign=0, ellipsize=3, hexpand=True)
+        # The whole of it, on as many lines as it takes in a narrow window; a long file name is
+        # broken inside.
+        self.progress_label = Gtk.Label(xalign=0, wrap=True, hexpand=True,
+                                        wrap_mode=Pango.WrapMode.WORD_CHAR)
         # One indicator at a time: the spinner until the task tells its progress, then the bar.
         self.busy_spinner = new_spinner()
         box = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=4, hexpand=True)
