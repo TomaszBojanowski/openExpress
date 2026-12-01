@@ -8,7 +8,7 @@ msgstr ""
 "Project-Id-Version: openexpress 0.9.1\n"
 "Report-Msgid-Bugs-To: \n"
 "POT-Creation-Date: 2026-12-01 06:59+0100\n"
-"PO-Revision-Date: 2026-11-30 20:53+0000\n"
+"PO-Revision-Date: 2026-12-01 21:11+0000\n"
 "Last-Translator: prajzner <prajzner@users.noreply.hosted.weblate.org>\n"
 "Language-Team: Czech <https://hosted.weblate.org/projects/openexpress/"
 "openexpress/cs/>\n"
@@ -17,7 +17,7 @@ msgstr ""
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
 "Plural-Forms: nplurals=3; plural=((n==1) ? 0 : (n>=2 && n<=4) ? 1 : 2);\n"
-"X-Generator: Weblate 2026.12.dev0\n"
+"X-Generator: Weblate 2026.12.1.dev0\n"
 
 #: openexpress/activities.py
 #, python-brace-format
@@ -11602,17 +11602,14 @@ msgstr "{metres} m"
 #. TRANSLATORS: heading of the year on the Activities page when it has no activity yet;
 #. {year} in digits, e.g. 2027
 #: openexpress/gui/words.py
-#, fuzzy, python-brace-format
-#| msgid "No activities yet"
+#, python-brace-format
 msgid "No activities in {year} yet"
-msgstr "Zatím žádné aktivity"
+msgstr "V roce {year} zatím žádné aktivity"
 
 #. TRANSLATORS: heading of the year on the Activities page when the activities of the
 #. device are known only from a day of it on; {date} in digits, e.g. 2026-03-14
 #: openexpress/gui/words.py
-#, fuzzy, python-brace-format
-#| msgid "{count} activity since {date}"
-#| msgid_plural "{count} activities since {date}"
+#, python-brace-format
 msgctxt "year"
 msgid "{count} activity since {date}"
 msgid_plural "{count} activities since {date}"
@@ -11622,23 +11619,19 @@ msgstr[2] "{count} aktivit od {date}"
 
 #. TRANSLATORS: heading of the year on the Activities page; {year} in digits, e.g. 2026
 #: openexpress/gui/words.py
-#, fuzzy, python-brace-format
-#| msgid "{count} activity since {date}"
-#| msgid_plural "{count} activities since {date}"
+#, python-brace-format
 msgid "{count} activity in {year}"
 msgid_plural "{count} activities in {year}"
-msgstr[0] "{count} aktivita od {date}"
-msgstr[1] "{count} aktivity od {date}"
-msgstr[2] "{count} aktivit od {date}"
+msgstr[0] "{count} aktivita v roce {year}"
+msgstr[1] "{count} aktivity v roce {year}"
+msgstr[2] "{count} aktivit v roce {year}"
 
 #. TRANSLATORS: under "119 activities since 2026-03-14" on the Activities page: why not from
 #. the first of January; {date} in digits
 #: openexpress/gui/words.py
-#, fuzzy, python-brace-format
-#| msgid "{count} activity read from this device, from {date}"
-#| msgid_plural "{count} activities read from this device, from {date}"
+#, python-brace-format
 msgid "The activity journal covers this device from {date}"
-msgstr "{count} aktivita načtená z tohoto zařízení od {date}"
+msgstr "Záznamy aktivit tohoto zařízení jsou uchovávány od {date}"
 
 #. TRANSLATORS: a length of time in hours
 #: openexpress/gui/words.py openexpress/i18n.py
@@ -11652,62 +11645,58 @@ msgstr "{hours} h"
 #, python-brace-format
 msgctxt "activity tile"
 msgid "Longest Streak"
-msgstr ""
+msgstr "Nejdelší série"
 
 #. TRANSLATORS: the longest streak of the year on the Activities page: how many days in a row
 #: openexpress/gui/words.py
-#, fuzzy, python-brace-format
-#| msgid "{count} dump"
-#| msgid_plural "{count} dumps"
+#, python-brace-format
 msgctxt "streak"
 msgid "{count} day"
 msgid_plural "{count} days"
-msgstr[0] "{count} výpis paměti"
-msgstr[1] "{count} výpisy paměti"
-msgstr[2] "{count} výpisů paměti"
+msgstr[0] "{count} den"
+msgstr[1] "{count} dny"
+msgstr[2] "{count} dní"
 
 #. TRANSLATORS: above the records of a year on the Activities page; {year} in digits
 #: openexpress/gui/words.py
 #, python-brace-format
 msgid "Records in {year}"
-msgstr ""
+msgstr "Rekordy v roce {year}"
 
 #. TRANSLATORS: a record of the year on the Activities page: the run with the longest
 #. distance
 #: openexpress/gui/words.py
 #, python-brace-format
 msgid "Longest Run"
-msgstr ""
+msgstr "Nejdelší běh"
 
 #. TRANSLATORS: a record of the year on the Activities page: the bike ride with the longest
 #. distance
 #: openexpress/gui/words.py
 #, python-brace-format
 msgid "Longest Ride"
-msgstr ""
+msgstr "Nejdelší jízda na kole"
 
 #. TRANSLATORS: a record of the year on the Activities page: the day whose activities climbed
 #. the most together
 #: openexpress/gui/words.py
 #, python-brace-format
 msgid "Most Ascent in a Day"
-msgstr ""
+msgstr "Největší převýšení za den"
 
 #. TRANSLATORS: beside a record of the year: one of the new activities set it
 #: openexpress/gui/words.py
 #, python-brace-format
 msgctxt "record"
 msgid "New"
-msgstr ""
+msgstr "Nový"
 
 #. TRANSLATORS: the name of the calendar of the year on the Activities page, for a screen
 #. reader
 #: openexpress/gui/words.py
-#, fuzzy, python-brace-format
-#| msgctxt "tab"
-#| msgid "Activities"
+#, python-brace-format
 msgid "Activities by day"
-msgstr "Aktivity"
+msgstr "Aktivity podle dnů"
 
 #. TRANSLATORS: January, above the calendar of the year on the Activities page: as short as
 #. your language allows, at most 5 characters
@@ -11715,7 +11704,7 @@ msgstr "Aktivity"
 #, python-brace-format
 msgctxt "month"
 msgid "Jan"
-msgstr ""
+msgstr "led"
 
 #. TRANSLATORS: February, above the calendar of the year on the Activities page: as short as
 #. your language allows, at most 5 characters
@@ -11723,7 +11712,7 @@ msgstr ""
 #, python-brace-format
 msgctxt "month"
 msgid "Feb"
-msgstr ""
+msgstr "úno"
 
 #. TRANSLATORS: March, above the calendar of the year on the Activities page: as short as
 #. your language allows, at most 5 characters
@@ -11731,7 +11720,7 @@ msgstr ""
 #, python-brace-format
 msgctxt "month"
 msgid "Mar"
-msgstr ""
+msgstr "bře"
 
 #. TRANSLATORS: April, above the calendar of the year on the Activities page: as short as
 #. your language allows, at most 5 characters
@@ -11739,7 +11728,7 @@ msgstr ""
 #, python-brace-format
 msgctxt "month"
 msgid "Apr"
-msgstr ""
+msgstr "dub"
 
 #. TRANSLATORS: May, above the calendar of the year on the Activities page: as short as
 #. your language allows, at most 5 characters
@@ -11747,7 +11736,7 @@ msgstr ""
 #, python-brace-format
 msgctxt "month"
 msgid "May"
-msgstr ""
+msgstr "kvě"
 
 #. TRANSLATORS: June, above the calendar of the year on the Activities page: as short as
 #. your language allows, at most 5 characters
@@ -11755,7 +11744,7 @@ msgstr ""
 #, python-brace-format
 msgctxt "month"
 msgid "Jun"
-msgstr ""
+msgstr "čvn"
 
 #. TRANSLATORS: July, above the calendar of the year on the Activities page: as short as
 #. your language allows, at most 5 characters
@@ -11763,7 +11752,7 @@ msgstr ""
 #, python-brace-format
 msgctxt "month"
 msgid "Jul"
-msgstr ""
+msgstr "čvc"
 
 #. TRANSLATORS: August, above the calendar of the year on the Activities page: as short as
 #. your language allows, at most 5 characters
@@ -11771,16 +11760,15 @@ msgstr ""
 #, python-brace-format
 msgctxt "month"
 msgid "Aug"
-msgstr ""
+msgstr "srp"
 
 #. TRANSLATORS: September, above the calendar of the year on the Activities page: as short as
 #. your language allows, at most 5 characters
 #: openexpress/gui/words.py
-#, fuzzy, python-brace-format
-#| msgid "Setup"
+#, python-brace-format
 msgctxt "month"
 msgid "Sep"
-msgstr "Nastavení"
+msgstr "zář"
 
 #. TRANSLATORS: October, above the calendar of the year on the Activities page: as short as
 #. your language allows, at most 5 characters
@@ -11788,7 +11776,7 @@ msgstr "Nastavení"
 #, python-brace-format
 msgctxt "month"
 msgid "Oct"
-msgstr ""
+msgstr "říj"
 
 #. TRANSLATORS: November, above the calendar of the year on the Activities page: as short as
 #. your language allows, at most 5 characters
@@ -11796,17 +11784,15 @@ msgstr ""
 #, python-brace-format
 msgctxt "month"
 msgid "Nov"
-msgstr ""
+msgstr "lis"
 
 #. TRANSLATORS: December, above the calendar of the year on the Activities page: as short as
 #. your language allows, at most 5 characters
 #: openexpress/gui/words.py
-#, fuzzy, python-brace-format
-#| msgctxt "tab"
-#| msgid "Device"
+#, python-brace-format
 msgctxt "month"
 msgid "Dec"
-msgstr "Zařízení"
+msgstr "pro"
 
 #. TRANSLATORS: under the calendar of the year, before its shades from the lightest to the
 #. strongest: less time
@@ -11814,7 +11800,7 @@ msgstr "Zařízení"
 #, python-brace-format
 msgctxt "calendar"
 msgid "Less"
-msgstr ""
+msgstr "Méně"
 
 #. TRANSLATORS: under the calendar of the year, after its shades from the lightest to the
 #. strongest: more time
@@ -11822,13 +11808,12 @@ msgstr ""
 #, python-brace-format
 msgctxt "calendar"
 msgid "More"
-msgstr ""
+msgstr "Více"
 
 #. TRANSLATORS: under the calendar of the year, beside a hatched cell: days whose activities
 #. the device may have deleted before openExpress could record them
 #: openexpress/gui/words.py
-#, fuzzy, python-brace-format
-#| msgid "Not known"
+#, python-brace-format
 msgctxt "calendar"
 msgid "Not known"
 msgstr "Neznámé"
@@ -11836,41 +11821,35 @@ msgstr "Neznámé"
 #. TRANSLATORS: a day of the calendar of the year whose activities openExpress may not
 #. know; {date} in digits, e.g. 2026-07-01
 #: openexpress/gui/words.py
-#, fuzzy, python-brace-format
-#| msgid "crashes not known"
+#, python-brace-format
 msgid "{date}: not known"
-msgstr "záznamy o pádech: nelze zjistit"
+msgstr "{date}: neznámé"
 
 #. TRANSLATORS: a day of the calendar of the year without an activity; {date} in digits
 #: openexpress/gui/words.py
-#, fuzzy, python-brace-format
-#| msgid "No new activities"
+#, python-brace-format
 msgid "{date}: no activities"
-msgstr "Žádné nové aktivity"
+msgstr "{date}: žádné aktivity"
 
 #. TRANSLATORS: a day of the calendar of the year: how many activities and how long they took
 #. together; {date} in digits, {time} in hours and minutes, e.g. 1:13
 #: openexpress/gui/words.py
-#, fuzzy, python-brace-format
-#| msgid "{count} activity since {date}"
-#| msgid_plural "{count} activities since {date}"
+#, python-brace-format
 msgid "{date}: {count} activity, {time}"
 msgid_plural "{date}: {count} activities, {time}"
-msgstr[0] "{count} aktivita od {date}"
-msgstr[1] "{count} aktivity od {date}"
-msgstr[2] "{count} aktivit od {date}"
+msgstr[0] "{date}: {count} aktivita, {time}"
+msgstr[1] "{date}: {count} aktivity, {time}"
+msgstr[2] "{date}: {count} aktivit, {time}"
 
 #. TRANSLATORS: under the calendar of the year, for its hatched days; {start} and {end} in
 #. digits, e.g. 2026-06-24; without a full stop
 #: openexpress/gui/words.py
-#, fuzzy, python-brace-format
-#| msgid ""
-#| "Some older activities left the device before openExpress could record them"
+#, python-brace-format
 msgid ""
 "The device may have deleted activities from {start} to {end} before "
 "openExpress could record them"
 msgstr ""
-"Některé starší aktivity byly ze zařízení odstraněny dříve, než je "
+"Zařízení mohlo odstranit aktivity z období od {start} do {end} dříve, než je "
 "openExpress mohl zaznamenat"
 
 #. TRANSLATORS: the trivia of the Activities page, first sentence; {climbed}: the ascent
@@ -12054,7 +12033,7 @@ msgstr "Kalorie"
 #: openexpress/gui/words.py
 #, python-brace-format
 msgid "{value} yd"
-msgstr ""
+msgstr "{value} yd"
 
 #. TRANSLATORS: beside the title of the elevation of an activity: its lowest point
 #. ("38 m lowest")
@@ -12062,7 +12041,7 @@ msgstr ""
 #, python-brace-format
 msgctxt "elevation"
 msgid "{height} lowest"
-msgstr ""
+msgstr "Minimum: {height}"
 
 #. TRANSLATORS: beside the title of the elevation of an activity: its highest point
 #. ("212 m highest")
@@ -12070,16 +12049,15 @@ msgstr ""
 #, python-brace-format
 msgctxt "elevation"
 msgid "{height} highest"
-msgstr ""
+msgstr "Maximum: {height}"
 
 #. TRANSLATORS: beside the title of the heart rate zones: the average heart rate of the
 #. activity ("148 bpm average")
 #: openexpress/gui/words.py
-#, fuzzy, python-brace-format
-#| msgid "{rate} brpm"
+#, python-brace-format
 msgctxt "heart rate"
 msgid "{rate} average"
-msgstr "{rate} dechů/min"
+msgstr "Průměr: {rate}"
 
 #. TRANSLATORS: beside the title of the heart rate zones: the highest heart rate of the
 #. activity ("176 bpm highest")
@@ -12087,21 +12065,20 @@ msgstr "{rate} dechů/min"
 #, python-brace-format
 msgctxt "heart rate"
 msgid "{rate} highest"
-msgstr ""
+msgstr "Maximum: {rate}"
 
 #. TRANSLATORS: a share in percent ("38%"), under the bar of the heart rate zones
 #: openexpress/gui/words.py
-#, fuzzy, python-brace-format
-#| msgid "Battery {percent}%"
+#, python-brace-format
 msgid "{percent}%"
-msgstr "Baterie: {percent} %"
+msgstr "{percent} %"
 
 #. TRANSLATORS: over the shape of an activity's track drawn on a plain grid: there is no map
 #. under it (before the yes to OpenStreetMap's map, or from the activity journal)
 #: openexpress/gui/words.py
 #, python-brace-format
 msgid "Shape only, no map underneath"
-msgstr ""
+msgstr "Pouze obrys trasy bez mapového podkladu"
 
 #. TRANSLATORS: on the page of an activity whose file is gone: what the page shows comes from
 #. the activity journal of this computer
@@ -12111,6 +12088,8 @@ msgid ""
 "The file of this activity is no longer on the device or in its backups; this "
 "is what the activity journal kept"
 msgstr ""
+"Soubor této aktivity již není uložen v zařízení ani v jeho zálohách. "
+"Zobrazené údaje pocházejí ze záznamů aktivit v tomto počítači"
 
 #. TRANSLATORS: the closed row of the details at the end of the page of an activity
 #: openexpress/gui/words.py
@@ -12286,11 +12265,9 @@ msgstr "Okruh {number}"
 #. TRANSLATORS: title of the list of mile splits worked out from an activity's records,
 #. shown in place of "Laps" on a device set to miles (not the unit)
 #: openexpress/gui/words.py
-#, fuzzy, python-brace-format
-#| msgctxt "music"
-#| msgid "Files"
+#, python-brace-format
 msgid "Miles"
-msgstr "Soubory"
+msgstr "Míle"
 
 #. TRANSLATORS: title of the list of kilometre splits worked out from an activity's records,
 #. shown in place of "Laps" (not the unit)
@@ -12315,10 +12292,9 @@ msgstr "Kilometr {number}"
 #. TRANSLATORS: the title of the row of a mile on the page of an activity whose device, set
 #. to miles, kept no laps
 #: openexpress/gui/words.py
-#, fuzzy, python-brace-format
-#| msgid "Kilometre {number}"
+#, python-brace-format
 msgid "Mile {number}"
-msgstr "Kilometr {number}"
+msgstr "Míle {number}"
 
 #. TRANSLATORS: the title of the section of the heart rate zones on the page of an activity
 #: openexpress/gui/words.py
@@ -12343,14 +12319,14 @@ msgstr "Zóna {number}"
 #: openexpress/gui/words.py
 #, python-brace-format
 msgid "The whole time below Zone 1"
-msgstr ""
+msgstr "Po celou dobu pod zónou 1"
 
 #. TRANSLATORS: as "The whole time below Zone 1", with the heart rate where zone 1 begins
 #. ({rate}: "118 bpm")
 #: openexpress/gui/words.py
 #, python-brace-format
 msgid "The whole time below Zone 1 (below {rate})"
-msgstr ""
+msgstr "Po celou dobu pod zónou 1 (pod {rate})"
 
 #. TRANSLATORS: the heart rates below zone 1 (made up: "below 118 bpm")
 #: openexpress/gui/words.py
@@ -12528,31 +12504,27 @@ msgstr "Rychlost"
 #, python-brace-format
 msgctxt "chart unit"
 msgid "ft"
-msgstr ""
+msgstr "ft"
 
 #. TRANSLATORS: the units on top of the axis of the chart of an activity, on a device
 #. set to miles: a pace a mile, a pace a hundred yards, miles an hour
 #: openexpress/gui/words.py
-#, fuzzy, python-brace-format
-#| msgctxt "chart unit"
-#| msgid "min/km"
+#, python-brace-format
 msgctxt "chart unit"
 msgid "min/mi"
-msgstr "min/km"
+msgstr "min/mi"
 
 #: openexpress/gui/words.py
-#, fuzzy, python-brace-format
-#| msgctxt "chart unit"
-#| msgid "min/100 m"
+#, python-brace-format
 msgctxt "chart unit"
 msgid "min/100 yd"
-msgstr "min/100 m"
+msgstr "min/100 yd"
 
 #: openexpress/gui/words.py
 #, python-brace-format
 msgctxt "chart unit"
 msgid "mph"
-msgstr ""
+msgstr "mph"
 
 #. TRANSLATORS: the unit on top of the axis of the chart of an activity
 #: openexpress/gui/words.py
