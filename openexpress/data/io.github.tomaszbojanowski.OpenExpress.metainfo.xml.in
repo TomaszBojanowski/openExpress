@@ -105,6 +105,24 @@
   </supports>
   <content_rating type="oars-1.1"/>
   <releases>
+    <release version="0.16.1" date="2026-12-02">
+      <description translate="no">
+        <p>A maintenance release: fixes of the Activities page, the progress bar and the languages.</p>
+        <ul>
+          <li><em>Activity tiles.</em> Three tiles stand on a line in every language; the day goes under the upload
+          state when the two do not fit beside each other.</li>
+          <li><em>Progress.</em> The bar at the bottom of the window keeps its height while the numbers of a task
+          change.</li>
+          <li><em>Keyboard focus.</em> The frame around the calendar of the year and the chart of an activity is easier
+          to see, in light and dark, with every accent colour.</li>
+          <li><em>Screen readers.</em> The buttons of the years are a group with a name, and a tile says its upload state
+          too.</li>
+          <li><em>Spanish and Czech.</em> Chosen in Preferences, they are told to Garmin's servers with their country, as
+          the other languages are.</li>
+          <li><em>Czech.</em> Every text of the program is translated.</li>
+        </ul>
+      </description>
+    </release>
     <release version="0.16.0" date="2026-12-01">
       <description translate="no">
         <p>The Activities page now shows the year of a device, and the program speaks Spanish too.</p>
