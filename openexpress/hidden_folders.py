@@ -252,7 +252,8 @@ def still_to_read(storage: Storage, device, needed: Iterable[str],
 
 
 def read(storage: Storage, folders: Iterable[str], why: str,
-         progress: Callable[[str], None] | None = None, unit_id: int | None = None) -> Listing:
+         progress: Callable[[str], None] | None = None, unit_id: int | None = None,
+         also: Callable[[object], None] | None = None) -> Listing | None:
     """Read `folders` (paths from the top level) through a session of our own, add what it
     read to what the connection read before (each folder read again replaces only itself,
     _added), and return what the connection knows now: each folder by the ordinary listing and
@@ -261,8 +262,13 @@ def read(storage: Storage, folders: Iterable[str], why: str,
     was read before; one refused as busy is not kept: it returns such a listing and leaves
     what was read before (busy_failures). Only a device not mounted again after it raises
     (RemountFailed: unplug it and plug it in). `unit_id`: the device's, which then keeps the
-    folders of its top level found hidden (known_devices.hidden_tops)."""
+    folders of its top level found hidden (known_devices.hidden_tops). `also`: what else the
+    same session does once the folders are read (it only reads, and says its own errors); with
+    no folders to read the session is opened for it alone, and what the connection read stays
+    as it was (_also_alone)."""
     wanted = sorted({f.strip("/") for f in folders if f.strip("/")}, key=str.casefold)
+    if not wanted and also is not None:
+        return _also_alone(storage, why, progress, also)
     listing = Listing()
     opener = session_for(storage, progress) if wanted else None
     if opener is None:
@@ -277,6 +283,8 @@ def read(storage: Storage, folders: Iterable[str], why: str,
     try:
         with opener as session:
             _read_in(session, wanted, listing)
+            if also is not None:
+                also(session)
     except RemountFailed:
         forget(storage)
         raise
@@ -305,6 +313,32 @@ def read(storage: Storage, folders: Iterable[str], why: str,
         listing = _added(_kept.get(connection(storage)), listing)
     _kept[connection(storage)] = listing
     return listing
+
+
+def _also_alone(storage: Storage, why: str, progress: Callable[[str], None] | None,
+                also: Callable[[object], None]) -> Listing | None:
+    """A session of our own for `also` alone, no folder read: what the connection read before
+    stays as it was, and so does its count of readings refused as busy. A session that cannot
+    be opened or fails is a line of the log."""
+    before = kept(storage)
+    opener = session_for(storage, progress)
+    if opener is None:
+        log.info("hidden folders: no session of its own for %s: %s", why,
+                 NO_USB if storage.usb_blocked() else NO_SESSION)
+        return before
+    log.info("hidden folders: opening a USB session of its own: %s", why)
+    try:
+        with opener as session:
+            also(session)
+    except RemountFailed:
+        forget(storage)
+        raise
+    except DeviceNotResponding:
+        raise
+    except DeviceError as e:
+        log.warning("hidden folders: the session of its own for %s failed (%s: %s)", why,
+                    type(e).__name__, e)
+    return before
 
 
 def _added(before: Listing | None, now: Listing) -> Listing:

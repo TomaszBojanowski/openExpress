@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: openexpress 0.16.1\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-02 01:00+0100\n"
+"POT-Creation-Date: 2026-12-03 00:25+0100\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -2200,27 +2200,6 @@ msgstr ""
 #, python-brace-format
 msgctxt "satellite data"
 msgid "not updated: {reason}"
-msgstr ""
-
-#. TRANSLATORS: in the subtitle of the row Satellite Data: on, nothing written yet,
-#. as the watch's own satellite data (e.g. from the phone) is current
-#: openexpress/cli.py openexpress/gui/words.py
-#, python-brace-format
-msgid "the data on the device is current"
-msgstr ""
-
-#. TRANSLATORS: in the subtitle of the row Satellite Data: on, not written yet
-#: openexpress/cli.py openexpress/gui/words.py
-#, python-brace-format
-msgid "the next sync updates it"
-msgstr ""
-
-#. TRANSLATORS: in the subtitle of the row Satellite Data: when the last sync wrote them,
-#. e.g. "updated yesterday, 20:39"
-#: openexpress/cli.py openexpress/gui/words.py
-#, python-brace-format
-msgctxt "satellite data"
-msgid "updated {when}"
 msgstr ""
 
 #. TRANSLATORS: `openexpress status`: the GPS satellite data of a watch that keeps it as
@@ -11683,6 +11662,14 @@ msgstr ""
 msgid "when on, each sync updates it"
 msgstr ""
 
+#. TRANSLATORS: in the subtitle of the row Satellite Data: when the last sync wrote them,
+#. e.g. "updated yesterday, 20:39"
+#: openexpress/gui/words.py
+#, python-brace-format
+msgctxt "satellite data"
+msgid "updated {when}"
+msgstr ""
+
 #. TRANSLATORS: in the subtitle of the row Satellite Data, after "updated just now": the
 #. file written waits for the device, which takes it in (unpacks it) once it is
 #. unplugged (in Polish plural, as "dane satelitarne")
@@ -11691,6 +11678,51 @@ msgstr ""
 msgctxt "satellite data"
 msgid "the device takes it in once unplugged"
 msgstr ""
+
+#. TRANSLATORS: in the subtitle of the row Satellite Data and in `openexpress status`:
+#. the satellite data the watch keeps (e.g. from the phone), read now, is current
+#: openexpress/gui/words.py
+#, python-brace-format
+msgid "the data on the device is current"
+msgstr ""
+
+#. TRANSLATORS: in the subtitle of the row Satellite Data and in `openexpress status`,
+#. when the data on the device could not be read: when openExpress last wrote it;
+#. {when}: e.g. "3 days ago", "yesterday, 20:39" (in Polish plural, as "dane
+#. satelitarne")
+#: openexpress/gui/words.py
+#, python-brace-format
+msgctxt "satellite data"
+msgid "written by openExpress {when}"
+msgstr ""
+
+#. TRANSLATORS: in the subtitle of the row Satellite Data: on, not written yet
+#: openexpress/gui/words.py
+#, python-brace-format
+msgid "the next sync updates it"
+msgstr ""
+
+#. TRANSLATORS: in the subtitle of the row Satellite Data and in `openexpress status`,
+#. after "Experimental": the satellite data the device keeps, read when it was opened, is
+#. older than openExpress counts as current; {count}: whole hours, under a day
+#: openexpress/gui/words.py
+#, python-brace-format
+msgctxt "satellite data"
+msgid "the data on the device is {count} hour old"
+msgid_plural "the data on the device is {count} hours old"
+msgstr[0] ""
+msgstr[1] ""
+
+#. TRANSLATORS: in the subtitle of the row Satellite Data and in `openexpress status`, after
+#. "Experimental": the satellite data the device keeps, read when it was opened, is older than
+#. openExpress counts as current; {count}: whole days
+#: openexpress/gui/words.py
+#, python-brace-format
+msgctxt "satellite data"
+msgid "the data on the device is {count} day old"
+msgid_plural "the data on the device is {count} days old"
+msgstr[0] ""
+msgstr[1] ""
 
 #. TRANSLATORS: under the summary of the page Device Status of a watch that hides its crash
 #. logs; "below" is the row "Crash Logs" with its button "Copy"; one sentence, no full stop

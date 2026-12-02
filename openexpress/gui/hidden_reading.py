@@ -6,7 +6,9 @@ asks (Check Again, Refresh), or after a reading refused as busy, at the next fir
 most hidden_folders.BUSY_TRIES times a connection). It reads what the command line reads
 (still_to_read), so that both count the same. The device leaves the file manager for a
 moment, so the reading is a task: never during another one, and after the diagnostics of the
-opening are read.
+opening are read. The opening's satellite data go in the same session (satellite.TIMES,
+LOOK), once a connection: the reading waits until the opening has decided whether they need it,
+and opens a session for them alone only when no folder is to be read.
 
 Has: nothing; the device's session keeps the folders wanted and whether they are being read
 (DeviceSession.hidden_wanted, hidden_reading)."""
@@ -15,8 +17,8 @@ import logging
 
 from gi.repository import GLib
 
-from openexpress import applog, hidden_folders
-from openexpress.device.storage import connection
+from openexpress import applog, hidden_folders, satellite
+from openexpress.device.storage import DeviceError, DeviceNotResponding, connection
 from openexpress.gui.window_tasks import count_again
 
 log = logging.getLogger(__name__)
@@ -73,9 +75,12 @@ def _start(win, s) -> None:
         return
     if win._update_check_session is s or win._map_check_session is s:
         return  # the other first check may need a folder too: it ends with note_needed
+    if getattr(s, "satellite_deciding", False):
+        return  # the opening decides whether its satellite data go in the session too
     folders = hidden_folders.still_to_read(s.storage, s.device, s.hidden_wanted.values(),
                                            inside=s.inside_wanted.values())
-    if not folders:
+    wanted = getattr(s, "satellite_wanted", None)
+    if not folders and not wanted:
         return
     if win.busy:
         def retry() -> bool:
@@ -85,11 +90,14 @@ def _start(win, s) -> None:
         GLib.timeout_add(RETRY_MS, retry)
         return
     s.hidden_reading = True
+    s.satellite_wanted = None  # once a connection, whatever the session does
+    also = _satellite_reading(s, wanted) if wanted else None
+    why = ("updates, maps or Device Status need them" if folders
+           else "the satellite data of the opening")
 
     def work():
-        return hidden_folders.read(s.storage, folders, "updates, maps or Device Status need them",
-                                   progress=win.progress,
-                                   unit_id=getattr(s.device, "unit_id", None))
+        return hidden_folders.read(s.storage, folders, why, progress=win.progress,
+                                   unit_id=getattr(s.device, "unit_id", None), also=also)
 
     work.leaves_the_file_manager = True
 
@@ -98,13 +106,39 @@ def _start(win, s) -> None:
         if win.session is not s:
             log.info("hidden folders: read after the device was closed, not shown")
             return
-        _shown_again(win, s)
+        if also is not None:
+            from openexpress.gui.device_page import show_satellite
+
+            show_satellite(win)
+        if folders:
+            _shown_again(win, s)
 
     def failed(_e) -> bool:
         s.hidden_reading = False
         return win.session is not s  # the error of a device unplugged meanwhile is not shown
 
-    win.run_task(hidden_folders.reading_text(folders), work, done, failed, device=False)
+    win.run_task(hidden_folders.reading_text(folders or [satellite.RX_FOLDER]), work, done, failed,
+                 device=False)
+
+
+def _satellite_reading(s, wanted: str):
+    """What the session does of the opening's satellite data (`wanted`: satellite.TIMES, LOOK),
+    into the session `s`: it only lists and reads the device. A reading that fails is a line of
+    the log; the row then says what openExpress wrote last."""
+    def read(session) -> None:
+        try:
+            if wanted == satellite.LOOK:
+                found = satellite.look_in(session, s.device)
+                if found is not None:
+                    s.satellite = found
+            else:
+                s.satellite_times = satellite.times_in(session)
+        except DeviceNotResponding:
+            raise
+        except (DeviceError, OSError) as e:
+            log.info("satellite data: not read at the opening (%s)", type(e).__name__)
+
+    return read
 
 
 def _shown_again(win, s) -> None:

@@ -492,7 +492,9 @@ def test_the_satellite_data_row_says_off_updated_and_turned_off(clock, language)
     if language == "en":
         assert said == {
             "off": ("Satellite Data", False, f"Experimental{NB}· when on, each sync updates it"),
-            "updated": ("Satellite Data", True, f"Experimental{NB}· updated yesterday, {at}"),
+            # Nothing of the device read in this connection: when openExpress wrote them.
+            "updated": ("Satellite Data", True,
+                        f"Experimental{NB}· written by openExpress yesterday, {at}"),
             "stopped": ("Satellite Data", False,
                         "Turned off: the device rejected the last file (CPE_BAD.bin)")}
     else:
@@ -500,7 +502,7 @@ def test_the_satellite_data_row_says_off_updated_and_turned_off(clock, language)
             "off": ("Dane satelitarne", False,
                     f"Eksperymentalne{NB}· po włączeniu aktualizuje je każda synchronizacja"),
             "updated": ("Dane satelitarne", True,
-                        f"Eksperymentalne{NB}· zaktualizowane wczoraj, {at}"),
+                        f"Eksperymentalne{NB}· zapisane przez openExpress wczoraj, {at}"),
             "stopped": ("Dane satelitarne", False,
                         "Wyłączone: urządzenie odrzuciło ostatni plik (CPE_BAD.bin)")}
 
@@ -517,8 +519,16 @@ def test_the_satellite_data_row_of_a_watch_that_hides_gpe_and_gpes(clock, langua
     files = {"GPE.bin": {"time": 1794500000}, "GPES.bin": {"time": 1794500000}}
     written = (clock.current - timedelta(days=1)).timestamp()
     until = (clock.current + timedelta(minutes=40)).timestamp()
+    # The times the opening read in this connection: an hour and 30 hours old.
+    hour, day = (int((clock.current - timedelta(hours=h)).timestamp()) for h in (1, 30))
     with in_language(language):
         said = {}
+        for name, times in (("read now", {"GPE.bin": hour, "GPES.bin": hour}),
+                            ("read, a day old", {"GPE.bin": day, "GPES.bin": hour})):
+            win, _section = _page(satellite=satellite.State(
+                on=True, kind=satellite.RXNETWORKS, files=files, written_at=written),
+                satellite_times=times)
+            said[name] = _satellite_row(win).get_subtitle()
         for name, state in (
                 ("off", satellite.State(kind=satellite.RXNETWORKS, files=files)),
                 ("current", satellite.State(on=True, kind=satellite.RXNETWORKS, files=files,
@@ -538,16 +548,21 @@ def test_the_satellite_data_row_of_a_watch_that_hides_gpe_and_gpes(clock, langua
     if language == "en":
         assert said == {
             "off": f"Experimental{NB}· when on, each sync updates it",
-            "current": f"Experimental{NB}· the data on the device is current",
-            "updated": f"Experimental{NB}· updated yesterday, {at}",
+            "read now": f"Experimental{NB}· the data on the device is current",
+            "read, a day old": f"Experimental{NB}· the data on the device is 1 day old",
+            # Nothing read in this connection: no word of the device's data.
+            "current": f"Experimental{NB}· the next sync updates it",
+            "updated": f"Experimental{NB}· written by openExpress yesterday, {at}",
             "wait": f"Experimental{NB}· not updated: Garmin's server asks to wait until {wait}",
             "not taken": "Turned off: the device did not take the last file",
             "gone twice": "Turned off: the written file disappeared twice"}
     else:
         assert said == {
             "off": f"Eksperymentalne{NB}· po włączeniu aktualizuje je każda synchronizacja",
-            "current": f"Eksperymentalne{NB}· dane na urządzeniu są aktualne",
-            "updated": f"Eksperymentalne{NB}· zaktualizowane wczoraj, {at}",
+            "read now": f"Eksperymentalne{NB}· dane na urządzeniu są aktualne",
+            "read, a day old": f"Eksperymentalne{NB}· dane na urządzeniu mają 1 dzień",
+            "current": f"Eksperymentalne{NB}· zaktualizuje je następna synchronizacja",
+            "updated": f"Eksperymentalne{NB}· zapisane przez openExpress wczoraj, {at}",
             "wait": (f"Eksperymentalne{NB}· nie zaktualizowano: serwer Garmina prosi o{NB}przerwę"
                      f" do {wait}"),
             "not taken": "Wyłączone: urządzenie nie przyjęło ostatniego pliku",

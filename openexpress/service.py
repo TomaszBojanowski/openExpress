@@ -110,6 +110,14 @@ class DeviceSession:
     # Its satellite data (satellite.State), read in the background once its page is shown
     # (satellite.seen); None: not for this device, or not read yet.
     satellite: satellite.State | None = None
+    # The time in the header of each of its satellite data files read in this connection (at
+    # the opening, or by a sync), by the file's name; None: none read.
+    satellite_times: dict[str, int] | None = field(default=None, repr=False)
+    # What the opening reads of them in a session of our own (satellite.TIMES, LOOK), with the
+    # hidden folders (gui/hidden_reading), once; None: nothing. While it is decided
+    # (`satellite_deciding`), no such session starts.
+    satellite_wanted: str | None = None
+    satellite_deciding: bool = False
 
     @property
     def logged_in(self) -> bool:

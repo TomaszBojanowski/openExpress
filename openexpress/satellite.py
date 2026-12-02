@@ -615,22 +615,95 @@ def waits_to_be_taken(state: State | None, device, storage) -> bool:
     return key is not None and any(known.get("connection") == key for known in pending)
 
 
-def newer_than_written(state: State) -> bool:
-    """Whether the satellite data the device keeps, as the last sync read it, is newer than the
-    file this computer wrote last: the device got newer data elsewhere (the phone)."""
-    if state.written_at is None or not state.files:
-        return False
-    times = [known.get("time") for known in state.files.values()
-             if isinstance(known.get("time"), int)]
-    return bool(times) and max(times) > state.written_at
+@dataclass(frozen=True)
+class DeviceAge:
+    """How old the satellite data a device keeps is, by the times in the headers of its files
+    read in this connection: `current` when each is younger than its RxFile.fresh (the age from
+    which a sync writes Garmin's newer file), else `seconds`, the age of the oldest of those
+    that are not."""
+
+    current: bool
+    seconds: float | None = None
 
 
-def shows_device_data(state: State) -> bool:
-    """Whether what is said of the satellite data is said of the device's own rather than of
-    the file this computer wrote last: nothing written yet, or the device's data current and
-    newer than that file (from the phone). The row of the device page and `openexpress
-    status` say it alike."""
-    return state.written_at is None or (state.current and newer_than_written(state))
+def device_age(times: dict[str, int] | None, now: float) -> DeviceAge | None:
+    """The age of the data in `times` (the time in the header of each file read, by its name);
+    None when none of them was read."""
+    known = [(spec, times[spec.name]) for spec in RX_FILES if spec.name in (times or {})]
+    if not known:
+        return None
+    old = [now - stamp for spec, stamp in known if now - stamp >= spec.fresh]
+    return DeviceAge(not old, max(old) if old else None)
+
+
+def times_of(state: State | None) -> dict[str, int]:
+    """The time of each file as the last sync read it on the device (or of ours as it wrote
+    it), by its name: what a sync of this connection read."""
+    files = (state.files if state is not None else None) or {}
+    return {name: known["time"] for name, known in files.items()
+            if isinstance(known.get("time"), int)}
+
+
+def shown_times(storage) -> dict[str, int]:
+    """The time in the header of each file of the rxnetworks kind that the ordinary listing
+    shows (an Edge 1050 keeps GPES.bin so), read through the file manager: no session."""
+    return {name: known["time"] for name, known in _shown_rx(storage).items()}
+
+
+def times_in(session) -> dict[str, int]:
+    """In a session of our own: the time in the header of each file of the rxnetworks kind in
+    GARMIN/RemoteSW, hidden ones too, by its name. It only lists and reads."""
+    _store, _folder, items = _rx_items(session)
+    found: dict[str, int] = {}
+    for spec in RX_FILES:
+        for item in _named(items, spec.name)[:1]:
+            stamp = rx_time(session.read_file(item.handle))
+            if stamp is not None:
+                found[spec.name] = stamp
+    return found
+
+
+# What an opening reads in a session of our own: the times of a device that has them on (TIMES),
+# or whether a device not known keeps such files (LOOK).
+TIMES, LOOK = "times", "look"
+
+
+def wanted_at_opening(state: State | None, device, storage,
+                      shown: dict[str, int]) -> str | None:
+    """Whether the opening of `device` reads its satellite data in a session of our own (TIMES,
+    LOOK) or not (None): the times only of a device that has them on and hides a file of its
+    (those it shows, `shown`, are read through the file manager: shown_times), whether it keeps
+    them only of a device not known that has GARMIN/RemoteSW and was not looked at in RECHECK.
+    Never a USB drive or a copy of a device's files; never a device that has them off."""
+    unit = getattr(device, "unit_id", None)
+    if not unit or is_test_drive(storage) or getattr(storage, "mass_storage", False):
+        return None
+    if state is not None:
+        if state.kind != RXNETWORKS or not state.on or not state.files:
+            return None
+        seen = {name.casefold() for name in shown}
+        return TIMES if any(name.casefold() not in seen for name in state.files) else None
+    if storage.resolve(RX_FOLDER) is None or _checked_lately(unit):
+        return None
+    return LOOK
+
+
+def look_in(session, device) -> State | None:
+    """At an opening, in a session of our own: a device not known that keeps GPE.bin or
+    GPES.bin of the rxnetworks kind is offered them (off), as a sync finds it; one without them
+    is looked at again in RECHECK. It only lists and reads the device."""
+    unit = device.unit_id
+    found = {name: {"time": stamp} for name, stamp in times_in(session).items()}
+    _note_checked(unit)
+    if not found:
+        log.info("satellite data: no file of the rxnetworks kind on the device at the opening; "
+                 "looked at again in %d h", RECHECK // 3600)
+        return None
+    state = State(kind=RXNETWORKS, files=found)
+    save(unit, state)
+    log.info("satellite data: %s has %s of the rxnetworks kind, found at the opening: offered "
+             "(off)", getattr(device, "part_number", "?"), ", ".join(found))
+    return state
 
 
 def _connection(device, storage) -> str | None:

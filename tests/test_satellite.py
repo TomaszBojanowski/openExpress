@@ -239,8 +239,9 @@ def test_the_line_of_status_says_what_the_row_says(tmp_path, clock, monkeypatch)
     satellite.update(device, storage)
     clock.current += timedelta(days=1)
     when = (clock.current - timedelta(days=1)).strftime("%H:%M")
-    assert line(UNIT, clock.current) == (f"Satellite data (experimental): on{NB}· updated "
-                                         f"yesterday, {when}")
+    # Of a file of this kind the device's age is not known: when openExpress wrote it.
+    assert line(UNIT, clock.current) == (f"Satellite data (experimental): on{NB}· written by "
+                                         f"openExpress yesterday, {when}")
 
 
 def test_the_lines_of_sync_say_what_it_did():
@@ -595,8 +596,9 @@ def test_files_young_enough_on_the_watch_are_neither_asked_for_nor_written(
     assert satellite.update(device, storage) == satellite.Result("current")
     assert server.asked == [] and storage.sessions == 1  # only the one that found them
     assert cli._satellite_result(satellite.Result("current")) == "Satellite data already current"
+    # The command line opens no session for the files the watch hides; nothing written yet.
     assert cli._satellite_status(UNIT, clock.current) == (
-        f"Satellite data (experimental): on{NB}· the data on the device is current")
+        f"Satellite data (experimental): on{NB}· the next sync updates it")
     # GPES.bin 4 hours old: it alone is asked for and written; GPE.bin, 13 hours, is not.
     clock.current += timedelta(hours=3)
     assert satellite.update(device, storage).kind == "updated"
@@ -1016,34 +1018,39 @@ def newer_from_the_phone(tmp_path, clock, monkeypatch) -> satellite.State:
     phone = storage.fake.objects[storage.fake.handle(f"{REMOTE}/GPES.bin")]
     phone.data = made_up_rx(GPES, hours_ago(clock, 2), 7)[1]
     assert satellite.update(device, storage) == satellite.Result("current")
-    state = satellite.load(UNIT)
-    assert satellite.newer_than_written(state)
-    return state
+    return satellite.load(UNIT)
 
 
-def test_newer_data_from_the_phone_is_said_current_not_how_old_ours_is(tmp_path, clock,
-                                                                       monkeypatch):
-    """The row says the data is current, not "updated 13 hours ago"."""
+def test_newer_data_from_the_phone_read_by_this_connection_is_said_current(tmp_path, clock,
+                                                                         monkeypatch):
+    """With the times the sync of this connection read: the data is current, not "updated 13
+    hours ago"; without them (another connection, nothing read): when openExpress wrote them,
+    never a guess."""
     from openexpress.gui import words
 
     state = newer_from_the_phone(tmp_path, clock, monkeypatch)
-    assert words.satellite_subtitle(state, clock.current) == (
+    read = satellite.times_of(state)
+    assert words.satellite_subtitle(state, clock.current, times=read) == (
         f"Experimental{NB}· the data on the device is current")
+    assert words.satellite_subtitle(state, clock.current) == (
+        f"Experimental{NB}· written by openExpress yesterday, 12:00")
 
 
-def test_the_line_of_status_says_newer_data_from_the_phone_is_current(tmp_path, clock,
-                                                                     monkeypatch):
-    """`openexpress status` says what the row says, in English and in Polish."""
+def test_the_line_of_status_says_when_openexpress_wrote_what_it_cannot_read(tmp_path, clock,
+                                                                         monkeypatch):
+    """`openexpress status` opens no session for the files a watch hides: it says what the row
+    says without them, in English and in Polish."""
     newer_from_the_phone(tmp_path, clock, monkeypatch)
     english = cli._satellite_status(UNIT, clock.current)
     with in_language("pl"):
         polish = cli._satellite_status(UNIT, clock.current)
     assert (english, polish) == (
-        f"Satellite data (experimental): on{NB}· the data on the device is current",
-        f"Dane satelitarne (eksperymentalne): włączone{NB}· dane na urządzeniu są aktualne")
+        f"Satellite data (experimental): on{NB}· written by openExpress yesterday, 12:00",
+        (f"Dane satelitarne (eksperymentalne): włączone{NB}· zapisane przez openExpress wczoraj, "
+         "12:00"))
 
 
-def test_ours_still_the_newest_keeps_its_age(tmp_path, clock, monkeypatch):
+def test_ours_read_by_this_connection_and_young_is_current(tmp_path, clock, monkeypatch):
     from openexpress.gui import words
 
     storage, device, _server, _served = written_once(tmp_path, clock, monkeypatch)
@@ -1051,9 +1058,8 @@ def test_ours_still_the_newest_keeps_its_age(tmp_path, clock, monkeypatch):
     clock.current += timedelta(hours=1)
     assert satellite.update(device, storage) == satellite.Result("current")
     state = satellite.load(UNIT)
-    assert not satellite.newer_than_written(state)
-    assert words.satellite_subtitle(state, clock.current).startswith(
-        f"Experimental{NB}· updated ")
+    assert words.satellite_subtitle(state, clock.current, times=satellite.times_of(state)) == (
+        f"Experimental{NB}· the data on the device is current")
 
 
 def test_taken_in_once_unplugged_in_polish(tmp_path, clock, monkeypatch):
@@ -1065,3 +1071,197 @@ def test_taken_in_once_unplugged_in_polish(tmp_path, clock, monkeypatch):
         said = words.satellite_subtitle(state, clock.current, waits=True)
     assert said.startswith(f"Eksperymentalne{NB}· zaktualizowane ")
     assert said.endswith(f"{NB}· urządzenie przyjmie je po odłączeniu")
+
+
+# --- the age of the data on the device, read at an opening ---------------------------------------
+
+# What a session may ask of the device while it only reads.
+READ_ONLY = {ptp.GET_DEVICE_INFO, ptp.OPEN_SESSION, ptp.CLOSE_SESSION, ptp.GET_STORAGE_IDS,
+             ptp.GET_STORAGE_INFO, ptp.GET_OBJECT_HANDLES, ptp.GET_OBJECT_INFO, ptp.GET_OBJECT,
+             ptp.GET_PARTIAL_OBJECT, ptp.GARMIN_GET_OBJECT_IDS}
+
+
+def on_since(clock, hours: float, names=("GPE.bin", "GPES.bin"), on=True) -> None:
+    """Kept for the device: turned on, ours written `hours` ago, the files as then."""
+    stamp = int(hours_ago(clock, hours))
+    satellite.save(UNIT, satellite.State(on=on, kind=satellite.RXNETWORKS,
+                                         files={name: {"time": stamp} for name in names},
+                                         written_at=hours_ago(clock, hours)))
+
+
+def opening(storage, device, in_the_window, inside=()):
+    """The device page's opening as far as the satellite data go: what it decides in the
+    background (read_satellite), then the reading of the hidden folders, with the folders
+    `inside` an update check wanted, run at once. Garmin is never asked."""
+    from fakes import RunNow
+    from fakes import window as stand_in
+
+    from openexpress import service
+    from openexpress.gui import device_page, hidden_reading
+
+    in_the_window("count_again", lambda win, s: None)
+    s = service.DeviceSession(storage=storage, device=device, settings=None, client=None)
+    for folder in inside:
+        s.inside_wanted[folder.casefold()] = folder
+    win = stand_in(session=s, run_task=RunNow(), progress=None, sections={},
+                   load_section=lambda key, force=False: None,
+                   _check_updates_quietly=lambda: None)
+    win.satellite_row = device_page.satellite_row(win)
+    s.satellite_deciding = True
+    device_page.read_satellite(s)
+    s.satellite_deciding = False
+    device_page.show_satellite(win)
+    hidden_reading.note_needed(win, s, [])
+    return win, s
+
+
+@pytest.fixture
+def never_garmin(monkeypatch):
+    monkeypatch.setattr(satellite, "_fetch", lambda *a, **kw: pytest.fail("Garmin was asked"))
+
+
+@pytest.mark.needs_display
+def test_a_watch_that_hides_them_has_their_age_read_at_the_opening_once_and_only_read(
+        tmp_path, clock, never_garmin, in_the_window):
+    """Ours written 4 days ago; the phone gave newer files since: one session of our own reads
+    them, only reads, and the row says the data is current. Shown again in the same
+    connection: no other session."""
+    from openexpress.gui import hidden_reading
+
+    storage, device = fenix(tmp_path, clock, {"GPE.bin": hours_ago(clock, 10),
+                                              "GPES.bin": hours_ago(clock, 1)})
+    on_since(clock, 96)
+    win, s = opening(storage, device, in_the_window)
+    assert storage.sessions == 1
+    assert {operation for operation, _ in storage.fake.calls} <= READ_ONLY
+    assert win.satellite_row.get_subtitle() == (
+        f"Experimental{NB}· the data on the device is current")
+    hidden_reading.note_needed(win, s, [])
+    assert storage.sessions == 1 and len(win.run_task.calls) == 1
+
+
+@pytest.mark.needs_display
+def test_with_a_session_the_opening_has_anyway_they_go_in_it(tmp_path, clock, never_garmin,
+                                                             in_the_window):
+    """An update check wanted a folder the watch hides: one session reads it and the satellite
+    data."""
+    storage, device = fenix(tmp_path, clock, {"GPE.bin": hours_ago(clock, 30),
+                                              "GPES.bin": hours_ago(clock, 1)})
+    on_since(clock, 96)
+    win, _s = opening(storage, device, in_the_window, inside=["Garmin/ASR/Updates"])
+    assert storage.sessions == 1 and len(win.run_task.calls) == 1
+    assert {operation for operation, _ in storage.fake.calls} <= READ_ONLY
+    assert win.satellite_row.get_subtitle() == (
+        f"Experimental{NB}· the data on the device is 1 day old")
+
+
+@pytest.mark.needs_display
+def test_turned_off_the_opening_opens_no_session_for_them(tmp_path, clock, never_garmin,
+                                                          in_the_window):
+    storage, device = fenix(tmp_path, clock, {"GPE.bin": hours_ago(clock, 10),
+                                              "GPES.bin": hours_ago(clock, 1)})
+    on_since(clock, 96, on=False)
+    win, _s = opening(storage, device, in_the_window)
+    assert storage.sessions == 0 and win.run_task.calls == []
+    assert win.satellite_row.get_subtitle() == (
+        f"Experimental{NB}· when on, each sync updates it")
+
+
+@pytest.mark.needs_display
+def test_not_read_the_row_says_when_openexpress_wrote_them_without_an_error(
+        tmp_path, clock, never_garmin, in_the_window, monkeypatch):
+    def refused(session):
+        raise DeviceError("made-up: the device did not answer the listing")
+
+    monkeypatch.setattr(satellite, "times_in", refused)
+    storage, device = fenix(tmp_path, clock, {"GPE.bin": hours_ago(clock, 10),
+                                              "GPES.bin": hours_ago(clock, 1)})
+    on_since(clock, 96)
+    win, _s = opening(storage, device, in_the_window)
+    assert storage.sessions == 1
+    assert win.satellite_row.get_subtitle() == (
+        f"Experimental{NB}· written by openExpress 4 days ago")
+
+
+@pytest.mark.needs_display
+def test_a_device_that_shows_gpes_bin_has_its_age_read_without_a_session(
+        tmp_path, clock, never_garmin, in_the_window):
+    storage, device = edge(tmp_path, clock, hours_ago(clock, 6))
+    on_since(clock, 30, names=("GPES.bin",))
+    win, _s = opening(storage, device, in_the_window)
+    assert storage.sessions == 0 and win.run_task.calls == []
+    assert win.satellite_row.get_subtitle() == (
+        f"Experimental{NB}· the data on the device is 6 hours old")
+
+
+@pytest.mark.needs_display
+def test_a_watch_not_known_is_found_at_the_opening_and_offered_them_off(
+        tmp_path, clock, never_garmin, in_the_window):
+    """The row comes with the opening, not after the first sync; read only. Opened again: no
+    session, as it is known now."""
+    storage, device = fenix(tmp_path, clock, {"GPE.bin": hours_ago(clock, 10)})
+    win, s = opening(storage, device, in_the_window)
+    assert storage.sessions == 1
+    assert {operation for operation, _ in storage.fake.calls} <= READ_ONLY
+    assert s.satellite.kind == satellite.RXNETWORKS and not s.satellite.on
+    assert win.satellite_row.get_visible()
+    assert win.satellite_row.get_subtitle() == (
+        f"Experimental{NB}· when on, each sync updates it")
+    opening(storage, device, in_the_window)
+    assert storage.sessions == 1
+
+
+@pytest.mark.needs_display
+def test_a_watch_without_them_is_looked_at_once_a_day_at_the_opening(
+        tmp_path, clock, never_garmin, in_the_window):
+    storage, device = fenix(tmp_path, clock, {})
+    win, s = opening(storage, device, in_the_window)
+    assert storage.sessions == 1 and s.satellite is None
+    assert not win.satellite_row.get_visible()
+    opening(storage, device, in_the_window)
+    assert storage.sessions == 1
+    clock.current += timedelta(hours=25)
+    opening(storage, device, in_the_window)
+    assert storage.sessions == 2
+
+
+@pytest.mark.parametrize("language", ["en", "pl"])
+def test_how_old_the_data_is_in_hours_under_a_day_else_in_days(clock, language):
+    """Each a full sentence of its own, never a time put into another sentence; current only
+    when each file read is younger than the age from which a sync writes Garmin's newer one."""
+    from openexpress.gui import words
+
+    on_since(clock, 96)
+    state = satellite.load(UNIT)
+
+    def said(gpe: float | None, gpes: float | None) -> str:
+        times = {name: int(hours_ago(clock, hours)) for name, hours in
+                 (("GPE.bin", gpe), ("GPES.bin", gpes)) if hours is not None}
+        return words.satellite_now_words(state, clock.current, times)
+
+    with in_language(language):
+        got = [said(10, 1), said(10, 4.2), said(10, 5), said(10, 22), said(10, 21),
+               said(30, 1), said(50, 1), said(130, 2), said(None, 3), said(None, None)]
+    assert got == {
+        "en": ["the data on the device is current", "the data on the device is 4 hours old",
+               "the data on the device is 5 hours old", "the data on the device is 22 hours old",
+               "the data on the device is 21 hours old", "the data on the device is 1 day old",
+               "the data on the device is 2 days old", "the data on the device is 5 days old",
+               "the data on the device is current", "written by openExpress 4 days ago"],
+        "pl": ["dane na urządzeniu są aktualne", "dane na urządzeniu mają 4 godziny",
+               "dane na urządzeniu mają 5 godzin", "dane na urządzeniu mają 22 godziny",
+               "dane na urządzeniu mają 21 godzin", "dane na urządzeniu mają 1 dzień",
+               "dane na urządzeniu mają 2 dni", "dane na urządzeniu mają 5 dni",
+               "dane na urządzeniu są aktualne", "zapisane przez openExpress 4 dni temu"],
+    }[language]
+
+
+def test_the_line_of_status_reads_the_files_a_device_shows(tmp_path, clock):
+    storage, device = edge(tmp_path, clock, hours_ago(clock, 6))
+    on_since(clock, 30, names=("GPES.bin",))
+    english = cli._satellite_status(UNIT, clock.current, storage)
+    with in_language("pl"):
+        polish = cli._satellite_status(UNIT, clock.current, storage)
+    assert (english, polish) == (
+        f"Satellite data (experimental): on{NB}· the data on the device is 6 hours old",
+        f"Dane satelitarne (eksperymentalne): włączone{NB}· dane na urządzeniu mają 6 godzin")
