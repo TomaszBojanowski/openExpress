@@ -2465,10 +2465,11 @@ def test_captions_break_only_where_they_should(narrow_window, language, page):
         win.select_section(key)
         root = win.device_view
     texts = list(_texts(root))
-    # The pages without a caption of several parts.
+    # The pages without a caption of several parts (the navigator's map, whose folder is not
+    # read, says its type alone).
     assert any("\u00a0·" in t for t in texts) or page in (
         "maps-none", "music", "courses-empty", "device-off-account", "device-refused-drive",
-        "status-navigator")
+        "status-navigator", "maps-navigator")
     assert _breaks_badly(texts) == []
 
 

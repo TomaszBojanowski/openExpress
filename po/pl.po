@@ -6,7 +6,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: openexpress\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-01 23:04+0100\n"
+"POT-Creation-Date: 2026-12-02 01:00+0100\n"
 "PO-Revision-Date: 2026-10-11 02:36+0200\n"
 "Last-Translator: Tomasz Bojanowski\n"
 "Language-Team: none\n"
@@ -8723,6 +8723,14 @@ msgstr "Sprawdzanie miejsca…"
 msgid "Map files on the device: {size}"
 msgstr "Pliki mapy na urządzeniu: {size}"
 
+#. TRANSLATORS: on the Maps page and in `openexpress maps`, for a map with an update, and in
+#. the question before a map partly on the device is installed again: {size} what is
+#. downloaded, e.g. 8.3 GB
+#: openexpress/gui/maps_page.py openexpress/maps.py
+#, python-brace-format
+msgid "{size} to download"
+msgstr "{size} do pobrania"
+
 #. TRANSLATORS: line of the confirmation before a map is installed: how many files
 #. the map has
 #: openexpress/gui/maps_page.py
@@ -13168,13 +13176,6 @@ msgstr "do pobrania"
 #, python-brace-format
 msgid "{version} available"
 msgstr "dostępna wersja {version}"
-
-#. TRANSLATORS: on the Maps page and in `openexpress maps`, for a map with an update: {size}
-#. what the update downloads, e.g. 8.3 GB
-#: openexpress/maps.py
-#, python-brace-format
-msgid "{size} to download"
-msgstr "{size} do pobrania"
 
 #: openexpress/maps.py
 #, python-brace-format

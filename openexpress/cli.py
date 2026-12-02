@@ -2467,11 +2467,12 @@ def cmd_maps(args) -> int:
         for m in sorted(shown, key=lambda m: (m not in on_device, m.map_type, m.name)):
             # The version and the size the server lists are those of the files on the device
             # only for a map without an update and not newer there: an update is said in the
-            # words of the window, a map newer on the device or with an update not offered in
-            # the account's country by its status alone.
+            # words of the window; a map newer on the device, with an update not offered in the
+            # account's country, partly on the device or whose folder cannot be read by its
+            # status alone.
             if m.update_available:
                 version, size, status = "", "", " · ".join(mp.update_words(m))
-            elif m.newer_on_device or m.would_update:
+            elif m.newer_on_device or m.would_update or m.incomplete or m.unseen:
                 version, size, status = "", "", m.status
             else:
                 version, size, status = m.version, human_size(m.size), m.status
