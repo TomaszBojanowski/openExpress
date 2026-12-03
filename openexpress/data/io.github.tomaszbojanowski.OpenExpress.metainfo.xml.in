@@ -105,6 +105,22 @@
   </supports>
   <content_rating type="oars-1.1"/>
   <releases>
+    <release version="0.16.2" date="2026-12-03">
+      <description translate="no">
+        <p>A maintenance release: the device page, the Maps page and the Updates page say more exactly what is on the
+        device.</p>
+        <ul>
+          <li><em>Satellite data.</em> The row says how old the data on the device is, read when the device page is
+          opened, or when openExpress last wrote it if the data on the device cannot be read.</li>
+          <li><em>Maps.</em> A map only partly on the device and a car navigator's map whose folder was not read no longer
+          show the version and the size the server lists; the question before installing an incomplete map says what is
+          downloaded.</li>
+          <li><em>Updates.</em> When a device has not installed an update openExpress copied to it, the window and
+          <code>openexpress updates</code> say what to do on the device.</li>
+          <li><em>Languages.</em> Every text is translated into Polish, Czech, German, French and Spanish.</li>
+        </ul>
+      </description>
+    </release>
     <release version="0.16.1" date="2026-12-02">
       <description translate="no">
         <p>A maintenance release: fixes of the Activities page, the progress bar and the languages.</p>
