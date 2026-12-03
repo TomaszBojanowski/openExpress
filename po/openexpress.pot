@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: openexpress 0.16.1\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-03 00:25+0100\n"
+"POT-Creation-Date: 2026-12-03 00:32+0100\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -10117,6 +10117,30 @@ msgid ""
 "charger, turn it on and wait until it has installed the update. If the "
 "update is still listed when you plug the device in again, a device report "
 "helps find out why."
+msgstr ""
+
+#. TRANSLATORS: on the Updates page and in `openexpress updates`, under an update
+#. copied to a device in USB drive mode that it has not installed although it was
+#. unplugged since, its file still on it as copied
+#: openexpress/gui/words.py
+#, python-brace-format
+msgid ""
+"Eject the device, unplug it and look at its screen: if it asks whether to "
+"install the update, choose to install and wait until it has finished. Do not "
+"copy the update again before you plug the device in again. If it is no "
+"longer offered then, it has been installed."
+msgstr ""
+
+#. TRANSLATORS: on the Updates page and in `openexpress updates`, under an update copied to
+#. the device that it has not installed although it was unplugged since, its file still on
+#. it as copied: the device may wait for the user to confirm the installation
+#: openexpress/gui/words.py
+#, python-brace-format
+msgid ""
+"Unplug the device and look at its screen: if it asks whether to install the "
+"update, choose to install and wait until it has finished. Do not copy the "
+"update again before you plug the device in again. If it is no longer offered "
+"then, it has been installed."
 msgstr ""
 
 #. TRANSLATORS: "Settings → System → About" is the menu of the device; use the words of the

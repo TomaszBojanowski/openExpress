@@ -82,10 +82,15 @@ def not_installed_text(u) -> str:
              "it; the file is still on it, unchanged.").format(when=when)
 
 
-def not_installed_advice(hidden_folder: bool = False) -> str:
-    """What to do about an update the device has not installed (not_installed_text).
-    `hidden_folder`: it went to a folder the device hides (a car navigator, which installs it
-    on its own power once unplugged), which has no menu of a watch nor a drive to eject."""
+def not_installed_advice(hidden_folder: bool = False, changed: bool = True,
+                         mass_storage: bool = False) -> str:
+    """What to do about an update the device has not installed (not_installed_text), the same
+    in the window and in `openexpress updates`. `hidden_folder`: it went to a folder the device
+    hides (a car navigator, which installs it on its own power once unplugged), which has no
+    menu of a watch nor a drive to eject. `changed`: the device changed or refused the file;
+    else the file is on it as copied, and the device may only wait for the user to confirm the
+    installation on its screen: then what to do on the device, and not to copy it again
+    (`mass_storage`: a USB drive, ejected first)."""
     if hidden_folder:
         # TRANSLATORS: on the Updates page, after a car navigator was unplugged and plugged in
         # again without installing the update openExpress copied
@@ -93,10 +98,36 @@ def not_installed_advice(hidden_folder: bool = False) -> str:
                  "charger, turn it on and wait until it has installed the update. If the update "
                  "is still listed when you plug the device in again, a device report helps find "
                  "out why.")
+    if not changed:
+        if mass_storage:
+            # TRANSLATORS: on the Updates page and in `openexpress updates`, under an update
+            # copied to a device in USB drive mode that it has not installed although it was
+            # unplugged since, its file still on it as copied
+            return _("Eject the device, unplug it and look at its screen: if it asks whether to "
+                     "install the update, choose to install and wait until it has finished. Do "
+                     "not copy the update again before you plug the device in again. If it is no "
+                     "longer offered then, it has been installed.")
+        # TRANSLATORS: on the Updates page and in `openexpress updates`, under an update copied to
+        # the device that it has not installed although it was unplugged since, its file still on
+        # it as copied: the device may wait for the user to confirm the installation
+        return _("Unplug the device and look at its screen: if it asks whether to install the "
+                 "update, choose to install and wait until it has finished. Do not copy the "
+                 "update again before you plug the device in again. If it is no longer offered "
+                 "then, it has been installed.")
     # TRANSLATORS: "Settings → System → About" is the menu of the device; use the words of the
     # Garmin devices in your language
     return _("Check the version on the device (Settings → System → About). Ejecting "
              "it again does not help; a device report helps find out why.")
+
+
+def not_installed_advice_for(untaken, mass_storage: bool = False) -> str:
+    """The advice for the updates the device has not installed (updates.not_installed), the
+    same on the Updates page and in `openexpress updates`: a car navigator's when one went to a
+    folder it hides; the advice for a file still as copied only when the device changed or
+    refused none of them."""
+    return not_installed_advice(
+        hidden_folder=any(u.hidden_folder is not None for u in untaken),
+        changed=any(u.changed_on_device for u in untaken), mass_storage=mass_storage)
 
 
 def update_state_text(state: str | None, count: int = 0, only=None,

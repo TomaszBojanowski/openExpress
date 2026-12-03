@@ -39,7 +39,7 @@ from openexpress.gui.window_tasks import (  # noqa: E402
 )
 from openexpress.gui.words import (  # noqa: E402
     copied_update_text,
-    not_installed_advice,
+    not_installed_advice_for,
     not_installed_text,
     ready_heading,
     ready_line,
@@ -579,8 +579,7 @@ class UpdatesPage:
                 if lead.changed_on_device:  # copied again, it may be taken this time
                     buttons.append(self._button(_("Reinstall"),
                                                 lambda u=lead: self.confirm_update(u), None))
-            advice = not_installed_advice(
-                hidden_folder=any(u.hidden_folder is not None for u in untaken))
+            advice = not_installed_advice_for(untaken, mass_storage=mass_storage)
         else:
             icon, subtitle = "object-select-symbolic", installed
             title = update_state_text("current")

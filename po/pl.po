@@ -6,7 +6,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: openexpress\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-03 00:25+0100\n"
+"POT-Creation-Date: 2026-12-03 00:32+0100\n"
 "PO-Revision-Date: 2026-10-11 02:36+0200\n"
 "Last-Translator: Tomasz Bojanowski\n"
 "Language-Team: none\n"
@@ -11080,6 +11080,38 @@ msgstr ""
 "ładowarki USB, włącz je i poczekaj, aż zainstaluje aktualizację. Jeśli po "
 "ponownym podłączeniu aktualizacja nadal będzie na liście, raport "
 "o urządzeniu pomoże ustalić dlaczego."
+
+#. TRANSLATORS: on the Updates page and in `openexpress updates`, under an update
+#. copied to a device in USB drive mode that it has not installed although it was
+#. unplugged since, its file still on it as copied
+#: openexpress/gui/words.py
+#, python-brace-format
+msgid ""
+"Eject the device, unplug it and look at its screen: if it asks whether to "
+"install the update, choose to install and wait until it has finished. Do not "
+"copy the update again before you plug the device in again. If it is no "
+"longer offered then, it has been installed."
+msgstr ""
+"Wysuń urządzenie, odłącz je i spójrz na jego ekran: jeśli zapyta, czy "
+"zainstalować aktualizację, wybierz instalację i poczekaj, aż skończy. Nie "
+"kopiuj aktualizacji ponownie, zanim znów nie podłączysz urządzenia. Jeśli "
+"wtedy nie będzie już oferowana, została zainstalowana."
+
+#. TRANSLATORS: on the Updates page and in `openexpress updates`, under an update copied to
+#. the device that it has not installed although it was unplugged since, its file still on
+#. it as copied: the device may wait for the user to confirm the installation
+#: openexpress/gui/words.py
+#, python-brace-format
+msgid ""
+"Unplug the device and look at its screen: if it asks whether to install the "
+"update, choose to install and wait until it has finished. Do not copy the "
+"update again before you plug the device in again. If it is no longer offered "
+"then, it has been installed."
+msgstr ""
+"Odłącz urządzenie i spójrz na jego ekran: jeśli zapyta, czy zainstalować "
+"aktualizację, wybierz instalację i poczekaj, aż skończy. Nie kopiuj "
+"aktualizacji ponownie, zanim znów nie podłączysz urządzenia. Jeśli wtedy nie "
+"będzie już oferowana, została zainstalowana."
 
 #. TRANSLATORS: "Settings → System → About" is the menu of the device; use the words of the
 #. Garmin devices in your language
