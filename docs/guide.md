@@ -186,6 +186,10 @@ connected device; no login is needed.
 - An update copied before that the server offers again was not installed by the device: the
   window says when it was copied and offers **Reinstall**, and says when the device changed or
   refused its file since (the same size, other bytes); `openexpress updates` says the same.
+  When the device was unplugged since and the file is still on it as copied, both say what to do
+  on the device: unplug it (a USB drive: eject it first) and look at its screen, choose to install
+  if it asks and wait until it has finished, and do not copy the update again before plugging the
+  device in again; if the update is no longer offered then, it has been installed.
   openExpress keeps only the part number, the version and the time, until the server offers it
   no more.
 - Garmin sometimes offers a component for **Reinstall Components** at a lower version than the
@@ -276,7 +280,8 @@ On a car navigator that keeps its maps in the folder it hides from the file mana
 (`.System/Map`), the Maps page shows them as read over that direct USB connection (see
 [Software updates](#software-updates)), without
 **Update** or **Remove**: the window does not install or remove maps in that folder; the command
-line can install one as a trial (see below). When the device's folder for maps of your own is
+line can install one as a trial (see below). While that folder is not read, a map's row says so,
+without the version and the size the server lists. When the device's folder for maps of your own is
 hidden from the file manager too (the folder Map on a Drive 53 EX), **Add Map…**
 is off for the same reason. A map whose files go to a folder the device hides inside one the
 file manager shows (a folder its `GarminDevice.xml` names for its own components) is refused the
@@ -298,8 +303,9 @@ a file the device refuses is written again up to three times while the connectio
 From the first removal until the last file is written, the device has no complete map: do not
 unplug it until openExpress has finished, and once unplugged keep it powered (its car cable or a
 USB charger) until it has loaded the new map. The computer is kept from sleeping meanwhile.
-Stopped partway, the map shows as incomplete; installing it again downloads nothing again and
-writes only what is missing.
+Stopped partway, the map shows as incomplete, without the version and the size the server lists
+(they describe the whole map, not what is on the device); installing it again downloads nothing
+again and writes only what is missing, and the question before it says how much is downloaded.
 
 ## Maps of your own
 
@@ -722,16 +728,22 @@ size openExpress does not know is not written, and the row says so):
   `GPES.bin` (twelve hours, written when older than four hours) in `GARMIN/RemoteSW`, over a
   direct USB connection (the watch disappears from the file manager for a moment; in the Flatpak
   this needs its USB permission). The watch hides them from the file manager once it has
-  unpacked them, so the row appears after the first sync, once openExpress has found them.
+  unpacked them; openExpress looks for them over that direct USB connection when the device page
+  is opened (for a watch it does not know yet, at most once a day), so the row appears without a
+  first sync.
   A file still as written when it is due again, although the watch was unplugged since, counts
   as not taken: openExpress says so and turns the switch off.
 - Edge 1050: only `GPES.bin`, which the file manager shows, so the row appears as soon as the
   device page is opened; written when the Edge's is older than four hours, over a direct USB
   connection. The Edge unpacks it about two minutes after it is unplugged.
 
-The row says when a sync last wrote the data; right after a write it adds that the device takes
-it in once unplugged. When the device holds newer data than the last file written (from the
-phone app), the row says the data on the device is current.
+With the switch on, opening the device page reads the time of the data in these files (once a
+connection; on a fēnix 8 over that direct USB connection) and the row says whether the data on
+the device is current, or how old it is: in hours under a day, in days after. Current means no
+older than the age from which a sync writes a newer file. When they cannot be read, the row says
+when openExpress last wrote them, never a guess. Right after a write it says when and adds that
+the device takes it in once unplugged. `openexpress status` says the same; it reads only the
+files the file manager shows and opens no direct USB connection.
 
 ## A device that stops responding
 
