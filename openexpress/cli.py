@@ -46,7 +46,6 @@ from openexpress.i18n import (
     ngettext,
     pgettext,
     plain_spaces,
-    relative_time,
 )
 from openexpress.progress import Reporter
 from openexpress.settings import (
@@ -1342,15 +1341,16 @@ def _print_status(s, entry, listed, client, now) -> None:
     # TRANSLATORS: `openexpress status`: {text} says whether an update of the device's software is
     # available
     print("  " + _("Device software: {text}").format(text=text))
-    line = _satellite_status(s.unit_id, now)
+    line = _satellite_status(s.unit_id, now, s.storage)
     if line is not None:
         print("  " + line)
 
 
-def _satellite_status(unit_id: int | None, now) -> str | None:
+def _satellite_status(unit_id: int | None, now, storage=None) -> str | None:
     """The line of `openexpress status` for the satellite data of a device that has, or had,
     the file of the format known (satellite.load), as its row on the device page says it; None
-    for any other device."""
+    for any other device. Of the connected device (`storage`) it reads the times of the files
+    it shows (an Edge 1050's GPES.bin); it opens no session for those it hides."""
     from openexpress import satellite
     from openexpress.gui import words
 
@@ -1368,12 +1368,16 @@ def _satellite_status(unit_id: int | None, now) -> str | None:
     elif state.error:
         text = caption(on, pgettext("satellite data", "not updated: {reason}").format(
             reason=words.satellite_reason(state.error)))
-    elif satellite.shows_device_data(state):
-        text = caption(on, _("the data on the device is current") if state.current
-                       else _("the next sync updates it"))
     else:
-        when = relative_time(datetime.fromtimestamp(state.written_at), now)
-        text = caption(on, pgettext("satellite data", "updated {when}").format(when=when))
+        times = None
+        if storage is not None and state.kind == satellite.RXNETWORKS:
+            try:
+                times = satellite.shown_times(storage)
+            except DeviceNotResponding:
+                raise
+            except (DeviceError, OSError) as e:
+                log.info("satellite data: not read for the status (%s)", type(e).__name__)
+        text = caption(on, words.satellite_now_words(state, now, times))
     # TRANSLATORS: `openexpress status`: the GPS satellite data of a watch that keeps it as
     # CPE.BIN; {text} says whether it is on and what the last sync did
     return _("Satellite data (experimental): {text}").format(text=text)
@@ -2467,11 +2471,12 @@ def cmd_maps(args) -> int:
         for m in sorted(shown, key=lambda m: (m not in on_device, m.map_type, m.name)):
             # The version and the size the server lists are those of the files on the device
             # only for a map without an update and not newer there: an update is said in the
-            # words of the window, a map newer on the device or with an update not offered in
-            # the account's country by its status alone.
+            # words of the window; a map newer on the device, with an update not offered in the
+            # account's country, partly on the device or whose folder cannot be read by its
+            # status alone.
             if m.update_available:
                 version, size, status = "", "", " · ".join(mp.update_words(m))
-            elif m.newer_on_device or m.would_update:
+            elif m.newer_on_device or m.would_update or m.incomplete or m.unseen:
                 version, size, status = "", "", m.status
             else:
                 version, size, status = m.version, human_size(m.size), m.status

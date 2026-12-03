@@ -478,6 +478,9 @@ def read_diagnostics(win) -> None:
     if s is None or diagnostics_state(s) != "none":
         return
     reading = s.diagnostics_reading = threading.Event()
+    # A reading of the hidden folders waits until the satellite data decide whether they go in
+    # its session (read_satellite).
+    s.satellite_deciding = True
 
     def work():
         try:
@@ -492,11 +495,14 @@ def read_diagnostics(win) -> None:
         read_satellite(s)
 
     def done(_result_or_error) -> None:
+        s.satellite_deciding = False
         # Read or not: the row, and the page when it waits or is shown (when the reading
         # failed, as the records tell them).
         if win.session is s:
             status_changed(win)
             show_satellite(win)
+            # The reading of the hidden folders, with the satellite data when they want it.
+            note_needed(win, s, [])
             # Then, apart from the error logs, the activity journal (when it is kept).
             read_journal(win)
 
@@ -507,10 +513,20 @@ def read_diagnostics(win) -> None:
 
 def read_satellite(s) -> None:
     """Whether the open device has, or had, the satellite data file of the format known
-    (satellite.seen), into `s.satellite`; after the error logs, on the same thread. A failure is
-    a line in the log: the row stays hidden."""
+    (satellite.seen), into `s.satellite`; after the error logs, on the same thread. Of a device
+    that has them on, the times in the headers of the files it shows (`s.satellite_times`,
+    through the file manager), and whether the opening reads more in a session of our own
+    (`s.satellite_wanted`: the files it hides, or whether a device not known keeps them; read
+    with the hidden folders, gui/hidden_reading). A failure is a line in the log: the row stays
+    hidden, or says what openExpress wrote last."""
     try:
-        s.satellite = satellite.seen(s.device, s.storage)
+        s.satellite = state = satellite.seen(s.device, s.storage)
+        shown = (satellite.shown_times(s.storage)
+                 if state is not None and state.on and state.kind == satellite.RXNETWORKS
+                 else {})
+        if shown:
+            s.satellite_times = shown
+        s.satellite_wanted = satellite.wanted_at_opening(state, s.device, s.storage, shown)
     except DeviceNotResponding:
         raise
     except (DeviceError, OSError) as e:
@@ -554,7 +570,8 @@ def show_satellite(win) -> None:
     if row.get_active() != state.on:
         row.set_active(state.on)  # the handler sees no change to make
     row.set_subtitle(satellite_subtitle(
-        state, datetime.now(), waits=satellite.waits_to_be_taken(state, s.device, s.storage)))
+        state, datetime.now(), waits=satellite.waits_to_be_taken(state, s.device, s.storage),
+        times=s.satellite_times))
 
 
 def primary_training_unknown(s) -> str:
@@ -1631,6 +1648,9 @@ class DevicePage:
             # What the sync did of them, as kept; a watch found with them by the sync shows its
             # row now.
             kept = satellite.load(s.device.unit_id)
+            if summary.satellite is not None and summary.satellite.kind in ("updated", "current"):
+                # The sync read the device's files: their times are this connection's.
+                s.satellite_times = satellite.times_of(kept)
             if kept is not None or s.satellite is not None:
                 s.satellite = kept or s.satellite
                 show_satellite(self)

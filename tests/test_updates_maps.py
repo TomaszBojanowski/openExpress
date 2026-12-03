@@ -2163,6 +2163,120 @@ def test_the_words_of_an_incomplete_map_in_polish(server):
          "openexpress maps install NAZWA."))
 
 
+# --- a map partly on the device: its row says no version or size of the server ------------------
+
+
+def _incomplete_east(server):
+    answer = maps_response(server)
+    answer["maps"][1]["installationstate"] = 2  # East: a part of it is on the device
+    return answer
+
+
+@pytest.mark.needs_display
+@pytest.mark.parametrize("language,said", [
+    ("en", "TopoActive\u00a0· incomplete on the device"),
+    ("pl", "TopoActive\u00a0· niekompletna na urządzeniu")])
+def test_an_incomplete_map_s_row_says_its_state_without_the_server_s_version_and_size(
+        server, device_root, language, said):
+    """The version and the size the server lists are those of the whole map, of which the
+    device has only a part: they say nothing of the device."""
+    from openexpress.gui.app import MainWindow
+
+    win, _reloads = maps_window(LocalStorage(device_root))
+    with in_language(language):
+        MainWindow.show_maps(win, maps.read_maps(_incomplete_east(server)))
+    on_device, _available = win.sections["maps"].groups
+    rows = {row.get_title(): row for row in on_device.rows if hasattr(row, "get_title")}
+    assert rows["TopoActive East"].get_subtitle() == said
+    assert _buttons(rows["TopoActive East"]) == [{"en": "Install", "pl": "Zainstaluj"}[language]]
+
+
+def test_maps_command_lists_an_incomplete_map_by_its_state_alone(server, device_root, xdg,
+                                                                monkeypatch, capsys):
+    from openexpress.cli import main
+
+    put(device_root, **{"E.img": b"old"})  # a part of it is there: not being removed
+    answer_with(monkeypatch, body=json.dumps(_incomplete_east(server)).encode())
+    assert main(["--path", str(device_root), "maps"]) == 0
+    (line,) = [line for line in capsys.readouterr().out.splitlines() if "TopoActive East" in line]
+    assert line == f"  {'TopoActive East':48} {'':>9}  {'':>9}  incomplete on the device"
+
+
+@pytest.mark.needs_display
+@pytest.mark.parametrize("incomplete", [True, False], ids=["incomplete", "update"])
+def test_the_question_before_an_incomplete_map_says_what_is_downloaded(
+        server, device_root, monkeypatch, incomplete):
+    """Its row says no size: the question says what is downloaded, the files not in the cache
+    yet; the question before an update stays as it was."""
+    import types
+
+    from fakes import window_methods
+    from gi.repository import Adw
+
+    from openexpress.gui.app import MainWindow
+    from openexpress.i18n import human_size
+
+    answer = _incomplete_east(server) if incomplete else maps_response(server)
+    all_maps = maps.parse_maps(answer)
+    east = all_maps[1]
+    cached = maps.cache_file(east.files[0])  # one of its files downloaded before
+    cached.parent.mkdir(parents=True, exist_ok=True)
+    cached.write_bytes(bytes(east.files[0].size))
+    asked = []
+    monkeypatch.setattr(Adw.AlertDialog, "present", lambda d, parent: asked.append(d))
+    client = types.SimpleNamespace(consumer=types.SimpleNamespace(url_salt="salt"))
+    win = stand_in(session=device_session(storage=LocalStorage(device_root), client=client),
+                   maps_cache=all_maps, run_task=RunNow())
+    window_methods(win, ["_ask_install_map"])
+    MainWindow.confirm_map(win, east)
+    (question,) = asked
+    lines = question.get_body().splitlines()
+    downloaded = [line for line in lines if line.endswith("to download")]
+    assert lines[0] == f"Map files on the device: {human_size(east.size)}"
+    assert downloaded == ([f"{human_size(east.files[1].size)} to download"] if incomplete
+                          else [])
+
+
+@pytest.mark.needs_display
+def test_the_rows_and_the_command_line_of_the_other_states_stay_as_they_were(
+        server, device_root, xdg, monkeypatch, capsys):
+    """Up to date, with an update, newer on the device, available: the words of the Maps page
+    and of `openexpress maps`, as they were before the rows of the two states changed."""
+    from openexpress.cli import main
+    from openexpress.gui.app import MainWindow
+
+    said = {}
+    for name, state, reinstall in (("East", 3, False), ("East", 1, False), ("West", 1, True)):
+        answer = maps_response(server)
+        by_name = {m["displayname"]: m for m in answer["maps"]}
+        by_name[f"TopoActive {name}"].update(installationstate=state, isreinstall=reinstall)
+        win, _reloads = maps_window(LocalStorage(device_root))
+        MainWindow.show_maps(win, maps.read_maps(answer))
+        for group in win.sections["maps"].groups:
+            for row in group.rows:
+                if hasattr(row, "get_subtitle"):
+                    said[(state, reinstall, row.get_title())] = row.get_subtitle()
+        answer_with(monkeypatch, body=json.dumps(answer).encode())
+        assert main(["--path", str(device_root), "maps", "--all"]) == 0
+        said[(state, reinstall, "cli")] = [line for line in capsys.readouterr().out.splitlines()
+                                            if line.startswith("  TopoActive")]
+    assert said == SNAPSHOT_OF_THE_OTHER_STATES
+
+
+SNAPSHOT_OF_THE_OTHER_STATES = {
+    **{(state, reinstall, "TopoActive West"): "TopoActive\u00a0· 2026.11\u00a0· 9.0\u00a0kB\u00a0· up to date"
+       for state, reinstall in ((1, False), (1, True), (3, False))},
+    (1, False, "TopoActive East"): "TopoActive\u00a0· 2026.11 available\u00a0· 9.0\u00a0kB to download",
+    (1, True, "TopoActive East"): "TopoActive\u00a0· 2026.11 available\u00a0· 9.0\u00a0kB to download",
+    (3, False, "TopoActive East"): "TopoActive\u00a0· newer than version 2026.11 Garmin offers",
+    **{(state, reinstall, "cli"): [
+        f"  {'TopoActive East':48} {'2026.11':>9}  {'9.0 kB':>9}  will be removed after the device is unplugged",
+        f"  {'TopoActive West':48} {'2026.11':>9}  {'9.0 kB':>9}  will be removed after the device is unplugged",
+        f"  {'TopoActive Japan':48} {'2026.11':>9}  {'7.0 kB':>9}  available"]
+       for state, reinstall in ((1, False), (1, True), (3, False))},
+}
+
+
 def test_a_device_that_stops_answering_while_its_map_files_are_listed_stops_the_check(
         server, device_root, xdg):
     """No map is said to wait for unplugging then: the check stops, as everything that meets a

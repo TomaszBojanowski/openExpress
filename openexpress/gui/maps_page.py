@@ -179,9 +179,11 @@ class MapsPage:
             row = Adw.ActionRow(title=GLib.markup_escape_text(m.name),
                                 subtitle=GLib.markup_escape_text(self._map_subtitle(m)))
             if m.unseen:
-                # The device hides the folder of its files: no state, nothing to do, and why.
+                # The device hides the folder of its files: no state, nothing to do, and why;
+                # without the version and the size the server lists, which tell nothing of the
+                # files on the device.
                 row.set_subtitle(GLib.markup_escape_text(
-                    caption(_kind(m), m.version, human_size(m.size)) + "\n" + unseen_map_text()))
+                    "\n".join(part for part in (_kind(m), unseen_map_text()) if part)))
                 g.add(row)
                 continue
             if m.hidden_folder is not None:
@@ -412,9 +414,10 @@ class MapsPage:
             # The version and the size the server lists are those of the update, not of the
             # map on the device.
             parts = [kind, *mp.update_words(m)]
-        elif m.newer_on_device or m.would_update:
+        elif m.newer_on_device or m.would_update or m.incomplete:
             # The version and the size the server lists are not those of the files on the
-            # device: of its older version, or of an update not offered in the account's country.
+            # device: of its older version, of an update not offered in the account's country,
+            # or of the whole map, of which the device has only a part.
             parts = [kind, m.status]
         else:
             parts = [kind, m.version, human_size(m.size), m.status]
@@ -442,8 +445,10 @@ class MapsPage:
         removing = mp.removal_list(self.maps_cache, m, rewriting=True)
 
         def work():
-            # Over MTP each size is a round trip through gvfs: never on the window's thread.
-            return mp.space_plan(s.storage, m, removing), s.storage.free_space()
+            # Over MTP each size is a round trip through gvfs: never on the window's thread. A
+            # map partly on the device: what is downloaded, which its row does not say.
+            download = mp.download_space(m)[0] if m.incomplete else None
+            return mp.space_plan(s.storage, m, removing), s.storage.free_space(), download
 
         def done(result):
             if self.session is not s or m not in (self.maps_cache or []):
@@ -451,8 +456,8 @@ class MapsPage:
                 log.info("maps: the device or its list changed while the space was checked, "
                          "nothing asked")
                 return
-            plan, free = result
-            self._ask_install_map(m, plan.needed, plan.change, free, plan.old)
+            plan, free, download = result
+            self._ask_install_map(m, plan.needed, plan.change, free, plan.old, download=download)
 
         def failed(_e):
             return self.session is not s  # gone meanwhile: the window says so already
@@ -462,17 +467,21 @@ class MapsPage:
                       failed_title=_("Map Not Installed"))
 
     def _ask_install_map(self, m, need: int, change: int, free: int | None,
-                         removing: list[str]) -> None:
+                         removing: list[str], download: int | None = None) -> None:
         """The question before a map is installed, with the size of its files and the space
         free once it is done, or what is missing, and how many old files it removes: `removing`,
         those of Garmin's list the device has (read in the background by confirm_map:
-        maps.space_plan)."""
+        maps.space_plan). `download`: what is downloaded (the files not in the cache yet), said
+        for a map partly on the device, whose row says no size."""
         from openexpress import maps as mp
 
         s = self.session
         # TRANSLATORS: line of the confirmation before a map is installed or updated: the size of
         # its files on the device, which is also what is downloaded
         body = (_("Map files on the device: {size}").format(size=human_size(m.size)) + "\n"
+                # The words of an update's row (maps.update_words): what is downloaded.
+                + (_("{size} to download").format(size=human_size(download)) + "\n"
+                   if download is not None else "")
                 + free_after_text(free, need, change, "update" if m.installed else "install")
                 + "\n"
                 # TRANSLATORS: line of the confirmation before a map is installed: how many files

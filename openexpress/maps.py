@@ -243,8 +243,9 @@ def update_words(m: UniversalMap) -> list[str]:
     # TRANSLATORS: on the Maps page and in `openexpress maps`, for a map with an update:
     # {version} the version Garmin offers, e.g. 2027.20
     available = _("{version} available").format(version=m.version)
-    # TRANSLATORS: on the Maps page and in `openexpress maps`, for a map with an update: {size}
-    # what the update downloads, e.g. 8.3 GB
+    # TRANSLATORS: on the Maps page and in `openexpress maps`, for a map with an update, and in
+    # the question before a map partly on the device is installed again: {size} what is
+    # downloaded, e.g. 8.3 GB
     download = _("{size} to download").format(size=human_size(m.size))
     return [available, download]
 

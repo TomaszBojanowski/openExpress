@@ -1744,13 +1744,12 @@ def satellite_stop_reason(why: str | None) -> str:
     return _("the device rejected the last file (CPE_BAD.bin)")
 
 
-def satellite_subtitle(state, now: datetime, waits: bool = False) -> str:
+def satellite_subtitle(state, now: datetime, waits: bool = False, times=None) -> str:
     """The subtitle of the row Satellite Data of the device page (satellite.State): off, on
-    and what the last sync did, or turned off by the device's rejection of the file. When the
-    last sync found the device's data current and newer than the file written last (from the
-    phone), it says so rather than how old that file is; `waits`: the file written in this
-    connection waits for the device to take it in once unplugged
-    (satellite.waits_to_be_taken)."""
+    and what is known of them now (satellite_now_words: `times`, the times in the headers of
+    the device's files read in this connection), or turned off by the device's rejection of the
+    file. `waits`: the file written in this connection waits for the device to take it in once
+    unplugged (satellite.waits_to_be_taken)."""
     from openexpress import satellite
 
     if state.stopped and not state.on:
@@ -1777,24 +1776,61 @@ def satellite_subtitle(state, now: datetime, waits: bool = False) -> str:
         # them; {reason} says why
         return caption(first, pgettext("satellite data", "not updated: {reason}").format(
             reason=satellite_reason(state.error)))
-    if satellite.shows_device_data(state):
-        if state.current:
-            # TRANSLATORS: in the subtitle of the row Satellite Data: on, nothing written yet,
-            # as the watch's own satellite data (e.g. from the phone) is current
-            return caption(first, _("the data on the device is current"))
-        # TRANSLATORS: in the subtitle of the row Satellite Data: on, not written yet
-        return caption(first, _("the next sync updates it"))
-    when = relative_time(datetime.fromtimestamp(state.written_at), now)
-    # TRANSLATORS: in the subtitle of the row Satellite Data: when the last sync wrote them,
-    # e.g. "updated yesterday, 20:39"
-    updated = pgettext("satellite data", "updated {when}").format(when=when)
-    if waits:
+    if waits and state.written_at is not None:
+        when = relative_time(datetime.fromtimestamp(state.written_at), now)
+        # TRANSLATORS: in the subtitle of the row Satellite Data: when the last sync wrote them,
+        # e.g. "updated yesterday, 20:39"
+        updated = pgettext("satellite data", "updated {when}").format(when=when)
         # TRANSLATORS: in the subtitle of the row Satellite Data, after "updated just now": the
         # file written waits for the device, which takes it in (unpacks it) once it is
         # unplugged (in Polish plural, as "dane satelitarne")
         taken_in = pgettext("satellite data", "the device takes it in once unplugged")
         return caption(first, updated, taken_in)
-    return caption(first, updated)
+    return caption(first, satellite_now_words(state, now, times))
+
+
+def satellite_now_words(state, now: datetime, times=None) -> str:
+    """What is known of the satellite data of a device that has them on, the same in the row of
+    the device page and in `openexpress status`: by `times` (the times in the headers of its
+    files read in this connection: satellite.device_age), current or how old; without them, when
+    openExpress last wrote them, never a guess of their age; without that, that the next sync
+    updates them."""
+    from openexpress import satellite
+
+    age = satellite.device_age(times, now.timestamp())
+    if age is not None:
+        if age.current:
+            # TRANSLATORS: in the subtitle of the row Satellite Data and in `openexpress status`:
+            # the satellite data the watch keeps (e.g. from the phone), read now, is current
+            return _("the data on the device is current")
+        return satellite_age_text(age.seconds)
+    if state.written_at is not None:
+        when = relative_time(datetime.fromtimestamp(state.written_at), now)
+        # TRANSLATORS: in the subtitle of the row Satellite Data and in `openexpress status`,
+        # when the data on the device could not be read: when openExpress last wrote it;
+        # {when}: e.g. "3 days ago", "yesterday, 20:39" (in Polish plural, as "dane
+        # satelitarne")
+        return pgettext("satellite data", "written by openExpress {when}").format(when=when)
+    # TRANSLATORS: in the subtitle of the row Satellite Data: on, not written yet
+    return _("the next sync updates it")
+
+
+def satellite_age_text(seconds: float) -> str:
+    """How old the satellite data on the device is, in whole hours under a day, else in whole
+    days: a full sentence for each, never a time put into another sentence."""
+    hours = int(seconds // 3600)
+    if hours < 24:
+        # TRANSLATORS: in the subtitle of the row Satellite Data and in `openexpress status`,
+        # after "Experimental": the satellite data the device keeps, read when it was opened, is
+        # older than openExpress counts as current; {count}: whole hours, under a day
+        return npgettext("satellite data", "the data on the device is {count} hour old",
+                         "the data on the device is {count} hours old", hours).format(count=hours)
+    days = hours // 24
+    # TRANSLATORS: in the subtitle of the row Satellite Data and in `openexpress status`, after
+    # "Experimental": the satellite data the device keeps, read when it was opened, is older than
+    # openExpress counts as current; {count}: whole days
+    return npgettext("satellite data", "the data on the device is {count} day old",
+                     "the data on the device is {count} days old", days).format(count=days)
 
 
 def crash_logs_not_copied() -> str:

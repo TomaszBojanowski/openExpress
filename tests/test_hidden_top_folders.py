@@ -295,6 +295,52 @@ def test_the_maps_page_shows_a_map_that_cannot_be_read_without_buttons(navigator
     assert not [w for w in descendants(row) if isinstance(w, Gtk.Button)]
 
 
+@pytest.mark.needs_display
+@pytest.mark.parametrize("reinstall", [True, False], ids=["current", "update"])
+def test_a_map_that_cannot_be_read_says_no_version_or_size_of_the_server(navigator, reinstall):
+    """Nothing of its files on the device is known: the version and the size the server lists
+    (with an update, the new version) are not shown as the device's."""
+    from openexpress.gui.app import MainWindow
+
+    storage = LocalStorage(navigator)
+    win, _reloads = maps_window(storage)
+    path = ".System/Map/D0000001A.img"
+    found, count = maps.read_maps({"maps": [map_entry(
+        "Made-up City Navigator", path, state=1, md5="AAAA", reinstall=reinstall, remove=[path])]})
+    maps.mark_waiting(storage, found)
+    MainWindow.show_maps(win, (found, count))
+    (on_device,) = win.sections["maps"].groups
+    (row,) = [r for r in on_device.rows if r.get_title() == "Made-up City Navigator"]
+    assert row.get_subtitle() == UNSEEN_ROW
+
+
+UNSEEN_ROW = ("CityNavigator\nCannot be read: openExpress cannot see the folder of its files on "
+              "this device")
+
+
+def test_maps_command_lists_a_map_that_cannot_be_read_by_its_state_alone(navigator, monkeypatch,
+                                                                        capsys):
+    from openexpress import cli
+    from openexpress.device.xmldevice import parse
+
+    path = ".System/Map/D0000001A.img"
+
+    def load(args, client, own=False):
+        st = LocalStorage(navigator)
+        all_maps, listed = maps.read_maps({"maps": [map_entry(
+            "Made-up City Navigator", path, state=1, md5="AAAA", reinstall=False,
+            remove=[path])]})
+        maps.mark_waiting(st, all_maps)
+        return st, parse(st.read("GARMIN/GarminDevice.xml")), all_maps, listed
+
+    monkeypatch.setattr(cli, "_load_maps", load)
+    assert cli.main(["maps"]) == 0
+    (line,) = [line for line in capsys.readouterr().out.splitlines()
+               if "Made-up City Navigator" in line]
+    assert line == (f"  {'Made-up City Navigator':48} {'':>9}  {'':>9}  cannot be read: "
+                    "openExpress cannot see the folder of its files")
+
+
 # --- the folders not seen, read through a session of its own ------------------------------------
 #
 # The made-up navigator over MTP (OverUsb): ordinary MTP shows its folder without .System; its own

@@ -1656,6 +1656,36 @@ def test_the_row_of_the_primary_wearable_fits_the_narrowest_window(narrow_window
     assert _min_width(win.device_view) <= NARROWEST
 
 
+@pytest.mark.parametrize("language", [*LANGUAGES, "de"])
+@pytest.mark.parametrize("hours", [22, 130, None], ids=["hours old", "days old", "not read"])
+def test_the_row_of_the_satellite_data_fits_the_narrowest_window(narrow_window, clock, language,
+                                                                  hours):
+    """Its subtitle says how old the data on the device is, or when openExpress wrote it (in a
+    language that has not translated these yet, in English); it wraps."""
+    from datetime import timedelta
+
+    from openexpress import satellite
+    from openexpress.gui.device_page import show_satellite
+
+    win = narrow_window(language)
+    win.set_default_size(NARROWEST, 800)
+    _fill(win, "device")
+    s = win.session
+    s.satellite = satellite.State(on=True, kind=satellite.RXNETWORKS,
+                                  files={"GPE.bin": {"time": 0}, "GPES.bin": {"time": 0}},
+                                  written_at=(clock.current - timedelta(hours=30)).timestamp())
+    if hours is not None:
+        stamp = int((clock.current - timedelta(hours=hours)).timestamp())
+        s.satellite_times = {"GPE.bin": stamp, "GPES.bin": stamp}
+    show_satellite(win)
+    win.navigation.set_animate_transitions(False)
+    win.navigation.push(win.device_view)
+    win.select_section("watch")
+    _iterate(0.3)
+    assert win.satellite_row.get_visible() and win.satellite_row.get_subtitle()
+    assert _min_width(win.device_view) <= NARROWEST
+
+
 @pytest.mark.parametrize("language", LANGUAGES)
 def test_the_bar_with_stop_waiting_fits_the_narrowest_window(narrow_window, language):
     """The bar at the bottom while TrueUp waits, with Stop Waiting."""
@@ -2465,10 +2495,11 @@ def test_captions_break_only_where_they_should(narrow_window, language, page):
         win.select_section(key)
         root = win.device_view
     texts = list(_texts(root))
-    # The pages without a caption of several parts.
+    # The pages without a caption of several parts (the navigator's map, whose folder is not
+    # read, says its type alone).
     assert any("\u00a0·" in t for t in texts) or page in (
         "maps-none", "music", "courses-empty", "device-off-account", "device-refused-drive",
-        "status-navigator")
+        "status-navigator", "maps-navigator")
     assert _breaks_badly(texts) == []
 
 
