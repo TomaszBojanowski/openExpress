@@ -115,7 +115,7 @@ def _speeds(samples) -> list[float | None]:
     return speeds
 
 
-def _pieces(times, values) -> list[tuple[int, int]]:
+def line_pieces(times, values) -> list[tuple[int, int]]:
     """The pieces of a line as ranges of indexes [first, last): a value not given, or records
     more than GAP_S apart, ends one."""
     pieces, first = [], None
@@ -189,7 +189,7 @@ def _smoothed(times, speeds, stopped, counted) -> list[float | None]:
     out: list[float | None] = [None] * len(times)
     half = SMOOTHING_S / 2
     marks = [None if stop or v is None else v for v, stop in zip(speeds, stopped, strict=True)]
-    for first, last in _pieces(times, marks):
+    for first, last in line_pieces(times, marks):
         window: list[float] = []  # the speeds counted around the record, in order
         low = high = first
         for i in range(first, last):
@@ -274,7 +274,7 @@ def moving_time(data) -> float | None:
 def runs(series: Series) -> list[list[tuple[float, float]]]:
     """The pieces of a series' line, each a list of (time, value)."""
     return [list(zip(series.times[first:last], series.values[first:last], strict=True))
-            for first, last in _pieces(series.times, series.values)]
+            for first, last in line_pieces(series.times, series.values)]
 
 
 def brought_down(run, start: float, end: float, columns: int) -> list[tuple[float, float]]:
@@ -326,7 +326,7 @@ def _clean(value: float) -> float:
     return round(value, 9)
 
 
-def _step(span: float, count: int, steps=None, whole: bool = False) -> float:
+def round_step(span: float, count: int, steps=None, whole: bool = False) -> float:
     """The round step that gives at most about `count` steps over `span`."""
     raw = span / max(count, 1)
     if steps is not None:
@@ -356,7 +356,7 @@ def value_axis(series: Series, count: int) -> Axis:
     if high - low < least:
         middle = (low + high) / 2
         low, high = middle - least / 2, middle + least / 2
-    step = _step(high - low, count, PACE_STEPS if series.kind in PACES else None,
+    step = round_step(high - low, count, PACE_STEPS if series.kind in PACES else None,
                  whole=series.kind in WHOLE)
     first = math.floor(low / step + 1e-9) * step
     if series.kind in PACES and first <= 0 < low:
@@ -370,7 +370,7 @@ def value_axis(series: Series, count: int) -> Axis:
 
 def time_axis(duration: float, count: int) -> Axis:
     """The axis of the time since the first record: from it to the last, a round step."""
-    return Axis(0, duration, _step(max(duration, 1), count, TIME_STEPS))
+    return Axis(0, duration, round_step(max(duration, 1), count, TIME_STEPS))
 
 
 def faster_on_top(kind: str) -> bool:

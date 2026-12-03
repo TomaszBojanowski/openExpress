@@ -1700,10 +1700,7 @@ def chart_tick(kind: str, value: float, step: float) -> str:
     if kind in PACES:
         return activity_clock(value)
     if kind == "speed":
-        decimals = 0
-        while decimals < 3 and abs(step * 10**decimals - round(step * 10**decimals)) > 1e-9:
-            decimals += 1
-        return decimal(f"{value:.{decimals}f}")
+        return decimal(f"{value:.{_decimals(step)}f}")
     return str(round(value))
 
 
@@ -1720,12 +1717,54 @@ def chart_value_text(kind: str, value: float, units=None) -> str:
     return _pace_text(kind, value, units is not None and units.miles)
 
 
+def _no_reading() -> str:
+    # TRANSLATORS: beside the chart of an activity, where its cursor is on a gap or a pause
+    return _("no reading")
+
+
 def chart_cursor_text(seconds: float, kind: str, value: float | None, units=None) -> str:
     """The line beside the chart's switch while its cursor is placed: the time since the start
     and the value there ("31:20 · 152 bpm"), or that there is none (a gap, a pause)."""
-    # TRANSLATORS: beside the chart of an activity, where its cursor is on a gap or a pause
-    shown = _("no reading") if value is None else chart_value_text(kind, value, units)
+    shown = _no_reading() if value is None else chart_value_text(kind, value, units)
     return caption(activity_clock(seconds), shown)
+
+
+def _distance_template(miles: bool) -> str:
+    """The template of a distance in kilometres or in miles, that of since_distance (its words
+    for translators are there): "{distance} km", "{value} mi"."""
+    return since_distance(0, miles)[0]
+
+
+def profile_place_text(metres: float, miles: bool) -> str:
+    """Where the cursor of the elevation profile is: the distance from the start in kilometres
+    or in miles, two decimals, the number kept with its unit ("12.40 km", "7.71 mi")."""
+    number = decimal(f"{metres / (METRES_A_MILE if miles else 1000):.2f}")
+    return _whole(_distance_template(miles).format(distance=number, value=number))
+
+
+def profile_cursor_text(place: str | None, value: float | None, units=None) -> str:
+    """The line of the elevation profile while its cursor is placed: where it is (a distance,
+    profile_place_text, or a time) and the elevation there in the units of its device ("12.40
+    km · 431 m", "1:06:40 · 1414 ft"); "no reading" where the record gives none, alone where
+    there is no record (a pause)."""
+    shown = (_no_reading() if value is None
+             else _whole(chart_value_text("elevation", value, units)))
+    return shown if place is None else caption(place, shown)
+
+
+def profile_tick(value: float, step: float, miles: bool) -> str:
+    """A value of the distance under the elevation profile, in kilometres or in miles with the
+    decimals of the axis' step ("0 km", "2.5 km", "0.5 mi")."""
+    number = decimal(f"{value:.{_decimals(step)}f}")
+    return _distance_template(miles).format(distance=number, value=number)
+
+
+def _decimals(step: float) -> int:
+    """The decimals a step of an axis needs: 0 for 5, 1 for 2.5, 2 for 0.25 (at most 3)."""
+    decimals = 0
+    while decimals < 3 and abs(step * 10**decimals - round(step * 10**decimals)) > 1e-9:
+        decimals += 1
+    return decimals
 
 
 def satellite_reason(reason: str | None) -> str:
