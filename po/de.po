@@ -7,7 +7,7 @@ msgstr ""
 "Project-Id-Version: openexpress\n"
 "Report-Msgid-Bugs-To: \n"
 "POT-Creation-Date: 2026-12-03 10:32+0100\n"
-"PO-Revision-Date: 2026-12-03 00:54+0000\n"
+"PO-Revision-Date: 2026-12-03 18:15+0000\n"
 "Last-Translator: Tomasz Bojanowski "
 "<tbojanowski@users.noreply.hosted.weblate.org>\n"
 "Language-Team: German <https://hosted.weblate.org/projects/openexpress/"
@@ -4172,13 +4172,11 @@ msgstr "Zu entfernende Dateien: {count}"
 #. TRANSLATORS: `openexpress music remove --apply` on a USB drive, after "Removed 2 files.":
 #. the folders of the files removed (an album, an artist) that were left empty
 #: openexpress/cli.py
-#, fuzzy, python-brace-format
-#| msgid "Removed {count} file."
-#| msgid_plural "Removed {count} files."
+#, python-brace-format
 msgid "Removed {count} empty folder."
 msgid_plural "Removed {count} empty folders."
-msgstr[0] "{count} Datei entfernt."
-msgstr[1] "{count} Dateien entfernt."
+msgstr[0] "{count} leerer Ordner entfernt."
+msgstr[1] "{count} leere Ordner entfernt."
 
 #: openexpress/cli.py
 #, python-brace-format
@@ -11035,6 +11033,11 @@ msgid ""
 "copy the update again before you plug the device in again. If the update is "
 "no longer offered then, it has been installed."
 msgstr ""
+"Werfen Sie das Gerät aus, trennen Sie es und sehen Sie auf seinen "
+"Bildschirm: Wenn es fragt, ob das Update installiert werden soll, wählen Sie "
+"die Installation und warten Sie, bis sie abgeschlossen ist. Kopieren Sie das "
+"Update nicht erneut, bevor Sie das Gerät wieder anschließen. Wenn das Update "
+"dann nicht mehr angeboten wird, wurde es installiert."
 
 #. TRANSLATORS: on the Updates page and in `openexpress updates`, under an update copied to
 #. the device that it has not installed although it was unplugged since, its file still on
@@ -11047,6 +11050,11 @@ msgid ""
 "update again before you plug the device in again. If the update is no longer "
 "offered then, it has been installed."
 msgstr ""
+"Trennen Sie das Gerät und sehen Sie auf seinen Bildschirm: Wenn es fragt, ob "
+"das Update installiert werden soll, wählen Sie die Installation und warten "
+"Sie, bis sie abgeschlossen ist. Kopieren Sie das Update nicht erneut, bevor "
+"Sie das Gerät wieder anschließen. Wenn das Update dann nicht mehr angeboten "
+"wird, wurde es installiert."
 
 #. TRANSLATORS: "Settings → System → About" is the menu of the device; use the words of the
 #. Garmin devices in your language
