@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: openexpress 0.9.1\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-03 00:25+0100\n"
+"POT-Creation-Date: 2026-12-03 10:32+0100\n"
 "PO-Revision-Date: 2026-12-03 18:01+0000\n"
 "Last-Translator: prajzner <prajzner@users.noreply.hosted.weblate.org>\n"
 "Language-Team: Czech <https://hosted.weblate.org/projects/openexpress/"
@@ -4254,6 +4254,18 @@ msgstr[2] ""
 #, python-brace-format
 msgid "Files to remove: {count}"
 msgstr "Soubory k odstranění: {count}"
+
+#. TRANSLATORS: `openexpress music remove --apply` on a USB drive, after "Removed 2 files.":
+#. the folders of the files removed (an album, an artist) that were left empty
+#: openexpress/cli.py
+#, fuzzy, python-brace-format
+#| msgid "Removed {count} file."
+#| msgid_plural "Removed {count} files."
+msgid "Removed {count} empty folder."
+msgid_plural "Removed {count} empty folders."
+msgstr[0] "Odstraněn {count} soubor."
+msgstr[1] "Odstraněny {count} soubory."
+msgstr[2] "Odstraněno {count} souborů."
 
 #: openexpress/cli.py
 #, python-brace-format
@@ -11079,6 +11091,30 @@ msgstr ""
 "nebo USB nabíječky), zapněte jej a počkejte na dokončení instalace "
 "aktualizace. Pokud se aktualizace zobrazuje i po opětovném připojení "
 "zařízení k počítači, diagnostická zpráva vám pomůže zjistit příčinu."
+
+#. TRANSLATORS: on the Updates page and in `openexpress updates`, under an update
+#. copied to a device in USB drive mode that it has not installed although it was
+#. unplugged since, its file still on it as copied
+#: openexpress/gui/words.py
+#, python-brace-format
+msgid ""
+"Eject the device, unplug it and look at its screen: if it asks whether to "
+"install the update, choose to install and wait until it has finished. Do not "
+"copy the update again before you plug the device in again. If the update is "
+"no longer offered then, it has been installed."
+msgstr ""
+
+#. TRANSLATORS: on the Updates page and in `openexpress updates`, under an update copied to
+#. the device that it has not installed although it was unplugged since, its file still on
+#. it as copied: the device may wait for the user to confirm the installation
+#: openexpress/gui/words.py
+#, python-brace-format
+msgid ""
+"Unplug the device and look at its screen: if it asks whether to install the "
+"update, choose to install and wait until it has finished. Do not copy the "
+"update again before you plug the device in again. If the update is no longer "
+"offered then, it has been installed."
+msgstr ""
 
 #. TRANSLATORS: "Settings → System → About" is the menu of the device; use the words of the
 #. Garmin devices in your language
