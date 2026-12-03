@@ -2043,9 +2043,12 @@ def _eject_drive(st, files: bool = False) -> bool:
     return True
 
 
-def _print_not_installed(untaken) -> None:
+def _print_not_installed(untaken, mass_storage: bool = False) -> None:
     """Updates copied, and not installed by the device although it was unplugged since
-    (updates.not_installed): what became of each; nothing to eject or to unplug for them."""
+    (updates.not_installed): what became of each, then what to do, in the words of the Updates
+    page (words.not_installed_advice_for; `mass_storage`: a USB drive)."""
+    from openexpress.gui import words
+
     if not untaken:
         return
     # TRANSLATORS: `openexpress updates`: heading above the updates openExpress copied that the
@@ -2061,6 +2064,7 @@ def _print_not_installed(untaken) -> None:
         else:
             print("      " + _("Copied {when}; since then the device has been unplugged and has "
                                "not installed it (the file is still on it).").format(when=when))
+    print("  " + words.not_installed_advice_for(untaken, mass_storage=mass_storage))
 
 
 def _print_present(present, verbose: bool) -> None:
@@ -2131,7 +2135,7 @@ def cmd_updates(args) -> int:
             elif not untaken:
                 print(_("Software is up to date.") if not args.reinstalls
                       else _("The server returned no items."))
-            _print_not_installed(untaken)
+            _print_not_installed(untaken, getattr(st, "mass_storage", False))
             _print_present(present, args.verbose)
             _print_hidden(listed, extra)
             return 0
@@ -2159,7 +2163,7 @@ def cmd_updates(args) -> int:
         if not args.reinstalls:
             _print_present(present, args.verbose)
             _print_staged(staged, st)
-            _print_not_installed(untaken)
+            _print_not_installed(untaken, getattr(st, "mass_storage", False))
         _print_hidden(visible, extra)
         # TRANSLATORS: `openexpress updates`, under the list: {command} is the command that installs
         # an update (not translated)
@@ -3691,8 +3695,7 @@ def cmd_music(args) -> int:
     # remove
     items = music.list_device(dev, st)
     pls = music.list_playlists(dev, st)
-    roots = [f.path for kind in (*music.KINDS.values(), music.PLAYLIST)
-             for f in dev.targets(kind)[:1]]
+    roots = music.kind_roots(dev)
     matches = match_music_paths([i.path for i in items] + pls, roots, args.paths)
     print(_("Files to remove: {count}").format(count=len(matches)))
     for m in matches:
@@ -3700,8 +3703,15 @@ def cmd_music(args) -> int:
     if not args.apply:
         print(_("Dry run: nothing was changed. Add --apply."))
         return 0
-    n = len(music.remove(st, matches))
+    removed = music.remove(st, matches, roots)
+    n = len(removed)
     print(ngettext("Removed {count} file.", "Removed {count} files.", n).format(count=n))
+    if removed.folders:
+        k = len(removed.folders)
+        # TRANSLATORS: `openexpress music remove --apply` on a USB drive, after "Removed 2 files.":
+        # the folders of the files removed (an album, an artist) that were left empty
+        print(ngettext("Removed {count} empty folder.", "Removed {count} empty folders.",
+                       k).format(count=k))
     return 0
 
 

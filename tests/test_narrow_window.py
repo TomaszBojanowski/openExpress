@@ -3473,6 +3473,35 @@ def test_after_a_navigator_copy_the_window_says_what_it_needs(narrow_window, lan
     if shown == "done":
         dialog.force_close()
 
+@pytest.mark.parametrize("language", [*LANGUAGES, "de"])
+@pytest.mark.parametrize("drive", [False, True], ids=["mtp", "drive"])
+def test_the_advice_for_an_update_the_device_did_not_install_fits(narrow_window, language, drive):
+    """Its file still on the device as copied: what to do on the device, which wraps (in a
+    language that has not translated it yet, in English)."""
+    from gi.repository import Gtk
+
+    from openexpress.gui.app import MainWindow
+    from openexpress.gui.words import not_installed_advice
+
+    win = narrow_window(language, width=NARROWEST)
+    win.set_default_size(NARROWEST, 900)
+    _fill(win, "updates")
+    win.session.mass_storage = drive
+    u = _update("Map Region Grouping file", "2.31", "Garmin/MapRegionGrouping.db", 212_000)
+    u.copied_at = datetime(2026, 10, 30, 22, 5).timestamp()
+    u.unplugged_since_copy, u.on_device = True, True
+    win.sections["updates"].clear()
+    MainWindow.show_updates(win, [u])
+    win.navigation.set_animate_transitions(False)
+    win.navigation.push(win.device_view)
+    win.select_section("updates")
+    _iterate(0.3)
+    texts = [w.get_label() for w in descendants(win.sections["updates"].stack)
+             if isinstance(w, Gtk.Label) and w.get_label()]
+    assert not_installed_advice(changed=False, mass_storage=drive) in texts
+    assert _min_width(win.device_view) <= NARROWEST
+
+
 @pytest.mark.parametrize("width", [NARROWEST, 400, 1280])
 def test_the_window_is_as_wide_as_asked(narrow_window, width):
     """The frames and the measures of this module are of a window as wide as asked: at 360 px

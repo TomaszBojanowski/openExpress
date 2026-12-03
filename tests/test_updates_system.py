@@ -536,6 +536,13 @@ NOT_INSTALLED_TITLE = "Update Not Installed by the Device"
 NOT_INSTALLED_ROW = "Update copied, not installed by the device"
 NOT_INSTALLED_ADVICE = ("Check the version on the device (Settings \u2192 System \u2192 About). "
                         "Ejecting it again does not help; a device report helps find out why.")
+# The file still on the device as copied: the device may only wait for the user to confirm the
+# installation on its screen; the same words on the Updates page and in `openexpress updates`.
+WAITS_ADVICE = ("look at its screen: if it asks whether to install the update, choose to install and "
+                "wait until it has finished. Do not copy the update again before you plug the device "
+                "in again. If the update is no longer offered then, it has been installed.")
+MTP_ADVICE = "Unplug the device and " + WAITS_ADVICE
+DRIVE_ADVICE = "Eject the device, unplug it and " + WAITS_ADVICE
 AS_COPIED_LINE = (f"Copied {COPIED_WHEN}. Since then the device has been unplugged and has not "
                   "installed it; the file is still on it, unchanged.")
 CHANGED_LINE = (f"Copied {COPIED_WHEN}. Since then the device has been unplugged, has changed "
@@ -597,21 +604,24 @@ def test_without_an_unplugging_since_the_copy_it_still_waits(device_root, unplug
 
 
 @pytest.mark.needs_display
-@pytest.mark.parametrize(("on_the_device", "line", "buttons"), [
-    (GPS, AS_COPIED_LINE, [("Check Again", False)]),
-    (bytes(len(GPS)), CHANGED_LINE, [("Reinstall", False), ("Check Again", False)]),
-], ids=["as-copied", "changed"])
-def test_the_updates_page_says_the_device_did_not_install_it(device_root, on_the_device, line,
-                                                             buttons):
+@pytest.mark.parametrize(("on_the_device", "drive", "line", "advice", "buttons"), [
+    (GPS, True, AS_COPIED_LINE, DRIVE_ADVICE, [("Check Again", False)]),
+    (GPS, False, AS_COPIED_LINE, MTP_ADVICE, [("Check Again", False)]),
+    (bytes(len(GPS)), True, CHANGED_LINE, NOT_INSTALLED_ADVICE,
+     [("Reinstall", False), ("Check Again", False)]),
+], ids=["as-copied-drive", "as-copied-mtp", "changed"])
+def test_the_updates_page_says_the_device_did_not_install_it(device_root, on_the_device, drive,
+                                                             line, advice, buttons):
     """No Eject (also for a drive), no Install: copying the same file again changes nothing;
-    one the device changed may be copied again."""
+    one the device changed may be copied again. The file as copied: what to do on the device and
+    not to copy it again; changed or refused: to check the version."""
     _copied_gps()
     _gps_on_the_device(device_root, on_the_device)
     items = _offered_now(device_root, GPS_ENTRY)
-    _win, status, _groups, _buttons_ = _updates_page(items, drive=True)
+    _win, status, _groups, _buttons_ = _updates_page(items, drive=drive)
     texts = [text for text, _styles in status["texts"]]
     assert texts[0] == NOT_INSTALLED_TITLE
-    assert line in texts and NOT_INSTALLED_ADVICE in texts
+    assert line in texts and advice in texts
     assert status["buttons"] == buttons
 
 
@@ -661,14 +671,30 @@ def test_cli_says_the_device_did_not_install_it(device_root, monkeypatch, capsys
                         lambda self, raw, include_reinstalls=False: answer)
     assert main(["--path", str(device_root), "updates"]) == 0
     out = capsys.readouterr().out.splitlines()
-    assert out[1:4] == [
+    assert out[1:5] == [
         "Copied, not installed by the device:",
         "  006-B0001-00          6.70  Recommended       12 B  Test GPS Software",
         (f"      Copied {COPIED_WHEN}; since then the device has been unplugged and has not "
-         "installed it (the file is still on it).")]
+         "installed it (the file is still on it)."),
+        "  " + MTP_ADVICE]  # the words of the Updates page
     assert not any("to install it" in line.lower() for line in out)
     assert main(["--path", str(device_root), "updates", "--install", "all"]) == 0
     assert "To install:" not in capsys.readouterr().out
+
+
+@pytest.mark.parametrize(("on_the_device", "drive", "advice"), [
+    (GPS, True, DRIVE_ADVICE), (bytes(len(GPS)), True, NOT_INSTALLED_ADVICE),
+    (bytes(len(GPS)), False, NOT_INSTALLED_ADVICE)], ids=["drive", "changed", "changed-mtp"])
+def test_cli_advises_as_the_updates_page_does(device_root, capsys, on_the_device, drive, advice):
+    """`openexpress updates` ends the list with the advice of the Updates page: for a USB drive
+    to eject it first; for a file the device changed or refused, to check the version."""
+    from openexpress import cli
+
+    _copied_gps()
+    _gps_on_the_device(device_root, on_the_device)
+    untaken = updates.not_installed(_offered_now(device_root, GPS_ENTRY))
+    cli._print_not_installed(untaken, mass_storage=drive)
+    assert capsys.readouterr().out.splitlines()[-1] == "  " + advice
 
 
 def test_the_words_of_the_row_in_polish():

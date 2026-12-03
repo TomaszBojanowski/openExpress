@@ -1879,13 +1879,32 @@ def test_plugged_in_again_with_the_copy_not_installed_a_navigator_is_told_what_i
     assert not {"Install", "Install All", "Reinstall"} & set(top)
 
 
+# The file still on the device as copied (over MTP, and on a USB drive, ejected first).
+WAITS = {"en": ("look at its screen: if it asks whether to install the update, choose to install "
+                "and wait until it has finished. Do not copy the update again before you plug the "
+                "device in again. If the update is no longer offered then, it has been "
+                "installed."),
+         "pl": ("spójrz na jego ekran: jeśli zapyta, czy zainstalować aktualizację, wybierz "
+                "instalację i\u00a0poczekaj, aż skończy. Nie kopiuj aktualizacji ponownie, zanim "
+                "znów nie podłączysz urządzenia. Jeśli wtedy nie będzie już oferowana, została "
+                "zainstalowana.")}
+WAITS_ADVICE = {"en": "Unplug the device and " + WAITS["en"],
+                "pl": "Odłącz urządzenie i\u00a0" + WAITS["pl"]}
+WAITS_DRIVE_ADVICE = {"en": "Eject the device, unplug it and " + WAITS["en"],
+                      "pl": "Wysuń urządzenie, odłącz je i\u00a0" + WAITS["pl"]}
+
+
 @pytest.mark.parametrize("language", ["en", "pl"])
 def test_the_advice_for_a_copy_not_installed_in_both_languages(language):
     from openexpress.gui.words import not_installed_advice
 
     with in_language(language):
-        texts = [not_installed_advice(hidden_folder=True), not_installed_advice()]
-    assert texts == [NAVIGATOR_ADVICE[language], WATCH_ADVICE[language]]
+        texts = [not_installed_advice(hidden_folder=True), not_installed_advice(),
+                 not_installed_advice(changed=False),
+                 not_installed_advice(changed=False, mass_storage=True),
+                 not_installed_advice(hidden_folder=True, changed=False)]
+    assert texts == [NAVIGATOR_ADVICE[language], WATCH_ADVICE[language], WAITS_ADVICE[language],
+                     WAITS_DRIVE_ADVICE[language], NAVIGATOR_ADVICE[language]]
 
 
 def test_maps_use_of_a_navigator_comes_from_its_folder_read(navigator):
