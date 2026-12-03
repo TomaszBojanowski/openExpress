@@ -156,7 +156,9 @@ class Switch:
     handler_unblock = handler_block
 
 
-SESSION = dict(device=types.SimpleNamespace(part_number="006-B0000-00", raw=b"xml", unit_id=3000000001), storage=None,
+# The device: what the tasks read of it (targets: the folders GarminDevice.xml gives, none).
+SESSION = dict(device=types.SimpleNamespace(part_number="006-B0000-00", raw=b"xml",
+                                            targets=lambda datatype: [], unit_id=3000000001), storage=None,
                client=types.SimpleNamespace(http=None,
                                             consumer=types.SimpleNamespace(url_salt="salt")))
 

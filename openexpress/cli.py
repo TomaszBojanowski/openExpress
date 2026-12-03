@@ -3695,8 +3695,7 @@ def cmd_music(args) -> int:
     # remove
     items = music.list_device(dev, st)
     pls = music.list_playlists(dev, st)
-    roots = [f.path for kind in (*music.KINDS.values(), music.PLAYLIST)
-             for f in dev.targets(kind)[:1]]
+    roots = music.kind_roots(dev)
     matches = match_music_paths([i.path for i in items] + pls, roots, args.paths)
     print(_("Files to remove: {count}").format(count=len(matches)))
     for m in matches:
@@ -3704,8 +3703,15 @@ def cmd_music(args) -> int:
     if not args.apply:
         print(_("Dry run: nothing was changed. Add --apply."))
         return 0
-    n = len(music.remove(st, matches))
+    removed = music.remove(st, matches, roots)
+    n = len(removed)
     print(ngettext("Removed {count} file.", "Removed {count} files.", n).format(count=n))
+    if removed.folders:
+        k = len(removed.folders)
+        # TRANSLATORS: `openexpress music remove --apply` on a USB drive, after "Removed 2 files.":
+        # the folders of the files removed (an album, an artist) that were left empty
+        print(ngettext("Removed {count} empty folder.", "Removed {count} empty folders.",
+                       k).format(count=k))
     return 0
 
 

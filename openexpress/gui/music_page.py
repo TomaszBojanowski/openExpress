@@ -273,7 +273,8 @@ class MusicPage:
 
         s = self.session
         self.run_task(_("Removing…"),
-                      writes_to_device(lambda: music.remove(s.storage, device_paths)),
+                      writes_to_device(lambda: music.remove(
+                          s.storage, device_paths, music.kind_roots(s.device))),
                       lambda removed: (self.toast(self._removed_files(len(removed))),
                                        self.load_section("music", force=True)),
                       read_again_after_failure(self, "music"),

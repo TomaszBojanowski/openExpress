@@ -435,9 +435,11 @@ The Music page (**Files…**, **Folders…**, **Add Playlist…**) and `openexpr
 and write playlists as `.m3u8`. Files already on the device with the same size are skipped;
 before copying, openExpress says which files on the device will be replaced. Each file and
 playlist written is checked by its size on the device; one of another size is removed. Files
-and playlists can be removed (the trash button, `openexpress music remove`). In the Flatpak, the
-tracks of a playlist can be read only from the Music and Downloads folders. Tested on a
-fēnix 8.
+and playlists can be removed (the trash button, `openexpress music remove`); on a device
+connected as a USB drive, the album and artist folders the removal leaves empty go too (never
+the folder of music, podcasts or audiobooks itself, nor a folder that was empty before). In the
+Flatpak, the tracks of a playlist can be read only from the Music and Downloads folders. Tested
+on a fēnix 8.
 
 <p align="center">
   <img src="screenshots/music.png" width="700" alt="Music">

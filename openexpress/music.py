@@ -18,7 +18,7 @@ from dataclasses import dataclass, field
 from pathlib import Path
 
 from openexpress import applog
-from openexpress.device.storage import Storage
+from openexpress.device.storage import DeviceError, DeviceNotResponding, Storage
 from openexpress.device.xmldevice import GarminDevice
 from openexpress.errors import UserFacingError
 from openexpress.i18n import N_, _, human_size, ngettext
@@ -394,11 +394,78 @@ def add_playlist(plan: PlaylistPlan, device: GarminDevice, storage: Storage,
     return write_playlist(device, storage, plan.name, plan.device_paths)
 
 
-def remove(storage: Storage, device_paths: list[str]) -> list[str]:
+def kind_roots(device: GarminDevice) -> list[str]:
+    """The folder of each kind of media and of playlists, as GarminDevice.xml names it (the first
+    of each): what removing music never removes, nor anything above it."""
+    return [f.path.strip("/") for kind in (*KINDS.values(), PLAYLIST)
+            for f in device.targets(kind)[:1]]
+
+
+class Removed(list):
+    """The files removed (a list of their paths), and `folders`, the empty folders removed after
+    them (_remove_emptied)."""
+
+    def __init__(self, files=(), folders=()):
+        super().__init__(files)
+        self.folders = list(folders)
+
+
+def remove(storage: Storage, device_paths: list[str], roots: list[str] = ()) -> Removed:
+    """Remove the files at `device_paths`; then, on a USB drive, the folders this removal left
+    empty below the folders of the kinds (`roots`: kind_roots)."""
     removed = []
     for p in device_paths:
         if storage.exists(p):
             storage.delete(p)
             removed.append(p)
     log.info("music: %d of %d files removed", len(removed), len(device_paths))
-    return removed
+    return Removed(removed, _remove_emptied(storage, removed, roots))
+
+
+def _remove_emptied(storage: Storage, removed: list[str], roots: list[str]) -> list[str]:
+    """The folders the removal of the files `removed` left empty, removed: only the folders of
+    those files and the folders above them, strictly below a folder of `roots` (never one of
+    those, nor anything above), the deepest first, each only once a listing of it now finds it
+    empty; never a folder no removed file was in (one empty before stays). Only on a USB drive:
+    over MTP nothing is removed (a folder the ordinary listing shows empty may hold what the
+    device hides, and what gvfs then does is not known). Never in a hidden folder either: none
+    whose path has a name beginning with a dot (.System of a car navigator, which MTP does not
+    show), the folder of the kind included. A folder that cannot be removed stays, with a line
+    in the log: the files are removed all the same."""
+    if not removed:
+        return []
+    if not storage.mass_storage:
+        log.info("music: folders left as they are: openExpress removes empty folders only on a "
+                 "USB drive")
+        return []
+    tops = [r.strip("/").casefold() for r in roots if r.strip("/")]
+    below: dict[str, str] = {}
+    for path in removed:
+        folder = posixpath.dirname(path.strip("/"))
+        while folder and any(folder.casefold().startswith(top + "/") for top in tops):
+            below.setdefault(folder.casefold(), folder)
+            folder = posixpath.dirname(folder)
+    hidden = [f for f in below.values() if _in_hidden_folder(f)]
+    if hidden:
+        log.info("music: %d folders left as they are: in a hidden folder", len(hidden))
+    gone = []
+    for folder in sorted((f for f in below.values() if not _in_hidden_folder(f)),
+                         key=lambda f: (-f.count("/"), f.casefold())):
+        try:
+            if storage.listdir(folder):
+                continue
+            if storage.remove_empty_folder(folder):
+                gone.append(folder)
+        except DeviceNotResponding as e:  # nor any other folder: the files are removed
+            log.info("music: empty folders left on the device (%s)", type(e).__name__)
+            break
+        except DeviceError as e:
+            log.info("music: an empty folder left on the device (%s)", type(e).__name__)
+    log.info("music: %d empty folders removed", len(gone))
+    return gone
+
+
+def _in_hidden_folder(folder: str) -> bool:
+    """Whether a name on the path `folder` begins with a dot: a folder hidden from the file
+    manager and, on a device, from MTP (.System)."""
+    return any(part.startswith(".") for part in folder.split("/"))

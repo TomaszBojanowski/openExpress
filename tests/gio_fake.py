@@ -393,6 +393,15 @@ class _MtpFile:
     def get_uri(self):
         return "mtp://Made_Up_Device/Internal/" + self.path
 
+    def delete(self, cancellable=None):
+        """A file deleted at once (a folder: refused, gvfs refuses one with anything in it);
+        its folder stays, also when it has an entry of its own no more."""
+        self.files.calls.append("delete")
+        if self.files.is_folder(self.path) or self.path not in self.files.tree:
+            raise GLib.Error.new_literal(Gio.io_error_quark(), "made-up refusal",
+                                         Gio.IOErrorEnum.FAILED)
+        del self.files.tree[self.path]
+
     def resolve_relative_path(self, relative):
         return _MtpFile(self.files, posixpath.join(self.path, relative) if self.path
                         else relative)

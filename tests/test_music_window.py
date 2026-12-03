@@ -20,16 +20,22 @@ PLAYLIST = "Music/Morning run.m3u8"
 def page(in_the_window, monkeypatch):
     """The page of a device that plays tracks and keeps playlists, the questions it asks and
     what it removes."""
-    questions, removed = [], []
+    questions, removed, roots = [], [], []
 
     def confirm(_parent, name, heading, body, *answers, **_kw):
         questions.append(types.SimpleNamespace(name=name, heading=heading, body=body,
                                                answers=answers))
 
     in_the_window("confirm", confirm)
-    monkeypatch.setattr(music, "remove", lambda storage, paths: removed.extend(paths) or paths)
+    def remove(storage, paths, kind_roots=()):
+        roots[:] = kind_roots
+        removed.extend(paths)
+        return paths
+
+    monkeypatch.setattr(music, "remove", remove)
     win, section = page_window("music")
-    targets = {music.KINDS["track"]: ["Music"], music.PLAYLIST: ["Music"]}
+    folder = types.SimpleNamespace(path="Music/")
+    targets = {music.KINDS["track"]: [folder], music.PLAYLIST: [folder]}
     dev = types.SimpleNamespace(targets=lambda datatype: targets.get(datatype, []), unit_id=None)
     win.session = device_session(device=dev, storage=None)
     win.choose_music = win.choose_playlist = lambda *a, **kw: None
@@ -38,6 +44,7 @@ def page(in_the_window, monkeypatch):
     win.toast = win.toasts.append
     window_methods(win, ["show_music", "confirm_remove_music", "remove_music", "_removed_files"])
     win.show_music(([TRACK], [PLAYLIST]), free=None)
+    win.roots_given = roots
     return win, section, questions, removed
 
 
@@ -66,6 +73,8 @@ def test_the_trash_asks_before_it_removes(page, tooltip, heading, body, path):
     assert (yes.label, yes.look) == ("Remove", "destructive")
     yes.run()
     assert removed == [path] and win.toasts == ["Removed 1 file"]
+    # The folders of the kinds, which the removal of empty folders never touches.
+    assert win.roots_given == ["Music", "Music"]
 
 
 def test_no_answer_removes_nothing(page):
