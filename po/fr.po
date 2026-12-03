@@ -8,7 +8,7 @@ msgstr ""
 "Project-Id-Version: openexpress 0.10.4\n"
 "Report-Msgid-Bugs-To: \n"
 "POT-Creation-Date: 2026-12-03 10:32+0100\n"
-"PO-Revision-Date: 2026-12-03 00:54+0000\n"
+"PO-Revision-Date: 2026-12-03 18:15+0000\n"
 "Last-Translator: Tomasz Bojanowski "
 "<tbojanowski@users.noreply.hosted.weblate.org>\n"
 "Language-Team: French <https://hosted.weblate.org/projects/openexpress/"
@@ -4224,13 +4224,11 @@ msgstr "Fichiers à supprimer : {count}"
 #. TRANSLATORS: `openexpress music remove --apply` on a USB drive, after "Removed 2 files.":
 #. the folders of the files removed (an album, an artist) that were left empty
 #: openexpress/cli.py
-#, fuzzy, python-brace-format
-#| msgid "Removed {count} file."
-#| msgid_plural "Removed {count} files."
+#, python-brace-format
 msgid "Removed {count} empty folder."
 msgid_plural "Removed {count} empty folders."
-msgstr[0] "{count} fichier supprimé."
-msgstr[1] "{count} fichiers supprimés."
+msgstr[0] "{count} dossier vide supprimé."
+msgstr[1] "{count} dossiers vides supprimés."
 
 #: openexpress/cli.py
 #, python-brace-format
@@ -11092,6 +11090,11 @@ msgid ""
 "copy the update again before you plug the device in again. If the update is "
 "no longer offered then, it has been installed."
 msgstr ""
+"Éjectez l’appareil, débranchez-le et regardez son écran : s’il demande s’il "
+"faut installer la mise à jour, choisissez l’installation et attendez qu’elle "
+"soit terminée. Ne copiez pas de nouveau la mise à jour avant d’avoir "
+"rebranché l’appareil. Si la mise à jour n’est alors plus proposée, elle a "
+"été installée."
 
 #. TRANSLATORS: on the Updates page and in `openexpress updates`, under an update copied to
 #. the device that it has not installed although it was unplugged since, its file still on
@@ -11104,6 +11107,11 @@ msgid ""
 "update again before you plug the device in again. If the update is no longer "
 "offered then, it has been installed."
 msgstr ""
+"Débranchez l’appareil et regardez son écran : s’il demande s’il faut "
+"installer la mise à jour, choisissez l’installation et attendez qu’elle soit "
+"terminée. Ne copiez pas de nouveau la mise à jour avant d’avoir rebranché "
+"l’appareil. Si la mise à jour n’est alors plus proposée, elle a été "
+"installée."
 
 #. TRANSLATORS: "Settings → System → About" is the menu of the device; use the words of the
 #. Garmin devices in your language
