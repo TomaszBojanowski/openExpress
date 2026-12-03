@@ -431,7 +431,11 @@ def _remove_emptied(storage: Storage, removed: list[str], roots: list[str]) -> l
     device hides, and what gvfs then does is not known). Never in a hidden folder either: none
     whose path has a name beginning with a dot (.System of a car navigator, which MTP does not
     show), the folder of the kind included. A folder that cannot be removed stays, with a line
-    in the log: the files are removed all the same."""
+    in the log: the files are removed all the same.
+
+    No path of the user leads here: the window and `openexpress music` do not offer music for a
+    device in USB drive mode (device_page.NOT_FOR_MASS_STORAGE, cli.NOT_ON_A_DRIVE), and a folder
+    given with --path is not a USB drive."""
     if not removed:
         return []
     if not storage.mass_storage:

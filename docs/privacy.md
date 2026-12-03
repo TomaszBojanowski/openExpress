@@ -176,8 +176,7 @@ The map data is © OpenStreetMap contributors, under the Open Database License.
 - Sync never deletes files from the device.
 - Files are deleted only when you ask for it, with the window's buttons or these commands:
   `maps install/update/remove` (old map files indicated by the server), `maps remove --own`,
-  `music remove` (on a USB drive also the folders it leaves empty), `apps remove`,
-  `courses remove` and `diagnostics --free-space` (older memory
+  `music remove`, `apps remove`, `courses remove` and `diagnostics --free-space` (older memory
   dumps and the files of updates the device did not install; in the window **Free Up Space** →
   **Remove**, see [Device Status](guide.md#device-status)). On the command line this happens
   only with `--apply`; without it, a dry run lists the files.
