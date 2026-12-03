@@ -1256,6 +1256,57 @@ def test_how_old_the_data_is_in_hours_under_a_day_else_in_days(clock, language):
     }[language]
 
 
+def test_openexpress_status_says_the_age_of_the_data_a_connected_device_shows(
+        tmp_path, clock, monkeypatch, capsys):
+    """The way of the user: `openexpress status` with the device connected (found and probed
+    as the command finds it) reads the time of the GPES.bin it shows; Garmin is not asked."""
+    from openexpress.cli import main
+    from openexpress.device import gio_storage
+    from openexpress.device.gio_storage import DeviceSummary, FoundDevice
+
+    storage, _device = edge(tmp_path, clock, hours_ago(clock, 6))
+    on_since(clock, 30, names=("GPES.bin",))
+    found = FoundDevice("mtp://made-up/", "Edge", True, kind="mtp")
+    summary = DeviceSummary(found, "Edge 1050", "006-B0000-00", "1.00", UNIT, storage=storage)
+    monkeypatch.setattr(gio_storage, "find_all_devices", lambda: [found])
+    monkeypatch.setattr(gio_storage, "probe", lambda f: summary)
+    assert main(["status"]) == 0
+    lines = capsys.readouterr().out.splitlines()
+    # Printed with plain spaces, as every line of the command line.
+    assert "  Satellite data (experimental): on · the data on the device is 6 hours old" in lines
+
+
+@pytest.mark.needs_display
+def test_the_opening_of_the_device_page_says_the_age_of_the_data(tmp_path, clock, never_garmin,
+                                                                  in_the_window, monkeypatch):
+    """The way of the user: the device page's opening (read_diagnostics, its work in the
+    background, then what it shows) reads the time of the GPES.bin the device shows and the
+    row says how old the data is."""
+    from fakes import window as stand_in
+
+    from openexpress import diagnostics, service
+    from openexpress.gui import device_page
+
+    storage, device = edge(tmp_path, clock, hours_ago(clock, 6))
+    on_since(clock, 30, names=("GPES.bin",))
+    monkeypatch.setattr(diagnostics, "at_open", lambda device, storage: None)
+    in_the_window("read_journal", lambda win: None)
+    in_the_window("status_row", lambda win, group=None: None)
+    in_the_window("count_again", lambda win, s: None)
+    s = service.DeviceSession(storage=storage, device=device, settings=None, client=None)
+    background = []
+    win = stand_in(session=s, progress=None, sections={},
+                   load_section=lambda key, force=False: None,
+                   _check_updates_quietly=lambda: None,
+                   in_background=lambda fn, done, failed=None: background.append((fn, done)))
+    win.satellite_row = device_page.satellite_row(win)
+    device_page.read_diagnostics(win)
+    (work, done), = background
+    done(work())
+    assert win.satellite_row.get_subtitle() == (
+        f"Experimental{NB}· the data on the device is 6 hours old")
+
+
 def test_the_line_of_status_reads_the_files_a_device_shows(tmp_path, clock):
     storage, device = edge(tmp_path, clock, hours_ago(clock, 6))
     on_since(clock, 30, names=("GPES.bin",))
