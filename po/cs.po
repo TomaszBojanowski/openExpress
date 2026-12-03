@@ -8,7 +8,7 @@ msgstr ""
 "Project-Id-Version: openexpress 0.9.1\n"
 "Report-Msgid-Bugs-To: \n"
 "POT-Creation-Date: 2026-12-03 10:32+0100\n"
-"PO-Revision-Date: 2026-12-03 18:01+0000\n"
+"PO-Revision-Date: 2026-12-03 18:52+0000\n"
 "Last-Translator: prajzner <prajzner@users.noreply.hosted.weblate.org>\n"
 "Language-Team: Czech <https://hosted.weblate.org/projects/openexpress/"
 "openexpress/cs/>\n"
@@ -4258,14 +4258,12 @@ msgstr "Soubory k odstranění: {count}"
 #. TRANSLATORS: `openexpress music remove --apply` on a USB drive, after "Removed 2 files.":
 #. the folders of the files removed (an album, an artist) that were left empty
 #: openexpress/cli.py
-#, fuzzy, python-brace-format
-#| msgid "Removed {count} file."
-#| msgid_plural "Removed {count} files."
+#, python-brace-format
 msgid "Removed {count} empty folder."
 msgid_plural "Removed {count} empty folders."
-msgstr[0] "Odstraněn {count} soubor."
-msgstr[1] "Odstraněny {count} soubory."
-msgstr[2] "Odstraněno {count} souborů."
+msgstr[0] "Odstraněna {count} prázdná složka."
+msgstr[1] "Odstraněny {count} prázdné složky."
+msgstr[2] "Odstraněno {count} prázdných složek."
 
 #: openexpress/cli.py
 #, python-brace-format
@@ -11103,6 +11101,11 @@ msgid ""
 "copy the update again before you plug the device in again. If the update is "
 "no longer offered then, it has been installed."
 msgstr ""
+"Bezpečně odeberte zařízení, odpojte kabel a zkontrolujte displej zařízení. "
+"Pokud se zobrazí dotaz na instalaci aktualizace, potvrďte instalaci a "
+"počkejte na její dokončení. Nekopírujte aktualizaci znovu, dokud zařízení "
+"opět nepřipojíte. Pokud se poté aktualizace již nenabízí, byla úspěšně "
+"nainstalována."
 
 #. TRANSLATORS: on the Updates page and in `openexpress updates`, under an update copied to
 #. the device that it has not installed although it was unplugged since, its file still on
@@ -11115,6 +11118,10 @@ msgid ""
 "update again before you plug the device in again. If the update is no longer "
 "offered then, it has been installed."
 msgstr ""
+"Odpojte zařízení a zkontrolujte jeho displej. Pokud se zobrazí dotaz na "
+"instalaci aktualizace, potvrďte instalaci a počkejte na její dokončení. "
+"Nekopírujte aktualizaci znovu, dokud zařízení opět nepřipojíte. Pokud se "
+"poté aktualizace již nenabízí, byla úspěšně nainstalována."
 
 #. TRANSLATORS: "Settings → System → About" is the menu of the device; use the words of the
 #. Garmin devices in your language
