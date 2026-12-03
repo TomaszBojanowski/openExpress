@@ -105,15 +105,15 @@ def not_installed_advice(hidden_folder: bool = False, changed: bool = True,
             # unplugged since, its file still on it as copied
             return _("Eject the device, unplug it and look at its screen: if it asks whether to "
                      "install the update, choose to install and wait until it has finished. Do "
-                     "not copy the update again before you plug the device in again. If it is no "
-                     "longer offered then, it has been installed.")
+                     "not copy the update again before you plug the device in again. If the "
+                     "update is no longer offered then, it has been installed.")
         # TRANSLATORS: on the Updates page and in `openexpress updates`, under an update copied to
         # the device that it has not installed although it was unplugged since, its file still on
         # it as copied: the device may wait for the user to confirm the installation
         return _("Unplug the device and look at its screen: if it asks whether to install the "
                  "update, choose to install and wait until it has finished. Do not copy the "
-                 "update again before you plug the device in again. If it is no longer offered "
-                 "then, it has been installed.")
+                 "update again before you plug the device in again. If the update is no longer "
+                 "offered then, it has been installed.")
     # TRANSLATORS: "Settings → System → About" is the menu of the device; use the words of the
     # Garmin devices in your language
     return _("Check the version on the device (Settings → System → About). Ejecting "

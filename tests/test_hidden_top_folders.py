@@ -1882,7 +1882,8 @@ def test_plugged_in_again_with_the_copy_not_installed_a_navigator_is_told_what_i
 # The file still on the device as copied (over MTP, and on a USB drive, ejected first).
 WAITS = {"en": ("look at its screen: if it asks whether to install the update, choose to install "
                 "and wait until it has finished. Do not copy the update again before you plug the "
-                "device in again. If it is no longer offered then, it has been installed."),
+                "device in again. If the update is no longer offered then, it has been "
+                "installed."),
          "pl": ("spójrz na jego ekran: jeśli zapyta, czy zainstalować aktualizację, wybierz "
                 "instalację i\u00a0poczekaj, aż skończy. Nie kopiuj aktualizacji ponownie, zanim "
                 "znów nie podłączysz urządzenia. Jeśli wtedy nie będzie już oferowana, została "

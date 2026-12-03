@@ -540,7 +540,7 @@ NOT_INSTALLED_ADVICE = ("Check the version on the device (Settings \u2192 System
 # installation on its screen; the same words on the Updates page and in `openexpress updates`.
 WAITS_ADVICE = ("look at its screen: if it asks whether to install the update, choose to install and "
                 "wait until it has finished. Do not copy the update again before you plug the device "
-                "in again. If it is no longer offered then, it has been installed.")
+                "in again. If the update is no longer offered then, it has been installed.")
 MTP_ADVICE = "Unplug the device and " + WAITS_ADVICE
 DRIVE_ADVICE = "Eject the device, unplug it and " + WAITS_ADVICE
 AS_COPIED_LINE = (f"Copied {COPIED_WHEN}. Since then the device has been unplugged and has not "
