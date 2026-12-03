@@ -8,9 +8,8 @@ msgstr ""
 "Project-Id-Version: openexpress 0.14.0\n"
 "Report-Msgid-Bugs-To: \n"
 "POT-Creation-Date: 2026-12-03 00:25+0100\n"
-"PO-Revision-Date: 2026-12-01 23:06+0000\n"
-"Last-Translator: Tomasz Bojanowski "
-"<tbojanowski@users.noreply.hosted.weblate.org>\n"
+"PO-Revision-Date: 2026-12-03 18:01+0000\n"
+"Last-Translator: Sagi Mihaly <einschwerd@users.noreply.hosted.weblate.org>\n"
 "Language-Team: Hungarian <https://hosted.weblate.org/projects/openexpress/"
 "openexpress/hu/>\n"
 "Language: hu\n"
@@ -335,21 +334,23 @@ msgid ""
 "openExpress could not keep the computer from sleeping: keep it awake until "
 "the copy has ended."
 msgstr ""
+"openExpress nem tudta a számítógépet bekapcsolva tartani: tartsa a "
+"számítógépet bekapcsolva amíg a másolás befjeződik."
 
 #: openexpress/background.py
 #, python-brace-format
 msgid "Background sync was not allowed."
-msgstr ""
+msgstr "Háttérben történő szinkronizálás nincs engedélyezve."
 
 #: openexpress/background.py
 #, python-brace-format
 msgid "Starting at login was not allowed."
-msgstr ""
+msgstr "Bejelentkezésnél történő indítás nincs engedélyezve."
 
 #: openexpress/background.py
 #, python-brace-format
 msgid "Sync the device with Garmin Connect when it is connected."
-msgstr ""
+msgstr "Szinkronizálja az eszközt Garmin Connect-el csatlakozáskor."
 
 #. TRANSLATORS: why background sync could not be turned on in the Flatpak: the desktop's
 #. portal has no Background service; "the version from source" is openExpress installed from
@@ -361,11 +362,15 @@ msgid ""
 "no Background service). Use the version from source to sync in the "
 "background."
 msgstr ""
+"Flatpack alkalmazások nem futhatnak háttérben. Háttérben futtatáshoz "
+"használja a forráskódból épített verziót."
 
 #: openexpress/background.py
 #, python-brace-format
 msgid "systemctl was not found; background sync needs systemd."
 msgstr ""
+"systemctl nem található; háttérben történő szinkronizáláshoz systemd "
+"szükséges."
 
 #: openexpress/backup.py
 #, python-brace-format
@@ -373,6 +378,8 @@ msgid ""
 "Nothing was backed up: the device names a folder or file “{name}” that "
 "cannot be used as a path on this computer."
 msgstr ""
+"Nem készült biztonsági másolat: az eszköz neve, mappa vagy fájl név “{name}” "
+"nem használható címként ezen a számítógépen."
 
 #. TRANSLATORS: after a backup (a message of the window and a line of the command line)
 #: openexpress/backup.py
@@ -384,40 +391,46 @@ msgid_plural ""
 "{count} files were still being written by the device and are not in the "
 "backup. Unplug the device and plug it in again, then make the backup again."
 msgstr[0] ""
+"{count} fájl még írás alatt az eszközön ezért nem készült róla biztonsági "
+"másolat. Húzza ki és dugja vissza az eszközét, hogy újrapróbálkozzon a "
+"biztonsági mentés."
 msgstr[1] ""
+"{count} fájlok még írás alatt az eszközön ezért nem készült róluk biztonsági "
+"másolat. Húzza ki és dugja vissza az eszközét, hogy újrapróbálkozzon a "
+"biztonsági mentés."
 
 #. TRANSLATORS: a step of a backup ("… · 120 of 1530")
 #: openexpress/backup.py
 #, python-brace-format
 msgid "Copying to the backup"
-msgstr ""
+msgstr "Biztonsági másolat készítése"
 
 #. TRANSLATORS: the parts of the cache, as `openexpress cache` lists them
 #. TRANSLATORS: rows of the cache in the preferences: downloaded maps
 #: openexpress/cache.py openexpress/gui/preferences.py
 #, python-brace-format
 msgid "Maps"
-msgstr ""
+msgstr "Térképek"
 
 #. TRANSLATORS: a part of the cache in `openexpress cache`: downloaded device software
 #: openexpress/cache.py
 #, python-brace-format
 msgid "Software updates"
-msgstr ""
+msgstr "Frissítések"
 
 #. TRANSLATORS: a part of the cache in `openexpress cache`: downloaded pictures of devices
 #. and icons of apps
 #: openexpress/cache.py
 #, python-brace-format
 msgid "Pictures and icons"
-msgstr ""
+msgstr "Képek és ikonok"
 
 #. TRANSLATORS: a part of the cache in `openexpress cache`: answers of Garmin's servers kept
 #. for a while
 #: openexpress/cache.py
 #, python-brace-format
 msgid "Garmin server responses"
-msgstr ""
+msgstr "Garmin szolgálói válaszok"
 
 #. TRANSLATORS: a part of the cache in `openexpress cache`: OpenStreetMap tiles under the
 #. maps of activities
@@ -430,7 +443,7 @@ msgstr ""
 #: openexpress/cache.py
 #, python-brace-format
 msgid "Temporary files"
-msgstr ""
+msgstr "Átmeneti fájlok"
 
 #: openexpress/cache.py
 #, python-brace-format
@@ -446,7 +459,7 @@ msgstr ""
 #: openexpress/cache.py
 #, python-brace-format
 msgid "Could not delete {path}: {error}"
-msgstr ""
+msgstr "Sikertelen törlés {path}: {error}"
 
 #. TRANSLATORS: without the tool no translation is built, so openExpress shows its texts as
 #. they are written in the code
@@ -456,6 +469,8 @@ msgid ""
 "GNU gettext's {tool} is needed to build the translations (the gettext "
 "package); without it openExpress is not translated."
 msgstr ""
+"GNU gettext's {tool} szükséges a fordításhoz; ez nékül openExpress ne "
+"fordítható."
 
 #. TRANSLATORS: a type of Connect IQ app openExpress does not know, lower case, after an
 #. app's name in lists
@@ -463,7 +478,7 @@ msgstr ""
 #, python-brace-format
 msgctxt "app type"
 msgid "unknown"
-msgstr ""
+msgstr "ismeretlen"
 
 #. TRANSLATORS: a type of Connect IQ app, lower case, after an app's name in lists; use
 #. the name the Connect IQ Store uses in your language
@@ -471,7 +486,7 @@ msgstr ""
 #, python-brace-format
 msgctxt "app type"
 msgid "app"
-msgstr ""
+msgstr "alkalmazás"
 
 #. TRANSLATORS: a type of Connect IQ app, lower case, after an app's name in lists; use
 #. the name the Connect IQ Store uses in your language
@@ -479,7 +494,7 @@ msgstr ""
 #, python-brace-format
 msgctxt "app type"
 msgid "widget"
-msgstr ""
+msgstr "widget"
 
 #. TRANSLATORS: a type of Connect IQ app, lower case, after an app's name in lists; use
 #. the name the Connect IQ Store uses in your language
@@ -487,7 +502,7 @@ msgstr ""
 #, python-brace-format
 msgctxt "app type"
 msgid "watch face"
-msgstr ""
+msgstr "óralap"
 
 #. TRANSLATORS: a type of Connect IQ app, lower case, after an app's name in lists; use
 #. the name the Connect IQ Store uses in your language
@@ -495,7 +510,7 @@ msgstr ""
 #, python-brace-format
 msgctxt "app type"
 msgid "data field"
-msgstr ""
+msgstr "adatmező"
 
 #. TRANSLATORS: a type of Connect IQ app, lower case, after an app's name in lists; use
 #. the name the Connect IQ Store uses in your language
@@ -503,7 +518,7 @@ msgstr ""
 #, python-brace-format
 msgctxt "app type"
 msgid "music app"
-msgstr ""
+msgstr "zene alkalmazás"
 
 #. TRANSLATORS: a type of Connect IQ app, lower case, after an app's name in lists; use
 #. the name the Connect IQ Store uses in your language
@@ -511,27 +526,27 @@ msgstr ""
 #, python-brace-format
 msgctxt "app type"
 msgid "activity"
-msgstr ""
+msgstr "aktivitás"
 
 #: openexpress/ciq.py
 #, python-brace-format
 msgid "Not a Connect IQ configuration file"
-msgstr ""
+msgstr "Ez nem egy Connect IQ konfiguráció fájl"
 
 #: openexpress/ciq.py
 #, python-brace-format
 msgid "OUT.BIN does not contain an installed-apps response"
-msgstr ""
+msgstr "OUT.BIN nem található a telepített alkalmazásokban"
 
 #: openexpress/ciq.py
 #, python-brace-format
 msgid "The Connect IQ app list (OUT.BIN) is damaged: {error}"
-msgstr ""
+msgstr "A Connect IQ alkalmazás lista (OUT.BIN) sérült: {error}"
 
 #: openexpress/ciq.py
 #, python-brace-format
 msgid "This device does not support Connect IQ app configuration"
-msgstr ""
+msgstr "Ez a eszköz nem támogatja a Connect IQ alkalmazás konfigurációját"
 
 #: openexpress/ciq.py
 #, python-brace-format
@@ -542,7 +557,10 @@ msgid_plural ""
 "Wrote {names} to the device; they will be installed after the device is "
 "unplugged."
 msgstr[0] ""
+"A {names} eszközre vételezés megtörtént; kicsatlakoztatás után elérhető lesz."
 msgstr[1] ""
+"A {names} eszközökre vételezés megtörtént; kicsatlakoztatás után elérhető "
+"lesz."
 
 #: openexpress/ciq.py
 #, python-brace-format
@@ -553,13 +571,17 @@ msgid_plural ""
 "Wrote the updates of {names} to the device; they will be installed after the "
 "device is unplugged."
 msgstr[0] ""
+"A {names} eszközre a frissítés megtörtént; kicsatlakoztatás után elérhető "
+"lesz."
 msgstr[1] ""
+"A {names} eszközökre a frissítés megtörtént; kicsatlakoztatás után elérhető "
+"lesz."
 
 #. TRANSLATORS: on the Apps page and in `openexpress apps`, without a full stop
 #: openexpress/ciq.py
 #, python-brace-format
 msgid "No Connect IQ apps on the device"
-msgstr ""
+msgstr "Nincs Connect IQ alkalmazás az eszközön"
 
 #. TRANSLATORS: "Install" is the button of the Apps page
 #: openexpress/ciq.py
@@ -601,7 +623,7 @@ msgstr ""
 #, python-brace-format
 msgctxt "server request"
 msgid "Connect IQ apps"
-msgstr ""
+msgstr "Connect IQ alkalmazások"
 
 #. TRANSLATORS: name of a server request that asks
 #. which apps have new versions, shown before an
@@ -609,14 +631,14 @@ msgstr ""
 #: openexpress/ciq.py
 #, python-brace-format
 msgid "Connect IQ updates"
-msgstr ""
+msgstr "Connect IQ frissítések"
 
 #. TRANSLATORS: name of a server request that queues apps for
 #. installation, shown before an error
 #: openexpress/ciq.py
 #, python-brace-format
 msgid "Connect IQ install"
-msgstr ""
+msgstr "Connect IQ telepítés"
 
 #: openexpress/ciq.py
 #, python-brace-format
@@ -628,58 +650,58 @@ msgstr ""
 #: openexpress/ciq.py
 #, python-brace-format
 msgid "Connect IQ remove"
-msgstr ""
+msgstr "Connect IQ eltávolítás"
 
 #. TRANSLATORS: a permission a Connect IQ app asks for, one line under "{name} {version} needs
 #. these permissions:"
 #: openexpress/ciq.py
 #, python-brace-format
 msgid "ANT radio"
-msgstr ""
+msgstr "ANT rádió"
 
 #: openexpress/ciq.py
 #, python-brace-format
 msgid "running in the background (may use more battery)"
-msgstr ""
+msgstr "háttérben fut (elemhasználat megnövekedhet)"
 
 #: openexpress/ciq.py
 #, python-brace-format
 msgid "the internet, through the phone"
-msgstr ""
+msgstr "telefonon keresztüli internet"
 
 #: openexpress/ciq.py
 #, python-brace-format
 msgid "offering data to watch faces and other apps"
-msgstr ""
+msgstr "adat óralapoknak és más alkalmazásoknak"
 
 #: openexpress/ciq.py
 #, python-brace-format
 msgid "reading data that other apps offer"
-msgstr ""
+msgstr "más alkalmazások által szolgáltatott adat olvasása"
 
 #: openexpress/ciq.py
 #, python-brace-format
 msgid "alerts during an activity"
-msgstr ""
+msgstr "figyelmeztetések aktivitások közben"
 
 #. TRANSLATORS: a permission a Connect IQ app asks for, one line under "{name} {version} needs
 #. these permissions:"
 #: openexpress/ciq.py
 #, python-brace-format
 msgid "activity files (FIT)"
-msgstr ""
+msgstr "aktivitás fájlok (FIT)"
 
 #: openexpress/ciq.py
 #, python-brace-format
 msgid "adding its own data to activity files"
-msgstr ""
+msgstr "saját adatok hozzáadása aktivitás fájlokhoz"
 
 #. TRANSLATORS: a permission a Connect IQ app asks for, one line under "{name} {version} needs
 #. these permissions:"
 #: openexpress/ciq.py
 #, python-brace-format
 msgid "showing notifications"
-msgstr ""
+msgstr "értesítések mutatása"
 
 #: openexpress/ciq.py
 #, python-brace-format
