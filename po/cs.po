@@ -8,9 +8,8 @@ msgstr ""
 "Project-Id-Version: openexpress 0.9.1\n"
 "Report-Msgid-Bugs-To: \n"
 "POT-Creation-Date: 2026-12-03 00:25+0100\n"
-"PO-Revision-Date: 2026-12-01 23:05+0000\n"
-"Last-Translator: Tomasz Bojanowski "
-"<tbojanowski@users.noreply.hosted.weblate.org>\n"
+"PO-Revision-Date: 2026-12-03 18:01+0000\n"
+"Last-Translator: prajzner <prajzner@users.noreply.hosted.weblate.org>\n"
 "Language-Team: Czech <https://hosted.weblate.org/projects/openexpress/"
 "openexpress/cs/>\n"
 "Language: cs\n"
@@ -12691,7 +12690,7 @@ msgstr "satelitní data v zařízení jsou aktuální"
 #, python-brace-format
 msgctxt "satellite data"
 msgid "written by openExpress {when}"
-msgstr ""
+msgstr "zapsána aplikací openExpress {when}"
 
 #. TRANSLATORS: in the subtitle of the row Satellite Data: on, not written yet
 #: openexpress/gui/words.py
@@ -12703,27 +12702,25 @@ msgstr "při příští synchronizaci se data aktualizují"
 #. after "Experimental": the satellite data the device keeps, read when it was opened, is
 #. older than openExpress counts as current; {count}: whole hours, under a day
 #: openexpress/gui/words.py
-#, fuzzy, python-brace-format
-#| msgid "the data on the device is current"
+#, python-brace-format
 msgctxt "satellite data"
 msgid "the data on the device is {count} hour old"
 msgid_plural "the data on the device is {count} hours old"
-msgstr[0] "satelitní data v zařízení jsou aktuální"
-msgstr[1] "satelitní data v zařízení jsou aktuální"
-msgstr[2] "satelitní data v zařízení jsou aktuální"
+msgstr[0] "satelitní data v zařízení jsou {count} hodinu stará"
+msgstr[1] "satelitní data v zařízení jsou {count} hodiny stará"
+msgstr[2] "satelitní data v zařízení jsou {count} hodin stará"
 
 #. TRANSLATORS: in the subtitle of the row Satellite Data and in `openexpress status`, after
 #. "Experimental": the satellite data the device keeps, read when it was opened, is older than
 #. openExpress counts as current; {count}: whole days
 #: openexpress/gui/words.py
-#, fuzzy, python-brace-format
-#| msgid "the data on the device is current"
+#, python-brace-format
 msgctxt "satellite data"
 msgid "the data on the device is {count} day old"
 msgid_plural "the data on the device is {count} days old"
-msgstr[0] "satelitní data v zařízení jsou aktuální"
-msgstr[1] "satelitní data v zařízení jsou aktuální"
-msgstr[2] "satelitní data v zařízení jsou aktuální"
+msgstr[0] "satelitní data v zařízení jsou {count} den stará"
+msgstr[1] "satelitní data v zařízení jsou {count} dny stará"
+msgstr[2] "satelitní data v zařízení jsou {count} dní stará"
 
 #. TRANSLATORS: under the summary of the page Device Status of a watch that hides its crash
 #. logs; "below" is the row "Crash Logs" with its button "Copy"; one sentence, no full stop
