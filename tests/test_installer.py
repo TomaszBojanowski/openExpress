@@ -3,13 +3,15 @@ either of its layouts: the archive a Velopack installer attaches to its program 
 Express 8 and later), or the container attached to the WiX bootstrapper, the MSI in it and
 the streams of the DLLs (before). What is said, and logged, when a file is neither or one is
 missing. No installer or data of Garmin's is used: the files are made up, and 7z is stood
-in for; the test of the real installers reads them from testdata/ and is skipped without."""
+in for; the tests of the real installers read them from testdata/ and are skipped without."""
+import hashlib
 import io
 import json
 import re
 import struct
 import subprocess
 import zipfile
+from collections import Counter
 from pathlib import Path
 
 import pytest
@@ -579,3 +581,71 @@ def test_the_real_installers_are_read(path):
     form = (re.fullmatch(r"[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}", consumer.key) is not None,
             consumer.secret.isalnum(), bool(consumer.url_salt) and consumer.url_salt.isalnum())
     assert form == (True, True, True)
+
+
+# The values every real installer gives: the same key, secret and URL salt, whichever its layout
+# (Velopack or WiX); a different one means a reader took another string.
+FIELDS = ("key", "secret", "url_salt")
+
+
+def _differing(paths: list[Path]) -> list[str]:
+    """The installers whose key, secret or URL salt is not the one most of them give, as
+    "<its folder>: <field>". Compared by their SHA-256: neither a value nor a digest leaves
+    this function."""
+    digests = {}
+    for path in paths:
+        consumer = installer.consumer_from_installer(path)
+        digests[path.parent.name] = {
+            field: hashlib.sha256((getattr(consumer, field) or "").encode()).hexdigest()
+            for field in FIELDS}
+    said = []
+    for field in FIELDS:
+        usual = Counter(d[field] for d in digests.values()).most_common(1)[0][0]
+        said += [f"{name}: {field}" for name, d in digests.items() if d[field] != usual]
+    return said
+
+
+def _expect_the_same_values(paths: list[Path]) -> None:
+    differing = _differing(paths)
+    if differing:
+        # The names alone, and no traceback: a failure needs nothing more.
+        pytest.fail("not the same in every installer: " + ", ".join(differing), pytrace=False)
+
+
+def test_the_real_installers_give_the_same_values():
+    """Every installer of Garmin's listed in testdata/installers.json gives our reader the same
+    key, secret and URL salt; when one differs, only its folder and the field are said."""
+    paths = [path for path in _real_installers() if path.exists()]
+    if len(paths) < 2:
+        pytest.skip("fewer than two real installers in testdata/")
+    if any(not zipfile.is_zipfile(path) for path in paths) and installer.shutil.which("7z") is None:
+        pytest.skip("7z is needed for an installer before Garmin Express 8")
+    _expect_the_same_values(paths)
+
+
+def _made_up_installer(tmp_path: Path, name: str, secret: str = SECRET) -> Path:
+    """A made-up Velopack installer in its own folder `name`, with this secret."""
+    folder = tmp_path / name
+    folder.mkdir()
+    return _velopack(folder, {
+        "lib/app/Networking.dll": _dll("https://connect.example.invalid/", KEY, secret),
+        "lib/app/Utilities.dll": UTILITIES})
+
+
+def test_made_up_installers_with_the_same_values_pass(tmp_path):
+    _expect_the_same_values([_made_up_installer(tmp_path, name)
+                             for name in ("first", "second", "third")])
+
+
+def test_a_made_up_installer_with_another_value_is_named_without_the_value(tmp_path):
+    other = "MadeUpSecretOther98765"
+    paths = [_made_up_installer(tmp_path, "first"),
+             _made_up_installer(tmp_path, "second", secret=other),
+             _made_up_installer(tmp_path, "third")]
+    with pytest.raises(pytest.fail.Exception) as failed:
+        _expect_the_same_values(paths)
+    said = str(failed.value)
+    values = (KEY, SECRET, SALT, other)
+    shown = [v for v in (*values, *(hashlib.sha256(v.encode()).hexdigest() for v in values))
+             if v in said]
+    assert (said, shown) == ("not the same in every installer: second: secret", [])
