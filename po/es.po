@@ -7,8 +7,8 @@ msgid ""
 msgstr ""
 "Project-Id-Version: openexpress 0.11.0\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-03 00:25+0100\n"
-"PO-Revision-Date: 2026-12-03 00:54+0000\n"
+"POT-Creation-Date: 2026-12-03 10:32+0100\n"
+"PO-Revision-Date: 2026-12-03 18:15+0000\n"
 "Last-Translator: Tomasz Bojanowski "
 "<tbojanowski@users.noreply.hosted.weblate.org>\n"
 "Language-Team: Spanish <https://hosted.weblate.org/projects/openexpress/"
@@ -4185,6 +4185,15 @@ msgstr[1] ""
 #, python-brace-format
 msgid "Files to remove: {count}"
 msgstr "Archivos para eliminar: {count}"
+
+#. TRANSLATORS: `openexpress music remove --apply` on a USB drive, after "Removed 2 files.":
+#. the folders of the files removed (an album, an artist) that were left empty
+#: openexpress/cli.py
+#, python-brace-format
+msgid "Removed {count} empty folder."
+msgid_plural "Removed {count} empty folders."
+msgstr[0] "Se eliminó {count} carpeta vacía."
+msgstr[1] "Se eliminaron {count} carpetas vacías."
 
 #: openexpress/cli.py
 #, python-brace-format
@@ -11004,6 +11013,38 @@ msgstr ""
 "cargador USB, enciéndalo y espere a que haya instalado la actualización. Si "
 "la actualización sigue en la lista cuando vuelva a conectar el dispositivo, "
 "un informe de dispositivo ayuda a averiguar por qué."
+
+#. TRANSLATORS: on the Updates page and in `openexpress updates`, under an update
+#. copied to a device in USB drive mode that it has not installed although it was
+#. unplugged since, its file still on it as copied
+#: openexpress/gui/words.py
+#, python-brace-format
+msgid ""
+"Eject the device, unplug it and look at its screen: if it asks whether to "
+"install the update, choose to install and wait until it has finished. Do not "
+"copy the update again before you plug the device in again. If the update is "
+"no longer offered then, it has been installed."
+msgstr ""
+"Expulse el dispositivo, desconéctelo y mire su pantalla: si pregunta si "
+"desea instalar la actualización, elija instalarla y espere a que termine. No "
+"vuelva a copiar la actualización antes de volver a conectar el dispositivo. "
+"Si entonces la actualización ya no se ofrece, es que se ha instalado."
+
+#. TRANSLATORS: on the Updates page and in `openexpress updates`, under an update copied to
+#. the device that it has not installed although it was unplugged since, its file still on
+#. it as copied: the device may wait for the user to confirm the installation
+#: openexpress/gui/words.py
+#, python-brace-format
+msgid ""
+"Unplug the device and look at its screen: if it asks whether to install the "
+"update, choose to install and wait until it has finished. Do not copy the "
+"update again before you plug the device in again. If the update is no longer "
+"offered then, it has been installed."
+msgstr ""
+"Desconecte el dispositivo y mire su pantalla: si pregunta si desea instalar "
+"la actualización, elija instalarla y espere a que termine. No vuelva a "
+"copiar la actualización antes de volver a conectar el dispositivo. Si "
+"entonces la actualización ya no se ofrece, es que se ha instalado."
 
 #. TRANSLATORS: "Settings → System → About" is the menu of the device; use the words of the
 #. Garmin devices in your language
