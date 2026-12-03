@@ -7,7 +7,7 @@ msgstr ""
 "Project-Id-Version: openexpress\n"
 "Report-Msgid-Bugs-To: \n"
 "POT-Creation-Date: 2026-12-03 00:25+0100\n"
-"PO-Revision-Date: 2026-12-01 23:05+0000\n"
+"PO-Revision-Date: 2026-12-03 00:54+0000\n"
 "Last-Translator: Tomasz Bojanowski "
 "<tbojanowski@users.noreply.hosted.weblate.org>\n"
 "Language-Team: German <https://hosted.weblate.org/projects/openexpress/"
@@ -12608,7 +12608,7 @@ msgstr "die Daten auf dem Gerät sind aktuell"
 #, python-brace-format
 msgctxt "satellite data"
 msgid "written by openExpress {when}"
-msgstr ""
+msgstr "von openExpress geschrieben {when}"
 
 #. TRANSLATORS: in the subtitle of the row Satellite Data: on, not written yet
 #: openexpress/gui/words.py
@@ -12620,25 +12620,23 @@ msgstr "die nächste Synchronisierung aktualisiert sie"
 #. after "Experimental": the satellite data the device keeps, read when it was opened, is
 #. older than openExpress counts as current; {count}: whole hours, under a day
 #: openexpress/gui/words.py
-#, fuzzy, python-brace-format
-#| msgid "the data on the device is current"
+#, python-brace-format
 msgctxt "satellite data"
 msgid "the data on the device is {count} hour old"
 msgid_plural "the data on the device is {count} hours old"
-msgstr[0] "die Daten auf dem Gerät sind aktuell"
-msgstr[1] "die Daten auf dem Gerät sind aktuell"
+msgstr[0] "die Daten auf dem Gerät sind {count} Stunde alt"
+msgstr[1] "die Daten auf dem Gerät sind {count} Stunden alt"
 
 #. TRANSLATORS: in the subtitle of the row Satellite Data and in `openexpress status`, after
 #. "Experimental": the satellite data the device keeps, read when it was opened, is older than
 #. openExpress counts as current; {count}: whole days
 #: openexpress/gui/words.py
-#, fuzzy, python-brace-format
-#| msgid "the data on the device is current"
+#, python-brace-format
 msgctxt "satellite data"
 msgid "the data on the device is {count} day old"
 msgid_plural "the data on the device is {count} days old"
-msgstr[0] "die Daten auf dem Gerät sind aktuell"
-msgstr[1] "die Daten auf dem Gerät sind aktuell"
+msgstr[0] "die Daten auf dem Gerät sind {count} Tag alt"
+msgstr[1] "die Daten auf dem Gerät sind {count} Tage alt"
 
 #. TRANSLATORS: under the summary of the page Device Status of a watch that hides its crash
 #. logs; "below" is the row "Crash Logs" with its button "Copy"; one sentence, no full stop
