@@ -47,7 +47,7 @@ from openexpress.gui.add_to_account import (  # noqa: E402
     offers_adding,
 )
 from openexpress.gui.apps_page import note_apps_count  # noqa: E402
-from openexpress.gui.hidden_reading import note_needed  # noqa: E402
+from openexpress.gui.hidden_reading import note_needed, wait_for_reading  # noqa: E402
 from openexpress.gui.music_page import note_music_count  # noqa: E402
 from openexpress.gui.navigation import Cause  # noqa: E402
 from openexpress.gui.pictures import (  # noqa: E402
@@ -1407,18 +1407,22 @@ class DevicePage:
             # Asked as the page Updates asks (reinstalls too): one answer for both (answers);
             # the row counts only what pending and staged leave.
             answer = s.client.software_updates(s.device.raw, include_reinstalls=True)
-            items = upd.offered(s.storage, answer, s.device)
-            return upd.pending(items), upd.staged(items), upd.not_installed(items)
+            return upd.offered(s.storage, answer, s.device)
 
-        def done(result):
+        def done(items):
             if self._update_check_session is s:
                 self._update_check_session = None
             if self.session is not s:
                 return
-            self._set_update_state(*result)
             # What goes to a folder of the top level ordinary MTP does not show, and the files
-            # the file manager does not show on a device that hides something: read once.
-            note_needed(self, s, *upd.session_folders(s.storage, result[0]))
+            # the file manager does not show on a device that hides something: read once; the
+            # first check's result waits for that reading, so that the row says one result.
+            folders = upd.session_folders(s.storage, upd.pending(items))
+            if wait_for_reading(self, s, items, None, "row", *folders):
+                return
+            self._set_update_state(upd.pending(items), upd.staged(items),
+                                   upd.not_installed(items))
+            note_needed(self, s, *folders)
 
         def failed(_e):
             if self._update_check_session is s:

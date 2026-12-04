@@ -118,6 +118,11 @@ class DeviceSession:
     # (`satellite_deciding`), no such session starts.
     satellite_wanted: str | None = None
     satellite_deciding: bool = False
+    # The result of a first check of its updates held back until the reading of the folders it
+    # found ends (gui/hidden_reading.Waiting; None: none waits), and whether one waited in this
+    # connection: once a connection.
+    updates_waiting: object | None = field(default=None, repr=False)
+    updates_waited: bool = False
 
     @property
     def logged_in(self) -> bool:

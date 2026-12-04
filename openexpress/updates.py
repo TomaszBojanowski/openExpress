@@ -223,6 +223,10 @@ class SoftwareUpdate:
     # (offers_older): whether its file is the offered one (mark_present) - OLDER_SAME_FILE,
     # OLDER_SAME_SIZE, OLDER_DIFFERS or OLDER_NOT_COMPARED; None for every other update.
     older_offer: str | None = None
+    # What the file manager showed of the file of an offer in a folder it shows, at the check
+    # (mark_present): a check completed after a reading (completed) compares the rest anew
+    # without asking the device again.
+    seen: Presence | None = field(default=None, repr=False, compare=False)
 
     @property
     def key(self) -> str:
@@ -689,26 +693,45 @@ def mark_present(storage: Storage, updates: list[SoftwareUpdate],
     `inside`: the folders the device hides inside a folder that is seen (hidden_inside), written
     through openExpress's own session when it is `writable` (session_possible); `progress`:
     how far a file read whole to be compared is."""
-    offered = [u for u in updates if u.is_offer]
     tops = hidden_folders.top_folders(storage)
-    listing = hidden_folders.kept(storage)  # what this connection read of folders not seen
     for u in updates:
-        place(u, tops, listing)
+        place(u, tops, None)  # what became of reading its folder: _compare_with_reading
         u.hidden_inside = (inside or {}).get(
             posixpath.dirname(u.device_path.replace("\\", "/")).strip("/").casefold())
         u.folder_writable = u.hidden_inside is not None and writable
         u.device_hides = bool(inside)
+        # What the file manager shows of a file in a folder it shows; an older version than the
+        # device's there by its file, never by the numbers alone.
+        u.seen = (presence(storage, u, progress) if u.is_offer and u.hidden_folder is None
+                  else None)
+        u.older_offer = (_older_offer(storage, None, u)
+                         if offers_older(u) and u.hidden_folder is None else None)
+    return _compare_with_reading(storage, updates, components, writable)
+
+
+def _compare_with_reading(storage: Storage, updates: list[SoftwareUpdate],
+                          components: int | None, writable: bool) -> list[SoftwareUpdate]:
+    """mark_present's second half, which asks nothing of the device: each update compared
+    with what openExpress's own session read of its folder in this connection
+    (hidden_folders.kept), by name and size, and an offer in a folder the file manager shows
+    with what it showed of the file (`seen`); the same after a reading as a new check
+    (completed)."""
+    offered = [u for u in updates if u.is_offer]
+    listing = hidden_folders.kept(storage)  # what this connection read of folders not seen
+    for u in updates:
+        u.hidden_session = (listing.state_of(posixpath.dirname(u.device_path))
+                            if u.hidden_folder is not None and listing is not None else None)
         u.file_unseen = u.file_hidden = False  # compared anew below
         u.hidden_size_same = None  # compared anew below, from what this connection read
         if u.hidden_read and not u.is_offer:
             # A reinstall's file there, by name and size: the question names what it replaces.
             presence_by_size(listing, u)
-        # An older version than the device's: by its file, never by the numbers alone.
-        u.older_offer = _older_offer(storage, listing, u) if offers_older(u) else None
+        if u.hidden_folder is not None:
+            u.older_offer = _older_offer(storage, listing, u) if offers_older(u) else None
     found = []
     for u in offered:
         if u.hidden_folder is None:
-            seen = presence(storage, u, progress)
+            seen = u.seen
             found.append(_in_session(listing, u, seen) if seen.why == NOT_ON_THE_DEVICE
                          else seen)
         else:
@@ -1028,11 +1051,27 @@ def offered(storage: Storage, response: dict, device,
     compared with the device's storage (mark_present) and with what openExpress copied to it
     before (mark_copied; `forget_installed`: False for a check that keeps nothing). A test
     drive carries a real device's unit ID: what was copied to that device is not its."""
-    unit = None if is_test_drive(storage) else getattr(device, "unit_id", None)
     items = mark_present(storage, parse_updates(response, device), component_count(device),
                          inside=hidden_inside(storage, device),
                          writable=hidden_folders.session_possible(storage), progress=progress)
+    return _with_copies(storage, device, items, forget_installed)
 
+
+def completed(storage: Storage, updates: list[SoftwareUpdate], device,
+              forget_installed: bool = True) -> list[SoftwareUpdate]:
+    """The updates of a check (offered) completed with what openExpress's own session has read
+    since: the files in the folders read compared by name and size, the others as the check
+    found them; nothing asked of the device or of the server. What offered would give now: the
+    window shows one result once the reading of the folders a check found ends."""
+    items = _compare_with_reading(storage, updates, component_count(device),
+                                  hidden_folders.session_possible(storage))
+    return _with_copies(storage, device, items, forget_installed)
+
+
+def _with_copies(storage: Storage, device, items: list[SoftwareUpdate],
+                 forget_installed: bool) -> list[SoftwareUpdate]:
+    """`items` with what openExpress copied to the device before (mark_copied)."""
+    unit = None if is_test_drive(storage) else getattr(device, "unit_id", None)
     started = (_connection_started(device, storage)
                if unit and any(known_by_size(u) for u in items) else None)
     return mark_copied(items, unit, forget_installed, connected_at=started)

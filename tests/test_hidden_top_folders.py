@@ -16,6 +16,7 @@ import logging
 import os
 import pathlib
 import posixpath
+import time
 import types
 
 import pytest
@@ -828,8 +829,9 @@ def test_the_window_shows_nothing_of_a_reading_ended_by_an_unplug(navigator, mon
     holder["win"] = win
     _first_checks(win)
     assert storage.sessions == 1 and run.errors == []
-    # Closed meanwhile: nothing checked or counted again for it.
-    assert counted == [] and shown["update checks"] == 1
+    # The first check's result waited for the reading; closed meanwhile: nothing is shown,
+    # checked or counted again for it.
+    assert counted == [] and shown.get("update checks", 0) == 0
 
 
 def test_the_flatpak_without_usb_says_why_it_cannot_read(navigator):
@@ -3107,3 +3109,82 @@ def test_the_window_and_the_command_line_read_and_count_the_same(fenix_like, mon
     cli._read_hidden(by_cli, device, hidden, "updates go there", inside=inside)
     assert other.folders_listed() == window_read
     assert history.count(device, by_cli) == window_counts
+
+
+# --- one result after the reading (the page Updates and the row "Device Software") ------------
+
+
+# Every way of LocalStorage to the device's ordinary listing or its files, and to its own session.
+DEVICE_READS = ("_list", "_read", "_read_start", "info", "resolve", "exists", "listdir",
+                "list_at", "walk_files", "read", "read_at", "read_start", "size", "sizes",
+                "exclusive_ptp")
+
+
+def _spin(seconds: float) -> None:
+    """Turns the main loop for `seconds` of the computer's own clock (the made-up clock of the
+    test moves only when the test moves it)."""
+    from gi.repository import GLib
+
+    end = time.monotonic() + seconds
+    while time.monotonic() < end:
+        GLib.MainContext.default().iteration(False)
+        time.sleep(0.01)
+
+
+def test_a_check_completed_after_the_reading_is_a_check_anew_without_the_device(fenix_like,
+                                                                                monkeypatch):
+    """The window completes the first check of a connection once the reading of the folders it
+    found ends (updates.completed): item by item what a check anew finds then, with nothing
+    asked of the device's ordinary listing nor of its own session (each fails here)."""
+    from openexpress import cli, service
+
+    storage = OverUsb(fenix_like, fenix_session())
+    device = service.read_device(storage, found_now=True)
+    answer = lower_keys(fenix_answer())
+    first = updates.offered(storage, answer, device, forget_installed=False)
+    assert all(u.file_unseen and not u.on_device for u in first)
+    hidden, inside = updates.session_folders(storage, first)
+    assert cli._read_hidden(storage, device, hidden, "updates go there", inside=inside)
+    anew = updates.offered(storage, answer, device, forget_installed=False)
+
+    def asked(*_args, **_kwargs):
+        raise AssertionError("the device was asked")
+
+    for name in DEVICE_READS:
+        monkeypatch.setattr(storage, name, asked)
+    monkeypatch.setattr(updates, "presence", asked)
+    done = updates.completed(storage, first, device, forget_installed=False)
+
+    def fields(u):
+        return (u.part_number, u.on_device, u.changed_on_device, u.file_unseen, u.file_hidden,
+                u.hidden_size_same, u.hidden_session, u.hidden_folder, u.older_offer,
+                u.copied_at, u.unplugged_since_copy)
+
+    assert [fields(u) for u in done] == [fields(u) for u in anew]
+    assert [u.part_number for u in updates.pending(done)] == [WATCH_PART]
+
+
+def test_a_first_result_waits_for_the_reading_thirty_seconds_at_most(fenix_like, monkeypatch,
+                                                                     clock, in_the_window):
+    """The row "Device Software" holds the first check's result back while the reading of the
+    folders it found is still to come (here it does not begin: another task runs), and shows
+    it as the check found it once 30 s have passed on the clock."""
+    from datetime import timedelta
+
+    in_the_window("count_again", lambda win, s: None)
+    storage = OverUsb(fenix_like, fenix_session())
+    win, _s, shown = _window(monkeypatch, storage, fenix_answer(), [])
+    win.busy = True  # another task runs: the reading waits for it
+    _first_checks(win)
+    try:
+        assert "updates" not in shown, "the row showed the first result at once"
+        clock.current += timedelta(seconds=29)
+        _spin(1.5)
+        assert "updates" not in shown, "the row did not wait 30 s"
+        clock.current += timedelta(seconds=2)
+        _spin(1.5)
+        assert shown.get("updates") == [WATCH_PART, PROMPT_PART, REGIONS_PART]
+        assert storage.sessions == 0
+    finally:
+        win.session = None  # the reading still waiting for the task gives up
+        _spin(1)

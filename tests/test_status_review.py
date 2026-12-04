@@ -894,3 +894,192 @@ def test_the_updates_page_lists_a_hidden_file_on_the_device_with_the_components(
             assert narrowest <= NARROWEST, f"the window needs {narrowest} px"
         shot(r, "hidden-file-on-device")
         assert said == [], said
+
+
+# --- the page Updates: one result once the folder the file manager does not show is read ------
+
+SOFTWARE = b"made-up watch software " * 900
+SOFTWARE_NAME = "Made-up Watch"
+
+
+def _software_offered() -> dict:
+    """The watch's software, not on the device, in its folder Garmin that the file manager
+    shows."""
+    return {"updates": [offered_update("006-B0000-10", SOFTWARE_NAME, "Garmin", "GUPDATE.GCD",
+                                       SOFTWARE, version="28.08", primary=True)]}
+
+
+def _opened_with(r, monkeypatch, offer: dict, prompts: bool = True, session=None):
+    """The made-up watch as the review's other updates page has it (its voice prompts in
+    Garmin/Prompts, which the file manager does not show), opened as the user plugs it in; the
+    server's answer held until `gate` is set, so that the page asked at once and the row ask it
+    before the folder can be read. Returns (session, gate, what was shown): the page's views,
+    the counts to install on the page, in the row and in the tile's record."""
+    import contextlib
+    import threading
+
+    from ptp_fake import FakeDevice
+
+    from openexpress import tile_facts
+    from openexpress import updates as upd
+    from openexpress.connect import lower_keys
+    from openexpress.device import ptp
+    from openexpress.gui.app import MainWindow
+    from openexpress.gui.device_page import DevicePage
+    from openexpress.gui.updates_page import UpdatesPage
+
+    monkeypatch.setattr(MainWindow, "_check_updates_quietly", DevicePage._check_updates_quietly)
+    shown = {"views": [], "page": [], "row": [], "tile": [], "items": []}
+
+    def show_updates(self, items, beta=False):
+        shown["page"].append(len(upd.pending(items)))
+        shown["items"].append(items)
+        return UpdatesPage.show_updates(self, items, beta)
+
+    def set_update_state(self, new_updates, staged=(), not_installed=()):
+        shown["row"].append(len(new_updates))
+        return DevicePage._set_update_state(self, new_updates, staged, not_installed)
+
+    real_note = tile_facts.note_update_check
+
+    def note_update_check(device, new_updates, *more):
+        shown["tile"].append(len(new_updates))
+        return real_note(device, new_updates, *more)
+
+    monkeypatch.setattr(MainWindow, "show_updates", show_updates)
+    monkeypatch.setattr(MainWindow, "_set_update_state", set_update_state)
+    monkeypatch.setattr(tile_facts, "note_update_check", note_update_check)
+    shape = SHAPES["watch"]
+    root = r.root / "updates"
+    make_device(root, shape)
+    if prompts:
+        xml = root / "Garmin" / "GarminDevice.xml"
+        xml.write_text(xml.read_text().replace(" </MassStorageMode>",
+                                               PROMPT_COMPONENT + " </MassStorageMode>"))
+    fake = FakeDevice()
+    fake.add("Garmin/GarminDevice.xml", b"<Device/>")
+    fake.add("Garmin/Prompts", hidden=True)
+    fake.add("Garmin/Prompts/prompt_bundle.hvm", PROMPTS, hidden=True)
+    s = session_of(root, shape)
+
+    @contextlib.contextmanager
+    def opened():
+        if session is not None:
+            raise session
+        fake.reconnect()
+        with ptp.Session(fake) as own:
+            yield own
+
+    s.storage.exclusive_ptp = opened
+    gate = threading.Event()
+    answer = lower_keys(offer)
+
+    def software_updates(raw, include_reinstalls=False):
+        gate.wait(20)
+        return answer
+
+    monkeypatch.setattr(s.client, "software_updates", software_updates)
+    monkeypatch.setattr(s.client, "unit_info", lambda unit_id, part_number: {})
+    r.plugged["now"] = s
+    r.win.refresh_device()
+    wait(lambda: r.win.session is s and not r.win.busy, "the watch opened")
+    sec = r.win.sections["updates"]
+    sec.stack.connect("notify::visible-child-name",
+                      lambda stack, _pspec: shown["views"].append(stack.get_visible_child_name()))
+    r.win.select_section("updates")
+    iterate(0.3)
+    gate.set()
+    return s, sec, shown
+
+
+def _settled(r, s, sec) -> None:
+    """Waits until nothing is read or checked any more and the page shows its content."""
+    wait(lambda: not r.win.busy and not s.hidden_reading and r.win._update_check_session is None
+         and sec.stack.get_visible_child_name() == "content", "the page Updates settled")
+    iterate(1.0)  # nothing more comes
+
+
+def _one_content(views) -> bool:
+    return views.count("content") == 1 and views[-1] == "content"
+
+
+@pytest.mark.parametrize("language", ["en", "pl"])
+@pytest.mark.parametrize("width", [NARROWEST, WIDE], ids=["360", "wide"])
+def test_the_updates_page_shows_one_result_once_the_hidden_folder_is_read(review, width,
+                                                                          language, monkeypatch,
+                                                                          caplog):
+    """The page Updates chosen as soon as the watch opens, while its first checks (the page's
+    and the row's) wait for Garmin's answer: their result counts the voice prompts, in the
+    folder the file manager does not show, as an update until that folder is read. The page
+    stays "Checking for Updates…" and shows one result once it is read: the software alone to
+    install, the prompts with the components already there. The row "Device Software" and the
+    tile's record never say the first count. The log says how long the page waited."""
+    import logging
+
+    from gi.repository import Gtk
+
+    from openexpress import hidden_folders
+
+    caplog.set_level(logging.INFO, logger="openexpress.gui.hidden_reading")
+    with gtk_complaints(("Adwaita", "Gtk", "GLib", "GLib-GObject")) as said:
+        r = review(language, width)
+        r.shape = "updates"
+        offer = _software_offered()
+        offer["updates"].append(_prompts_offered()["updates"][0])
+        s, sec, shown = _opened_with(r, monkeypatch, offer)
+        _settled(r, s, sec)
+        assert hidden_folders.kept(s.storage).state == hidden_folders.READ
+        assert _one_content(shown["views"]), shown["views"]
+        assert shown["page"] == [1], shown["page"]
+        assert shown["row"] and set(shown["row"]) == {1}, shown["row"]
+        assert shown["tile"] and set(shown["tile"]) == {1}, shown["tile"]
+        waited = [rec.getMessage() for rec in caplog.records
+                  if rec.getMessage().startswith("updates: shown after waiting")]
+        assert len(waited) == 1 and "(read; page and row)" in waited[0], waited
+        assert said == [], said
+        if r.width == NARROWEST:
+            narrowest = r.win.get_content().measure(Gtk.Orientation.HORIZONTAL, -1)[0]
+            assert narrowest <= NARROWEST, f"the window needs {narrowest} px"
+        shot(r, "one-result-after-the-reading")
+
+
+@pytest.mark.parametrize("failure", ["failed", "busy"])
+def test_a_reading_that_fails_shows_the_first_result_and_stays(review, monkeypatch, failure):
+    """The same watch, its own session failing or refused as busy: the page ends with the first
+    check's result, the voice prompts a row among the updates to install as the page lists
+    them when their folder is not read, and stays so; it never spins on after the reading
+    ended."""
+    from gi.repository import Adw
+
+    from openexpress.device.storage import DeviceBusy, DeviceError
+
+    with gtk_complaints(("Adwaita", "Gtk", "GLib", "GLib-GObject")) as said:
+        r = review("en", WIDE)
+        offer = _software_offered()
+        offer["updates"].append(_prompts_offered()["updates"][0])
+        refusal = (DeviceBusy("the device is busy (made up)") if failure == "busy"
+                   else DeviceError("the session broke (made up)"))
+        s, sec, shown = _opened_with(r, monkeypatch, offer, session=refusal)
+        _settled(r, s, sec)
+        views = list(shown["views"])
+        iterate(1.5)
+        assert shown["views"] == views and views[-1] == "content", shown["views"]
+        assert shown["page"][-1] == 2 and shown["row"][-1] == 2
+        rows = [w.get_title() for w in descendants(sec.stack) if isinstance(w, Adw.ActionRow)]
+        assert PROMPTS_NAME in rows, rows
+        assert said == [], said
+
+
+def test_an_offer_without_hidden_files_shows_its_result_once(review, monkeypatch):
+    """A watch that hides nothing where its update goes: no reading, no waiting, one result."""
+    from openexpress import hidden_folders
+
+    with gtk_complaints(("Adwaita", "Gtk", "GLib", "GLib-GObject")) as said:
+        r = review("en", WIDE)
+        s, sec, shown = _opened_with(r, monkeypatch, _software_offered(), prompts=False)
+        _settled(r, s, sec)
+        assert _one_content(shown["views"]), shown["views"]
+        assert shown["page"] == [1] and set(shown["row"]) == {1}
+        assert s.hidden_wanted == {} and s.inside_wanted == {}
+        assert hidden_folders.kept(s.storage) is None  # no folder read
+        assert said == [], said
