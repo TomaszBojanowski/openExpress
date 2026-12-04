@@ -105,6 +105,15 @@
   </supports>
   <content_rating type="oars-1.1"/>
   <releases>
+    <release version="0.16.3" date="2026-12-04">
+      <description translate="no">
+        <p>A maintenance release with one fix.</p>
+        <ul>
+          <li><em>Updates.</em> When an update goes to a folder the file manager does not show, the Updates page waits
+          for that folder to be read and shows one result, instead of changing it a few seconds later.</li>
+        </ul>
+      </description>
+    </release>
     <release version="0.16.2" date="2026-12-03">
       <description translate="no">
         <p>A maintenance release: the device page, the Maps page and the Updates page say more exactly what is on the
