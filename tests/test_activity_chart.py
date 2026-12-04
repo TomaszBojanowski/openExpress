@@ -250,6 +250,16 @@ def test_the_keys_move_the_cursor_over_a_pause_too():
     assert moved(series, None, "right") == 0 and moved(series, None, "left") == 205
 
 
+def test_page_up_and_page_down_move_the_cursor_a_tenth_forward_and_back():
+    """As GTK's horizontal slider takes them: Page Up forward, Page Down back, a tenth of the
+    activity to the next record at least that far; without a cursor Page Up starts at the first
+    record and Page Down at the last."""
+    series = chart().Series(*SERIES)
+    moved = chart().cursor_after
+    assert moved(series, 0, "page up") == 200 and moved(series, 205, "page down") == 10
+    assert moved(series, None, "page up") == 0 and moved(series, None, "page down") == 205
+
+
 # --- stops -----------------------------------------------------------------------------------
 
 

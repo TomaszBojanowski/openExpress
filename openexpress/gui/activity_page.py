@@ -2,8 +2,10 @@
 back arrow and the GPX export in its header bar; on top (gui/activity_overview.py) its heading
 (its kind, when it started and on which device, a dot of its sport's colour, gui/sports.py, but
 in a narrow window), its numbers, the map of its track (gui/activity_map.py) with the place of
-the chart's cursor, its elevation and its heart rate with the share and the rows of its zones
-(gui/activity_zones.py); under them the chart of its records (gui/activity_chart.py), its laps
+the cursor, its elevation with its profile along the distance (gui/activity_profile.py) and its
+heart rate with the share and the rows of its zones (gui/activity_zones.py); under them the chart
+of its records but their elevation (gui/activity_chart.py; the profile and the chart share one
+cursor, each showing where the other puts it), its laps
 or kilometres (gui/activity_laps.py; one chosen shown on the chart and the map), training
 effect (gui/activity_effect.py) and details (gui/activity_details.py, closed); and what a file
 that could not be read, one still being written and one without a summary say. The page is in
@@ -30,10 +32,15 @@ from gi.repository import Adw, Gtk  # noqa: E402 - imports must follow gi.requir
 from openexpress import one_activity  # noqa: E402
 from openexpress.activities import Source  # noqa: E402
 from openexpress.errors import UserFacingError  # noqa: E402
-from openexpress.gui import activity_map, activity_overview  # noqa: E402
+from openexpress.gui import activity_map, activity_overview, activity_profile  # noqa: E402
 from openexpress.gui.activities_page import PAGE_ICON, export_button  # noqa: E402
 from openexpress.gui.activities_since import ALL_TAG  # noqa: E402
-from openexpress.gui.activity_chart import ActivityChart, chart_series, moving_time  # noqa: E402
+from openexpress.gui.activity_chart import (  # noqa: E402
+    ActivityChart,
+    chart_series,
+    moving_time,
+    switch_series,
+)
 from openexpress.gui.activity_details import DetailsList  # noqa: E402
 from openexpress.gui.activity_effect import EffectList, has_effect  # noqa: E402
 from openexpress.gui.activity_laps import LapList, laps_of  # noqa: E402
@@ -86,9 +93,10 @@ def _data(found, activity):
 
 def _prepared(data):
     """In the task's thread: what the file holds, the series of its chart, its track, its
-    moving time and what the top of the page shows of it (one_activity.Overview)."""
+    moving time, what the top of the page shows of it (one_activity.Overview) and its
+    elevation profile (activity_profile.Profile)."""
     return (data, chart_series(data), activity_map.track_of(data), moving_time(data),
-            one_activity.of_file(data))
+            one_activity.of_file(data), activity_profile.profile_of(data))
 
 
 def _beside(widget, kinds):
@@ -114,8 +122,16 @@ def _series_shown(chart, kind: str) -> None:
 
 
 def _cursor_moved(chart, at: float) -> None:
-    """The chart's cursor placed: the map beside it marks the place."""
-    for shown in _beside(chart, activity_map.ActivityMap):
+    """The chart's cursor placed: the map beside it marks the place, the elevation profile
+    shows it."""
+    for shown in _beside(chart, (activity_map.ActivityMap, activity_overview.ElevationSection)):
+        shown.show_cursor(at)
+
+
+def _profile_cursor_moved(section, at: float) -> None:
+    """The elevation profile's cursor placed: the map beside it marks the place, the chart
+    shows its value there."""
+    for shown in _beside(section, (activity_map.ActivityMap, ActivityChart)):
         shown.show_cursor(at)
 
 
@@ -245,26 +261,30 @@ class ActivityView:
             self.content.append(card)
         return len(numbers)
 
-    def _elevation_heart_rate(self, shown, zones=None) -> tuple[bool, bool]:
-        """The elevation and the heart rate (with the rows of `zones`): whether there is
-        each."""
+    def _elevation_heart_rate(self, shown, zones=None, profile=None) -> tuple[bool, bool]:
+        """The elevation (with the profile of a file, `profile`) and the heart rate (with the
+        rows of `zones`): whether there is each."""
         found = []
-        for section in (activity_overview.elevation(shown),
-                        activity_overview.heart_rate(shown, zones)):
+        elevation = activity_overview.elevation(shown, profile)
+        if elevation is not None and profile is not None:
+            elevation.connect("cursor-moved", _profile_cursor_moved)
+        for section in (elevation, activity_overview.heart_rate(shown, zones)):
             if section is not None:
                 section.set_margin_top(12)
                 self.content.append(section)
             found.append(section is not None)
         return found[0], found[1]
 
-    def show(self, data, series, track=None, moving=None, shown=None) -> None:
+    def show(self, data, series, track=None, moving=None, shown=None, profile=None) -> None:
         """What the file holds (fit.ActivityData): on top its heading, a damaged file said
         under it, its numbers, the map of `track` (activity_map.Track; none without positions,
-        a line without libshumate), its elevation and heart rate (`shown`,
-        one_activity.Overview); under them the chart of `series` (activity_chart.Series), or a
-        line in its place when there is none, then its laps or kilometres (none for a
-        workout), training effect and details (`moving`: the moving time worked out from its
-        records); of a file still being written and of one without a summary, only that."""
+        a line without libshumate), its elevation with its profile (`profile`,
+        activity_profile.Profile) and its heart rate (`shown`, one_activity.Overview); under
+        them the chart of `series` (activity_chart.Series) but their elevation, or a line in
+        its place when there is neither a chart nor a profile, then its laps or kilometres (none
+        for a workout), training effect and details (`moving`: the moving time worked out from
+        its records); of a file still being written and of one without a summary, only that.
+        The cursor of the chart and of the profile is one, marked on the map."""
         from openexpress import fit
 
         if data.state is fit.FileState.STILL_BEING_WRITTEN:
@@ -289,18 +309,27 @@ class ActivityView:
                                      "installed"), wrap=True, xalign=0, margin_top=12)
             line.add_css_class("dim-label")
             self.content.append(line)
-        elevation, heart = self._elevation_heart_rate(shown, data.zones)
-        if series:
-            chart = ActivityChart(series, data.zones.bounds if data.zones else None)
+        if profile is None:
+            profile = activity_profile.profile_of(data)
+        elevation, heart = self._elevation_heart_rate(shown, data.zones, profile)
+        drawn = profile if elevation else None
+        switched = switch_series(series)
+        if switched:
+            chart = ActivityChart(switched, data.zones.bounds if data.zones else None)
             chart.set_margin_top(12)
             chart.connect("cursor-moved", _cursor_moved)
             chart.connect("series-shown", _series_shown)
             self.content.append(chart)
-            _series_shown(chart, series[0].kind)  # the track coloured by the first one
+            _series_shown(chart, switched[0].kind)  # the track coloured by the first one
         else:
-            line = Gtk.Label(label=no_chart_text(), wrap=True, xalign=0, margin_top=12)
-            line.add_css_class("dim-label")
-            self.content.append(line)
+            # The track coloured by the elevation, the one series left for it.
+            heights = next((s for s in series if s.kind == "elevation"), None)
+            for shown_map in self.content_maps() if heights is not None else ():
+                shown_map.colour_by(heights)
+            if drawn is None:
+                line = Gtk.Label(label=no_chart_text(), wrap=True, xalign=0, margin_top=12)
+                line.add_css_class("dim-label")
+                self.content.append(line)
         laps, splits = laps_of(data)
         if laps:
             listed = LapList(laps, splits, data.sport,
@@ -321,10 +350,19 @@ class ActivityView:
         self.stack.set_visible_child_name("content")
         log.info("activity page: from its file, %d numbers, %s, %s, %s, %s, chart of %s, %d %s",
                  numbers, data.state.value, "a map" if track is not None else "no map",
-                 "an elevation" if elevation else "no elevation",
+                 f"an elevation along the {drawn.by}" if drawn is not None
+                 else "an elevation" if elevation else "no elevation",
                  "a heart rate" if heart else "no heart rate",
-                 ", ".join(s.kind for s in series) or "nothing", len(laps),
+                 ", ".join(s.kind for s in switched) or "nothing", len(laps),
                  ("miles" if shown.units.miles else "kilometres") if splits else "laps")
+
+    def content_maps(self):
+        """The maps of the page's content (one, or none)."""
+        child = self.content.get_first_child()
+        while child is not None:
+            if isinstance(child, activity_map.ActivityMap):
+                yield child
+            child = child.get_next_sibling()
 
     def show_journal(self, shown) -> None:
         """An activity from its line of the activity journal (one_activity.Overview): its

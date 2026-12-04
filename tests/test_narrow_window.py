@@ -1814,7 +1814,7 @@ def test_the_page_of_an_activity_fits_the_narrowest_window(narrow_window, monkey
     lines = {round(c.compute_bounds(card)[1].get_y()) for c in card.cells}
     assert len(card.cells) == 4 and len(lines) == 2  # two by two
     assert [w for w in descendants(page) if isinstance(w, activity_overview.ElevationSection)]
-    assert len([w for w in descendants(page) if isinstance(w, Gtk.ToggleButton)]) == 3
+    assert len([w for w in descendants(page) if isinstance(w, Gtk.ToggleButton)]) == 2
     (chart,) = [w for w in descendants(page) if isinstance(w, ActivityChart)]
     chart.area.place(180_000)
     assert chart.value_label.get_label()
@@ -1880,7 +1880,7 @@ def test_the_chart_of_heart_rate_keeps_its_times_beside_the_names_of_the_zones(
     half hour in the narrowest window, every ten minutes at 1000 px, as on the plot's full
     width; each name after its square, whole in the chart, the margin no wider than the widest
     of the four names in the window's language needs; drawn again, the chart is the same.
-    Elevation then has the whole width, and heart rate, shown again, is drawn as at first."""
+    Pace then has the whole width, and heart rate, shown again, is drawn as at first."""
     from fakes import RunNow, plot_without_zones, zone_marks, zone_marks_misplaced
     from gi.repository import Adw, Gtk
 
@@ -1917,9 +1917,9 @@ def test_the_chart_of_heart_rate_keeps_its_times_beside_the_names_of_the_zones(
         assert (again, marks_again["pixels"]) == (plot, marks["pixels"])
         buttons = [w for w in descendants(chart) if isinstance(w, Gtk.ToggleButton)]
         buttons[1].set_active(True)
-        elevation, _marks = drawn()
-        assert area.series.kind == "elevation"
-        assert elevation.right == plot_without_zones(area).right
+        pace, _marks = drawn()
+        assert area.series.kind == "pace"
+        assert pace.right == plot_without_zones(area).right
         buttons[0].set_active(True)
         back, marks_back = drawn()
         assert (back, marks_back["pixels"]) == (plot, marks["pixels"])

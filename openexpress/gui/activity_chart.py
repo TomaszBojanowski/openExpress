@@ -1,6 +1,8 @@
-"""The chart of an activity's page: one of the series its records give (heart rate, elevation,
-and pace or speed by its sport; their words in gui/words.py, in the units of its device) over
-the time since its first record. A value not given and records that stop for a while (a
+"""The chart of an activity's page: one of the series its records give (heart rate, and pace or
+speed by its sport; their words in gui/words.py, in the units of its device) over the time since
+its first record; their elevation, which chart_series gives too (the map colours its track by
+it), has its own profile along the distance (gui/activity_profile.py), whose cursor is the
+chart's. A value not given and records that stop for a while (a
 pause) leave a gap in the line; so does a stop in the pace, never a slow climb. Pace is
 smoothed over about 30 s of moving and drawn with the faster on top, its axis from the pace of
 most of the moving records (a value beyond it drawn at its edge); the points are brought down
@@ -29,7 +31,7 @@ gi.require_version("PangoCairo", "1.0")
 from gi.repository import Gdk, GObject, Gtk, Pango, PangoCairo  # noqa: E402 - imports must follow gi.require_version
 
 from openexpress import since_last  # noqa: E402
-from openexpress.gui.activity_colours import accent_colour, plain_flow  # noqa: E402
+from openexpress.gui.activity_colours import SteadyLabel, accent_colour, plain_flow  # noqa: E402
 from openexpress.gui.activity_zones import DOT, ZONE_COLOURS  # noqa: E402
 from openexpress.gui.focus import FRAME_SHADE, THE_WINDOW_S, take_focus  # noqa: E402
 from openexpress.gui.palette import rgba  # noqa: E402
@@ -60,7 +62,8 @@ CLIMB_RATE = 0.05  # metres a second, up or down
 CLIMB_WINDOW_S = 20
 AXIS_SHARES = (0.05, 0.95)  # pace: its axis from the pace of these shares of the records…
 AXIS_MARGIN = 0.1  # …and this share of that span more on each side
-KEY_STEP = 100  # a key moves the cursor by a hundredth of the activity
+KEY_STEP = 100  # an arrow moves the cursor by a hundredth of the activity…
+PAGE_STEP = 10  # …Page Up and Page Down by a tenth
 CHART_HEIGHT = 200
 LAP_SHADE = 0.14  # the strength of the accent colour behind the lap chosen
 ZONE_SHADE = 0.13  # the strength of the zones' colours behind the line of heart rate
@@ -394,18 +397,26 @@ def value_at(series: Series, at: float) -> tuple[float, float | None]:
 
 
 def cursor_after(series: Series, cursor: float | None, key: str) -> float:
-    """The cursor after a key ("left", "right", "home", "end"): to the next record at least a
-    hundredth of the activity away (never stuck at a pause); Home and End to the first and the
-    last; without a cursor yet, Right starts at the first and Left at the last."""
+    """The cursor after a key: "right" and "left" to the next record at least a hundredth of the
+    activity away (never stuck at a pause), "page up" and "page down" a tenth forward and back
+    (as GTK's horizontal slider takes them); "home" and "end" to the first and the last; without
+    a cursor yet, forward starts at the first record and back at the last."""
     times = series.times
-    if key == "home" or (cursor is None and key == "right"):
+    forward = key in ("right", "page up")
+    if key == "home" or (cursor is None and forward):
         return times[0]
     if key == "end" or cursor is None:
         return times[-1]
-    step = series.duration / KEY_STEP
-    if key == "right":
+    step = series.duration / (PAGE_STEP if key in ("page up", "page down") else KEY_STEP)
+    if forward:
         return times[min(bisect.bisect_left(times, cursor + step), len(times) - 1)]
     return times[max(bisect.bisect_right(times, cursor - step) - 1, 0)]
+
+
+def switch_series(series: list[Series]) -> list[Series]:
+    """The series of the chart's switch: all an activity's records give but its elevation,
+    which has its own profile (gui/activity_profile.py)."""
+    return [s for s in series if s.kind != "elevation"]
 
 
 # --- the drawing -----------------------------------------------------------------------------
@@ -438,7 +449,7 @@ class Plot:
         return self.bottom - share * (self.bottom - self.top)
 
 
-def _layout(area, text: str):
+def axis_layout(area, text: str):
     layout = area.create_pango_layout(text)
     attributes = Pango.AttrList()
     attributes.insert(Pango.attr_scale_new(0.85))
@@ -451,15 +462,15 @@ def _plot(area, width: int, height: int) -> Plot:
     on the left, the times below and, when the bands of the zones are drawn, their names on
     the right; as many round values as fit."""
     series = area.series
-    text_height = _layout(area, "0").get_pixel_size()[1]
+    text_height = axis_layout(area, "0").get_pixel_size()[1]
     top, bottom = text_height + 8, height - text_height - 6
     values = value_axis(series, max(2, int((bottom - top) // 40)))
-    widest = max(_layout(area, chart_tick(series.kind, v, values.step)).get_pixel_size()[0]
+    widest = max(axis_layout(area, chart_tick(series.kind, v, values.step)).get_pixel_size()[0]
                  for v in values.ticks)
     left = widest + 8
-    last = _layout(area, activity_clock(series.duration)).get_pixel_size()[0]
+    last = axis_layout(area, activity_clock(series.duration)).get_pixel_size()[0]
     full = width - max(8, last / 2 + 2)  # the last time's half beyond the plot
-    names = [_layout(area, zone_name(zone)).get_pixel_size()[0]
+    names = [axis_layout(area, zone_name(zone)).get_pixel_size()[0]
              for zone, _bottom, _top in _bands(area, values)]
     # The names' margin (two gaps, a square and a name, 24 px and more) is always wider than the
     # half of the last time that `full` keeps beyond the plot, so this takes the margin; `full`
@@ -498,10 +509,10 @@ def _time_axis(duration: float, full: float, plot: float, last: float) -> Axis:
     return axis
 
 
-def _text(area, cr, text: str, x: float, y: float, align: float, color,
+def axis_text(area, cr, text: str, x: float, y: float, align: float, color,
           shade: float = TEXT_SHADE) -> None:
     """`text` at `y` (its top), `align` 0 left of `x`… 1 right of it."""
-    layout = _layout(area, text)
+    layout = axis_layout(area, text)
     width = layout.get_pixel_size()[0]
     cr.set_source_rgba(color.red, color.green, color.blue, shade)
     cr.move_to(x - width * align, y)
@@ -515,7 +526,7 @@ def _draw(area, cr, width: int, height: int) -> None:
     series, kind = area.series, area.series.kind
     plot = _plot(area, width, height)
     fg, accent = area.get_color(), accent_colour()
-    text_height = _layout(area, "0").get_pixel_size()[1]
+    text_height = axis_layout(area, "0").get_pixel_size()[1]
     bands = _bands(area, plot.values)
     _draw_zones(cr, plot, bands)
     if area.lap is not None:  # the lap chosen under the page: a band behind the line
@@ -523,18 +534,18 @@ def _draw(area, cr, width: int, height: int) -> None:
         cr.set_source_rgba(accent.red, accent.green, accent.blue, LAP_SHADE)
         cr.rectangle(start, plot.top, end - start, plot.bottom - plot.top)
         cr.fill()
-    _grid(cr, plot, fg, plot.values.ticks)
+    grid_lines(cr, plot, fg, plot.values.ticks)
     for value in plot.values.ticks:
-        _text(area, cr, chart_tick(kind, value, plot.values.step), plot.left - 6,
+        axis_text(area, cr, chart_tick(kind, value, plot.values.step), plot.left - 6,
               round(plot.y(value)) + 0.5 - text_height / 2, 1, fg)
-    _text(area, cr, chart_unit(kind, area.series.units), 0, 0, 0, fg)
+    axis_text(area, cr, chart_unit(kind, area.series.units), 0, 0, 0, fg)
     for at in plot.times.ticks:
-        _text(area, cr, activity_clock(at), plot.x(at), plot.bottom + 4, 0.5, fg)
+        axis_text(area, cr, activity_clock(at), plot.x(at), plot.bottom + 4, 0.5, fg)
     square = round(plot.right + NAME_MARGIN.square)
     name = square + NAME_MARGIN.name - NAME_MARGIN.square
     for zone, y in _zone_names(plot, bands, text_height):
         _zone_square(cr, zone, square, y + round((text_height - DOT) / 2), fg)
-        _text(area, cr, zone_name(zone), name, y, 0, fg, NAME_SHADE)
+        axis_text(area, cr, zone_name(zone), name, y, 0, fg, NAME_SHADE)
     cr.save()
     cr.rectangle(plot.left, plot.top - 2, plot.right - plot.left, plot.bottom - plot.top + 4)
     cr.clip()
@@ -603,7 +614,7 @@ def _draw_zones(cr, plot: Plot, bands) -> None:
         cr.fill()
 
 
-def _grid(cr, plot: Plot, fg, values) -> None:
+def grid_lines(cr, plot: Plot, fg, values) -> None:
     """The faint lines of the grid at the axis' round `values`."""
     cr.set_line_width(1)
     cr.set_source_rgba(fg.red, fg.green, fg.blue, 0.12)
@@ -684,8 +695,9 @@ def _place_at(area, x: float) -> None:
 
 
 KEYS = {Gdk.KEY_Left: "left", Gdk.KEY_KP_Left: "left", Gdk.KEY_Right: "right",
-        Gdk.KEY_KP_Right: "right", Gdk.KEY_Home: "home", Gdk.KEY_KP_Home: "home",
-        Gdk.KEY_End: "end", Gdk.KEY_KP_End: "end"}
+        Gdk.KEY_KP_Right: "right", Gdk.KEY_Page_Up: "page up", Gdk.KEY_KP_Page_Up: "page up",
+        Gdk.KEY_Page_Down: "page down", Gdk.KEY_KP_Page_Down: "page down",
+        Gdk.KEY_Home: "home", Gdk.KEY_KP_Home: "home", Gdk.KEY_End: "end", Gdk.KEY_KP_End: "end"}
 
 
 def _key_pressed(controller, keyval, _keycode, state) -> bool:
@@ -703,12 +715,14 @@ def _redraw(controller) -> None:
 
 class ChartArea(Gtk.DrawingArea):
     """The drawing of one series and its cursor; a click, a drag and the keys move the
-    cursor. Its handlers reach it through their controller."""
+    cursor. A screen reader has it as a slider: its value the time of the cursor, the words of
+    that value the line beside the switch. Its handlers reach it through their controller."""
 
     __gtype_name__ = "OpenExpressChartArea"
 
     def __init__(self, series: Series):
-        super().__init__(content_height=CHART_HEIGHT, hexpand=True, focusable=True)
+        super().__init__(content_height=CHART_HEIGHT, hexpand=True, focusable=True,
+                         accessible_role=Gtk.AccessibleRole.SLIDER)
         self.series = series
         self.cursor: float | None = None
         self.lap: tuple[float, float] | None = None  # the lap chosen, on the chart's time
@@ -734,20 +748,33 @@ class ChartArea(Gtk.DrawingArea):
         self.series = series
         if self.cursor is not None:
             self.cursor = value_at(series, self.cursor)[0]
-        self.update_property([Gtk.AccessibleProperty.LABEL], [chart_accessible_name(series.kind)])
+        self.update_property([Gtk.AccessibleProperty.LABEL, Gtk.AccessibleProperty.VALUE_MIN,
+                              Gtk.AccessibleProperty.VALUE_MAX],
+                             [chart_accessible_name(series.kind), 0.0, float(series.duration)])
+        if self.cursor is not None:
+            self._tell(self.cursor_text())
         self.queue_draw()
 
-    def place(self, at: float) -> None:
+    def place(self, at: float, announce: bool = True) -> None:
         """The cursor at the time `at` (at its nearest record), its value said beside the
-        switch."""
+        switch; told to the page (cursor-moved) unless it came from the page (`announce`
+        False: the elevation profile's cursor, which must not come back)."""
         self.cursor = value_at(self.series, at)[0]
         self.queue_draw()
         text = self.cursor_text()
-        self.update_property([Gtk.AccessibleProperty.DESCRIPTION], [text])
+        self._tell(text)
         chart = self.get_ancestor(ActivityChart)
         if chart is not None:
             chart.value_label.set_label(text)
-            chart.emit("cursor-moved", self.cursor)
+            if announce:
+                chart.emit("cursor-moved", self.cursor)
+
+    def _tell(self, text: str) -> None:
+        """The cursor's time and its words to a screen reader, as a slider's value (the
+        description too, for a reader that does not say a slider's value)."""
+        self.update_property([Gtk.AccessibleProperty.VALUE_NOW, Gtk.AccessibleProperty.VALUE_TEXT,
+                              Gtk.AccessibleProperty.DESCRIPTION],
+                             [float(self.cursor), text, text])
 
     def cursor_text(self) -> str:
         if self.cursor is None:
@@ -798,8 +825,14 @@ class ActivityChart(Gtk.Box):
         else:
             first_widget = Gtk.Label(label=chart_series_name(series[0].kind), xalign=0)
             first_widget.add_css_class("heading")
-        self.value_label = Gtk.Label(xalign=1, wrap=True, justify=Gtk.Justification.RIGHT)
+        self.value_label = SteadyLabel(xalign=1, wrap=True, justify=Gtk.Justification.RIGHT)
         self.value_label.add_css_class("numeric")
+        # As wide as its widest value, so that a move of the cursor never moves the page: at the
+        # end of the longest series with its highest and lowest value, and with none.
+        self.value_label.room = tuple(
+            chart_cursor_text(s.duration, s.kind, value, s.units) for s in series
+            for value in (max(v for v in s.values if v is not None),
+                          min(v for v in s.values if v is not None), None))
         for widget, expand in ((first_widget, False), (self.value_label, True)):
             top.append(Gtk.FlowBoxChild(child=widget, focusable=False, hexpand=expand))
         self.append(top)
@@ -811,6 +844,11 @@ class ActivityChart(Gtk.Box):
         self.area.show_series(self.series[kind])
         self.value_label.set_label(self.area.cursor_text())
         self.emit("series-shown", kind)
+
+    def show_cursor(self, at: float) -> None:
+        """The cursor placed elsewhere on the page (the elevation profile) at the time `at`:
+        shown here with its value, not told back."""
+        self.area.place(at, announce=False)
 
     def show_lap(self, span: tuple[float, float] | None) -> None:
         """The lap chosen (its start and end on the chart's time) as a band behind the line;

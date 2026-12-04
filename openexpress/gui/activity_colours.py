@@ -145,6 +145,26 @@ def plain_flow(**props) -> Gtk.FlowBox:
     return flow
 
 
+class SteadyLabel(Gtk.Label):
+    """A label whose natural width is that of the widest words it may show (`room`, set by its
+    owner), so that new words never change where the widgets beside it go (a value beside a
+    switch while it fits, under it when not: never one and then the other as it changes)."""
+
+    __gtype_name__ = "OpenExpressSteadyLabel"
+
+    def __init__(self, **props):
+        super().__init__(**props)
+        self.room: tuple[str, ...] = ()
+
+    def do_measure(self, orientation, for_size):
+        least, natural, least_base, natural_base = Gtk.Label.do_measure(self, orientation,
+                                                                        for_size)
+        if orientation == Gtk.Orientation.HORIZONTAL:
+            for text in self.room:  # measured in the label's own font, as it is drawn
+                natural = max(natural, self.create_pango_layout(text).get_pixel_size()[0] + 1)
+        return least, natural, least_base, natural_base
+
+
 class TrackLegend(Gtk.Box):
     """Under the map: what colours the track and the values of the scale's ends, its unit
     with them ("Track colour: heart rate  96 bpm ▬ 122 bpm"), and the switch "Colours"; its

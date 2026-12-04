@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: openexpress 0.16.3\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-04 02:19+0100\n"
+"POT-Creation-Date: 2026-12-04 19:45+0100\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -11604,10 +11604,18 @@ msgstr ""
 msgid "No heart rate, elevation or speed in this activity"
 msgstr ""
 
-#. TRANSLATORS: beside the chart of an activity, where its cursor is on a gap or a pause
+#. TRANSLATORS: beside the chart of an activity and beside the title of its elevation
+#. profile, where the cursor is on a gap or a pause
 #: openexpress/gui/words.py
 #, python-brace-format
 msgid "no reading"
+msgstr ""
+
+#. TRANSLATORS: the name of the elevation profile on the page of an activity for a screen
+#. reader; it is moved along the distance like a slider
+#: openexpress/gui/words.py
+#, python-brace-format
+msgid "Elevation along the distance"
 msgstr ""
 
 #. TRANSLATORS: why the satellite data was not updated, after "not updated: "

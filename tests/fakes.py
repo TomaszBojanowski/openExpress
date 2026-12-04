@@ -1574,7 +1574,7 @@ def zone_marks(monkeypatch, area, background: str) -> dict:
     from openexpress.gui import activity_chart, words
 
     drawn, corners = [], {}
-    real_text, real_square = activity_chart._text, activity_chart._zone_square
+    real_text, real_square = activity_chart.axis_text, activity_chart._zone_square
 
     def text(area_, cr, said, x, y, align, *rest, **named):
         drawn.append((said, x, y, align))
@@ -1584,15 +1584,15 @@ def zone_marks(monkeypatch, area, background: str) -> dict:
         corners[words.zone_name(zone)] = (left, top)
         real_square(cr, zone, left, top, fg)
 
-    monkeypatch.setattr(activity_chart, "_text", text)
+    monkeypatch.setattr(activity_chart, "axis_text", text)
     monkeypatch.setattr(activity_chart, "_zone_square", square)
     area.queue_draw()
     iterate(0.2)
     pixels = colours_of(area, background)
-    tall = activity_chart._layout(area, "0").get_pixel_size()[1]
+    tall = activity_chart.axis_layout(area, "0").get_pixel_size()[1]
     texts = {}
     for said, x, y, align in drawn:
-        wide = activity_chart._layout(area, said).get_pixel_size()[0]
+        wide = activity_chart.axis_layout(area, said).get_pixel_size()[0]
         texts[said] = (x - wide * align, y, x - wide * align + wide, y + tall)
     under = tuple(int(background[i:i + 2], 16) for i in (1, 3, 5))
     squares = {}

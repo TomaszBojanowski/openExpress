@@ -1718,7 +1718,8 @@ def chart_value_text(kind: str, value: float, units=None) -> str:
 
 
 def _no_reading() -> str:
-    # TRANSLATORS: beside the chart of an activity, where its cursor is on a gap or a pause
+    # TRANSLATORS: beside the chart of an activity and beside the title of its elevation
+    # profile, where the cursor is on a gap or a pause
     return _("no reading")
 
 
@@ -1750,6 +1751,16 @@ def profile_cursor_text(place: str | None, value: float | None, units=None) -> s
     shown = (_no_reading() if value is None
              else _whole(chart_value_text("elevation", value, units)))
     return shown if place is None else caption(place, shown)
+
+
+def profile_accessible_name(by: str) -> str:
+    """The elevation profile as a screen reader names it: "Elevation along the distance", or
+    along the time when its records give no distance ("Elevation over time", as the chart)."""
+    if by == "time":
+        return chart_accessible_name("elevation")
+    # TRANSLATORS: the name of the elevation profile on the page of an activity for a screen
+    # reader; it is moved along the distance like a slider
+    return _("Elevation along the distance")
 
 
 def profile_tick(value: float, step: float, miles: bool) -> str:

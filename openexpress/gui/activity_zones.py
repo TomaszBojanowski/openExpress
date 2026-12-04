@@ -248,6 +248,16 @@ def _natural(widget) -> int:
     return widget.measure(Gtk.Orientation.HORIZONTAL, -1)[1]
 
 
+def _said_width(header) -> int:
+    """The width the words of a header (SectionHeader) take in its choice of beside or under:
+    their own, or the widest of what they may come to show (`said_room`), so that new words
+    (the reading of a cursor) never move the page under them."""
+    width = _natural(header.said)
+    for text in header.said_room:
+        width = max(width, header.said.create_pango_layout(text).get_pixel_size()[0] + 1)
+    return width
+
+
 def _rectangle(x: int, y: int, width: int, height: int) -> Gdk.Rectangle:
     found = Gdk.Rectangle()
     found.x, found.y, found.width, found.height = x, y, width, height
@@ -265,7 +275,7 @@ class BesideOrUnder(Gtk.LayoutManager):
     @staticmethod
     def beside(widget, width: int) -> bool:
         """Whether the words go beside the title at `width` (-1: any)."""
-        return width < 0 or _natural(widget.lead) + HEADER_GAP + _natural(widget.said) <= width
+        return width < 0 or _natural(widget.lead) + HEADER_GAP + _said_width(widget) <= width
 
     def do_get_request_mode(self, widget):
         return Gtk.SizeRequestMode.HEIGHT_FOR_WIDTH
@@ -300,7 +310,7 @@ class BesideOrUnder(Gtk.LayoutManager):
             least, natural = lead.measure(orientation, -1)[:2]
             if said.should_layout():
                 least = max(least, said.measure(orientation, -1)[0])
-                natural += HEADER_GAP + _natural(said)
+                natural += HEADER_GAP + _said_width(widget)
             return least, natural, -1, -1
         whole = self._placed(widget, for_size)[2]
         return whole, whole, -1, -1
@@ -343,6 +353,7 @@ class SectionHeader(Gtk.Box):
         self.said.add_css_class("caption")
         self.append(self.said)
         self.least = SINGLE_LINE if self.description is None else 0
+        self.said_room: tuple[str, ...] = ()  # all the words may show: beside or under for these
         self.set_margin_bottom(UNDER_TITLE if self.description is None else UNDER_DESCRIPTION)
 
 

@@ -361,7 +361,8 @@ def test_the_page_of_a_file_from_its_heading_down(monkeypatch):
                                 (f"13:20{NB}/km", "Average Pace"), (f"10{NB}m", "Total Ascent")]
     (elevation,) = [w for w in descendants(page) if type(w).__name__ == "ElevationSection"]
     assert section_words(elevation) == ("Elevation", f"95{NB}m lowest{NB}· 105{NB}m highest")
-    assert elevation.profile is not None and len(elevation.profile.values) > 2
+    assert type(elevation.profile).__name__ == "ElevationProfile"
+    assert elevation.profile.profile.by == "distance" and len(elevation.profile.profile.values) > 2
     zones = zone_section(page)
     assert section_words(zones) == ("Heart Rate Zones",
                                     f"105{NB}bpm average{NB}· 120{NB}bpm highest")
@@ -527,9 +528,13 @@ def test_the_whole_page_in_the_units_of_the_device(monkeypatch):
     chart.area.place(600)
     assert chart.value_label.get_label().endswith(" /mi")
     assert legend.low.get_label().endswith(" /mi") and legend.high.get_label().endswith(" /mi")
-    chart.show("elevation")
-    assert chart.value_label.get_label().endswith(" ft")
-    assert (legend.low.get_label(), legend.high.get_label()) == ("312 ft", "344 ft")
+    reading = elevation.said.get_label()  # the profile has the cursor placed on the chart
+    assert re.fullmatch(rf"0\.[0-9]{{2}}{NB}mi{NB}· 3[1-4][0-9]{NB}ft", reading), reading
+    from openexpress.gui import activity_chart, activity_profile
+
+    assert activity_chart.chart_unit("elevation", elevation.profile.profile.units) == "ft"
+    assert all(activity_profile.tick_text(elevation.profile.profile, v, 0.5).endswith(" mi")
+               for v in (0, 0.5, 1.0))
     shown_words = [t for t in labels(page) if " km" in t or " m " in t or t.endswith(" m")
                    or "/km" in t or "km/h" in t]
     assert shown_words == []
@@ -1006,17 +1011,18 @@ def switch_of(page) -> list:
 
 
 def test_the_chart_of_a_walk_switches_between_what_it_has():
-    """Heart rate first; the switch shows the elevation and the pace in its place."""
+    """Heart rate first; the switch shows the pace in its place; the elevation is not on it (it
+    has its own profile)."""
     win, _the_list = a_window(walk())
     page = open_page(win, read_of(sport=WALKING))
     buttons = switch_of(page)
-    assert [b.get_label() for b in buttons] == ["Heart rate", "Elevation", "Pace"]
-    assert [b.get_active() for b in buttons] == [True, False, False]
+    assert [b.get_label() for b in buttons] == ["Heart rate", "Pace"]
+    assert [b.get_active() for b in buttons] == [True, False]
     chart = chart_of(page)
     assert chart.area.series.kind == "heart rate" and chart.value_label.get_label() == ""
     buttons[1].set_active(True)
-    assert chart.area.series.kind == "elevation"
-    assert [b.get_active() for b in buttons] == [False, True, False]
+    assert chart.area.series.kind == "pace"
+    assert [b.get_active() for b in buttons] == [False, True]
 
 
 def test_one_series_has_its_name_in_place_of_the_switch():
@@ -1089,7 +1095,7 @@ def test_the_cursor_by_click_drag_and_the_arrow_keys():
         keys.emit("key-pressed", Gdk.KEY_End, 0, Gdk.ModifierType(0))
         assert said() == "1:59 · 119 bpm"
         switch_of(page)[1].set_active(True)
-        assert said() == "1:59 · 112 m"
+        assert said().startswith("1:59\u00a0· ") and said().endswith(" /km")
     finally:
         win.toplevel.destroy()
 
@@ -1975,9 +1981,9 @@ def test_the_track_coloured_by_the_chart_s_series_with_its_legend(monkeypatch):
     assert len(colours) == len(shown.path.times)
     assert colours[0] == activity_colours.SCALE[0] and colours[-1] == activity_colours.SCALE[-1]
     assert shown.path.edge.to_string() == rgba(activity_colours.EDGE).to_string()
-    chart_of(page).show("elevation")
-    assert legend.name.get_label() == "Track colour: elevation"
-    assert (legend.low.get_label(), legend.high.get_label()) == ("95 m", "105 m")
+    chart_of(page).show("pace")
+    assert legend.name.get_label() == "Track colour: pace"
+    assert legend.low.get_label().endswith(" /km") and legend.high.get_label().endswith(" /km")
     assert shown.path.colours != colours
 
 
@@ -2543,9 +2549,9 @@ def test_without_a_band_the_chart_has_its_whole_width(monkeypatch):
             assert plot.right == plot_without_zones(area).right
 
 
-def test_heart_rate_elevation_pace_and_heart_rate_again_in_one_window(monkeypatch):
-    """The names' margin only on heart rate: elevation and pace have the whole width (a line of
-    the grid runs on there), and heart rate again is drawn as at first, its margin the same."""
+def test_heart_rate_pace_and_heart_rate_again_in_one_window(monkeypatch):
+    """The names' margin only on heart rate: pace has the whole width (a line of the grid runs on
+    there), and heart rate again is drawn as at first, its margin the same."""
     from fakes import plot_without_zones
     from gi.repository import Adw
 
@@ -2566,7 +2572,7 @@ def test_heart_rate_elevation_pace_and_heart_rate_again_in_one_window(monkeypatc
                     plot_without_zones(area), colours_of(area, "white"))
 
         buttons = switch_of(page)
-        assert [b.get_label() for b in buttons] == ["Heart rate", "Elevation", "Pace"]
+        assert [b.get_label() for b in buttons] == ["Heart rate", "Pace"]
         first, whole, pixels = drawn()
         assert first.right < whole.right
         for button in buttons[1:]:
@@ -2704,3 +2710,379 @@ def test_without_the_accent_colours_a_line_is_in_the_blue_of_the_style(dark, mon
     least = contrast(ours, window)
     assert lighter_in_the_dark
     assert least >= NON_TEXT_CONTRAST
+
+
+# --- the elevation profile -------------------------------------------------------------------
+
+RUNNING = 1
+
+
+def a_climb():
+    """Twenty minutes of a run up a hill and down again (made-up), a record each second at
+    about 3 m/s: from 100 m up to about 160 m at its middle and down, small bumps on the way;
+    for 100 s after 13:20 the barometer gives no elevation (a gap along 300 m); the heart rate
+    from 120 up to 159 bpm."""
+    import math
+
+    from openexpress import fit
+
+    begin = START + FIT_EPOCH
+    samples = tuple(fit.Sample(
+        begin + s, distance=s * 3.0, speed=3.0, heart_rate=120 + 40 * s // 1200,
+        altitude=None if 800 <= s < 900 else round(
+            100 + 60 * math.sin(math.pi * s / 1199) + 1.5 * math.sin(s / 17), 1),
+        latitude=51.5 + 0.00002 * s, longitude=-0.16 + 0.00003 * s) for s in range(1200))
+    return fit.ActivityData(fit.FileState.WHOLE, start=begin, sport=RUNNING, timer_time=1200.0,
+                            elapsed_time=1200.0, distance=3597.0, avg_speed=3.0,
+                            avg_heart_rate=140, max_heart_rate=159, samples=samples)
+
+
+def a_workout_with_a_barometer():
+    """Half an hour of a workout indoors (made-up): only the barometer's elevation, a record
+    every 2 s, wavering by less than a metre; no heart rate, no distance."""
+    import math
+
+    from openexpress import fit
+
+    begin = START + FIT_EPOCH
+    samples = tuple(fit.Sample(begin + s, altitude=round(212 + 0.4 * math.sin(s / 40), 1))
+                    for s in range(0, 1800, 2))
+    return fit.ActivityData(fit.FileState.WHOLE, start=begin, sport=TRAINING, timer_time=1800.0,
+                            calories=210, samples=samples)
+
+
+def elevation_of(page):
+    (section,) = [w for w in descendants(page) if type(w).__name__ == "ElevationSection"]
+    return section
+
+
+def press(widget, keyval) -> None:
+    from gi.repository import Gdk, Gtk
+
+    assert controllers(widget, Gtk.EventControllerKey).emit("key-pressed", keyval, 0,
+                                                            Gdk.ModifierType(0))
+
+
+def scale_shortcuts(scale) -> dict:
+    """GTK's own keys of a slider, as it binds them: its shortcuts without a modifier, by key."""
+    from gi.repository import Gtk
+
+    found = {}
+    model = scale.observe_controllers()
+    for controller in (model.get_item(i) for i in range(model.get_n_items())):
+        if isinstance(controller, Gtk.ShortcutController):
+            for shortcut in (controller.get_item(i) for i in range(controller.get_n_items())):
+                trigger = shortcut.get_trigger()
+                if isinstance(trigger, Gtk.KeyvalTrigger) and not trigger.get_modifiers():
+                    found[trigger.get_keyval()] = shortcut
+    return found
+
+
+def test_page_up_and_page_down_move_forward_and_back_as_on_gtk_s_horizontal_slider(monkeypatch):
+    """GTK's horizontal slider, its keys run as a key press runs them: Page Up raises its value
+    and Page Down lowers it, as Right and Left; the profile and the chart move their cursor the
+    same way."""
+    from gi.repository import Gdk, Gtk
+
+    scale = Gtk.Scale(orientation=Gtk.Orientation.HORIZONTAL, adjustment=Gtk.Adjustment(
+        value=50, lower=0, upper=100, step_increment=1, page_increment=10))
+    keys, moved = scale_shortcuts(scale), {}
+    for keyval in (Gdk.KEY_Page_Up, Gdk.KEY_Page_Down, Gdk.KEY_Right, Gdk.KEY_Left):
+        scale.set_value(50)
+        shortcut = keys[keyval]
+        shortcut.get_action().activate(Gtk.ShortcutActionFlags.EXCLUSIVE, scale,
+                                       shortcut.get_arguments())
+        moved[keyval] = scale.get_value() - 50
+    assert moved[Gdk.KEY_Page_Up] > 0 > moved[Gdk.KEY_Page_Down], moved
+    assert moved[Gdk.KEY_Right] > 0 > moved[Gdk.KEY_Left], moved
+    _win, page = page_of(monkeypatch, a_climb(), sport=RUNNING)
+    area, chart = elevation_of(page).profile, chart_of(page).area
+    for widget, where in ((area, lambda: area.profile.along[area.cursor]),
+                          (chart, lambda: chart.cursor)):
+        press(widget, Gdk.KEY_Home)
+        first = where()
+        press(widget, Gdk.KEY_Page_Up)
+        forward = where()
+        press(widget, Gdk.KEY_Page_Down)
+        assert first < forward and where() < forward, type(widget).__name__
+
+
+def line_of(pixels, colour, tolerance=2) -> set:
+    """The places (x, y) of the pixels of this colour (red, green, blue)."""
+    return {(x, y) for y, row in enumerate(pixels) for x, pixel in enumerate(row)
+            if all(abs(pixel[k] - colour[k]) <= tolerance for k in range(3))}
+
+
+def test_the_profile_is_drawn_lowest_at_the_bottom_highest_at_the_top_a_gap_left_open(
+        monkeypatch):
+    """Its line in the accent colour from edge to edge of its plot: the highest record level with
+    the top of the line, the lowest with its bottom; no line where the barometer gave no
+    elevation; the cursor a line down the plot at its record."""
+    from gi.repository import Adw
+
+    from openexpress.gui import activity_colours, activity_profile
+
+    style = Adw.StyleManager.get_default()
+    style.set_color_scheme(Adw.ColorScheme.FORCE_LIGHT)
+    win, page = page_of(monkeypatch, a_climb(), sport=RUNNING)
+    present(win)
+    try:
+        area = elevation_of(page).profile
+        until(lambda: area.get_width() > 0)
+        turn(0.2)
+        profile = area.profile
+        plot = activity_profile.plot_of(area, area.get_width(), area.get_height())
+        accent = activity_colours.accent_colour()
+        pixels = colours_of(area, "#ffffff")
+        found = line_of(pixels, tuple(round(c * 255) for c in (accent.red, accent.green,
+                                                                accent.blue)))
+        values = [v for v in profile.values if v is not None]
+        rows = [y for _x, y in found]
+        assert abs(min(rows) - plot.y(max(values))) <= 2, (min(rows), plot.y(max(values)))
+        assert abs(max(rows) - plot.y(min(values))) <= 2, (max(rows), plot.y(min(values)))
+        gap = [i for i, v in enumerate(profile.values) if v is None]
+        left, right = (plot.x(activity_profile.place_of(profile, profile.along[i]))
+                       for i in (gap[0] - 1, gap[-1] + 1))
+        assert right - left > 20
+        assert [x for x, _y in found if left + 3 < x < right - 3] == []
+        record = 300
+        area.place(record)
+        turn(0.2)
+        after = colours_of(area, "#ffffff")
+        x = round(plot.x(activity_profile.place_of(profile, profile.along[record])))
+        changed = [y for y in range(len(after)) if after[y][x] != pixels[y][x]]
+        assert len(changed) >= 0.8 * (plot.bottom - plot.top), len(changed)
+    finally:
+        win.toplevel.destroy()
+        style.set_color_scheme(Adw.ColorScheme.DEFAULT)
+
+
+@pytest.mark.parametrize("dark", [False, True], ids=["light", "dark"])
+def test_the_profile_s_line_reads_on_its_card_in_every_accent_colour(monkeypatch, dark):
+    """The line in the accent colour (as the chart's), 3:1 at least on the light card and the dark
+    one in every accent colour of the desktop; drawn in that colour."""
+    from gi.repository import Adw
+
+    from openexpress.gui import activity_colours
+
+    card = "#343437" if dark else "#ffffff"  # the dark: white at 8 % over #222226
+    for accent in ACCENTS:
+        colour = accent_drawn(accent, dark)
+        drawn_hex = "#" + "".join(f"{round(c * 255):02x}" for c in (colour.red, colour.green,
+                                                                    colour.blue))
+        assert contrast(drawn_hex, card) >= NON_TEXT_CONTRAST, (accent, drawn_hex)
+    style = Adw.StyleManager.get_default()
+    style.set_color_scheme(Adw.ColorScheme.FORCE_DARK if dark else Adw.ColorScheme.FORCE_LIGHT)
+    win, page = page_of(monkeypatch, a_climb(), sport=RUNNING)
+    present(win)
+    try:
+        area = elevation_of(page).profile
+        until(lambda: area.get_width() > 0)
+        turn(0.2)
+        accent = activity_colours.accent_colour()
+        found = line_of(colours_of(area, card), tuple(round(c * 255) for c in (
+            accent.red, accent.green, accent.blue)))
+        assert len(found) > 200
+    finally:
+        win.toplevel.destroy()
+        style.set_color_scheme(Adw.ColorScheme.DEFAULT)
+
+
+def test_the_keys_on_the_profile_move_the_chart_s_value_and_the_marker_on_the_map(monkeypatch):
+    """The cursor put on the profile with the keyboard: its reading beside the title, the chart's
+    value at the same record beside its switch, the marker on the map there; the chart tells the
+    page nothing back."""
+    from gi.repository import Gdk
+
+    from openexpress.gui import activity_profile
+
+    _win, page = page_of(monkeypatch, a_climb(), sport=RUNNING)
+    section, chart, shown = elevation_of(page), chart_of(page), map_of(page)
+    area, profile = section.profile, section.profile.profile
+    told = []
+    chart.connect("cursor-moved", lambda _chart, at: told.append(at))
+
+    def marked_at(record) -> bool:
+        point = shown.track.points[shown.track.times.index(profile.times[record])]
+        return shown.marker.get_visible() and (
+            shown.marker.get_latitude(), shown.marker.get_longitude()) == pytest.approx(point)
+
+    press(area, Gdk.KEY_Right)  # no cursor yet: the first record
+    assert section.said.get_label() == f"0.00{NB}km{NB}· 100{NB}m"
+    assert chart.value_label.get_label().startswith(f"0:00{NB}· 120")
+    assert marked_at(0)
+    press(area, Gdk.KEY_End)
+    last = len(profile.along) - 1
+    assert area.cursor == last and marked_at(last)
+    assert section.said.get_label() == activity_profile.cursor_text(profile, last)
+    assert chart.value_label.get_label().startswith(f"19:59{NB}· ")
+    press(area, Gdk.KEY_Page_Down)  # a tenth back
+    record = area.cursor
+    assert 1070 <= profile.times[record] <= 1090 and marked_at(record)
+    assert chart.area.cursor == profile.times[record]
+    assert told == []
+
+
+def test_a_drag_on_the_chart_moves_the_cursor_of_the_profile_and_nothing_comes_back(
+        monkeypatch):
+    """The chart's cursor dragged: the profile shows it at the same record, its reading beside
+    its title; it tells the page nothing (no loop), the chart told it once a move."""
+    from gi.repository import Gtk
+
+    win, page = page_of(monkeypatch, a_climb(), sport=RUNNING)
+    present(win)
+    try:
+        section, chart = elevation_of(page), chart_of(page)
+        until(lambda: chart.area.get_width() > 0)
+        told, back = [], []
+        chart.connect("cursor-moved", lambda _chart, at: told.append(at))
+        section.connect("cursor-moved", lambda _section, at: back.append(at))
+        drag = controllers(chart.area, Gtk.GestureDrag)
+        drag.emit("drag-begin", chart.area.get_width() / 2, 100)
+        drag.emit("drag-update", chart.area.get_width() / 8, 0)
+        area = section.profile
+        assert len(told) == 2 and back == []
+        assert area.profile.times[area.cursor] == chart.area.cursor == told[-1]
+        assert section.said.get_label() == area.reading()
+        assert re.fullmatch(rf"[0-9]\.[0-9]{{2}}{NB}km{NB}· 1[0-6][0-9]{NB}m",
+                            section.said.get_label()), section.said.get_label()
+    finally:
+        win.toplevel.destroy()
+
+
+def test_the_page_opens_once_its_elevation_saying_the_range_until_a_cursor(monkeypatch):
+    """The page from "Reading…" to its content once; beside the title of the elevation its lowest
+    and highest point, then the reading of each cursor in turn: one placed on the chart, then one
+    on the profile."""
+    from gi.repository import Gdk
+
+    from openexpress.gui import activity_page
+
+    views = []
+    real = activity_page.ActivityView
+
+    class Recorded(real):
+        def __init__(self, *args, **named):
+            super().__init__(*args, **named)
+            views.append(self.stack.get_visible_child_name())
+            self.stack.connect("notify::visible-child-name",
+                               lambda stack, _pspec: views.append(stack.get_visible_child_name()))
+
+    monkeypatch.setattr(activity_page, "ActivityView", Recorded)
+    _win, page = page_of(monkeypatch, a_climb(), sport=RUNNING)
+    assert views == ["loading", "content"], views
+    section = elevation_of(page)
+    said = [section.said.get_label()]
+    section.said.connect("notify::label", lambda label, _pspec: said.append(label.get_label()))
+    chart_of(page).area.place(600)
+    press(section.profile, Gdk.KEY_Home)
+    assert said[0] == f"100{NB}m lowest{NB}· 161{NB}m highest", said
+    assert said[1:] == [f"1.80{NB}km{NB}· 159{NB}m", f"0.00{NB}km{NB}· 100{NB}m"], said
+    assert views == ["loading", "content"]
+
+
+def test_the_profile_and_the_chart_are_sliders_for_a_screen_reader(monkeypatch):
+    """Both have the role of a slider: the profile named "Elevation along the distance", its value
+    the distance of the cursor in kilometres, its words the reading (the lowest and the highest
+    point until a cursor); the chart's value its time, its words the line beside its switch."""
+    from gi.repository import Gdk, Gtk
+
+    from openexpress.gui import activity_chart, activity_profile
+
+    told = {"profile": [], "chart": []}
+    for name, kind in (("profile", activity_profile.ElevationProfile),
+                       ("chart", activity_chart.ChartArea)):
+        def record(self, properties, values, name=name, real=kind.update_property):
+            told[name].append(dict(zip(properties, values, strict=True)))
+            return real(self, properties, values)
+
+        monkeypatch.setattr(kind, "update_property", record)
+    _win, page = page_of(monkeypatch, a_climb(), sport=RUNNING)
+    section, chart = elevation_of(page), chart_of(page)
+    P = Gtk.AccessibleProperty
+    assert section.profile.get_accessible_role() == Gtk.AccessibleRole.SLIDER
+    assert chart.area.get_accessible_role() == Gtk.AccessibleRole.SLIDER
+    first = told["profile"][0]
+    assert first[P.LABEL] == "Elevation along the distance"
+    assert (first[P.VALUE_MIN], first[P.VALUE_MAX]) == (0.0, pytest.approx(3.597))
+    assert first[P.VALUE_TEXT] == section.said.get_label()
+    assert told["chart"][0][P.LABEL] == "Heart rate over time"
+    assert told["chart"][0][P.VALUE_MAX] == 1199.0
+    press(section.profile, Gdk.KEY_Home)
+    assert told["profile"][-1] == {P.VALUE_NOW: 0.0, P.VALUE_TEXT: f"0.00{NB}km{NB}· 100{NB}m"}
+    last = told["chart"][-1]
+    assert last[P.VALUE_NOW] == 0.0 and last[P.VALUE_TEXT] == chart.value_label.get_label()
+
+
+def test_without_heart_rate_or_pace_the_profile_along_the_time_and_no_chart_nor_its_line(
+        monkeypatch):
+    """A workout with the barometer's elevation alone: the profile along the time ("Elevation over
+    time" for a screen reader), no chart, and no line saying there is none (the profile is
+    there)."""
+    from openexpress.gui import activity_profile
+
+    _win, page = page_of(monkeypatch, a_workout_with_a_barometer(), sport=TRAINING)
+    profile = elevation_of(page).profile
+    assert type(profile).__name__ == "ElevationProfile" and profile.profile.by == "time"
+    assert chart_of(page) is None
+    assert "No heart rate, elevation or speed in this activity" not in labels(page)
+    assert activity_profile.tick_text(profile.profile, 600, 300) == "10:00"
+
+
+@pytest.mark.parametrize("language", ["en", "pl"])
+def test_the_profile_in_the_narrowest_window(monkeypatch, language):
+    """At 360 px: the page no wider, two to four values on each axis of the profile, those of the
+    distance TICK_GAP apart and within the widget, the elevations apart; the header of the
+    elevation as tall whatever its reading; nothing said by Adwaita or GTK."""
+    from itertools import pairwise
+
+    from fakes import gtk_complaints
+    from gi.repository import GLib, Gtk
+
+    from openexpress import i18n
+    from openexpress.gui import activity_chart, activity_profile
+
+    i18n.setup(language)
+    try:
+        with gtk_complaints(("Adwaita", "Gtk", "GLib", "GLib-GObject")) as said:
+            win, page = page_of(monkeypatch, a_climb(), sport=RUNNING)
+            win.toplevel.set_default_size(360, 800)
+            win.toplevel.present()
+            for _ in range(200):
+                GLib.MainContext.default().iteration(False)
+            try:
+                area = elevation_of(page).profile
+                until(lambda: area.get_width() > 0)
+                turn(0.2)
+                least = win.navigation.measure(Gtk.Orientation.HORIZONTAL, -1)[0]
+                assert least <= 360, least
+                width, height = area.get_width(), area.get_height()
+                assert width <= 340, width
+                plot = activity_profile.plot_of(area, width, height)
+                profile = area.profile
+                assert 2 <= len(plot.times.ticks) <= 4 and 2 <= len(plot.values.ticks) <= 4
+                boxes = []
+                for value in plot.times.ticks:
+                    wide = activity_chart.axis_layout(area, activity_profile.tick_text(
+                        profile, value, plot.times.step)).get_pixel_size()[0]
+                    boxes.append((plot.x(value) - wide / 2, plot.x(value) + wide / 2))
+                assert boxes[0][0] >= 0 and boxes[-1][1] <= width, boxes
+                assert all(b[0] - a[1] >= activity_profile.TICK_GAP
+                           for a, b in pairwise(boxes)), boxes
+                tall = activity_chart.axis_layout(area, "0").get_pixel_size()[1]
+                ys = sorted(plot.y(v) for v in plot.values.ticks)
+                assert all(b - a >= tall for a, b in pairwise(ys)), ys
+                # The reading never moves the page: the header as tall before a cursor, on the
+                # first record, on the last, and without a record.
+                header = elevation_of(page).header
+                heights = [header.get_height()]
+                for record in (0, len(profile.along) - 1, None):
+                    area.place(record)
+                    turn(0.2)
+                    heights.append(header.get_height())
+                assert len(set(heights)) == 1, heights
+            finally:
+                win.toplevel.destroy()
+        assert said == [], said
+    finally:
+        i18n.setup("en")

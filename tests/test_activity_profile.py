@@ -317,3 +317,24 @@ def test_the_words_of_the_cursor(language):
     gym = profiles().profile_of(activity([sample(s, altitude=431.0) for s in range(0, 9000, 60)],
                                          sport=TRAINING))
     assert words(gym, profiles().nearest(gym, 3970)) == f"1:06:00{DOT}431{NB}m"
+
+
+def test_a_place_on_the_axis_under_the_profile():
+    """Kilometres or miles from the start, or the seconds of a profile along the time."""
+    profile = profiles().profile_of(walk())
+    assert profiles().place_of(profile, 1500.0) == 1.5
+    statute = fit.Units("statute", "statute", "statute")
+    profile = profiles().profile_of(walk(units=statute))
+    assert profiles().place_of(profile, 1609.344) == pytest.approx(1.0)
+    timed = profiles().profile_of(activity([sample(s, altitude=100.0 + s) for s in range(60)],
+                                           sport=10))
+    assert timed.by == "time" and profiles().place_of(timed, 30.0) == 30.0
+
+
+def test_the_name_of_the_profile_for_a_screen_reader(language):
+    from openexpress.gui import words
+
+    said = {"en": ("Elevation along the distance", "Elevation over time"),
+            "pl": ("Wysokość wzdłuż dystansu", f"Wysokość w{NB}czasie")}[language]
+    assert (words.profile_accessible_name("distance"), words.profile_accessible_name("time")) \
+        == said

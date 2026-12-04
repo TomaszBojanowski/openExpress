@@ -435,7 +435,8 @@
          "type": "GtkLabel",
          "css": [
           "caption",
-          "dim-label"
+          "dim-label",
+          "numeric"
          ],
          "label": "95 m lowest · 105 m highest"
         }
@@ -449,7 +450,7 @@
        ],
        "children": [
         {
-         "type": "OpenExpressProfileArea",
+         "type": "OpenExpressElevationProfile",
          "css": []
         }
        ]
@@ -852,22 +853,6 @@
               "text-button",
               "toggle"
              ],
-             "label": "Elevation",
-             "icon": null,
-             "children": [
-              {
-               "type": "GtkLabel",
-               "css": [],
-               "label": "Elevation"
-              }
-             ]
-            },
-            {
-             "type": "GtkToggleButton",
-             "css": [
-              "text-button",
-              "toggle"
-             ],
              "label": "Pace",
              "icon": null,
              "children": [
@@ -887,7 +872,7 @@
          "css": [],
          "children": [
           {
-           "type": "GtkLabel",
+           "type": "OpenExpressSteadyLabel",
            "css": [
             "numeric"
            ],
@@ -2521,7 +2506,8 @@
          "type": "GtkLabel",
          "css": [
           "caption",
-          "dim-label"
+          "dim-label",
+          "numeric"
          ],
          "label": "312 ft lowest · 344 ft highest"
         }
@@ -2535,7 +2521,7 @@
        ],
        "children": [
         {
-         "type": "OpenExpressProfileArea",
+         "type": "OpenExpressElevationProfile",
          "css": []
         }
        ]
@@ -2938,22 +2924,6 @@
               "text-button",
               "toggle"
              ],
-             "label": "Elevation",
-             "icon": null,
-             "children": [
-              {
-               "type": "GtkLabel",
-               "css": [],
-               "label": "Elevation"
-              }
-             ]
-            },
-            {
-             "type": "GtkToggleButton",
-             "css": [
-              "text-button",
-              "toggle"
-             ],
              "label": "Pace",
              "icon": null,
              "children": [
@@ -2973,7 +2943,7 @@
          "css": [],
          "children": [
           {
-           "type": "GtkLabel",
+           "type": "OpenExpressSteadyLabel",
            "css": [
             "numeric"
            ],
@@ -4607,7 +4577,8 @@
          "type": "GtkLabel",
          "css": [
           "caption",
-          "dim-label"
+          "dim-label",
+          "numeric"
          ],
          "label": "95 m lowest · 105 m highest"
         }
@@ -4621,7 +4592,7 @@
        ],
        "children": [
         {
-         "type": "OpenExpressProfileArea",
+         "type": "OpenExpressElevationProfile",
          "css": []
         }
        ]
@@ -4674,22 +4645,6 @@
               "text-button",
               "toggle"
              ],
-             "label": "Elevation",
-             "icon": null,
-             "children": [
-              {
-               "type": "GtkLabel",
-               "css": [],
-               "label": "Elevation"
-              }
-             ]
-            },
-            {
-             "type": "GtkToggleButton",
-             "css": [
-              "text-button",
-              "toggle"
-             ],
              "label": "Pace",
              "icon": null,
              "children": [
@@ -4709,7 +4664,7 @@
          "css": [],
          "children": [
           {
-           "type": "GtkLabel",
+           "type": "OpenExpressSteadyLabel",
            "css": [
             "numeric"
            ],
@@ -7139,7 +7094,7 @@
          "css": [],
          "children": [
           {
-           "type": "GtkLabel",
+           "type": "OpenExpressSteadyLabel",
            "css": [
             "numeric"
            ],
@@ -7640,7 +7595,7 @@
          "css": [],
          "children": [
           {
-           "type": "GtkLabel",
+           "type": "OpenExpressSteadyLabel",
            "css": [
             "numeric"
            ],
