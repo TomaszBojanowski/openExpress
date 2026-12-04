@@ -26,7 +26,11 @@ from openexpress.device.gio_storage import (  # noqa: E402
     ejected_text,
     not_ejected_text,
 )
-from openexpress.gui.hidden_reading import read_again  # noqa: E402
+from openexpress.gui.hidden_reading import (  # noqa: E402
+    drop_waiting,
+    read_again,
+    wait_for_reading,
+)
 from openexpress.gui.pictures import bike_accessory_text, is_bike_accessory  # noqa: E402
 from openexpress.gui.tasks import writes_to_device  # noqa: E402
 from openexpress.gui.window_tasks import (  # noqa: E402
@@ -400,9 +404,24 @@ def check_updates_again(win) -> None:
     """"Check Again" on the Updates page: Garmin's server is asked anew; the folders of the
     device's top level ordinary MTP does not show that it needs are read anew first, and the
     page after them (hidden_reading)."""
+    drop_waiting(win.session)
     answers.forget_session(answers.SOFTWARE_UPDATES, win.session)
     if not read_again(win):
         win.load_section("updates", force=True)
+
+
+def first_result(win, items, beta: bool = False):
+    """The page's check done: its result shown, or held back while the reading of the folders
+    it found is still to come (hidden_reading.wait_for_reading): the page then keeps saying it
+    checks ("loading") and shows one result after the reading."""
+    from openexpress import updates as upd
+
+    s = win.session
+    if hasattr(s, "updates_waiting"):  # not a session made up for a page alone
+        folders = upd.session_folders(s.storage, upd.pending(items))
+        if wait_for_reading(win, s, items, beta, "page", *folders):
+            return "loading"
+    return win.show_updates(items, beta)
 
 
 class UpdatesPage:
@@ -431,7 +450,7 @@ class UpdatesPage:
             update_check_failed(self)
 
         self._load("updates", _("Checking for Updates…"), work,
-                   lambda result: self.show_updates(*result), on_error=failed)
+                   lambda result: first_result(self, *result), on_error=failed)
 
     def show_updates(self, items, beta: bool = False) -> None:
         if self.session is None:
