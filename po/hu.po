@@ -8,7 +8,7 @@ msgstr ""
 "Project-Id-Version: openexpress 0.14.0\n"
 "Report-Msgid-Bugs-To: \n"
 "POT-Creation-Date: 2026-12-03 19:00+0100\n"
-"PO-Revision-Date: 2026-12-03 18:01+0000\n"
+"PO-Revision-Date: 2026-12-04 16:57+0000\n"
 "Last-Translator: Sagi Mihaly <einschwerd@users.noreply.hosted.weblate.org>\n"
 "Language-Team: Hungarian <https://hosted.weblate.org/projects/openexpress/"
 "openexpress/hu/>\n"
@@ -706,55 +706,55 @@ msgstr "értesítések mutatása"
 #: openexpress/ciq.py
 #, python-brace-format
 msgid "saved courses, routes, waypoints and workouts"
-msgstr ""
+msgstr "elmentett pályák, útvonalak, útpontok és edzések"
 
 #: openexpress/ciq.py
 #, python-brace-format
 msgid "saving locations on the device"
-msgstr ""
+msgstr "helyszínek mentése az eszközön"
 
 #. TRANSLATORS: a permission a Connect IQ app asks for, one line under "{name} {version} needs
 #. these permissions:"
 #: openexpress/ciq.py
 #, python-brace-format
 msgid "GPS location"
-msgstr ""
+msgstr "GPS helymeghatározás"
 
 #. TRANSLATORS: a permission a Connect IQ app asks for, one line under "{name} {version} needs
 #. these permissions:"
 #: openexpress/ciq.py
 #, python-brace-format
 msgid "push notifications"
-msgstr ""
+msgstr "értesítések"
 
 #: openexpress/ciq.py
 #, python-brace-format
 msgid "sensors (heart rate, ANT+ sensors, compass)"
-msgstr ""
+msgstr "érzékelők (pulzus, ANT+ érzékelők, iránytű)"
 
 #: openexpress/ciq.py
 #, python-brace-format
 msgid "history of heart rate, pressure, temperature and altitude"
-msgstr ""
+msgstr "pulzus, vérnyomás, hőmérséklet és tengerszint feletti magasság napló"
 
 #. TRANSLATORS: a permission a Connect IQ app asks for, one line under "{name} {version} needs
 #. these permissions:"
 #: openexpress/ciq.py
 #, python-brace-format
 msgid "recording sensor data"
-msgstr ""
+msgstr "érzékelő adatok mentése"
 
 #. TRANSLATORS: a permission a Connect IQ app asks for, one line under "{name} {version} needs
 #. these permissions:"
 #: openexpress/ciq.py
 #, python-brace-format
 msgid "step counts"
-msgstr ""
+msgstr "lépésszámláló"
 
 #: openexpress/ciq.py
 #, python-brace-format
 msgid "your Garmin Connect profile"
-msgstr ""
+msgstr "a Garmin Connect profilja"
 
 #: openexpress/ciq.py
 #, python-brace-format
@@ -762,11 +762,13 @@ msgid ""
 "{name} {version} needs other permissions than before; the Connect IQ Store "
 "does not say which."
 msgstr ""
+"{name} {version} különböző jogosultságokat követel mint előzőleg; a Connect "
+"IQ Store nem írja miket."
 
 #: openexpress/ciq.py
 #, python-brace-format
 msgid "{name} {version} needs these permissions:"
-msgstr ""
+msgstr "{name} {version} a következő jogosultságokat követeli:"
 
 #: openexpress/ciq.py
 #, python-brace-format
