@@ -162,6 +162,8 @@ class SteadyLabel(Gtk.Label):
         if orientation == Gtk.Orientation.HORIZONTAL:
             for text in self.room:  # measured in the label's own font, as it is drawn
                 natural = max(natural, self.create_pango_layout(text).get_pixel_size()[0] + 1)
+            # A width has no baseline: GTK leaves it unset across and warns of any other.
+            return least, natural, -1, -1
         return least, natural, least_base, natural_base
 
 

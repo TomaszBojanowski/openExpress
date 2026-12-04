@@ -6,8 +6,9 @@ device still finding its position) are left out. For the drawing the line is bro
 most two points a pixel column, the lowest and the highest in their order (the chart's
 brought_down), so that no peak is lost. The cursor is always on a record: the one nearest to a
 place, or to the chart's time (none in a pause); the keys move it by a hundredth or a tenth of
-the profile, or to its first or last record. A lap is a stretch of the profile, from its first
-record to its last, drawn at least MIN_BAND pixels wide. The axes have round values: the
+the profile, or to its first or last record. A lap chosen is a stretch of the profile, from its
+first record to its last, a band behind the line with stronger edges (the chart's shade), drawn at
+least MIN_BAND pixels wide: a lap standing still is its two edges. The axes have round values: the
 elevation as on the chart, the distance in kilometres or miles (the device's); the words of the
 axis and of the cursor are in gui/words.py, from the records themselves, never from the line
 brought down. The numbers need no screen; the widget (ElevationProfile) draws the line in the
@@ -33,6 +34,7 @@ from gi.repository import Gdk, GObject, Gtk  # noqa: E402 - imports must follow 
 from openexpress import since_last  # noqa: E402
 from openexpress.gui import activity_chart  # noqa: E402 - its drawing helpers, as it has them
 from openexpress.gui.activity_chart import (  # noqa: E402
+    LAP_SHADE,
     TEXT_SHADE,
     Axis,
     Plot,
@@ -247,6 +249,7 @@ def widest_readings(profile: Profile) -> tuple[str, ...]:
 
 PROFILE_HEIGHT = 150  # pixels of the profile's widget
 PROFILE_FILL = 0.18  # the strength of the accent colour under its line
+EDGE_SHADE = 0.6  # the strength of the accent colour of a lap's edges, a pixel wide
 TICK_GAP = 24  # pixels at least between two values of the axis under the profile
 
 
@@ -290,14 +293,41 @@ def _drawn_pieces(area, plot: Plot) -> list:
     return area.drawn[1]
 
 
+def lap_columns(area, plot: Plot) -> tuple[int, int] | None:
+    """The columns of pixels from the first to past the last of the band of the lap chosen;
+    None without one."""
+    if area.lap is None:
+        return None
+    left, right = band(area.lap, area.profile.length, plot.right - plot.left)
+    first = round(plot.left + left)
+    return first, max(round(plot.left + right), first + MIN_BAND)
+
+
+def _draw_lap(cr, plot: Plot, columns: tuple[int, int], accent) -> None:
+    """The band of the lap chosen down the plot, its edges a pixel wide and stronger."""
+    first, past = columns
+    top, tall = plot.top, plot.bottom - plot.top
+    cr.set_source_rgba(accent.red, accent.green, accent.blue, LAP_SHADE)
+    cr.rectangle(first, top, past - first, tall)
+    cr.fill()
+    cr.set_source_rgba(accent.red, accent.green, accent.blue, EDGE_SHADE)
+    cr.rectangle(first, top, 1, tall)
+    cr.rectangle(past - 1, top, 1, tall)
+    cr.fill()
+
+
 def _draw(area, cr, width: int, height: int) -> None:
-    """The draw function of the profile (Gtk.DrawingArea): grid, elevations, the unit, the axis
-    under it, the line over its fill, the cursor and, with the keyboard's focus, a frame."""
+    """The draw function of the profile (Gtk.DrawingArea): the band of a lap chosen, grid,
+    elevations, the unit, the axis under it, the line over its fill, the cursor and, with the
+    keyboard's focus, a frame."""
     profile = area.profile
     plot = plot_of(area, width, height)
     fg, accent = area.get_color(), accent_colour()
     text_height = activity_chart.axis_layout(area, "0").get_pixel_size()[1]
     text = activity_chart.axis_text  # read each time: the chart's own, also when replaced
+    columns = lap_columns(area, plot)
+    if columns is not None:  # the lap chosen under the page: behind the line
+        _draw_lap(cr, plot, columns, accent)
     activity_chart.grid_lines(cr, plot, fg, plot.values.ticks)
     for value in plot.values.ticks:
         text(area, cr, chart_tick("elevation", value, plot.values.step), plot.left - 6,
@@ -402,7 +432,8 @@ class ElevationProfile(Gtk.DrawingArea):
     told to the page (cursor-moved, at the chart's time of its record) with its words
     (reading). A screen reader has it as a slider: its value the distance of the cursor (or its
     time), the words of that value the reading, `idle` (the lowest and the highest point) until
-    the cursor is placed. Its handlers reach it through their controller."""
+    the cursor is placed. The lap chosen on the page is a band (`lap`: its stretch of the axis).
+    Its handlers reach it through their controller."""
 
     __gtype_name__ = "OpenExpressElevationProfile"
     # The cursor moved here, at this time since the first record of the activity.
@@ -416,6 +447,7 @@ class ElevationProfile(Gtk.DrawingArea):
                          accessible_role=Gtk.AccessibleRole.SLIDER)
         self.profile = profile
         self.cursor: int | None = None  # the record of the cursor
+        self.lap: tuple[float, float] | None = None  # the lap chosen, a stretch of the axis
         self.drag_from = 0.0
         self.drawn = None  # the line brought down to the width last drawn
         self.set_draw_func(_draw)
@@ -461,6 +493,12 @@ class ElevationProfile(Gtk.DrawingArea):
         """The cursor placed elsewhere on the page at the chart's time `seconds`: on the record
         of that time (none in a pause), not told back."""
         self.place(at_time(self.profile, seconds), announce=False)
+
+    def show_lap(self, span: tuple[float, float] | None) -> None:
+        """The lap chosen on the page (its start and end on the chart's time) as a band from its
+        first record to its last; None, or a lap without a record here: none."""
+        self.lap = None if span is None else lap_stretch(self.profile, *span)
+        self.queue_draw()
 
     def reading(self) -> str:
         """The words of the cursor: "12.40 km · 431 m", "12.40 km · no reading" on a gap, "no

@@ -3086,3 +3086,230 @@ def test_the_profile_in_the_narrowest_window(monkeypatch, language):
         assert said == [], said
     finally:
         i18n.setup("en")
+
+
+# --- a lap chosen on the elevation profile ---------------------------------------------------
+
+
+def intervals_on_a_track():
+    """Twenty times 400 m on a track at 5 m/s, each followed by a minute standing still (made-up),
+    a record each second, the device's lap at each start and each stop: forty laps over 8 km, half
+    of them going nowhere; the barometer's elevation wavering by two metres."""
+    import math
+
+    from openexpress import fit
+
+    begin = START + FIT_EPOCH
+    samples = []
+    for s in range(2801):
+        bout, into = divmod(s, 140)
+        distance = 400.0 * bout + (5.0 * into if into < 80 else 400.0)
+        angle = 2 * math.pi * distance / 400
+        samples.append(fit.Sample(begin + s, distance=distance, speed=5.0 if into < 80 else 0.0,
+                                  heart_rate=150 if into < 80 else 120,
+                                  altitude=round(100 + 2 * math.sin(2 * math.pi * distance / 8000),
+                                                 1),
+                                  latitude=51.5 + 0.0005 * math.sin(angle),
+                                  longitude=-0.16 + 0.0008 * math.cos(angle)))
+    laps = []
+    for bout in range(20):
+        laps.append(fit.Lap(begin + 140 * bout, 80.0, 80.0, 400.0, 5.0, 150, 155))
+        laps.append(fit.Lap(begin + 140 * bout + 80, 60.0, 60.0, 0.0, 0.0, 120, 140))
+    return fit.ActivityData(fit.FileState.WHOLE, start=begin, sport=RUNNING, timer_time=2800.0,
+                            elapsed_time=2800.0, distance=8000.0, avg_speed=2.86,
+                            avg_heart_rate=137, max_heart_rate=155, samples=tuple(samples),
+                            laps=tuple(laps))
+
+
+def shown_at(win, width: int) -> None:
+    from gi.repository import GLib
+
+    win.toplevel.set_default_size(width, 800)
+    win.toplevel.present()
+    for _ in range(200):
+        GLib.MainContext.default().iteration(False)
+
+
+def band_drawn(area, before, after) -> list[int]:
+    """How much each column of the profile's plot changed between two pictures of it: the median
+    over the rows of the plot of the change of its pixels (their three colours together)."""
+    from openexpress.gui import activity_profile
+
+    plot = activity_profile.plot_of(area, area.get_width(), area.get_height())
+    rows = range(round(plot.top) + 2, round(plot.bottom) - 2)
+    return [sorted(sum(abs(after[y][x][k] - before[y][x][k]) for k in range(3))
+                   for y in rows)[len(rows) // 2] for x in range(len(before[0]))]
+
+
+def columns_of(changes) -> list[int]:
+    return [x for x, change in enumerate(changes) if change > 0]
+
+
+def expected_band(area, stretch) -> tuple[int, int]:
+    """The columns the band of `stretch` covers, as the profile places it."""
+    from openexpress.gui import activity_profile
+
+    plot = activity_profile.plot_of(area, area.get_width(), area.get_height())
+    left, right = activity_profile.band(stretch, area.profile.length, plot.right - plot.left)
+    return round(plot.left + left), round(plot.left + right) - 1
+
+
+def test_a_lap_chosen_is_a_band_on_the_profile_with_its_edges_as_on_the_chart_and_the_map(
+        monkeypatch):
+    """A row of the laps chosen: its lap from its first record to its last on the profile, a band
+    behind the line with its edges stronger than its middle, nothing outside it; the chart and the
+    map show the same lap. Another row moves the band, the same row again takes it off."""
+    from gi.repository import Adw
+
+    from openexpress.gui import activity_colours
+    from openexpress.gui.activity_laps import lap_span
+
+    style = Adw.StyleManager.get_default()
+    style.set_color_scheme(Adw.ColorScheme.FORCE_LIGHT)
+    data = lapped_walk()
+    win, page = page_of(monkeypatch, data)
+    shown_at(win, 1000)
+    try:
+        area, chart, shown = elevation_of(page).profile, chart_of(page), map_of(page)
+        until(lambda: area.get_width() > 0)
+        turn(0.2)
+        before = colours_of(area, "#ffffff")
+        rows = lap_rows(page)
+        rows[1].emit("activated")
+        turn(0.2)
+        span = lap_span(data.laps[1], data.samples[0].time)
+        assert chart.area.lap == span and shown.path.chosen == span
+        assert area.lap is not None
+        assert abs(area.lap[0] - 1000) <= 2.5 and abs(area.lap[1] - 2000) <= 2.5, area.lap
+        after = colours_of(area, "#ffffff")
+        changes = band_drawn(area, before, after)
+        found = columns_of(changes)
+        first, last = expected_band(area, area.lap)
+        assert found == list(range(found[0], found[-1] + 1)), found  # one band
+        assert abs(found[0] - first) <= 1 and abs(found[-1] - last) <= 1, (found, first, last)
+        middle = changes[(found[0] + found[-1]) // 2]
+        assert changes[found[0]] > middle and changes[found[-1]] > middle, (
+            changes[found[0]], middle, changes[found[-1]])
+        accent = activity_colours.accent_colour()
+        line = line_of(after, tuple(round(c * 255) for c in (accent.red, accent.green,
+                                                             accent.blue)))
+        assert [x for x, _y in line if found[0] < x < found[-1]], "the line over the band"
+        rows[2].emit("activated")  # another: moved
+        turn(0.2)
+        moved = columns_of(band_drawn(area, before, colours_of(area, "#ffffff")))
+        assert moved[0] > found[-1], (moved[0], found[-1])
+        rows[2].emit("activated")  # again: taken off
+        turn(0.2)
+        assert area.lap is None and chart.area.lap is None and shown.path.chosen is None
+        assert colours_of(area, "#ffffff") == before
+    finally:
+        win.toplevel.destroy()
+        style.set_color_scheme(Adw.ColorScheme.DEFAULT)
+
+
+def test_one_lap_of_the_device_its_kilometres_each_a_kilometre_on_the_profile(monkeypatch):
+    """A walk the device kept as one lap: kilometres in its place; the second chosen is a band
+    from 1 km to 2 km on the profile, its share of the plot's width."""
+    from gi.repository import Adw
+
+    from openexpress.gui import activity_profile
+
+    style = Adw.StyleManager.get_default()
+    style.set_color_scheme(Adw.ColorScheme.FORCE_LIGHT)
+    win, page = page_of(monkeypatch, lapped_walk(device_laps=False))
+    shown_at(win, 1000)
+    try:
+        area = elevation_of(page).profile
+        until(lambda: area.get_width() > 0)
+        turn(0.2)
+        before = colours_of(area, "#ffffff")
+        rows = lap_rows(page)
+        assert rows[1].get_title() == "Kilometre 2"
+        rows[1].emit("activated")
+        turn(0.2)
+        assert abs(area.lap[0] - 1000) <= 2.5 and abs(area.lap[1] - 2000) <= 2.5, area.lap
+        found = columns_of(band_drawn(area, before, colours_of(area, "#ffffff")))
+        plot = activity_profile.plot_of(area, area.get_width(), area.get_height())
+        share = (plot.right - plot.left) * 1000 / area.profile.length
+        assert abs(len(found) - share) <= 2, (len(found), share)
+    finally:
+        win.toplevel.destroy()
+        style.set_color_scheme(Adw.ColorScheme.DEFAULT)
+
+
+@pytest.mark.parametrize("width", [1000, 360])
+def test_forty_laps_each_its_band_a_minute_standing_still_two_pixels_with_its_edges(
+        monkeypatch, width):
+    """Intervals on a track, forty laps: 400 m is a band its share of the plot wide; a minute
+    standing still, no distance at all, is a band of two pixels, both of them its edges, in the
+    wide window and the narrowest; the same row again takes it off."""
+    from gi.repository import Adw
+
+    from openexpress.gui import activity_profile
+
+    style = Adw.StyleManager.get_default()
+    style.set_color_scheme(Adw.ColorScheme.FORCE_LIGHT)
+    win, page = page_of(monkeypatch, intervals_on_a_track(), sport=RUNNING)
+    shown_at(win, width)
+    try:
+        area = elevation_of(page).profile
+        until(lambda: area.get_width() > 0)
+        turn(0.2)
+        plot = activity_profile.plot_of(area, area.get_width(), area.get_height())
+        before = colours_of(area, "#ffffff")
+        rows = lap_rows(page)
+        assert len(rows) == 40
+        rows[2].emit("activated")  # the second 400 m
+        turn(0.2)
+        assert area.lap == (400.0, 800.0)
+        found = columns_of(band_drawn(area, before, colours_of(area, "#ffffff")))
+        share = (plot.right - plot.left) * 400 / 8000
+        assert abs(len(found) - share) <= 2, (len(found), share)
+        rows[3].emit("activated")  # the minute standing still after it
+        turn(0.2)
+        assert area.lap == (800.0, 800.0)
+        changes = band_drawn(area, before, colours_of(area, "#ffffff"))
+        found = columns_of(changes)
+        assert len(found) == activity_profile.MIN_BAND and found[1] == found[0] + 1, found
+        x = round(plot.x(activity_profile.place_of(area.profile, 800.0)))
+        assert found[0] <= x <= found[1] + 1, (found, x)
+        rows[3].emit("activated")
+        turn(0.2)
+        assert area.lap is None and colours_of(area, "#ffffff") == before
+    finally:
+        win.toplevel.destroy()
+        style.set_color_scheme(Adw.ColorScheme.DEFAULT)
+
+
+# --- what GTK says -----------------------------------------------------------------------------
+
+
+def terminal_complaints(err: str) -> list[str]:
+    """The warnings and criticals of GTK, Adwaita and GLib on the terminal (GTK says its own with
+    structured logging, which a log handler of a domain does not hear)."""
+    return [line for line in err.splitlines()
+            if re.search(r"\b(Gtk|Adwaita|GLib|GLib-GObject)-(WARNING|CRITICAL) \*\*", line)]
+
+
+@pytest.mark.parametrize("width", [1000, 360])
+def test_the_page_of_an_activity_says_nothing_on_the_terminal(monkeypatch, capfd, width):
+    """The page opened, laid out wide and in the narrowest window, its cursor moved on the
+    profile and on the chart and a lap chosen: GTK says nothing on the terminal."""
+    from gi.repository import Gdk
+
+    capfd.readouterr()
+    win, page = page_of(monkeypatch, intervals_on_a_track(), sport=RUNNING)
+    shown_at(win, width)
+    try:
+        area, chart = elevation_of(page).profile, chart_of(page)
+        until(lambda: area.get_width() > 0)
+        for widget in (area, chart.area):
+            for keyval in (Gdk.KEY_Home, Gdk.KEY_Page_Up, Gdk.KEY_End):
+                press(widget, keyval)
+                turn(0.05)
+        lap_rows(page)[3].emit("activated")
+        turn(0.2)
+    finally:
+        win.toplevel.destroy()
+    said = terminal_complaints(capfd.readouterr().err)
+    assert said == [], said

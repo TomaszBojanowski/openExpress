@@ -5,9 +5,9 @@ in a narrow window), its numbers, the map of its track (gui/activity_map.py) wit
 the cursor, its elevation with its profile along the distance (gui/activity_profile.py) and its
 heart rate with the share and the rows of its zones (gui/activity_zones.py); under them the chart
 of its records but their elevation (gui/activity_chart.py; the profile and the chart share one
-cursor, each showing where the other puts it), its laps
-or kilometres (gui/activity_laps.py; one chosen shown on the chart and the map), training
-effect (gui/activity_effect.py) and details (gui/activity_details.py, closed); and what a file
+cursor, each showing where the other puts it), its laps or kilometres (gui/activity_laps.py; one
+chosen shown on the chart, the profile and the map), training effect (gui/activity_effect.py)
+and details (gui/activity_details.py, closed); and what a file
 that could not be read, one still being written and one without a summary say. The page is in
 the units of its device, whether the activity journal is kept or not. Its file is read again
 each time it opens, in a task (fit.activity_data), from the device or from a copy in a backup;
@@ -109,9 +109,11 @@ def _beside(widget, kinds):
 
 
 def _lap_chosen(laps, chosen: bool, start: float, end: float) -> None:
-    """A lap chosen under the chart, or none: the chart and the map beside it show it."""
+    """A lap chosen under the chart, or none: the chart, the elevation profile and the map
+    beside it show it."""
     span = (start, end) if chosen else None
-    for shown in _beside(laps, (ActivityChart, activity_map.ActivityMap)):
+    for shown in _beside(laps, (ActivityChart, activity_overview.ElevationSection,
+                                activity_map.ActivityMap)):
         shown.show_lap(span)
 
 

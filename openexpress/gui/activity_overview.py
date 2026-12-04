@@ -195,8 +195,8 @@ class ElevationSection(Gtk.Box):
     """The elevation: its header (SectionHeader: its title, the lowest and the highest point
     beside it or under it, `said`, the reading of the cursor in their place once it is placed),
     the profile under it in a card (`profile`: of a file, `track`, activity_profile.Profile,
-    drawn with its axes and a cursor shared with the page, cursor-moved; else the activity
-    journal's, for the eye only; None without one)."""
+    drawn with its axes, a cursor shared with the page, cursor-moved, and the lap chosen on the
+    page; else the activity journal's, for the eye only; None without one)."""
 
     __gtype_name__ = "OpenExpressElevationSection"
     # The cursor moved on the profile, at this time since the first record of the activity.
@@ -239,6 +239,12 @@ class ElevationSection(Gtk.Box):
         profile of a file, not told back."""
         if isinstance(self.profile, activity_profile.ElevationProfile):
             self.profile.show_time(at)
+
+    def show_lap(self, span: tuple[float, float] | None) -> None:
+        """The lap chosen on the page (its start and end on the chart's time; None: none): a
+        band on the profile of a file."""
+        if isinstance(self.profile, activity_profile.ElevationProfile):
+            self.profile.show_lap(span)
 
 
 def elevation(shown, track=None) -> ElevationSection | None:
