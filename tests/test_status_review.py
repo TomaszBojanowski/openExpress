@@ -1083,3 +1083,102 @@ def test_an_offer_without_hidden_files_shows_its_result_once(review, monkeypatch
         assert s.hidden_wanted == {} and s.inside_wanted == {}
         assert hidden_folders.kept(s.storage) is None  # no folder read
         assert said == [], said
+
+
+def _spinners_shown(win) -> list:
+    """What spins in the window now: a spinner, or a status page whose picture spins (the
+    pages' "Checking…" views)."""
+    from gi.repository import Adw, Gtk
+
+    found = []
+    for w in descendants(win.get_content()):
+        if not w.get_mapped():
+            continue
+        if isinstance(w, Gtk.Spinner) or type(w).__name__ == "Spinner":
+            found.append(type(w).__name__)
+        elif (isinstance(w, Adw.StatusPage)
+              and type(w.get_paintable()).__name__ == "SpinnerPaintable"):
+            found.append(w.get_title())
+    return found
+
+
+@pytest.mark.parametrize("order", ["unplugged-first", "reading-failed-first"])
+@pytest.mark.parametrize("language", ["en", "pl"])
+def test_an_unplug_while_the_hidden_folder_is_read_leaves_no_result_and_no_spinner(
+        review, monkeypatch, caplog, language, order):
+    """The made-up watch unplugged while the folder the file manager does not show is read:
+    the page Updates goes from "Checking for Updates…" to "Connect Your Device", the row
+    "Device Software" says "Checking…" until it leaves the window with the device page, and
+    nothing spins. Unplugged before the reading ends, no result is ever shown (page, row, the
+    tile's record, the log); a reading that fails first shows the first check's result once,
+    and the unplug then empties the page the same way. The watch's view from its tile says
+    no "Checking…" either."""
+    import logging
+    import threading
+
+    from openexpress.device.storage import DeviceError
+
+    caplog.set_level(logging.INFO, logger="openexpress.gui.hidden_reading")
+    with gtk_complaints(("Adwaita", "Gtk", "GLib", "GLib-GObject")) as said:
+        r = review(language, WIDE)
+        from openexpress.i18n import _
+
+        checking = _("Checking…")
+        offer = _software_offered()
+        offer["updates"].append(_prompts_offered()["updates"][0])
+        s, sec, shown = _opened_with(r, monkeypatch, offer)
+        row = r.win.update_row
+        subtitles = [row.get_subtitle()]
+        row.connect("notify::subtitle", lambda w, _pspec: subtitles.append(w.get_subtitle()))
+        began, hold = threading.Event(), threading.Event()
+
+        def gone(*_args, **_kwargs):
+            began.set()
+            hold.wait(20)
+            raise DeviceError("the device is gone (made up)")
+
+        s.storage.exclusive_ptp = gone  # the reading of Garmin/Prompts waits here
+        wait(began.is_set, "the reading began")
+        iterate(0.5)
+        assert sec.stack.get_visible_child_name() == "loading" and shown["views"] == [], (
+            shown["views"])
+        assert subtitles == [checking], subtitles
+        assert _("Checking for Updates…") in _spinners_shown(r.win), _spinners_shown(r.win)
+        first = None
+        if order == "reading-failed-first":
+            hold.set()
+            wait(lambda: not r.win.busy and sec.stack.get_visible_child_name() == "content",
+                 "the first result shown")
+            iterate(0.5)
+            first = row.get_subtitle()
+        assert r.win.update_row is row
+        unplug(r)
+        hold.set()
+        wait(lambda: not r.win.busy, "the reading ended")
+        iterate(2.5)  # past a tick of the 30 s safeguard
+        in_turn = [t for i, t in enumerate(subtitles) if i == 0 or t != subtitles[i - 1]]
+        waited = [m.getMessage() for m in caplog.records
+                  if m.getMessage().startswith("updates: shown after waiting")]
+        assert r.win.navigation.get_visible_page() is r.win.start.page
+        assert sec.empty.get_title() == _("Connect Your Device")
+        assert r.win.sections["watch"].stack.get_visible_child_name() == "empty"
+        assert row.get_root() is None, "the row is still in the window"
+        assert _spinners_shown(r.win) == [], _spinners_shown(r.win)
+        if order == "unplugged-first":
+            assert shown["views"] == ["empty"], shown["views"]
+            assert in_turn == [checking], in_turn
+            assert shown["page"] == [] and shown["row"] == [] and shown["tile"] == []
+            assert waited == [], waited
+        else:
+            assert shown["views"] == ["content", "empty"], shown["views"]
+            assert first != checking and in_turn == [checking, first], in_turn
+            assert shown["page"] == [2], shown["page"]
+            assert len(waited) == 1 and "(not read; page and row)" in waited[0], waited
+        remembered(r, SHAPES["watch"].unit)
+        kept = r.win.remembered.update_row.get_subtitle()
+        if order == "unplugged-first":
+            assert kept == _("Connect the device to check"), kept
+        else:
+            assert kept.startswith(first), kept
+        assert _spinners_shown(r.win) == [], _spinners_shown(r.win)
+        assert r.asked == [] and said == [], (r.asked, said)
