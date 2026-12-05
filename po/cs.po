@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: openexpress 0.9.1\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-04 02:19+0100\n"
+"POT-Creation-Date: 2026-12-04 21:36+0100\n"
 "PO-Revision-Date: 2026-12-03 18:52+0000\n"
 "Last-Translator: prajzner <prajzner@users.noreply.hosted.weblate.org>\n"
 "Language-Team: Czech <https://hosted.weblate.org/projects/openexpress/"
@@ -12511,25 +12511,32 @@ msgstr "Barva trasy: {series}"
 msgid "Colours"
 msgstr "Barvy"
 
-#. TRANSLATORS: the switch above the chart of an activity
+#. TRANSLATORS: the switch above the chart of an activity, and under its map (what colours
+#. the track)
 #: openexpress/gui/words.py
 #, python-brace-format
 msgctxt "activity chart"
 msgid "Heart rate"
 msgstr "Tepová frekvence"
 
+#. TRANSLATORS: the switch above the chart of an activity, and under its map (what colours
+#. the track)
 #: openexpress/gui/words.py
 #, python-brace-format
 msgctxt "activity chart"
 msgid "Elevation"
 msgstr "Nadmořská výška"
 
+#. TRANSLATORS: the switch above the chart of an activity, and under its map (what colours
+#. the track)
 #: openexpress/gui/words.py
 #, python-brace-format
 msgctxt "activity chart"
 msgid "Pace"
 msgstr "Tempo"
 
+#. TRANSLATORS: the switch above the chart of an activity, and under its map (what colours
+#. the track)
 #: openexpress/gui/words.py
 #, python-brace-format
 msgctxt "activity chart"
@@ -12608,11 +12615,20 @@ msgstr ""
 "Tato aktivita neobsahuje údaje o tepové frekvenci, nadmořské výšce ani "
 "rychlosti"
 
-#. TRANSLATORS: beside the chart of an activity, where its cursor is on a gap or a pause
+#. TRANSLATORS: beside the chart of an activity and beside the title of its elevation
+#. profile, where the cursor is on a gap or a pause
 #: openexpress/gui/words.py
 #, python-brace-format
 msgid "no reading"
 msgstr "bez údajů"
+
+#. TRANSLATORS: the name of the elevation profile on the page of an activity for a screen
+#. reader; it is moved along the distance like a slider
+#: openexpress/gui/words.py
+#, fuzzy, python-brace-format
+#| msgid "saving locations on the device"
+msgid "Elevation along the distance"
+msgstr "ukládání poloh do zařízení"
 
 #. TRANSLATORS: why the satellite data was not updated, after "not updated: "
 #: openexpress/gui/words.py
