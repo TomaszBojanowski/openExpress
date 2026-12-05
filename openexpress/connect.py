@@ -143,7 +143,12 @@ class GarminClient:
         self.consumer = consumer
         self.auth = auth
         self.http = session or user_agent_session()
-        self.session_id = str(uuid.uuid4())
+        # A session ID of its own for Garmin's device services (updates, maps, unit-info, the
+        # upload configuration: requests without the account) and one for Garmin Connect
+        # (signed with it), both new with each client: no request without the account carries
+        # the ID of one signed with it.
+        self.device_session_id = str(uuid.uuid4())
+        self.connect_session_id = str(uuid.uuid4())
         # Set by service.require_account_device(); kept in memory only.
         self.verified_unit_id: int | None = None
         # The devices this client added to the account (register_device): the only ones whose
@@ -152,28 +157,30 @@ class GarminClient:
 
     # --- helpers ---------------------------------------------------------------------
 
-    def _garmin_headers(self) -> dict[str, str]:
-        """The Garmin-Client-* headers of Garmin Express, and our own User-Agent."""
+    def _garmin_headers(self, session_id: str) -> dict[str, str]:
+        """The Garmin-Client-* headers of Garmin Express with `session_id`, and our own
+        User-Agent."""
         s = self.settings
         return {
             "Garmin-Client-Name": s.client_name,
             "Garmin-Client-Version": s.client_version,
             "Garmin-Client-Platform": s.client_platform,
             "Garmin-Client-Platform-Version": s.client_platform_version,
-            "Garmin-Client-SessionId": self.session_id,
+            "Garmin-Client-SessionId": session_id,
             "User-Agent": USER_AGENT,
         }
 
     def _client_headers(self) -> dict[str, str]:
         """The Garmin Connect API: as Garmin Express, also with its client ID (and no
-        language)."""
-        return {**self._garmin_headers(), "X-garmin-client-id": "EXPRESS"}
+        language); the session ID of Garmin Connect."""
+        return {**self._garmin_headers(self.connect_session_id), "X-garmin-client-id": "EXPRESS"}
 
     def _omt_headers(self) -> dict[str, str]:
         """Garmin's update, map and upload configuration service (OMT): as Garmin Express,
-        without the client ID and with the language as a tag ("de-DE") in both headers."""
+        without the client ID and with the language as a tag ("de-DE") in both headers; the
+        session ID of the device services."""
         tag = language_tag(self.settings.locale)
-        return {**self._garmin_headers(), "Garmin-Client-LocaleCode": tag,
+        return {**self._garmin_headers(self.device_session_id), "Garmin-Client-LocaleCode": tag,
                 "Accept-Language": tag, "Accept": "application/json"}
 
     def _store_headers(self) -> dict[str, str]:

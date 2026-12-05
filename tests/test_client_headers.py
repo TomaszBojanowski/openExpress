@@ -2,8 +2,9 @@
 configuration) the Garmin-Client-* headers and the language as "de-DE" in
 Garmin-Client-LocaleCode and Accept-Language, no X-garmin-client-id; the Connect API
 Garmin-Client-* with X-garmin-client-id, no language; the Connect IQ Store X-garmin-client-id
-only; all a User-Agent naming openExpress. Requests are caught before they leave; key, token
-and device are made up."""
+only; all a User-Agent naming openExpress. The session ID of OMT is not that of the Connect API,
+and the store, an upload and a download carry none. Requests are caught before they leave; key,
+token and device are made up."""
 
 import pytest
 from conftest import DEVICE_XML
@@ -72,3 +73,78 @@ def test_requests_to_garmin_connect_and_the_store_carry_the_client_id(sent):
     assert store["authorization"].startswith("OAuth ")
     # The store gets none of the Garmin-Client-* headers (as Garmin Express).
     assert not [k for k in store if k.startswith("garmin-client-")]
+
+
+# --- the session IDs ----------------------------------------------------------------------------
+
+
+def _session_ids(requests_sent) -> list:
+    return [r.headers.get("garmin-client-sessionid") for r in requests_sent]
+
+
+def test_the_device_services_and_garmin_connect_get_a_session_id_each(sent):
+    """One client: every request to the update and map service (OMT) carries one session ID,
+    every request to the Connect API another, so that a request without the account never
+    carries the ID of one signed with it; the next client has two new ones."""
+    from openexpress import answers
+
+    xml = DEVICE_XML.encode()
+    ids = []
+    for _client_made in range(2):
+        sent.clear()
+        answers.ANSWERS.clear()  # each client asks Garmin itself
+        client = _client()
+        client.upload_settings(UNIT)
+        client.unit_info(UNIT, "006-B0000-00")
+        client.software_updates(xml)
+        client.universal_maps(xml)
+        client.user_profile()
+        omt = [r for r in sent if r.url.startswith("https://omt.garmin.com/")]
+        connect = [r for r in sent if r.url.startswith("https://connectapi.garmin.com/")]
+        assert (len(omt), len(connect)) == (4, 1)
+        assert not [r.url for r in omt if "authorization" in r.headers]
+        assert connect[0].headers["authorization"].startswith("OAuth ")
+        (device_services,), (garmin_connect,) = set(_session_ids(omt)), set(_session_ids(connect))
+        assert device_services and garmin_connect and device_services != garmin_connect
+        ids += [device_services, garmin_connect]
+    assert len(set(ids)) == 4
+
+
+def test_the_store_an_upload_and_a_download_carry_no_session_id(sent, tmp_path):
+    from openexpress import download
+    from openexpress.errors import UserFacingError
+
+    client = _client()
+    ciq.StoreApi(client).account_apps(parse(DEVICE_XML.encode()), language_tag("de_DE"))
+    client.upload_file("https://connectapi.garmin.com/upload-service/upload", b"FIT",
+                       is_zip=False, last_file=True, authenticated=True)
+    with pytest.raises(UserFacingError):  # the answer is not the file: only its request counts
+        download.fetch(["https://download.garmin.com/made-up.gcd"], tmp_path / "made-up.gcd",
+                       3, "0" * 32, session=client.http)
+    hosts = [r.url.split("/")[2] for r in sent]
+    assert set(hosts) == {"services.garmin.com", "connectapi.garmin.com", "download.garmin.com"}
+    assert _session_ids(sent) == [None] * len(sent)
+
+
+def test_a_command_sends_its_two_session_ids(device_root, xdg, monkeypatch, capsys):
+    """`openexpress baseline` signed in asks the account's devices (Garmin Connect) and the
+    upload configuration (OMT) with one client: each with its own session ID, the second not
+    signed."""
+    from fakes import make_client, response
+
+    from openexpress import cli
+
+    config = {"datatypes": [{"datatypename": "FIT_TYPE_4", "uploadlocations": [
+        {"url": "https://up.example/activity", "requiresauthentication": True}]}]}
+    client = make_client([{"unitid": UNIT}], UnitUploadSettings=response(body=config))
+    monkeypatch.setattr(cli, "make_client", lambda settings, need_auth: client)
+    assert cli.main(["--path", str(device_root), "baseline"]) == 0
+    assert "Dry run" in capsys.readouterr().out
+    sent = client.http.sent
+    omt = [r["headers"] for r in sent if r["url"].startswith("https://omt.garmin.com/")]
+    connect = [r["headers"] for r in sent
+               if r["url"].startswith("https://connectapi.garmin.com/")]
+    assert (len(omt), len(connect)) == (1, 1)
+    assert "Authorization" not in omt[0] and "Authorization" in connect[0]
+    ids = omt[0]["Garmin-Client-SessionId"], connect[0]["Garmin-Client-SessionId"]
+    assert all(ids) and ids[0] != ids[1]

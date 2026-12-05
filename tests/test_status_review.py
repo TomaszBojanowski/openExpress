@@ -1182,3 +1182,48 @@ def test_an_unplug_while_the_hidden_folder_is_read_leaves_no_result_and_no_spinn
             assert kept.startswith(first), kept
         assert _spinners_shown(r.win) == [], _spinners_shown(r.win)
         assert r.asked == [] and said == [], (r.asked, said)
+
+
+# --- the session IDs of an opening ----------------------------------------------------------------
+
+
+def test_an_opening_sends_garmin_s_device_services_and_garmin_connect_a_session_id_each(
+        review, monkeypatch):
+    """A watch of the account plugged in and opened, its pages Updates and Maps chosen: the
+    requests to Garmin's device services (OMT) carry one session ID and no signature, those to
+    Garmin Connect another; plugged in again (a new opening), two new ones."""
+    from openexpress import service
+    from openexpress.gui.app import MainWindow
+    from openexpress.gui.device_page import DevicePage
+    from openexpress.settings import Settings
+
+    monkeypatch.setattr(MainWindow, "_check_updates_quietly", DevicePage._check_updates_quietly)
+    monkeypatch.setattr(MainWindow, "_check_maps_quietly", DevicePage._check_maps_quietly)
+    r = review("en", 1000)
+    shape = SHAPES["watch"]
+    root = r.root / "watch"
+    make_device(root, shape)
+    ids = []
+    for _opening in range(2):
+        made = session_of(root, shape)
+        client = make_client([{"unitid": shape.unit}])
+        s = service.DeviceSession(made.storage, made.device, Settings(), client)
+        r.plugged["now"] = s
+        r.win.refresh_device()
+        wait(lambda s=s: r.win.session is s and not r.win.busy, "the watch opened")
+        for key in ("updates", "maps"):
+            stack = r.win.sections[key].stack
+            r.win.select_section(key)
+            wait(lambda stack=stack: not r.win.busy and stack.get_visible_child_name() in
+                 ("content", "info", "error"), f"the page {key}")
+        sent = client.http.sent
+        omt = [x["headers"] for x in sent if x["url"].startswith("https://omt.garmin.com/")]
+        connect = [x["headers"] for x in sent
+                   if x["url"].startswith("https://connectapi.garmin.com/")]
+        assert omt and connect
+        assert not [h for h in omt if "Authorization" in h]
+        (device_services,) = {h.get("Garmin-Client-SessionId") for h in omt}
+        (garmin_connect,) = {h.get("Garmin-Client-SessionId") for h in connect}
+        assert device_services and garmin_connect and device_services != garmin_connect
+        ids += [device_services, garmin_connect]
+    assert len(set(ids)) == 4
