@@ -177,7 +177,8 @@ def test_the_title_in_the_header_carries_the_chip():
 
     assert labels(section_title(Section("courses", "Courses", "x", "…", chip="experimental"))) == [
         "Courses", "experimental"]
-    assert section_title(Section("maps", "Maps", "x", "…")) is None
+    # A page without a chip: its title alone (the bar's own title would be cut on one line).
+    assert labels(section_title(Section("maps", "Maps", "x", "…"))) == ["Maps"]
 
 
 def _gpx(tmp_path, body, name="loop.gpx"):

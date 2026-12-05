@@ -34,6 +34,7 @@ from fakes import (
     program_style,
     record_sync,
     start_section,
+    turn_until,
     window_picture,
 )
 from fakes import iterate as _iterate
@@ -751,6 +752,76 @@ def test_every_page_of_the_device_view_fits_the_narrowest_window(narrow_window, 
     _iterate(0.05)
     assert win.pages.get_visible_child_name() == key
     assert _min_width(win.device_view) <= NARROWEST
+
+
+# The window's buttons in its title bar: three (as on Fedora's GNOME, DECORATION) or "close" alone
+# (GNOME's own default).
+CLOSE_ONLY = "appmenu:close"
+
+
+def _bar_title(header):
+    """The title of a header bar as it is drawn: its one label of the class "title" shown."""
+    from gi.repository import Gtk
+
+    (label,) = [w for w in descendants(header) if isinstance(w, Gtk.Label)
+                and w.get_mapped() and w.has_css_class("title")]
+    return label
+
+
+def _missing(label) -> int:
+    """The pixels an ellipsized label lacks to be drawn whole (0: none)."""
+    from gi.repository import Pango
+
+    layout = label.get_layout()
+    if not layout.is_ellipsized():
+        return 0
+    whole = layout.copy()
+    whole.set_ellipsize(Pango.EllipsizeMode.NONE)
+    whole.set_width(-1)
+    return whole.get_pixel_size()[0] - label.get_width()
+
+
+def _in_place(win) -> bool:
+    """The bar of the page shown is laid out at its place in the window (not sliding in)."""
+    bounds = win.content_header.compute_bounds(win.split)[1]
+    return bounds.get_width() > 0 and -2 < bounds.get_x() < 1
+
+
+@pytest.mark.parametrize("buttons", [DECORATION, CLOSE_ONLY], ids=["three-buttons", "close-only"])
+@pytest.mark.parametrize("language", EVERY_LANGUAGE)
+def test_the_title_of_each_page_is_whole_in_the_bar_of_the_narrowest_window(narrow_window, capfd,
+                                                                           language, buttons):
+    """Folded, the title bar of each page of the device view shows the page's title whole, on
+    one line or two, and is as tall with a title of two lines as with one ("Maps"). What is cut
+    is named, with the pixels it lacks. The bar of the list of pages, where Refresh is then,
+    shows the program's name whole with "close" alone, and with the three buttons cut by 4 px
+    at most. GTK says nothing of them on the terminal."""
+    from gi.repository import Gtk
+
+    win = narrow_window(language, width=NARROWEST)
+    Gtk.Settings.get_default().set_property("gtk-decoration-layout", buttons)
+    win.navigation.set_animate_transitions(False)
+    win.navigation.push(win.device_view)
+    _iterate(0.05)
+    capfd.readouterr()  # what the window said as it was made
+    listed = _bar_title(win.sidebar_header)
+    lacks = _missing(listed)
+    assert lacks <= (4 if buttons == DECORATION else 0), f"{listed.get_text()!r} lacks {lacks} px"
+    cut, heights = [], {}
+    for key in win.sections:
+        win.select_section(key)
+        # The page in front of the list slides in (the first time), then stays in its place.
+        assert turn_until(lambda: win.split.get_show_content() and _in_place(win)), (
+            "the page slid in")
+        _iterate(0.05)
+        if said := _cut(_bar_title(win.content_header), win, NARROWEST):
+            cut.append(f"{key}: {said}")
+        heights[key] = win.content_header.get_height()
+    assert not cut, "; ".join(cut)
+    assert set(heights.values()) == {heights["maps"]}, heights
+    said = [line for line in capfd.readouterr().err.splitlines() if "-WARNING **" in line
+            or "-CRITICAL **" in line]
+    assert not said, said
 
 
 @pytest.mark.journal_answer

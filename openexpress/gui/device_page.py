@@ -790,20 +790,22 @@ class Section:
 class _TitleLayout(Gtk.LayoutManager):
     """A section's title and its chip side by side in the header: never wider than the title
     alone can get (the header of the narrowest window has little room), the chip drawn only
-    while all of it fits beside the whole title, both in the middle."""
+    while all of it fits beside the whole title, both in the middle; without the chip, the title
+    as tall as its lines at the width it gets (bar_title)."""
 
     __gtype_name__ = "OpenExpressTitleLayout"
     SPACING = 8
 
     def do_get_request_mode(self, widget):
-        return Gtk.SizeRequestMode.CONSTANT_SIZE
+        return Gtk.SizeRequestMode.HEIGHT_FOR_WIDTH
 
     def do_measure(self, widget, orientation, for_size):
         title = widget.get_first_child()
         chip = title.get_next_sibling()
-        t, c = title.measure(orientation, -1), chip.measure(orientation, -1)
         if orientation == Gtk.Orientation.HORIZONTAL:
+            t, c = title.measure(orientation, -1), chip.measure(orientation, -1)
             return t[0], t[1] + self.SPACING + c[1], -1, -1
+        t, c = title.measure(orientation, for_size), chip.measure(orientation, -1)
         return max(t[0], c[0]), max(t[1], c[1]), -1, -1
 
     def do_allocate(self, widget, width, height, baseline):
@@ -824,16 +826,36 @@ class _TitleLayout(Gtk.LayoutManager):
             Graphene.Point().init(x + title_width + self.SPACING, (height - chip_height) // 2)))
 
 
-def section_title(sec: Section) -> Gtk.Widget | None:
-    """The title of a section in the header when it carries a chip: its title and the chip
-    (_TitleLayout: the chip only while there is room for it); None for the header's own title
-    (the page's)."""
+class _BarTitle(Gtk.Box):
+    """The place of a title in a header bar, as libadwaita's own title has it (its CSS node
+    "windowtitle": the bar's height and the title's room the same); vertical, as its box is, so
+    that it gives no baseline: its margins above and below are negative."""
+
+    __gtype_name__ = "OpenExpressBarTitle"
+
+
+_BarTitle.set_css_name("windowtitle")
+
+
+def bar_title(text: str) -> Gtk.Widget:
+    """A page's title in its header bar, in the bar's own style: on one line while it fits,
+    else broken between words onto a second, and cut only at the end of that (the header of
+    the narrowest window has room for little more than a word a line)."""
+    title = _BarTitle(orientation=Gtk.Orientation.VERTICAL, valign=Gtk.Align.CENTER)
+    title.append(Gtk.Label(label=text, wrap=True, wrap_mode=Pango.WrapMode.WORD, lines=2,
+                           ellipsize=Pango.EllipsizeMode.END, justify=Gtk.Justification.CENTER,
+                           css_classes=["title"]))
+    return title
+
+
+def section_title(sec: Section) -> Gtk.Widget:
+    """The title of a section in the header (bar_title), with its chip when it carries one
+    (_TitleLayout: the chip only while there is room for it)."""
     if sec.chip is None:
-        return None
+        return bar_title(sec.title)
     box = Gtk.Box()
     box.set_layout_manager(_TitleLayout())
-    box.append(Gtk.Label(label=sec.title, ellipsize=Pango.EllipsizeMode.END,
-                         css_classes=["title"]))
+    box.append(bar_title(sec.title))
     box.append(chip(sec.chip, "dimmed"))
     box.update_property([Gtk.AccessibleProperty.LABEL], [f"{sec.title}, {sec.chip}"])
     return box
