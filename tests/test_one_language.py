@@ -170,11 +170,11 @@ def test_the_question_before_a_map_says_the_space_in_the_same_words(monkeypatch)
     app.MainWindow._ask_install_map(win, m, 0, -600_000_000, 2_100_000_000, ["a"])
     bodies = [d.get_body().splitlines()[:2] for d in asked]
     assert bodies == [
-        [f"Map files on the device: 1.5{NB}MB", "Free space on the device: unknown"],
-        [f"Map files on the device: 1.5{NB}MB", f"Free space after installing: 2.1{NB}GB"],
-        [f"Map files on the device: 1.5{NB}MB",
+        [f"Map size: 1.5{NB}MB", "Free space on the device: unknown"],
+        [f"Map size: 1.5{NB}MB", f"Free space after installing: 2.1{NB}GB"],
+        [f"Map size: 1.5{NB}MB",
          f"Not enough space on the device: 500.0{NB}kB missing"],
-        [f"Map files on the device: 1.5{NB}MB", f"Free space after updating: 2.7{NB}GB"],
+        [f"Map size: 1.5{NB}MB", f"Free space after updating: 2.7{NB}GB"],
     ]
     assert not any("Download" in d.get_body() for d in asked)
 

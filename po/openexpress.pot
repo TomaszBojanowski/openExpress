@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: openexpress 0.16.3\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-04 21:36+0100\n"
+"POT-Creation-Date: 2026-12-05 08:08+0100\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -7938,10 +7938,10 @@ msgid "Checking the Space…"
 msgstr ""
 
 #. TRANSLATORS: line of the confirmation before a map is installed or updated: the size of
-#. its files on the device, which is also what is downloaded
+#. all its files once on the device (what is downloaded, when less, is said on its own line)
 #: openexpress/gui/maps_page.py
 #, python-brace-format
-msgid "Map files on the device: {size}"
+msgid "Map size: {size}"
 msgstr ""
 
 #. TRANSLATORS: on the Maps page and in `openexpress maps`, for a map with an update, and in

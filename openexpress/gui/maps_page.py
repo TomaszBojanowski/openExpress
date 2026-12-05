@@ -477,8 +477,8 @@ class MapsPage:
 
         s = self.session
         # TRANSLATORS: line of the confirmation before a map is installed or updated: the size of
-        # its files on the device, which is also what is downloaded
-        body = (_("Map files on the device: {size}").format(size=human_size(m.size)) + "\n"
+        # all its files once on the device (what is downloaded, when less, is said on its own line)
+        body = (_("Map size: {size}").format(size=human_size(m.size)) + "\n"
                 # The words of an update's row (maps.update_words): what is downloaded.
                 + (_("{size} to download").format(size=human_size(download)) + "\n"
                    if download is not None else "")

@@ -7,7 +7,7 @@ import threading
 
 import pytest
 import requests
-from fakes import RunNow, device_session, in_language, maps_window
+from fakes import RunNow, descendants, device_session, in_language, maps_window
 from fakes import children as _children
 from fakes import window as stand_in
 
@@ -2232,9 +2232,46 @@ def test_the_question_before_an_incomplete_map_says_what_is_downloaded(
     (question,) = asked
     lines = question.get_body().splitlines()
     downloaded = [line for line in lines if line.endswith("to download")]
-    assert lines[0] == f"Map files on the device: {human_size(east.size)}"
+    assert lines[0] == f"Map size: {human_size(east.size)}"
     assert downloaded == ([f"{human_size(east.files[1].size)} to download"] if incomplete
                           else [])
+
+
+@pytest.mark.needs_display
+@pytest.mark.parametrize("language, first_line", [("en", "Map size: {size}"),
+                                                  ("pl", "Rozmiar mapy: {size}")])
+def test_install_clicked_asks_first_with_the_size_of_the_map(server, device_root, monkeypatch,
+                                                              language, first_line):
+    """Install clicked beside a map on the Maps page: the question begins with the size of all
+    the map's files once on the device, as a size, not as what is on the device now."""
+    import types
+
+    from fakes import window_methods
+    from gi.repository import Adw, Gtk
+
+    from openexpress.gui.app import MainWindow
+    from openexpress.i18n import human_size
+
+    asked = []
+    monkeypatch.setattr(Adw.AlertDialog, "present", lambda d, parent: asked.append(d))
+    storage = LocalStorage(device_root)
+    win, _reloads = maps_window(storage)
+    win.session = device_session(storage=storage, client=types.SimpleNamespace(
+        consumer=types.SimpleNamespace(url_salt="salt")))
+    win.run_task = RunNow()
+    window_methods(win, ["confirm_map", "_ask_install_map"])
+    with in_language(language):
+        MainWindow.show_maps(win, maps.read_maps(maps_response(server)))
+        japan = next(m for m in win.maps_cache if m.name == "TopoActive Japan")
+        _on_device, available = win.sections["maps"].groups
+        (row,) = [w for item in available.rows for w in descendants(item)
+                  if isinstance(w, Adw.ActionRow) and w.get_title() == "TopoActive Japan"]
+        (install,) = [w for w in descendants(row) if isinstance(w, Gtk.Button)
+                      and w.get_label() == {"en": "Install", "pl": "Zainstaluj"}[language]]
+        install.emit("clicked")
+        size = human_size(japan.size)
+    (question,) = asked
+    assert question.get_body().splitlines()[0] == first_line.format(size=size)
 
 
 @pytest.mark.needs_display
