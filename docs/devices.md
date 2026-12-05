@@ -34,8 +34,8 @@
 | zūmo 595LM | – | [#15](https://github.com/TomaszBojanowski/openExpress/issues/15) | detected; software updates and map updates work; the device itself has no Garmin Connect sync or Connect IQ apps | the command line only, in a container on a home server, also built for ARM on a Raspberry Pi; a version before 0.6.20 |
 | Other Garmin watches and bike computers connecting over USB (MTP) | MTP | – | expected to work, untested | – |
 
-Tried openExpress with another device? Please send a
-[device report](https://github.com/TomaszBojanowski/openExpress/issues/new?template=device_report.yml) –
+Tried openExpress with another device? Please send a [device
+report](https://github.com/TomaszBojanowski/openExpress/issues/new?template=device_report.yml) –
 also when everything works: [Reporting a problem](troubleshooting.md#reporting-a-problem).
 
 ## The developer's fēnix 8 and Edge 1050
@@ -71,7 +71,7 @@ Checked by the developer over MTP:
 - The page of an activity:
   - its summary tiles;
   - the map of its track: streets from OpenStreetMap once turned on, the track coloured by
-    the chart's series, the tiles cleared with `openexpress cache`;
+    heart rate, elevation or pace, the tiles cleared with `openexpress cache`;
   - its chart (heart rate, pace) and its laps (the one chosen shown on the chart and
     the map);
   - its heart rate zones (the time in each), training effect and load, and details, the same as

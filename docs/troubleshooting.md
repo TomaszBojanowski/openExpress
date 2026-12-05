@@ -144,12 +144,13 @@ flatpak update
 
 ## Reporting a problem
 
-A [device report](https://github.com/TomaszBojanowski/openExpress/issues/new?template=device_report.yml)
-says how openExpress works with your device, also when everything works. In the window: main
-menu (☰) → **Report a Device or Problem…** → **Open on GitHub** opens the form with the report
-and a title filled in; or run `openexpress report`, which prints the report and an address that
-does the same. The report contains no serial number, Unit ID or e-mail. Nothing is published
-until you submit the form.
+A [device
+report](https://github.com/TomaszBojanowski/openExpress/issues/new?template=device_report.yml) says
+how openExpress works with your device, also when everything works. In the window: main menu (☰) →
+**Report a Device or Problem…** → **Open on GitHub** opens the form with the report and a title
+filled in; or run `openexpress report`, which prints the report and an address that does the same.
+The report contains no serial number, Unit ID or e-mail. Nothing is published until you submit the
+form.
 
 When no device can be opened (one not ready or not supported, none connected), the window and
 `openexpress report` still give a report: why no device is open, the Garmin devices on USB (their

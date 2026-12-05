@@ -188,7 +188,8 @@ The map data is © OpenStreetMap contributors, under the Open Database License.
 
 ## Files on the device
 
-- Sync never deletes files from the device.
+- Sync never deletes your files from the device; with **Satellite Data** on it replaces the
+  satellite data files with Garmin's newer ones.
 - Files are deleted only when you ask for it, with the window's buttons or these commands:
   `maps install/update/remove` (old map files indicated by the server), `maps remove --own`,
   `music remove`, `apps remove`, `courses remove` and `diagnostics --free-space` (older memory

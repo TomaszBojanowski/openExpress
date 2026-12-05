@@ -41,7 +41,7 @@ which is also one step back from a device page.
 - A device with no picture yet shows the icon of its kind, smaller and dimmed (a watch, a bike
   computer, a handheld, a bike light or radar, a heart rate strap, a scale, a blood pressure
   monitor, a speed or cadence sensor).
-- The three buttons at the top of the main menu (☰) choose how the tiles are laid out:
+- The three buttons at the top of the start page's main menu (☰) choose how the tiles are laid out:
   **Automatic** (tiles, or a list for a section of more than six devices), **Grid** or **List**.
 - A Garmin device that openExpress cannot use (it connects neither over MTP nor as a USB drive
   that stays, such as the inReach Mini of the first generation) gets no tile: the notice on top
@@ -144,7 +144,8 @@ connected device; no login is needed.
 
 - The top of the page says what is waiting: the new system version (with the installed one
   beside it), the name of the only update, how many updates there are, an update copied already
-  that waits for the device, or that the software is up to date.
+  that waits for the device, an update the device has not installed, or that the software is up to
+  date.
 - Each row names the update, its version (or both versions) and its size, and its importance
   when Garmin gives one (*Critical*, *Recommended*, *Optional*). Where its file goes on the device
   is in the row's tooltip, in the confirmation dialog, in `openexpress -v updates` and in the log;
@@ -187,15 +188,20 @@ connected device; no login is needed.
   all` prints the same and ends with exit code 1). It stops at once only when the device stops
   answering or is unplugged, or at the first file a car navigator's hidden folder does not take
   (below).
-- An update copied before that the server offers again was not installed by the device: the window
-  says when it was copied and offers **Reinstall**, and says when the device changed or refused its
-  file since (the same size, other bytes); `openexpress updates` says the same. When the device was
-  unplugged since and the file is still on it as copied, both say what to do on the device: unplug
-  it (a USB drive: eject it first) and look at its screen, choose to install if it asks and wait
-  until it has finished, and do not copy the update again before plugging the device in again; if
-  the update is no longer offered then, it has been installed. When the device changed or refused
-  the file, they say to check its version in Settings → System → About; for a car navigator, to
-  power it from its car cable or a USB charger until it has installed the update. openExpress keeps
+- An update openExpress copied that the server still offers: until the device has been seen
+  unplugged since, the row says when it was copied and whether the device changed or refused the
+  file (the same size, other bytes), and offers **Reinstall**. Once it has been seen unplugged (a
+  USB drive after openExpress ejected it, or a file in a folder the device hides after the device
+  was plugged in again), the top of the page says **Update Not Installed by the Device**, what
+  became of the file and what to do on the device; nothing asks to eject it again, and **Reinstall**
+  is offered only when the device changed the file. Without such an unplugging seen (openExpress was
+  closed when the cable went out, or the watch only switched to its Garmin USB mode on the cable),
+  the update still waits for the device. What to do: unplug it (a USB drive: eject it first) and
+  look at its screen, choose to install if it asks and wait until it has finished, and do not copy
+  the update again before plugging the device in again; if the update is no longer offered then, it
+  has been installed. When the device changed or refused the file, the advice is to check its
+  version in Settings → System → About; for a car navigator, to power it from its car cable or a USB
+  charger until it has installed the update. `openexpress updates` says the same. openExpress keeps
   only the part number, the version and the time, until the server offers it no more.
 - Garmin sometimes offers a component for **Reinstall Components** at a lower version than the
   device lists for it. openExpress then decides by the file, not by the numbers: when the file on
@@ -231,13 +237,6 @@ connected device; no login is needed.
   program still uses the drive), it says why and offers to try again. Some of these devices
   install an update only after a clean eject. Until it is unplugged, the window does not open a
   drive it ejected again.
-- An update copied to a device connected as a USB drive that the device has not installed,
-  although openExpress saw it unplugged after the eject, shows as **Update Not Installed by the
-  Device**: when it was copied, and whether its file is still on the device as copied or the
-  device changed it. Nothing asks to eject it again; **Reinstall** is offered only when the
-  device changed the file. Without such an unplugging seen (openExpress was closed when the
-  cable went out, or the watch only switched to its Garmin USB mode on the cable), the update
-  still waits for the device.
 - A car navigator may hide the folder where it keeps its software and maps (`.System` on a
   Drive 53 EX) from the file manager. Right after such a device is opened, openExpress reads that
   folder once over a direct USB connection (*Reading the folder .System…*; the device
@@ -278,11 +277,11 @@ not offer in the country of your Garmin account is not installed or updated, and
 the computer's IP address); without it (not signed in, a device of another account) such a map
 is only marked.
 
-Under the device's free space, **Maps use** is what the files of its maps take there, a file
-several maps use counted once; while a folder of them cannot be read, the size is left out. A map
-with an update names the version offered and what the update downloads. A map that is newer on the
-device than the version Garmin offers says so, and `openexpress maps install` does not replace it with
-the older one.
+Under the device's free space, **Maps use** is what the files of its maps take there, a file several
+maps use counted once; while a folder of them cannot be read, the size is left out. A map with an
+update names the version offered and what the update downloads. A map that is newer on the device
+than the version Garmin offers says so, and `openexpress maps install` does not replace it with the
+older one.
 
 A map only partly on the device shows as *incomplete on the device*, without the version and the
 size the server lists, with **Install**. Before a map is installed, a question gives its *Map
@@ -320,7 +319,7 @@ unplug it until openExpress has finished, and once unplugged keep it powered (it
 USB charger) until it has loaded the new map. The computer is kept from sleeping meanwhile.
 Stopped partway, the map shows as incomplete, without the version and the size the server lists
 (they describe the whole map, not what is on the device); installing it again downloads nothing
-again and writes only what is missing, and the question before it says how much is downloaded.
+again and writes only what is missing, and its dry run says how much is downloaded.
 
 ## Maps of your own
 
@@ -364,12 +363,11 @@ the device, the files waiting for it and how many saved locations it keeps;
   (without `--apply` it only says what it would copy). openExpress copies the file to the
   device's `GARMIN/NewFiles` folder, with the extension the device declares. The device makes
   the course when you unplug the cable, not before.
-- The confirmation dialog before a copy shows a map of the file (the streets from OpenStreetMap once you
-  turn them on, as on the page of an activity; without them the lines alone), the course's
-  name, which you can change, what the file holds, its name on the device and the free space
-  after copying. On the command line, `--name` changes the name. A file of several tracks or
-  routes keeps their names, and the device turns each into a course; its waypoints become saved
-  locations.
+- The confirmation dialog before a copy shows a map of the file (the streets from OpenStreetMap once
+  you turn them on, as on the page of an activity; without them the lines alone), the course's name,
+  which you can change, what the file holds, its name on the device and the free space after
+  copying. On the command line, `--name` changes the name. A file of several tracks or routes keeps
+  their names, and the device turns each into a course; its waypoints become saved locations.
 - Waiting files: until you unplug the device, a copied file is listed under **Waiting for the
   Device**, and a banner says to unplug it. A waiting file can be removed there, or with
   `openexpress courses remove`, before the device takes it.
@@ -429,21 +427,20 @@ What courses from GPX files cannot do:
   are those of the newest copy; of copies with the same apps in the same order only the newest is
   kept, and the 10 newest copies of a device are kept: a new one takes the place of the oldest (full
   backups keep their newest 3 the same way).
-- `openexpress apps order` (in the window: **Restore the Order From a Copy** on the Apps
-  page, which lists only the copies in another order than now) lists these copies, each with
-  how many apps would have to be moved, and puts the apps and widgets back in the order of
-  the chosen one, for example after another program rearranged the widgets. It only reorders: the same
-  apps, the same settings.
+- `openexpress apps order` (in the window: **Restore the Order From a Copy** on the Apps page, which
+  lists only the copies in another order than now) lists these copies, each with how many apps would
+  have to be moved, and puts the apps and widgets back in the order of the chosen one, for example
+  after another program rearranged the widgets. It only reorders: the same apps, the same settings.
 - An app that already waits in Garmin's queue for the device is not requested a second time.
 - **Remove From Device and Account** in the window (`apps remove --forget`) also removes the app
   from your Garmin account's app list; **Remove** leaves it there.
 - A device that has no app list yet (`GARMIN/APPS/OUT.BIN`, before its first app) shows *No Connect
   IQ apps on the device*; its apps are only queued in Garmin Connect
   ([#14](https://github.com/TomaszBojanowski/openExpress/issues/14)).
-- An app whose version in the Connect IQ Store asks for other permissions than before is
-  installed or updated only once you allow them: the window lists them and asks, and
-  `openexpress apps install` / `apps update` need `--allow-permissions`. A sync installs only what already
-  waits in the queue, so it asks nothing.
+- An app whose version in the Connect IQ Store asks for other permissions than before is installed
+  or updated only once you allow them: the window lists them and asks, and `openexpress apps
+  install` / `apps update` need `--allow-permissions`. A sync installs only what already waits in
+  the queue, so it asks nothing.
 - When a device refuses to create an app folder, it is not asked again until its software
   changes; the Apps page says so in one line, and apps that go there stay queued in Garmin
   Connect.
@@ -553,12 +550,13 @@ known*, with a sentence under the calendar that says from when to when.
 
 ### The list
 
-**Show All**, and the page without a journal, list the activities: the newest 30 first, then 30
-more with **Show 30 More** (`--limit N`, `--all`). Each has its sport, start, time (pauses left
-out), distance, ascent and where it was read: the device, or the backup of a date for one the
-device no longer has. The list reads the files when you open it. A file the device was still
-writing when it was connected says so (unplug the device and plug it in again, then open the page
-again), as do a damaged file and a file that is no FIT file.
+**Show All**, and the page without a journal, list the activities: the newest 30 first, then 30 more
+with **Show 30 More** (`--limit N`, `--all`). Each has its sport, start, time (pauses left out),
+distance, ascent and where it was read (the list gives kilometres and metres whatever the device's
+units): the device, or the backup of a date for one the device no longer has. The list reads the
+files when you open it. A file the device was still writing when it was connected says so (unplug
+the device and plug it in again, then open the page again), as do a damaged file and a file that is
+no FIT file.
 
 ### The page of an activity
 

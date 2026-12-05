@@ -91,9 +91,9 @@ what (an update, a map, an app, a type of data), never a file name or a song, fo
 
 ### activities
 
-`openexpress activities [--limit N | --all] [--backups DIR]` lists the activities of the
-connected device (also one connected as a USB drive) and of its backups. Nothing is written to
-the device.
+`openexpress activities [--limit N | --all] [--backups DIR]` lists the activities of the connected
+device (also one connected as a USB drive) and of its backups, in kilometres and metres whatever the
+device's units. Nothing is written to the device.
 
 - Each with its date, sport, time (pauses left out), distance, ascent, source (the device, or
   the backup of a date) and file name, the newest first.

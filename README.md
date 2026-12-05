@@ -47,10 +47,10 @@ was checked on other devices is in the table below. Other Garmin devices that co
   openExpress (experimental).
 - Installs and updates software and free maps (TopoActive, CourseView, Ski…), checked by MD5
   before they are written, and copies maps of your own.
-- Keeps the GPS satellite data of the Forerunner 45, the fēnix 8 and the Edge 1050 current when
-  they sync, without the phone: it only refreshes the files the device already keeps, downloaded
-  from Garmin's server without your account or any detail of the device (experimental, off by
-  default).
+- Keeps the GPS satellite data current when the device syncs, on devices that already keep it in a
+  format openExpress knows (tried on the Forerunner 45, the fēnix 8 and the Edge 1050), without the
+  phone: it only refreshes the files the device already keeps, downloaded from Garmin's server
+  without your account or any detail of the device (experimental, off by default).
 - Copies courses from GPX files to the device, which turns them into courses when it is
   unplugged, without Garmin Connect; lists and removes them (experimental).
 - Installs, updates and removes Connect IQ apps, turns them on or off and puts them back in
@@ -64,7 +64,7 @@ was checked on other devices is in the table below. Other Garmin devices that co
   training effect and details. Exports them as GPX.
 - Shows the year of a device from that journal: its numbers, a calendar whose days you can read
   one by one, its records and a switch between this year and the year before.
-- Shows what any FIT file holds, and what a sync will write to the device.
+- On the command line, shows what any FIT file holds, and what a sync will write to the device.
 - Shows what needs attention on the device: its crashes, its software updates and what takes
   its space; frees up space taken by older memory dumps and updates it did not install.
 - Makes backups of the device and, with **Keep Diagnostic Files** turned on, keeps copies of its
@@ -110,11 +110,11 @@ was checked on other devices is in the table below. Other Garmin devices that co
        alt="openPath: straight to the device, past the file manager">
 </p>
 
-openPath is openExpress's own direct USB connection to the device. Through it, openExpress reads and writes what
-the file manager does not show: hidden folders and files such as voice prompts and fonts, hidden crash logs and
-Connect IQ apps. While it works, the device disappears from the file manager for a moment. The window and the
-command line call it a direct USB connection; in the Flatpak it needs the USB permission
-([Flatpak permissions](#flatpak-permissions)).
+openPath is openExpress's own direct USB connection to the device. Through it, openExpress reads and
+writes what the file manager does not show: hidden folders and files such as voice prompts and
+fonts, hidden crash logs and Connect IQ apps. While it works, the device disappears from the file
+manager for a moment. The window and the command line call it a direct USB connection; in the
+Flatpak it needs the USB permission ([Flatpak permissions](#flatpak-permissions)).
 
 <p align="center">
   <img src="docs/openpath/openpath-drogi.png" width="800"
@@ -156,8 +156,9 @@ command line call it a direct USB connection; in the Flatpak it needs the USB pe
 | Other Garmin watches and bike computers over USB (MTP) | MTP | expected to work, untested |
 
 What works on each, and the reports in full: [Supported devices](docs/devices.md). A device that
-connects as a USB drive gets its information, software updates and backups, and a watch in this
-mode is also synced, both ways; what it cannot do: [Limitations](#limitations).
+connects as a USB drive gets its information, software updates and backups, and a watch or bike
+computer in this mode is also synced, both ways, unless Garmin Connect does not take its data; what
+it cannot do: [Limitations](#limitations).
 
 ## Install
 
@@ -173,6 +174,12 @@ the same repository and keeps updating. Not using Flatpak, or installing offline
 [Other ways to install](docs/install.md). The Flatpak and the version from source can be installed
 side by side and keep their own menu entry, setup, sign-in and records:
 [The Flatpak and the version from source](docs/install.md#the-flatpak-and-the-version-from-source).
+
+Or in one step, also from GNOME Software:
+
+```bash
+flatpak install --user https://flatpak.bojanowski.me/io.github.tomaszbojanowski.OpenExpress.flatpakref
+```
 
 ### System requirements
 
@@ -206,7 +213,8 @@ only queued in Garmin Connect, and the folders the device hides are not read or 
    Windows: openExpress only reads it. The installer for macOS does not work.
 2. Open openExpress from your application menu.
 3. Connect the device. On its page, click **Choose Installer…** in the banner and select the
-   installer, then **Sign In**. No key needs to be created in Garmin Connect.
+   installer (or at any time in Preferences → **Setup** → **Choose File…**), then **Sign In**. No
+   key needs to be created in Garmin Connect.
 4. Sync. The first sync asks whether to upload everything on the device or new data only.
 5. To sync whenever the device is connected, turn on **Background Sync** on its page.
 
@@ -214,11 +222,10 @@ How the window works: [Usage](docs/guide.md).
 
 ## Command line
 
-Everything is also available on the command line:
-`flatpak run io.github.tomaszbojanowski.OpenExpress <command>`, or
-`openexpress <command>` from source – for example `sync`, `updates` or `maps`. A command that
-changes anything only shows its plan until you add `--apply`. Every command:
-[Command line](docs/cli.md).
+Nearly everything is also available on the command line: `flatpak run
+io.github.tomaszbojanowski.OpenExpress <command>`, or `openexpress <command>` from source – for
+example `sync`, `updates` or `maps`. A command that changes the device or your account only shows
+its plan until you add `--apply`. Every command: [Command line](docs/cli.md).
 
 ## Limitations
 
@@ -240,8 +247,8 @@ changes anything only shows its plan until you add `--apply`. Every command:
   prompts, speech and keyboard models, fonts), updates for that folder need a direct USB
   connection, in the Flatpak its USB permission; without it the Updates page says so, and
   **Install All** installs the others ([Software updates](docs/guide.md#software-updates)).
-- GPS satellite data is written only to a device that already keeps it in a format openExpress
-  knows (the Forerunner 45, the fēnix 8 and the Edge 1050), and only with **Satellite Data**
+- GPS satellite data is written only to a device that already keeps it in a format openExpress knows
+  (tried on the Forerunner 45, the fēnix 8 and the Edge 1050), and only with **Satellite Data**
   turned on (experimental); other devices get it from the phone app.
 - ECG recordings are not uploaded: they go to Garmin Health, which needs a sign-in of its own. A
   sync leaves them on the device and says how many there are.
@@ -258,7 +265,8 @@ changes anything only shows its plan until you add `--apply`. Every command:
   you can read.
 - No telemetry. The device's diagnostics are uploaded only with `--include-diagnostics`, and
   the copies of its diagnostic files stay on this computer.
-- Sync never deletes files from the device, and every file written to it is checked.
+- Sync never deletes your files from the device (with **Satellite Data** on, it replaces the
+  satellite data files with Garmin's newer ones), and every file written to it is checked.
 - The log never has serial numbers, Unit IDs, tokens or e-mail addresses.
 - The activity journal is kept only after your yes and only on this computer: a summary and the
   shape of each activity, without its place. You can turn it off or delete it in Preferences.
@@ -281,8 +289,8 @@ permissions](docs/privacy.md#flatpak-permissions).
 
 ## Support
 
-Tried openExpress with another device, or something does not work? Please send a
-[device report](https://github.com/TomaszBojanowski/openExpress/issues/new?template=device_report.yml) –
+Tried openExpress with another device, or something does not work? Please send a [device
+report](https://github.com/TomaszBojanowski/openExpress/issues/new?template=device_report.yml) –
 also when everything works.
 
 - In the window: main menu (☰) → **Report a Device or Problem…**; on the command line:
@@ -298,12 +306,12 @@ also when everything works.
 
 <a href="https://hosted.weblate.org/projects/openexpress/"><img alt="Translation status on Hosted Weblate" src="https://hosted.weblate.org/widget/openexpress/openexpress/svg-badge.svg"></a>
 
-openExpress speaks English, Polish, German, Czech, French and Spanish; texts not translated yet
-stay in English. To add your language or correct one, translate it in your browser on
-[Hosted Weblate](https://hosted.weblate.org/projects/openexpress/):
-[Translating openExpress](docs/translating.md). Polish is kept by the project itself: send a
-correction as an issue or a pull request. To see your translation in the program before a
-release, see [Trying a translation in the window](docs/translating.md#trying-a-translation-in-the-window).
+openExpress speaks English, Polish, German, Czech, French and Spanish; texts not translated yet stay
+in English. To add your language or correct one, translate it in your browser on [Hosted
+Weblate](https://hosted.weblate.org/projects/openexpress/): [Translating
+openExpress](docs/translating.md). Polish is kept by the project itself: send a correction as an
+issue or a pull request. To see your translation in the program before a release, see [Trying a
+translation in the window](docs/translating.md#trying-a-translation-in-the-window).
 
 ## Documentation
 
@@ -312,7 +320,8 @@ release, see [Trying a translation in the window](docs/translating.md#trying-a-t
 - [Command line](docs/cli.md) – every command and option, exit codes
 - [Troubleshooting](docs/troubleshooting.md) – known problems, the log, reporting a problem
 - [Privacy and security](docs/privacy.md) – what is kept and sent, the Flatpak's permissions
-- [Other ways to install](docs/install.md) – a bundle from a release, from source, building the Flatpak
+- [Other ways to install](docs/install.md) – a bundle from a release, from source, building the
+  Flatpak
 - [Translating](docs/translating.md) – what not to translate, Garmin's words, trying a translation
 - [Contributing](CONTRIBUTING.md) – tests and translations
 

@@ -84,10 +84,10 @@ example:
   and they must keep valid format codes.
 - **Ellipsis**: the single character `…` (U+2026), wherever the English has it: a button that
   asks for more before it acts, or a task under way.
-- **Hard spaces**: where your language's typography wants a hard space (after a one-letter
-  word, before `; : ! ?`…), type it in your translation in Weblate: the typography of your
-  language is yours. The command line prints plain spaces in their place. The project puts
-  those of Polish itself.
+- **Hard spaces**: where your language's typography wants a hard space (after a one-letter word,
+  before `; : ! ?`…), type it in your translation in Weblate: the typography of your language is
+  yours. The command line and the log print a plain space in place of a no-break space (U+00A0); a
+  narrow no-break space (U+202F) stays as it is. The project puts those of Polish itself.
 
 ## Trying a translation in the window
 
