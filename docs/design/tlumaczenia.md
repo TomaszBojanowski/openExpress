@@ -1,7 +1,7 @@
 # Design: opening openExpress to translators
 
-Status: implemented, with the recommended option of each decision of section 4 and D7, decided
-once Weblate was running; openExpress is translated on Hosted Weblate.
+Status: implemented, with the recommended option of each decision of section 4 and D7; openExpress
+is translated on Hosted Weblate.
 
 ## 1. Before this change
 
@@ -164,8 +164,6 @@ term):
   page, the lists and the settings, read on the screen.
 - **The Garmin Connect app on a phone**, with the phone's language set to that language: a word
   the web does not show, read on the screen.
-- **Garmin Express** for Windows and macOS carries its own texts in its languages: few terms of
-  activities.
 
 Short terms only, never sentences, and nothing of Garmin's code.
 

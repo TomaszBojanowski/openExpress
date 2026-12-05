@@ -1,10 +1,10 @@
 # Design: readings from the Garmin Connect account
 
-Status: decided; the sensors and solar charging are implemented (the command line, the rows of
-the device page and their documents: steps 1–4 and 7 of section 8), the reports (section 5, steps
-5 and 6) later. D1–D10 are chosen (marked so in section 7), D8 with `--apply`, as every command
-that writes. What the read-only check on the account (section 6) showed is in section 2; a
-sensor's last connection is in UTC.
+Status: decided; the sensors and solar charging are implemented (the command line, the rows of the
+device page and their documents: steps 1–4 and 7 of section 8), the reports (section 5) are not
+implemented. D1–D10 are chosen (marked so in section 7), D8 with `--apply`, as every command that
+writes. What the read-only check on the account (section 6) showed is in section 2; a sensor's last
+connection is in UTC.
 
 ## 1. Scope
 

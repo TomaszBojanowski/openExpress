@@ -1,81 +1,52 @@
 # Design: adding a device to the Garmin account
 
-Status: implemented; experimental until a second device is added this way, by another user on
-another account (4.7).
+Status: implemented; experimental (4.7).
 
 ## 1. Scope
 
-openExpress uses a device with Garmin Connect (sync, Connect IQ apps, the primary training
-device) only when the account it is logged in to lists that device; otherwise it refuses, says
-why, and changes nothing. Before this change a device the account does not list could be added
-only elsewhere: the Garmin Connect app on a phone, or Garmin Express on another computer. This
-design adds it to openExpress:
+openExpress uses a device with Garmin Connect (sync, Connect IQ apps, the primary training device)
+only when the account it is logged in to lists that device; otherwise it refuses, says why, and
+changes nothing. Before this change a device the account does not list could be added only
+elsewhere, such as in the Garmin Connect app on a phone. This design adds it to openExpress:
 
 1. **On request only**: a button in the window and a command, never on its own (D1).
 2. **After a confirmation dialog** that names the device, the account and what follows (D3).
-3. **One request** that adds the device, as Garmin Express makes it, and a second only for a
-   device Garmin keeps as retired (D2, D6); then the account's list read anew decides whether it
-   worked (D7).
+3. **One request** that adds the device, and a second only for a device Garmin keeps as retired (D2,
+   D6); then the account's list read anew decides whether it worked (D7).
 4. **What Garmin refuses**, said plainly: a device on another account, with an active
    subscription of another account, a description Garmin does not accept, a device Garmin does
    not allow (D5).
 5. **Marked experimental**, in the window and on the command line (4.7).
 
-Not in the scope: everything else Garmin Express does when it adds a device (section 2), namely
-writing the device's own Garmin Connect credentials, the user's profile, e-mail address or phone
-number to the device, its nickname, Wi-Fi, time zone and preferred activity tracker (D4, D10);
-comparing the account's GUID with the one the device keeps, and deleting files on a device that
-was paired with another account (D5); removing a device from an account (only Garmin Connect
-does).
+Not in the scope: everything else a registration could include, namely writing the device's own
+Garmin Connect credentials, the user's profile, e-mail address or phone number to the device, its
+nickname, Wi-Fi, time zone and preferred activity tracker (D4, D10); comparing the account's GUID
+with the one the device keeps, and deleting files on a device that was paired with another account
+(D5); removing a device from an account (only Garmin Connect does).
 
 An example of the case it solves: a fēnix 5X registered only as a product on garmin.com, not in
 Garmin Connect ([#27](https://github.com/TomaszBojanowski/openExpress/issues/27)). The account's
 list did not hold it, so openExpress refused it; once it was added in Garmin Connect, a sync
 worked. With this feature it is added from openExpress, after the confirmation dialog.
 
-## 2. What Garmin Express does
+## 2. The interface
 
-From the analysis of Garmin Express (Windows 7.29.1.0, macOS 7.29.3.0): facts about its use of
-the servers, written down without its code.
+The request that adds a device to the account:
 
-After every sign-in, for the device it signs in for, in this order:
+- `POST device-service/deviceregistration/device` on the Garmin Connect API host, the device's
+  whole `GarminDevice.xml` as the body (`Content-Type: application/xml`), with the header
+  `Override: 1` ("add as active") for devices that track activity (`Override: 2` means "add as
+  inactive").
+- 409: the device belongs to another account; 409 with `error.subcode` 4091: another account has
+  an active subscription on it.
+- 400: the description is not accepted (bad XML, no UDI); 403: registration not allowed.
+- 2xx: JSON with `unitId`, `displayName`, `partNumber`, `newRegistration`, `deviceStatus` and the
+  device's own OAuth credentials (`consumer`, `secret`, `oAuthToken`, `oAuthTokenSecret`).
+- `deviceStatus` "retired": `PUT device-service/deviceregistration/device/status/{unitId}` with
+  `{"deviceStatus":"active"}`.
 
-1. The ticket of the sign-in page exchanged for the account's token; the account's profile.
-2. The privacy consents of Garmin Connect (and golf); none given: the token is dropped.
-3. On an MTP device: the account's GUID compared with the one the device keeps (an MTP
-   operation of Garmin's). A device paired with another account: the user is asked, and the
-   device's files may be deleted.
-4. **The registration**: `POST device-service/deviceregistration/device` on the Garmin Connect
-   API host, the device's whole `GarminDevice.xml` as the body (`Content-Type:
-   application/xml`), with the header `Override: 1` ("add as active") for devices that track
-   activity (`Override: 2` means "add as inactive").
-   - 409: the device belongs to another account; Garmin Express may offer a factory reset and
-     try again, three times at most. 409 with `error.subcode` 4091: another account has an
-     active subscription on it; Garmin Express stops.
-   - 400: the description is not accepted (bad XML, no UDI); 403: registration not allowed.
-   - 2xx: JSON with `unitId`, `displayName`, `partNumber`, `newRegistration`, `deviceStatus`
-     and the device's own OAuth credentials (`consumer`, `secret`, `oAuthToken`,
-     `oAuthTokenSecret`).
-   - `deviceStatus` "retired": `PUT device-service/deviceregistration/device/status/{unitId}`
-     with `{"deviceStatus":"active"}`.
-5. The account's settings; the user's physiological profile, e-mail address, phone number and
-   user name written to the device's settings.
-6. The device's OAuth credentials written to the device (an encrypted settings file, or its
-   Wi-Fi file), with which the device later uploads by itself over Wi-Fi.
-7. For new accounts and Wi-Fi scales, the time zone; then the primary training device and the
-   preferred activity tracker (a question "Do you want this to be your Preferred Activity
-   Tracker?").
-8. Any error in the chain: the device's token is dropped.
-
-On macOS the same steps are a wizard: nickname, registration (e-mail, privacy consent), account
-(Sign In / Create an Account), Wi-Fi, the device's settings, the Garmin Connect profile, a first
-sync, and "Setup complete! This device is now registered to" the account.
-
-Garmin Express never reads the account's list (`device-service/deviceregistration/devices`):
-it learns the account's devices from `express-gateway/device-info/primary-training-device`
-(`RegisteredDevices`), and whether a device is the account's from the registration's answer.
-openExpress asks the list before every account operation; the registration is the one request
-this design adds.
+openExpress asks the account's list (`device-service/deviceregistration/devices`) before every
+account operation; the registration is the one request this design adds.
 
 ## 3. Before this change
 
@@ -93,10 +64,9 @@ this design adds.
 
 ### 4.1 Where it is offered
 
-Only for a device the account's list does not hold (`NotAccountDevice`, not a list that could
-not be read), while logged in, and for a device that syncs (MTP, or a USB drive whose
-`GarminDevice.xml` declares what it uploads; not a Varia, which Garmin Express does not register
-either):
+Only for a device the account's list does not hold (`NotAccountDevice`, not a list that could not be
+read), while logged in, and for a device that syncs (MTP, or a USB drive whose `GarminDevice.xml`
+declares what it uploads; not a Varia):
 
 - the banner gets the button **Add to Account**;
 - the Device page gets, in its group **Garmin Connect Account**, the row **Garmin Account** –
@@ -203,26 +173,19 @@ Added fenix 5x to the Garmin account t…b.
 
 ### 4.6 How the request introduces itself
 
-As every request of openExpress to the Garmin Connect API: signed (OAuth1) with Garmin Express's
-application key and its secret, read at setup from the user's own copy of the official
-installer, and the account's token; with the client headers of Garmin Express
-(`Garmin-Client-Name`, `-Version`, `-Platform`, `-Platform-Version`, `-SessionId`,
-`X-garmin-client-id`), as for every other request; and with openExpress's own User-Agent,
-`openexpress/<version> (Linux)`, the one every request of the program sends. The body is the
-device's `GarminDevice.xml`, with `Override: 1`, as Garmin Express sends it. Garmin Express's own
-client sends there the default User-Agent of its HTTP library, known from the analysis only, not
-from its traffic: openExpress does not imitate it. Garmin accepted the first device added this
-way (4.7) with openExpress's own User-Agent.
+As every request of openExpress to the Garmin Connect API: signed (OAuth1) with the application
+key and its secret read at setup from the user's own copy of the official installer, and the
+account's token; with the client headers of every other request (`Garmin-Client-Name`,
+`-Version`, `-Platform`, `-Platform-Version`, `-SessionId`, `X-garmin-client-id`); and with
+openExpress's own User-Agent, `openexpress/<version> (Linux)`, the one every request of the
+program sends. The body is the device's `GarminDevice.xml`, with `Override: 1`.
 
 ### 4.7 Experimental
 
 Adding a device is the first request of openExpress that Garmin's servers answer with a change
-to the account's devices. The tests answer as Garmin's servers would, from the analysis of
-Garmin Express; only real requests show that Garmin takes it. A first device has been added this
-way: a Venu 2 not on the account, from the window; Garmin's server answered 200 to the
-registration, and the device was on the account's list after it, as active. Until a second
-attempt succeeds, by a user other than the one of the first, on another account, the feature
-says it is experimental: the confirmation dialog ends with "This is an experimental feature.",
+to the account's devices. The tests answer as Garmin's servers would, from the interface of
+section 2; only real requests show that Garmin takes it. Until devices have been added this way
+by more than one user, on more than one account, the feature says it is experimental: the confirmation dialog ends with "This is an experimental feature.",
 the command's help reads "add the connected device to your Garmin account (experimental; a dry
 run without --apply)", its dry run says "This is an experimental feature.", and the
 documentation calls it experimental.
@@ -234,15 +197,14 @@ documentation calls it experimental.
 - **1a. Only when asked (recommended; chosen):** the button of 4.1 or `register --apply`; nothing at
   sign-in or when a device is plugged in.
   - \+ Writing to the account stays a choice made each time, as every other write of openExpress.
-  - − One click more than Garmin Express, which registers at every sign-in.
-- **1b. At sign-in, as Garmin Express.**
+  - − One click more than registering at every sign-in.
+- **1b. At every sign-in.**
   - − The account changes without asking; a device of someone else, plugged in once, would
     be tried on the user's account (Garmin refuses it only if it is on another account).
 
 ### D2: active or inactive — chosen: 2a
 
-- **2a. Active, `Override: 1` (recommended; chosen):** as Garmin Express adds a device that tracks
-  activity, and as the phone app leaves a paired device.
+- **2a. Active, `Override: 1` (recommended; chosen):** as the phone app leaves a paired device.
   - \+ The state the device is known to sync in.
   - − Whether an active second device changes how Garmin Connect counts steps or which device it
     prefers is Garmin's rule; openExpress changes neither the primary training device nor the
@@ -270,9 +232,9 @@ documentation calls it experimental.
   `deviceStatus` are read; the body is not kept, not even in an error or the log.
   - \+ Nothing new to protect; the device keeps uploading as before (through the phone's app,
     its Wi-Fi as set up there, or openExpress).
-  - − A device that uploads by itself over Wi-Fi only with credentials written by Garmin Express
+  - − A device that uploads by itself over Wi-Fi only with credentials written to it at registration
     gets none from openExpress.
-- **4b. Written to the device as Garmin Express does.**
+- **4b. Written to the device.**
   - − An encrypted file of the device's whose format openExpress does not have and, by its
     clean-room rule, does not reconstruct.
 
@@ -281,13 +243,12 @@ documentation calls it experimental.
 - **5a. Refused, explained, nothing more (recommended; chosen):** 409 and 4091 as in 4.3; no GUID
   comparison, no factory reset, no deleting of files, no second try.
   - \+ openExpress never deletes on a device; the owner of the other account decides.
-- **5b. As Garmin Express: offer a factory reset and try again.**
+- **5b. Offer a factory reset and try again.**
   - − A destructive step on a device that may be someone else's.
 
 ### D6: a device Garmin keeps as retired — chosen: 6a
 
-- **6a. Made active, as Garmin Express does, within the same confirmation (recommended;
-  chosen):** the answer says `retired`: one `PUT …/device/status/{unitId}`
+- **6a. Made active, within the same confirmation (recommended; chosen):** the answer says `retired`: one `PUT …/device/status/{unitId}`
   `{"deviceStatus":"active"}`; the confirmation dialog said "as an active device", so no second
   one. The log says it.
   - \+ A device the account kept from before (and may not list while retired) becomes usable.
@@ -316,7 +277,7 @@ documentation calls it experimental.
   this installation has seen: two commands one letter apart.
 - **9c. `openexpress account add`:** a new command `account` for one action.
 
-### D10: the rest of Garmin Express's chain — chosen: 10a
+### D10: the other steps of a registration — chosen: 10a
 
 - **10a. Not done (recommended; chosen):** no profile, e-mail, phone, nickname, Wi-Fi or time zone written,
   no preferred activity tracker set; after adding, the row "Primary Training Device" offers Set

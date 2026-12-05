@@ -130,14 +130,14 @@ data".
 - Only crashes that restarted the device ("RTL Trap"): the kinds an Edge writes at an ordinary
   start ("Assert") and "Abnormal Powerdown" are counted in the log only.
 - **Sources, merged:** `err_log.txt` and `err_log.bak` on the device, the boot log (copied by Copy
-  Crash Logs), every copy kept on this computer (the device keeps only its last entries), and
-  every crash the device log (D8) wrote at each connection (with the software version then), so that a device whose diagnostic
-  files are not kept still has its crashes, also when it is not connected. One crash = the same
-  entry seen again (the same time and codes, in each copy of an error log and in the device log),
-  or one crash in two sources (the error log and the boot log) within a minute with codes that
-  agree: a boot log line joins one crash, the nearest before it, and never two crashes. Two
-  entries of one file are two crashes, however close, unless of the same time and codes: a
-  device restarting again and again writes each, and cannot crash twice in one second.
+  Crash Logs), every copy kept on this computer (older entries may be gone from the device's own
+  log), and every crash the device log (D8) wrote at each connection (with the software version
+  then), so that a device whose diagnostic files are not kept still has its crashes, also when it is
+  not connected. One crash = the same entry seen again (the same time and codes, in each copy of an
+  error log and in the device log), or one crash in two sources (the error log and the boot log)
+  within a minute with codes that agree: a boot log line joins one crash, the nearest before it, and
+  never two crashes. Two entries of one file are two crashes, however close, unless of the same time
+  and codes: a device restarting again and again writes each, and cannot crash twice in one second.
 - **"The same error as the {n} before":** the crashes just before it, one after another, that had
   its error; a crash of another error between them ends the count.
 - **Shown** newest first with a relative date and the software version; "the same error as the {n}
@@ -156,8 +156,7 @@ data".
 Crashes and Updates show from it: crashes and software updates (a new version between two lines).
 The first connection is when this computer first saw the device (`first_seen` in `devices.json`),
 not the log's first line, which may come long after; its version only when the log began with that
-connection; without `first_seen` (a test drive) no such row. Storage over time is kept, not
-shown (a later chart, if wanted).
+connection; without `first_seen` (a test drive) no such row. Storage over time is kept, not shown.
 
 After a removal (D9, the window and the command line alike), and after anything else the window
 wrote to the device, the line of that connection is put right in place: the kinds of file, the

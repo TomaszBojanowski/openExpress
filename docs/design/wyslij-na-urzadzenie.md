@@ -41,7 +41,7 @@ Facts of its Android app, read from its files (no request was made):
   `estimatedDurationInSecs`, `estimatedDistanceInMeters`, `updateDate`…); `GET
   course-service/course/owner/{displayName}` (`courseId`, `courseName`, `activityType`,
   `distanceInMeters`, `elevationGainInMeters`, `updatedDate`, `favorite`…).
-- Garmin Express puts nothing in the queue: it only empties it, as openExpress does.
+- openExpress only empties the queue; it puts nothing in it.
 
 ## 3. What openExpress has
 
@@ -56,7 +56,7 @@ Facts of its Android app, read from its files (no request was made):
 - A fēnix 8 declares the workouts (`FIT_TYPE_5`), courses (`FIT_TYPE_6`) and schedules
   (`FIT_TYPE_7`) both ways: in through `Garmin/NewFiles`, out of `Garmin/Workouts`,
   `Garmin/Courses`, `Garmin/Schedule`. It declares no limit of their number.
-- The sign-in of openExpress (OAuth1, as Garmin Express's) reads the three services: one read
+- The sign-in of openExpress (OAuth1) reads the three services: one read
   of the workouts, of the courses and of the calendar's summary each answers 200 with JSON of
   the shape of section 2. Its writes (the queue item, `mobile-gateway`, `sendToDevice`) are
   tried by the first attempt (section 9).

@@ -41,18 +41,17 @@ Before this change:
 
 `POST api/device-software/v1/updates` with `garminDeviceXml` (the device's `GarminDevice.xml`, read
 from the drive and sent unchanged), `isUserInteractive: true` and `clientInfo: {}`; on the Updates
-page with `?filter=all`, so that reinstalls come too. Garmin Express sends the same three fields
-(`isUserInteractive` false in its own background checks) and asks with `filter=all` for the list of
-reinstalls (Windows; not on macOS). openExpress describes no component itself: the server reads the
-parts and their versions from the `UpdateFile` entries of the XML; openExpress reads them only to
-show "6.10 → 6.70". The answer is kept by the XML's content and forgotten after a copy.
+page with `?filter=all`, so that reinstalls come too. openExpress describes no component itself: the
+server reads the parts and their versions from the `UpdateFile` entries of the XML; openExpress
+reads them only to show "6.10 → 6.70". The answer is kept by the XML's content and forgotten after a
+copy.
 
 What this says of the possible causes:
 
-- The server offers 6.70 because the XML lists 6.10: the same XML would give Garmin Express the same
-  offer. A difference can only come from `isUserInteractive` (always true here) or `filter=all`
-  (always here); what the server does with them is not known. The GPS item comes as an update, not as
-  a reinstall (the log counts it among the offered ones).
+- The server offers 6.70 because the XML lists 6.10: the same XML gives any client the same offer. A
+  difference can only come from `isUserInteractive` (always true here) or `filter=all` (always
+  here); what the server does with them is not known. The GPS item comes as an update, not as a
+  reinstall (the log counts it among the offered ones).
 - On a drive the XML is the file the watch wrote; if the watch rewrites it only when it starts, an
   installed part would still be listed at its old version until then. Here the watch itself shows
   GPS 6.1, so 6.70 is not installed.

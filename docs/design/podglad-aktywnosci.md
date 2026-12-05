@@ -74,7 +74,6 @@ Not in scope (a closed list; each would be a project of its own):
 - A map in GTK 4: Fedora packages libshumate (1.7.0, with its `Shumate-1.0` typelib), but it is
   not in the GNOME runtime (the platform of `gnome-build-meta`, `sdk-platform.bst`, does not list
   it): the Flatpak builds it as a module, as GNOME Maps on Flathub does.
-- Garmin Express has no view of an activity: nothing to match.
 
 ## 3. What is needed
 
@@ -382,7 +381,7 @@ when both do not fit.
 - 10a. Metric only, as the list (recommended; chosen).
 - 10b. The unit system of the Garmin Connect profile (asked of the account).
   - − A question to the account for a page that otherwise asks nothing; every text twice.
-  - Put off: an idea for later, of its own, for the list and the page together.
+  - Not done.
 
 ### D11: the summary tiles — chosen: 11a, every tile that applies
 
@@ -634,10 +633,10 @@ when both do not fit.
   set without repetitions by its time, "1:00"); the rests left out. The names of the 53
   categories of the profile in English and Polish, not the 1,846 names of its exercises. About
   half the activities looked at are strength workouts, whose page has a chart only.
-  - Put off: the watch often names an exercise wrongly and it is corrected in Garmin Connect;
-    the file on the watch keeps the wrong names. An idea for later: the sets as Garmin Connect
-    keeps them, corrected ([serie-silowe.md](serie-silowe.md)). Until then nothing stands in
-    their place on the page.
+  - Not done: the watch often names an exercise wrongly and it is corrected in Garmin Connect; the
+    file on the watch keeps the wrong names. The sets as Garmin Connect keeps them, corrected, are a
+    design of their own ([serie-silowe.md](serie-silowe.md)); nothing stands in their place on the
+    page.
 - 19b. The bounds of the heart rate zones as faint bands behind the heart-rate chart
   (recommended; chosen): with D14; the zone of each part of the line seen at once.
   - Bands of zones 1–5 only, in the zones' colours of D14 at about an eighth of their strength;

@@ -11,10 +11,9 @@ drive may do.
 ## 1. Where a file of the queue comes from
 
 A device's queue may carry files another device of the account made: Garmin Connect forwards the
-performance measurements of one device to the others (its "Biometrics Data", FIT type 44, keep
-the `file_id` of the device that made them). openExpress writes them as Garmin Express does,
-which stays so. What it lacked was saying it: before this change the log named only the type
-and the count.
+performance measurements of one device to the others (its "Biometrics Data", FIT type 44, keep the
+`file_id` of the device that made them). openExpress writes them to the device, which stays so. What
+it lacked was saying it: before this change the log named only the type and the count.
 
 - **D1 (recommended: 1a).** What is said of each file written from the queue.
   - **1a.** From its FIT `file_id`: the file type, the maker and when it was made. The maker is
@@ -32,13 +31,13 @@ and the count.
 
 ## 2. A second install of openExpress on the same computer
 
-The version from source and the Flatpak keep their records apart (`devices/<unit>/sync/`;
-[The Flatpak and the version from source](../install.md#the-flatpak-and-the-version-from-source)),
-and each takes its own lock. Syncing one device from both sends files again that the other sent
-(single files whose content changed since this install's own record, files of several-file types
-that came since its own last sync), and the two may sync at the same time. Garmin Express keeps
-one record per computer. The Flatpak cannot see the files of the version from source (it gets no
-new permission for it); the version from source can read the Flatpak's.
+The version from source and the Flatpak keep their records apart (`devices/<unit>/sync/`; [The
+Flatpak and the version from source](../install.md#the-flatpak-and-the-version-from-source)), and
+each takes its own lock. Syncing one device from both sends files again that the other sent (single
+files whose content changed since this install's own record, files of several-file types that came
+since its own last sync), and the two may sync at the same time. The Flatpak cannot see the files of
+the version from source (it gets no new permission for it); the version from source can read the
+Flatpak's.
 
 - **D3 (recommended: 3a).** What the version from source does with the Flatpak's records of the
   same device (read only, never written):

@@ -1,8 +1,8 @@
 # Design: a look into FIT files (activities, GPX, the sync queue, `fit inspect`)
 
-Status: implemented, each decision of section 4 with its recommended option (marked "chosen");
-tried on a device over MTP, the preview of the sync queue included, not yet on one connected as
-a USB drive. The scope in section 1 is closed: what it does not list is not added.
+Status: implemented, each decision of section 4 with its recommended option (marked "chosen"); tried
+on a device over MTP, the preview of the sync queue included, not on one connected as a USB drive.
+The scope in section 1 is closed: what it does not list is not added.
 
 ## 1. Scope
 
@@ -56,7 +56,6 @@ The request behind part 1 and 2: users want to see their runs and rides on the c
   `sync.activities_to_sync`).
 - Backups: `<Backups>/<Unit ID>/<YYYY-MM-DD (HH.MM.SS)>/<data type>/<path>`, plus
   `GarminDevice.xml`; the window always uses the default folder (`paths.default_backup_dir()`).
-- Garmin Express has no activities page, so there is nothing to match.
 
 ## 3. Data flow
 
@@ -97,9 +96,11 @@ for a name the device no longer has; of several backups, the newest that has it.
 
 ### When they are read
 
-- Window: when the Activities page is chosen (`load_section`, as Maps and Music), never when a
-  device opens; the newest N first (D2). "Show 30 More" reads the next N. Refresh on this page
-  lists the folders again; summaries already read are used again.
+- Window: when the list is shown – on the Activities page, or, while the activity journal is kept
+  (the page then shows what is new since the connection before this one), on the page its **Show
+  All** pushes (`load_section`, as Maps and Music), never when a device opens; the newest N first
+  (D2). "Show 30 More" reads the next N. Refresh on this page lists the folders again; summaries
+  already read are used again.
 - `openexpress activities`: when run; the newest N (`--limit`, `--all`).
 - Export: the one file, read again whole, when asked.
 - Queue preview: at each dry run of `sync` (D6).
@@ -159,13 +160,13 @@ for a name the device no longer has; of several backups, the newest that has it.
   forbids distributing it so that any part becomes subject to a licence that requires source
   disclosure, which conflicts with GPL-3.0-or-later.
 
-Clean room for 1a: the file structure (headers, definitions, base types, compressed timestamps,
-CRC) as the public FIT protocol describes it, as `fit.py` already follows it; message and field
-numbers, scales and offsets (Appendix A) are facts of the published FIT profile, checked
-against the profile table of an MIT-licensed reader (fitdecode, profile 21.171). No code is
-taken from any library, and nothing from Garmin Express: not its program files, not the files it
-installs, not anything learned from them. Each number in the code carries a comment naming its
-profile message and field, as `service.TYPE_NAMES` does.
+Clean room for 1a: the file structure (headers, definitions, base types, compressed timestamps, CRC)
+as the public FIT protocol describes it, as `fit.py` already follows it; message and field numbers,
+scales and offsets (Appendix A) are facts of the published FIT profile, checked against the profile
+table of an MIT-licensed reader (fitdecode, profile 21.171). No code is taken from any library, and
+nothing from Garmin's programs: not their program files, not the files they install, not anything
+learned from them. Each number in the code carries a comment naming its profile message and field,
+as `service.TYPE_NAMES` does.
 
 ### D2: how much is read at a time — chosen: 2b
 
@@ -367,7 +368,7 @@ Sync in its header, the shared bar at the bottom of the page's column. The chose
 ┌──────────────────────────┬──────────────────────────────────────────────────┐
 │ ‹     openExpress     ≡  │ ⟳               Activities                [Sync] │
 ├──────────────────────────┼──────────────────────────────────────────────────┤
-│  ◷  Device               │   212 activities: 200 on the device, 12 only in  │
+│  ◷  Device               │    57 activities: 45 on the device, 12 only in   │
 │  ⇩  Updates              │   backups. The newest first.                     │
 │  ⌖  Maps                 │  ┌────────────────────────────────────────────┐  │
 │  ▦  Apps                 │  │ Running                              [⤓]   │  │

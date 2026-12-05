@@ -1,7 +1,6 @@
 # Design: a device that stops answering over MTP
 
-Status: implemented. D3 (a request that keeps the device busy) is put off; D13 is 13b for now,
-13a planned for a later version.
+Status: implemented. D3 (a request that keeps the device busy) is put off; D13 is 13b.
 
 ## 1. Scope
 
@@ -21,30 +20,27 @@ In scope, for a device over MTP through gvfs (`GioStorage`):
 
 Not in scope:
 
-- Writes to the device (copying, deleting, making a folder): no time limit of their own yet;
-  after a stall they fail at once like any other operation (section 5).
+- Writes to the device (copying, deleting, making a folder): no time limit of their own; after a
+  stall they fail at once like any other operation (section 5).
 - USB drives and folders: they read the file system.
-- A periodic request that keeps the device busy (D3): left for later.
+- A periodic request that keeps the device busy (D3).
 - PTP sessions of our own (`device/ptp.py`): they have the time limits of libusb.
 
 ## 2. The problem
 
-Seen once on a fēnix 8 (software 23.39) over MTP through gvfs, Fedora 44, in the Flatpak (from
-the program's log):
+A fēnix 8 (software 23.39) over MTP through gvfs can stop answering in the middle of a session
+that answered as usual a moment before:
 
-- 30 activities read (10.1 MB in 8.0 s) and the music listed; the device answered as usual.
-- Eleven seconds later a sync starts. Its plan reads
-  `GARMIN/Backup/Backups/settings_backup.bak`, a file of a single-file type, for its MD5
-  (`sync.plan_uploads`); the read never answers. The bar stands on "Looking for new files on the
-  device…".
+- A read never answers: a sync's plan reads `GARMIN/Backup/Backups/settings_backup.bak`, a file
+  of a single-file type, for its MD5 (`sync.plan_uploads`), and the bar stands on "Looking for
+  new files on the device…".
 - `gio list` and `gio mount` on the device's address hang too; `lsusb` shows the device on USB;
   `dmesg` shows no error and no disconnect: not USB nor the driver, but the MTP session in the
   device.
-- Eight minutes later, after `gvfsd-mtp` was killed: the sync stops after 480.7 s with "Error in
-  stream protocol: End of stream" for that file.
-- For three minutes after, the window tries to mount the device every 32 s or so; each mount
-  gives up at its limit of 30 s. Only unplugging the device and plugging it in again helps; the
-  syncs after it run as usual.
+- The read ends only when `gvfsd-mtp` ends, with "Error in stream protocol: End of stream" for
+  that file.
+- After it, every mount of the device gives up at its limit of 30 s. Only unplugging the device
+  and plugging it in again helps; the syncs after it run as usual.
 
 Why everything hung, not only that file (gvfs-mtp 1.60.3, `daemon/gvfsbackendmtp.c`):
 
@@ -59,10 +55,9 @@ Why everything hung, not only that file (gvfs-mtp 1.60.3, `daemon/gvfsbackendmtp
 - The backend already asks the device something every 900 s (`mtp_heartbeat`:
   `LIBMTP_Get_Friendlyname`, when the mutex is free), so a mounted device is never quite idle.
 
-The free space reaches the device: `do_query_fs_info` calls `LIBMTP_Get_Storage` on each call,
-and libmtp 1.1.14 (the version read) then sends `GetStorageIDs` and `GetStorageInfo` anew, with
-nothing kept. The information of a file does not: libmtp keeps it from the first time it is
-asked.
+The free space reaches the device: `do_query_fs_info` calls `LIBMTP_Get_Storage` on each call, and
+libmtp 1.1.14 then sends `GetStorageIDs` and `GetStorageInfo` anew, with nothing kept. The
+information of a file does not: libmtp keeps it from the first time it is asked.
 
 ## 3. Before this change
 
@@ -208,9 +203,9 @@ device for a list (for `status` and the start page).
   syntax tree finds any handler of `DeviceError` without it.
   - \+ The first stall always reaches the top: the command line says it once with exit code 1,
     a sync stops before TrueUp, and nothing keeps a false fact.
-  - \+ TrueUp is told received before it is written (as Garmin Express does it): a sync that
-    went on after a stall in the apps of its queue would download it, tell Garmin Connect it was
-    received, and lose it when its write failed at once.
+  - \+ TrueUp is told received before it is written: a sync that went on after a stall in the apps
+    of its queue would download it, tell Garmin Connect it was received, and lose it when its write
+    failed at once.
   - \+ A stall when the app folder is made would be remembered as the device refusing apps over
     USB, for the whole software version: the device would not be asked again until it is
     updated.
@@ -273,11 +268,11 @@ device for a list (for `status` and the start page).
   Garmin devices on USB change.
   - \+ `/sys` tells it whatever gvfs does.
 - **12b. The signal of gvfs that the mount is gone.**
-  - − A blocked gvfs may never send it, and a killed `gvfsd-mtp` sends it without the device
-    being unplugged (the incident of section 2: the mount went when `gvfsd-mtp` was killed,
-    and the device still had to be unplugged).
+  - − A blocked gvfs may never send it, and a killed `gvfsd-mtp` sends it without the device being
+    unplugged (section 2: the mount goes when `gvfsd-mtp` ends, and the device still has to be
+    unplugged).
 
-### D13: where `DeviceNotResponding` sits among the errors — 13b for now, 13a later
+### D13: where `DeviceNotResponding` sits among the errors — chosen: 13b
 
 `DeviceNotResponding` is a `DeviceError` (D5), so every handler of `DeviceError` that a device
 over MTP can reach has a clause before it that raises the stall on (D6, D8), and so has every
@@ -287,10 +282,9 @@ another error. Some of the first kind cannot be reached at all: the handlers ins
 session see only `PtpError` and `CiqError`, and mounting the device again after a PTP session
 asks it only through calls that already let the stall through.
 
-- **13a. `DeviceNotResponding(UserFacingError)`, no longer a `DeviceError` (recommended; planned
-  for a later version).** It keeps `says_replug`, `usb` and `during()`; the command line (which
-  catches `UserFacingError`: its words, exit code 1) and the window (`run_task`: one line of the
-  log, `stalled.telling`) say it as now.
+- **13a. `DeviceNotResponding(UserFacingError)`, no longer a `DeviceError` (recommended).** It keeps
+  `says_replug`, `usb` and `during()`; the command line (which catches `UserFacingError`: its words,
+  exit code 1) and the window (`run_task`: one line of the log, `stalled.telling`) say it as now.
   - The clauses before a handler of `DeviceError` go (a stall is no `OSError` either); in a
     tuple only its name goes. Those before a broad handler stay, as long as those handlers do.
   - A stall would no longer reach the handlers of `DeviceError` that have no clause: those that
@@ -308,7 +302,7 @@ asks it only through calls that already let the stall through.
   - − A change of type that every `except DeviceError` on the device's way depends on: the tests
     are the net, and the stall's path on the command line and in the window is tried again in
     them (a sync, a backup, maps, apps, the opening of a device).
-- **13b. As it is (chosen for now).**
+- **13b. As it is (chosen).**
   - \+ Nothing to change; the guard of the syntax tree keeps the clauses complete.
   - − About sixty clauses, some dead, and one more for every new handler.
 
@@ -436,8 +430,8 @@ its next sync comes with the next mount of the device.
    tried automatically: mounting the device again, as for a file read cut short, would wait on
    the same mutex (seen: a try every 32 s or so, each giving up after 30 s, until the device was
    unplugged).
-4. **Writes after a stall** fail at once (fast failure). A write that stalls before any read has
-   no limit yet (D1).
+4. **Writes after a stall** fail at once (fast failure). A write that stalls before any read has no
+   limit (D1).
 5. **The GTK thread.** The wait for Gio on the window's main thread would run a nested loop of
    the default context. The window reads the device only in its tasks (its reads in `gui/` run
    in background tasks); a new read in the window must stay so.

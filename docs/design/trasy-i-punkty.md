@@ -1,9 +1,8 @@
 # Design: courses from GPX files, without the account
 
-Status: stage 1 implemented (the section Courses of the window and `openexpress courses`),
-marked experimental (D12). Stage 2, a FIT course of openExpress's own with the course's type, is
-a design of its own, not made yet (section 8). Points of interest (`.gpi`) are not offered
-(section 9).
+Status: stage 1 implemented (the section Courses of the window and `openexpress courses`), marked
+experimental (D12). Stage 2, a FIT course of openExpress's own with the course's type, is outside
+this design (section 8). Points of interest (`.gpi`) are not offered (section 9).
 
 ## 1. Scope
 
@@ -26,8 +25,7 @@ course on the device, sending a course to the Garmin account or from it
 
 ### 2.1 Declared in `GarminDevice.xml`
 
-What a fēnix 8 and an Edge 1050 declare for these files (their own `GarminDevice.xml`; Garmin
-Express reads the same file to know where each type goes):
+What a fēnix 8 and an Edge 1050 declare for these files (their own `GarminDevice.xml`):
 
 | Type | Direction | fēnix 8 | Edge 1050 |
 |---|---|---|---|
@@ -61,23 +59,23 @@ waypoints; a course has at most 200 course points; the course takes its name fro
 200 locations (shops' specifications); an Edge 840 did not take a course a browser saved straight
 to `NewFiles` over MTP.
 
-### 2.3 What was seen on the devices
+### 2.3 What the devices do
 
 A GPX file written to `Garmin/NewFiles` over MTP through gvfs (as openExpress writes), each file
 followed by unplugging the device:
 
 | | Edge 1050 | fēnix 8 |
 |---|---|---|
-| a track: a FIT course in `Garmin/Courses` at the unplug, named after the track's `<name>`, the GPX gone from `NewFiles` | checked | checked |
-| a course's FIT file removed over USB: gone from the device's list, the other courses kept | checked | checked |
-| a track with times: the same course as without | checked | not tried |
-| a route of five points: a course of five points joined by straight lines, no roads | checked | not tried |
-| waypoints: saved locations in the device's one locations file | checked | not tried |
-| two tracks: two courses | checked | not tried |
-| a TCX course: a course as from a GPX | checked | not declared |
-| a track with `<type>` (each of seven keys of Garmin Connect): ignored, the course's sport generic (0), the file the same as without it but for its name and time | checked | not tried |
-| copied by openExpress, as `.GPX` (the case the device declares): the same as above, the course named as the copy names it (letters with accents kept); the file waits in `NewFiles` while the device is connected; the course removed by openExpress | checked (a track, two tracks, a route, waypoints) | checked (a track) |
-| the count of saved locations of `openexpress courses` the same as the device's | checked (0, 3, 0) | checked (0) |
+| a track: a FIT course in `Garmin/Courses` at the unplug, named after the track's `<name>`, the GPX gone from `NewFiles` | yes | yes |
+| a course's FIT file removed over USB: gone from the device's list, the other courses kept | yes | yes |
+| a track with times: the same course as without | yes | not known |
+| a route of five points: a course of five points joined by straight lines, no roads | yes | not known |
+| waypoints: saved locations in the device's one locations file | yes | not known |
+| two tracks: two courses | yes | not known |
+| a TCX course: a course as from a GPX | yes | not declared |
+| a track with `<type>` (each of seven keys of Garmin Connect): ignored, the course's sport generic (0), the file the same as without it but for its name and time | yes | not known |
+| copied by openExpress, as `.GPX` (the case the device declares): the same as above, the course named as the copy names it (letters with accents kept); the file waits in `NewFiles` while the device is connected; the course removed by openExpress | yes (a track, two tracks, a route, waypoints) | yes (a track) |
+| the count of saved locations of `openexpress courses` the same as the device's | yes (0, 3, 0) | yes (0) |
 
 A course the device makes of a file has in its FIT `file_id` the manufacturer Garmin, the product
 20119 (the FIT profile's "training center"), the device's serial number and the time it made it;
@@ -86,7 +84,7 @@ product 65534, a course it sent to a device too (one on a fēnix 8, shown with t
 and ascent Garmin Connect shows; its `course` has the sport, and its course points include
 Garmin Connect's turn directions).
 
-Not tried on either: a very long track, the limits of courses and saved locations, a track with
+Not known for either: a very long track, the limits of courses and saved locations, a track with
 no `<name>`. What the confirmation dialog says of a route and of waypoints is said of Garmin's
 devices in general, not promised for a model (4.2).
 
@@ -137,7 +135,7 @@ is read from the device when it is first shown and after each change:
     Connect for one it sent (when it sent it to the device, not the day the course was created
     in Garmin Connect). Each is left out when the file has none;
   - a trash button with the tooltip "Remove {name}", which a screen reader reads too (D7). No
-    chevron: a page of a course's details is for later.
+    chevron: there is no page of a course's details.
 - **Waiting for the Device**, shown only when a file waits: one row per `.gpx` in `NewFiles`:
   its course name, "{kind}, {distance} · {file name}" (the file's name when it differs from the
   course's); the same trash button.
@@ -324,7 +322,7 @@ the rest in sentences; Polish in sentence case, with its hard spaces. The names 
 ### D1: where the window offers it — chosen: 1a
 
 - **1a. A section of its own, Courses, after Maps.** + One place for what is navigated on the
-  device; room for later the courses of the account. − One more section in the sidebar.
+  device. − One more section in the sidebar.
 - **1b. A group of the Maps page.** − Maps is long already; courses are no maps.
 
 ### D2: what is copied for a GPX file — chosen: 2a, for both devices
@@ -336,9 +334,8 @@ the rest in sentences; Polish in sentence case, with its hard spaces. The names 
 
 ### D3: what a GPX file may hold — chosen: 3a
 
-- **3a. Any valid GPX with something to navigate; the confirmation dialog says what Garmin's
-  devices make of it**, of routes and waypoints in general words (section 2.3: checked on the
-  Edge only).
+- **3a. Any valid GPX with something to navigate; the confirmation dialog says what Garmin's devices
+  make of it**, of routes and waypoints in general words (section 2.3: known of the Edge only).
 - **3b. One track or one route only.** − Refuses files the device takes well.
 - **3c. Routes refused.** − A course of straight lines can still be of use; the warning says it.
 
@@ -390,9 +387,9 @@ the rest in sentences; Polish in sentence case, with its hard spaces. The names 
 
 ### D12: experimental — chosen: 12a
 
-- **12a. A chip in the section's title, and the tooltips and help, until openExpress itself has
-  copied a course to a fēnix 8 and an Edge 1050 and removed it.** Both were done (2.3); the
-  chip stays all the same, and when it goes is decided later.
+- **12a. A chip in the section's title, and the tooltips and help.** Copying a course to a fēnix 8
+  and an Edge 1050 and removing it work (2.3); other devices may treat GPX files differently, so the
+  chip stays.
 
 ### D13: where a course came from — chosen: 13a
 
@@ -435,7 +432,7 @@ the rest in sentences; Polish in sentence case, with its hard spaces. The names 
 
 ## 8. Stage 2: a FIT course of openExpress's own, with the course's type
 
-A design of its own, not made yet. Why: the Edge 1050 does not take the activity type from a
+A design of its own. Why: the Edge 1050 does not take the activity type from a
 GPX `<type>` (2.3), so a course gets its type only from a FIT course file. What stage 2 is to
 settle:
 
@@ -460,7 +457,7 @@ settle:
   on the devices.
 - **Whether the GPX copy of stage 1 stays** for files whose type is not chosen.
 
-## 9. Later, or not at all
+## 9. Not in this design
 
 - **Points of interest** (`.gpi` in `Garmin/POI`): not at all. Garmin's maps have their own;
   the Edge 1050 declares `Garmin/POI` for such files and for Garmin's safety cameras, and the

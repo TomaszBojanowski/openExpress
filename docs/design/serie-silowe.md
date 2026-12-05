@@ -62,7 +62,7 @@ Facts of its interface, not yet checked with a request:
 - The activity page, from the device's files and its backups (`activity_page.py`), and the
   reading of `set` (duration and type).
 - The duplicate check (`activity_matches`), today only whether Garmin Connect has each activity.
-- Its sign-in (OAuth1, as Garmin Express's) reads the activities and their sets.
+- Its sign-in (OAuth1) reads the activities and their sets.
 - The answers of the servers kept a while (`answers.ANSWERS`), asked fresh before a write; the
   dialogs `confirm()` and `inform()`; the account's writes of Add to Account (asked, logged,
   experimental); the device's backup folder (the copies of app lists).
@@ -111,7 +111,7 @@ On an activity's page, after the chart, for an activity with sets (D1):
 > **Zapisać zmiany serii w Garmin Connect?**
 >
 > „Ćwiczenia siłowe”, czwartek 10:30: zmienione 3 serie. openExpress zapisze listę serii tej
-> aktywności na koncie tomek_b; przedtem zachowa jej kopię na tym komputerze, którą można
+> aktywności na koncie runner_42; przedtem zachowa jej kopię na tym komputerze, którą można
 > przywrócić.
 >
 > To funkcja eksperymentalna.

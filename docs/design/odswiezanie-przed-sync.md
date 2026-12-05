@@ -1,8 +1,8 @@
 # Design: reading a cut-short file again after a fresh mount
 
-Status: implemented (D1 1a, D2 2a, D3 3b, D4 4a). Not seen on a device yet: a cut-short file
-cannot be made on purpose, and the log tells when it has happened ("upload: a … file read again
-after the device was mounted again", "backup: …").
+Status: implemented (D1 1a, D2 2a, D3 3b, D4 4a). Not seen on a device: a cut-short file cannot be
+made on purpose, and the log tells when it happens ("upload: a … file read again after the device
+was mounted again", "backup: …").
 
 ## 1. Scope
 
@@ -36,10 +36,9 @@ Not in scope:
   gvfs never hears of it. libmtp 1.1.22 with gvfs-mtp 1.60.3 behaves the same.
 - So `query_info` through Gio gives the old size, and a read ends at it. Asking Gio again
   changes nothing: the same kept info answers.
-- Seen once: a fēnix 8 rewrote `Garmin/Coach/schedule.fit` while it was connected. The sync
-  read it cut short, and Garmin's server refused the file (415). After the device was unplugged
-  and plugged in again, the same file was whole, with a right CRC. When the device wrote it is
-  not known.
+- A fēnix 8 can rewrite a file while it is connected (`Garmin/Coach/schedule.fit`): a sync reads it
+  cut short, and Garmin's server refuses the file (415); after the device is unplugged and plugged
+  in again, the same file is whole, with a right CRC. When the device writes it is not known.
 - Fresh sizes without unplugging come from a new libmtp session, that is gvfs unmounting the
   device and mounting it again; or from a PTP session of our own (`device/ptp.py`, a fresh
   `GetObjectInfo`), which needs the unmount too. This design uses the first: in the Flatpak it
@@ -232,8 +231,8 @@ there for its MD5, so its count may include a cut-short file.
    should not take the device in the gap. Not checked on KDE.
 6. **Flatpak.** The unmount and the mount go to gvfs over D-Bus, as for the PTP sessions of the
    Flatpak; no USB permission is needed.
-7. **Threads.** `Gio.VolumeMonitor` is used from the thread of a task, as for the PTP sessions
-   (GIO documents it for the main thread; it has worked so far).
+7. **Threads.** `Gio.VolumeMonitor` is used from the thread of a task, as for the PTP sessions (GIO
+   documents it for the main thread; it works from the thread of a task too).
 8. **Other tasks of the window** that read the device during a sync or a backup could meet the
    moment it is unmounted. The window runs one task at a time: another task asked meanwhile
    gets only a toast. What the window reads in the background (its pages, checks and counts) is
