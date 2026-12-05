@@ -7,7 +7,7 @@ msgstr ""
 "Project-Id-Version: openexpress\n"
 "Report-Msgid-Bugs-To: \n"
 "POT-Creation-Date: 2026-12-05 15:20+0100\n"
-"PO-Revision-Date: 2026-12-03 18:15+0000\n"
+"PO-Revision-Date: 2026-12-05 15:26+0000\n"
 "Last-Translator: Tomasz Bojanowski "
 "<tbojanowski@users.noreply.hosted.weblate.org>\n"
 "Language-Team: German <https://hosted.weblate.org/projects/openexpress/"
@@ -17,7 +17,7 @@ msgstr ""
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
 "Plural-Forms: nplurals=2; plural=n != 1;\n"
-"X-Generator: Weblate 2026.12.1.dev0\n"
+"X-Generator: Weblate 2026.12.2.dev0\n"
 
 #: openexpress/activities.py
 #, python-brace-format
@@ -8589,10 +8589,9 @@ msgstr "Garmin-Kartendateien (*.img)"
 #. map of your own is copied: the size of all its files once on the device (what is
 #. downloaded, when less, is said on its own line)
 #: openexpress/gui/maps_page.py
-#, fuzzy, python-brace-format
-#| msgid "Maps use {size}"
+#, python-brace-format
 msgid "Map size: {size}"
-msgstr "Karten belegen {size}"
+msgstr "Kartengröße: {size}"
 
 #: openexpress/gui/maps_page.py
 #, python-brace-format
@@ -12540,10 +12539,9 @@ msgstr "kein Messwert"
 #. TRANSLATORS: the name of the elevation profile on the page of an activity for a screen
 #. reader; it is moved along the distance like a slider
 #: openexpress/gui/words.py
-#, fuzzy, python-brace-format
-#| msgid "saving locations on the device"
+#, python-brace-format
 msgid "Elevation along the distance"
-msgstr "Speichern von Positionen auf dem Gerät"
+msgstr "Höhe entlang der Distanz"
 
 #. TRANSLATORS: why the satellite data was not updated, after "not updated: "
 #: openexpress/gui/words.py
