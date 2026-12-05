@@ -20,7 +20,7 @@
 <p align="center">
   <picture>
     <source media="(prefers-color-scheme: dark)" srcset="docs/screenshots/activity.png">
-    <img alt="openExpress – the page of a made-up trail run: its kind, date and device, its distance, time, pace and ascent, and its track on a plain grid coloured by heart rate" src="docs/screenshots/activity-light.png" width="800">
+    <img alt="openExpress – the page of a made-up trail run: its kind, date and device, its distance, time, pace and ascent, and its track on a plain grid coloured by heart rate, chosen with the buttons under it beside Elevation and Pace" src="docs/screenshots/activity-light.png" width="800">
   </picture>
 </p>
 
