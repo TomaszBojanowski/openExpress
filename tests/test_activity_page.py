@@ -3658,3 +3658,61 @@ def test_a_finger_moved_up_or_down_on_the_chart_or_the_profile_is_the_page_s(mon
 def controllers_of(widget) -> list:
     model = widget.observe_controllers()
     return [model.get_item(i) for i in range(model.get_n_items())]
+
+
+# --- a lap chosen on the chart -----------------------------------------------------------------
+
+
+@pytest.mark.parametrize("high", [False, True], ids=["usual", "high-contrast"])
+def test_a_lap_chosen_on_the_chart_is_a_band_with_its_edges_as_on_the_profile(
+        monkeypatch, in_the_window, high):
+    """The chart's band of a lap chosen (the second and the third kilometre of a walk, its heart
+    rate a step higher each, so that its line crosses the band's edges level): one run of
+    columns, its edges stronger than its middle (a pixel each, fainter); with high contrast two
+    pixels each in the accent colour itself; nothing outside the lap."""
+    from gi.repository import Adw
+
+    from openexpress.gui import activity_chart, activity_colours
+
+    in_the_window("high_contrast", lambda: high)
+    style = Adw.StyleManager.get_default()
+    style.set_color_scheme(Adw.ColorScheme.FORCE_LIGHT)
+    win, page = page_of(monkeypatch, lapped_walk())
+    shown_at(win, 1000)
+    try:
+        area = chart_of(page).area
+        until(lambda: area.get_width() > 0)
+        turn(0.2)
+        plot = activity_chart._plot(area, area.get_width(), area.get_height())
+        rows = range(round(plot.top) + 2, round(plot.bottom) - 2)
+        accent = activity_colours.accent_colour()
+        full = tuple(round(c * 255) for c in (accent.red, accent.green, accent.blue))
+        before = colours_of(area, "#ffffff")
+
+        def middle_of(pixels, x):
+            return sorted((pixels[y][x][:3] for y in rows), key=sum)[len(rows) // 2]
+
+        for row in (1, 2):
+            lap_rows(page)[row].emit("activated")
+            turn(0.2)
+            start, end = area.lap
+            after = colours_of(area, "#ffffff")
+            changes = [sum(abs(a - b) for a, b in zip(middle_of(after, x), middle_of(before, x),
+                                                       strict=True))
+                       for x in range(len(after[0]))]
+            found = [x for x, change in enumerate(changes) if change > 0]
+            assert found == list(range(found[0], found[-1] + 1)), found  # one band
+            assert abs(found[0] - plot.x(start)) <= 1 and abs(found[-1] + 1 - plot.x(end)) <= 1, (
+                found[0], found[-1], plot.x(start), plot.x(end))
+            middle = changes[(found[0] + found[-1]) // 2]
+            edges = (found[0], found[0] + 1, found[-1] - 1, found[-1])
+            if high:
+                assert all(middle_of(after, x) == full for x in edges), [
+                    middle_of(after, x) for x in edges]
+            else:
+                assert changes[found[0]] > middle and changes[found[-1]] > middle, (
+                    changes[found[0]], middle, changes[found[-1]])
+                assert changes[found[0] + 1] == middle == changes[found[-1] - 1]
+    finally:
+        win.toplevel.destroy()
+        style.set_color_scheme(Adw.ColorScheme.DEFAULT)

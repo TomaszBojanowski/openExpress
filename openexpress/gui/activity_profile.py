@@ -36,11 +36,13 @@ from gi.repository import Gdk, GObject, Gtk  # noqa: E402 - imports must follow 
 from openexpress import since_last  # noqa: E402
 from openexpress.gui import activity_chart  # noqa: E402 - its drawing helpers, as it has them
 from openexpress.gui.activity_chart import (  # noqa: E402
-    LAP_SHADE,
+    MIN_BAND,
     Axis,
     Plot,
     Series,
+    band_columns,
     brought_down,
+    draw_lap,
     line_pieces,
     line_width,
     round_step,
@@ -48,7 +50,7 @@ from openexpress.gui.activity_chart import (  # noqa: E402
     value_axis,
 )
 from openexpress.gui.activity_chart import nearest as nearest_in_time  # noqa: E402
-from openexpress.gui.activity_colours import accent_colour, high_contrast  # noqa: E402
+from openexpress.gui.activity_colours import accent_colour  # noqa: E402
 from openexpress.gui.focus import FRAME_SHADE, THE_WINDOW_S, take_focus  # noqa: E402
 from openexpress.gui.words import (  # noqa: E402
     METRES_A_FOOT,
@@ -64,7 +66,6 @@ from openexpress.gui.words import (  # noqa: E402
 
 KEY_STEP = 100  # an arrow moves the cursor by a hundredth of the profile…
 PAGE_STEP = 10  # …Page Up and Page Down by a tenth
-MIN_BAND = 2  # pixels: a lap is drawn at least this wide
 
 
 @dataclass(frozen=True)
@@ -251,8 +252,6 @@ def widest_readings(profile: Profile) -> tuple[str, ...]:
 
 PROFILE_HEIGHT = 150  # pixels of the profile's widget
 PROFILE_FILL = 0.18  # the strength of the accent colour under its line
-EDGE_SHADE = 0.6  # the strength of the accent colour of a lap's edges, a pixel wide…
-HIGH_CONTRAST_EDGE = 2  # …with high contrast two pixels wide, in the full accent colour
 TICK_GAP = 24  # pixels at least between two values of the axis under the profile
 
 
@@ -302,24 +301,7 @@ def lap_columns(area, plot: Plot) -> tuple[int, int] | None:
     if area.lap is None:
         return None
     left, right = band(area.lap, area.profile.length, plot.right - plot.left)
-    first = round(plot.left + left)
-    return first, max(round(plot.left + right), first + MIN_BAND)
-
-
-def _draw_lap(cr, plot: Plot, columns: tuple[int, int], accent) -> None:
-    """The band of the lap chosen down the plot, its edges a pixel wide and stronger (with high
-    contrast two pixels and in the full accent colour, a band of two pixels all edge)."""
-    first, past = columns
-    top, tall = plot.top, plot.bottom - plot.top
-    cr.set_source_rgba(accent.red, accent.green, accent.blue, LAP_SHADE)
-    cr.rectangle(first, top, past - first, tall)
-    cr.fill()
-    strong = high_contrast()
-    edge = min(HIGH_CONTRAST_EDGE if strong else 1, (past - first) / 2)
-    cr.set_source_rgba(accent.red, accent.green, accent.blue, 1.0 if strong else EDGE_SHADE)
-    cr.rectangle(first, top, edge, tall)
-    cr.rectangle(past - edge, top, edge, tall)
-    cr.fill()
+    return band_columns(plot.left + left, plot.left + right)
 
 
 def _draw(area, cr, width: int, height: int) -> None:
@@ -333,7 +315,7 @@ def _draw(area, cr, width: int, height: int) -> None:
     text = activity_chart.axis_text  # read each time: the chart's own, also when replaced
     columns = lap_columns(area, plot)
     if columns is not None:  # the lap chosen under the page: behind the line
-        _draw_lap(cr, plot, columns, accent)
+        draw_lap(cr, plot, columns, accent)
     activity_chart.grid_lines(cr, plot, fg, plot.values.ticks)
     for value in plot.values.ticks:
         text(area, cr, chart_tick("elevation", value, plot.values.step), plot.left - 6,

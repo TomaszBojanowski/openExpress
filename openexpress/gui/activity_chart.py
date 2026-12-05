@@ -11,7 +11,8 @@ bands of the heart rate zones 1-5 behind it, in their colours (gui/activity_zone
 its right the name of each band within its axis after a square of its zone's colour, level
 with the band, faint (drawn only: the screen reader has the chart's name and the value at its
 cursor); only then has the chart that margin, and its times keep the step of its full width
-while they fit. A click, a drag or the keys place a cursor, its value said beside the switch;
+while they fit. A lap chosen under the page is a band behind the line with stronger edges. A
+click, a drag or the keys place a cursor, its value said beside the switch;
 a finger moved up or down on it is the page's (its scrolled window pans it). With high contrast
 the line is thicker and the words of the axes in the full colour of the text. The numbers need
 no screen; the drawing is Cairo in a Gtk.DrawingArea.
@@ -72,7 +73,10 @@ AXIS_MARGIN = 0.1  # …and this share of that span more on each side
 KEY_STEP = 100  # an arrow moves the cursor by a hundredth of the activity…
 PAGE_STEP = 10  # …Page Up and Page Down by a tenth
 CHART_HEIGHT = 200
-LAP_SHADE = 0.14  # the strength of the accent colour behind the lap chosen
+LAP_SHADE = 0.14  # the strength of the accent colour behind the lap chosen…
+EDGE_SHADE = 0.6  # …and of its edges, a pixel wide…
+HIGH_CONTRAST_EDGE = 2  # …with high contrast two pixels wide, in the full accent colour
+MIN_BAND = 2  # pixels: a lap is drawn at least this wide
 ZONE_SHADE = 0.13  # the strength of the zones' colours behind the line of heart rate
 TEXT_SHADE = 0.7  # the strength of the text's colour of the axes' values and times
 LINE = 2  # pixels of the line of the chart and of the elevation profile…
@@ -537,6 +541,30 @@ def axis_text(area, cr, text: str, x: float, y: float, align: float, color,
     PangoCairo.show_layout(cr, layout)
 
 
+def band_columns(left: float, right: float) -> tuple[int, int]:
+    """The columns of pixels of a band from `left` to `right` (pixels): its first and the one
+    past its last, at least MIN_BAND apart."""
+    first = round(left)
+    return first, max(round(right), first + MIN_BAND)
+
+
+def draw_lap(cr, plot: Plot, columns: tuple[int, int], accent) -> None:
+    """The band of a lap chosen down the plot, on these columns (band_columns), behind the line:
+    its edges a pixel wide and stronger, so that it is seen by more than its tint; with high
+    contrast two pixels each in the accent colour itself (a band of two pixels all edge)."""
+    first, past = columns
+    top, tall = plot.top, plot.bottom - plot.top
+    cr.set_source_rgba(accent.red, accent.green, accent.blue, LAP_SHADE)
+    cr.rectangle(first, top, past - first, tall)
+    cr.fill()
+    strong = high_contrast()
+    edge = min(HIGH_CONTRAST_EDGE if strong else 1, (past - first) / 2)
+    cr.set_source_rgba(accent.red, accent.green, accent.blue, 1.0 if strong else EDGE_SHADE)
+    cr.rectangle(first, top, edge, tall)
+    cr.rectangle(past - edge, top, edge, tall)
+    cr.fill()
+
+
 def _draw(area, cr, width: int, height: int) -> None:
     """The draw function of the chart (Gtk.DrawingArea): the bands of the zones, the band of a
     lap chosen, grid, values, times, the names of the zones, the line, the cursor and, with the
@@ -549,9 +577,7 @@ def _draw(area, cr, width: int, height: int) -> None:
     _draw_zones(cr, plot, bands)
     if area.lap is not None:  # the lap chosen under the page: a band behind the line
         start, end = (min(max(plot.x(at), plot.left), plot.right) for at in area.lap)
-        cr.set_source_rgba(accent.red, accent.green, accent.blue, LAP_SHADE)
-        cr.rectangle(start, plot.top, end - start, plot.bottom - plot.top)
-        cr.fill()
+        draw_lap(cr, plot, band_columns(start, end), accent)
     grid_lines(cr, plot, fg, plot.values.ticks)
     for value in plot.values.ticks:
         axis_text(area, cr, chart_tick(kind, value, plot.values.step), plot.left - 6,
