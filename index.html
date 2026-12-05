@@ -35,22 +35,15 @@
     <p class="unofficial">Unofficial and independent: not affiliated with, endorsed by or supported by Garmin.</p>
     <p class="actions">
       <a class="button install" href="https://flatpak.bojanowski.me/io.github.tomaszbojanowski.OpenExpress.flatpakref">Install</a>
+      <a class="button secondary" href="#get-started">First start in 3 steps</a>
       <a class="button source" href="https://github.com/TomaszBojanowski/openExpress">Source on GitHub</a>
     </p>
-    <p class="check"><a href="#devices">Is my device supported?</a></p>
-    <p class="hint">Install downloads a file that opens in GNOME Software. Or in a terminal:</p>
-    <pre class="command" tabindex="0"><code>flatpak install --user https://flatpak.bojanowski.me/io.github.tomaszbojanowski.OpenExpress.flatpakref</code></pre>
-    <details class="repository">
-      <summary>Or add the repository</summary>
-      <pre class="command" tabindex="0"><code>flatpak remote-add --user --if-not-exists flathub https://dl.flathub.org/repo/flathub.flatpakrepo
-flatpak remote-add --user --if-not-exists bojanowski https://flatpak.bojanowski.me/bojanowski.flatpakrepo
-flatpak install --user bojanowski io.github.tomaszbojanowski.OpenExpress</code></pre>
-    </details>
+    <p class="needs-line">You need a Garmin Connect account and the Garmin Express installer for Windows. No Windows needed: <a href="https://github.com/TomaszBojanowski/openExpress/blob/main/docs/guide.md#setup">how setup works</a>.</p>
   </div>
 </header>
 
 <main>
-  <section class="shots" aria-label="Screenshots">
+  <section class="shots" aria-label="Screenshot">
     <figure class="shot main-shot">
       <a class="zoom" href="screenshots/full/light-activity-elevation.webp" data-dark="screenshots/full/dark-activity-elevation.webp">
         <picture>
@@ -60,6 +53,127 @@ flatpak install --user bojanowski io.github.tomaszbojanowski.OpenExpress</code><
       </a>
       <figcaption>A trail run: its numbers, and its track coloured by elevation</figcaption>
     </figure>
+  </section>
+
+  <section class="features" id="features" aria-labelledby="features-title">
+    <h2 id="features-title">What it does</h2>
+    <ul class="cards">
+      <li class="card">
+        <span class="chip"><svg viewBox="0 0 16 16" width="20" height="20" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M13.2 6.2A5.4 5.4 0 0 0 3.4 4.6"/><path d="M3 1.9v2.9h2.9"/><path d="M2.8 9.8a5.4 5.4 0 0 0 9.8 1.6"/><path d="M13 14.1v-2.9h-2.9"/></svg></span>
+        <div>
+          <h3>Sync with Garmin Connect</h3>
+          <p>New activities, sleep, HRV and other data go up to Garmin Connect. Courses, workouts and Connect IQ apps queued there come down to the device.</p>
+        </div>
+      </li>
+      <li class="card">
+        <span class="chip"><svg viewBox="0 0 16 16" width="20" height="20" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M8 2v8"/><path d="M4.8 7 8 10.2 11.2 7"/><path d="M2.5 11.5V13a1 1 0 0 0 1 1h9a1 1 0 0 0 1-1v-1.5"/></svg></span>
+        <div>
+          <h3>Software updates and maps</h3>
+          <p>Software updates of the device, and free maps such as TopoActive, CourseView and Ski, checked by MD5 before they are written; maps of your own too.</p>
+        </div>
+      </li>
+      <li class="card">
+        <span class="chip"><svg viewBox="0 0 16 16" width="20" height="20" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="2" width="5" height="5" rx="1.2"/><rect x="9" y="2" width="5" height="5" rx="1.2"/><rect x="2" y="9" width="5" height="5" rx="1.2"/><rect x="9" y="9" width="5" height="5" rx="1.2"/></svg></span>
+        <div>
+          <h3>Connect IQ apps</h3>
+          <p>Installs, updates and removes apps, turns them on or off and puts them in order – also on watches that hide their app folder.</p>
+        </div>
+      </li>
+      <li class="card">
+        <span class="chip"><svg viewBox="0 0 16 16" width="20" height="20" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M6 12.4V3.3l7-1.5v9.1"/><circle cx="4.2" cy="12.4" r="1.8"/><circle cx="11.2" cy="10.9" r="1.8"/></svg></span>
+        <div>
+          <h3>Music</h3>
+          <p>Music, podcasts and audiobooks, with playlists.</p>
+        </div>
+      </li>
+      <li class="card">
+        <span class="chip"><svg viewBox="0 0 16 16" width="20" height="20" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M1.8 3.6 5.6 2l4.8 2 3.8-1.6v10L10.4 14l-4.8-2-3.8 1.6z"/><path d="M5.6 2v10M10.4 4v10"/></svg></span>
+        <div>
+          <h3>Activities and courses</h3>
+          <p>The activities of the device and of its backups, each on a page of its own; courses from GPX files, copied to the device without Garmin Connect (experimental).</p>
+        </div>
+      </li>
+      <li class="card">
+        <span class="chip"><svg viewBox="0 0 16 16" width="20" height="20" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="2.5" width="12" height="3.5" rx="1"/><path d="M3 6v6.5a1 1 0 0 0 1 1h8a1 1 0 0 0 1-1V6"/><path d="M6.3 9h3.4"/></svg></span>
+        <div>
+          <h3>Backups and diagnostics</h3>
+          <p>Backups of the device and copies of its diagnostic files, kept on your computer.</p>
+        </div>
+      </li>
+    </ul>
+    <ul class="badges" aria-label="Also">
+      <li>GTK 4 and libadwaita</li>
+      <li>Command line</li>
+      <li>Sync in the background</li>
+      <li>No telemetry</li>
+      <li>Light and dark style</li>
+      <li>English, Polish, German, Czech, French and Spanish</li>
+    </ul>
+  </section>
+
+  <section class="press" aria-label="In the press">
+    <p>The no. 1 indie developer app on <a href="https://the5krunner.com/2026/11/17/best-indie-fitness-apps/">the5krunner for Q4 2026</a>. Read the <a href="https://the5krunner.com/2026/10/17/openexpress-garmin-express-linux/">Indie Spotlight article</a>.</p>
+  </section>
+
+  <section class="devices" id="devices" aria-labelledby="devices-title">
+    <h2 id="devices-title">Does it work with my device?</h2>
+    <ul class="device-lists">
+      <li><strong>Tested by the developer:</strong> fēnix&nbsp;8, Edge&nbsp;1050, Varia&nbsp;RTL515.</li>
+      <li><strong>Reported by users:</strong> more fēnix models (7, 7X, 7S, 6&nbsp;Pro, 5X), Instinct&nbsp;3 and Instinct&nbsp;2S&nbsp;Solar, Edge&nbsp;1040, 540 and 820, Forerunner&nbsp;970, 955, 920XT, 55 and 45, Venu&nbsp;3, Venu&nbsp;X1 and Venu&nbsp;2S, vívoactive&nbsp;5, inReach&nbsp;Mini&nbsp;2, the zūmo&nbsp;595LM and the Drive&nbsp;53&nbsp;EX car navigator.</li>
+    </ul>
+    <p>Other Garmin watches and bike computers that connect over USB should work too. What works on each: <a href="https://github.com/TomaszBojanowski/openExpress/blob/main/docs/devices.md">Supported devices</a>.</p>
+    <p class="actions left"><a class="button report" href="https://github.com/TomaszBojanowski/openExpress/issues/new?template=device_report.yml">Report your device</a></p>
+    <p class="note">Also when everything works: a report tells others that their device works too.</p>
+  </section>
+
+  <section class="get-started" id="get-started" aria-labelledby="get-started-title">
+    <h2 id="get-started-title">First start in three steps</h2>
+    <ul class="needs">
+      <li>
+        <div>
+          <h3 id="requirements-title">What you need</h3>
+          <p>A Garmin Connect account, and the Garmin Express installer for Windows. openExpress contains no Garmin code; the application key, its secret and the value that signs download addresses are read from your own copy of the installer during setup. No Windows needed.</p>
+        </div>
+      </li>
+      <li>
+        <div>
+          <h3>System</h3>
+          <p>Linux with Flatpak; the GNOME runtime comes from Flathub. Devices that connect over MTP need gvfs with its MTP backend (gvfs-mtp), which GNOME has: <a href="https://github.com/TomaszBojanowski/openExpress#system-requirements">System requirements</a>.</p>
+        </div>
+      </li>
+    </ul>
+    <ol class="steps">
+      <li class="card">
+        <div>
+          <h3>Install</h3>
+          <p>Click Install at the top to open openExpress in GNOME Software, or in a terminal:</p>
+          <pre class="command" tabindex="0"><code>flatpak install --user https://flatpak.bojanowski.me/io.github.tomaszbojanowski.OpenExpress.flatpakref</code></pre>
+          <details class="repository">
+            <summary>Or add the repository</summary>
+            <pre class="command" tabindex="0"><code>flatpak remote-add --user --if-not-exists flathub https://dl.flathub.org/repo/flathub.flatpakrepo
+flatpak remote-add --user --if-not-exists bojanowski https://flatpak.bojanowski.me/bojanowski.flatpakrepo
+flatpak install --user bojanowski io.github.tomaszbojanowski.OpenExpress</code></pre>
+          </details>
+          <p>Updates then come with <code>flatpak update</code> or in GNOME Software.</p>
+        </div>
+      </li>
+      <li class="card">
+        <div>
+          <h3>Choose the installer and sign in</h3>
+          <p>Download the Garmin Express installer for Windows (<code>GarminExpress.exe</code>, free from <a href="https://www.garmin.com/en-US/software/express/windows/">garmin.com</a>): openExpress only reads it and installs nothing; the installer for macOS does not work. Open openExpress, choose the file in Preferences → Setup → Choose File…, then Sign In: the password is typed only on Garmin’s page. No key needs to be created in Garmin Connect.</p>
+        </div>
+      </li>
+      <li class="card">
+        <div>
+          <h3>Connect the device</h3>
+          <p>Plug it in with its USB cable, and its page opens. The first sync asks whether to upload everything on the device or new data only. To sync whenever the device is connected, turn on Background Sync on its page.</p>
+        </div>
+      </li>
+    </ol>
+    <p class="note">Step by step: <a href="https://github.com/TomaszBojanowski/openExpress/blob/main/docs/guide.md#setup">Usage</a>. Current version: <a href="https://github.com/TomaszBojanowski/openExpress/releases/tag/v0.17.0">0.17.0</a>. Without the repository, download the <code>.flatpak</code> bundle from <a href="https://github.com/TomaszBojanowski/openExpress/releases">Releases</a>; a bundle does not update itself. <a href="https://github.com/TomaszBojanowski/openExpress/blob/main/docs/install.md">Other ways to install</a>.</p>
+  </section>
+
+  <section class="shots more-shots" aria-label="Screenshots">
     <div class="shot-row">
       <figure class="shot">
         <a class="zoom" href="screenshots/full/light-device.webp" data-dark="screenshots/full/dark-device.webp">
@@ -89,32 +203,6 @@ flatpak install --user bojanowski io.github.tomaszbojanowski.OpenExpress</code><
         <figcaption>Maps: Garmin's free maps and your own</figcaption>
       </figure>
     </div>
-  </section>
-
-  <section class="activities" id="courses" aria-labelledby="courses-title">
-    <h2 id="courses-title">Courses</h2>
-    <p>Experimental. Copy a GPX file to the watch or bike computer, and the device turns it into a course when you unplug the cable – no Garmin Connect needed. Before the copy, the file is shown on a map with its name on the device and what the device will do with it; the points of a route are joined with straight lines, not roads, and the confirmation dialog says so. The Courses page lists the courses on the device and where each came from, the files waiting for it and its saved locations. Tried on an Edge 1050 and a fēnix 8.</p>
-    <div class="shot-row pair">
-      <figure class="shot" style="--ratio: 1.351">
-        <a class="zoom" href="screenshots/full/light-courses.webp" data-dark="screenshots/full/dark-courses.webp">
-          <picture>
-            <source media="(prefers-color-scheme: dark)" srcset="screenshots/dark-courses.webp">
-            <img src="screenshots/light-courses.webp" width="1400" height="1036" loading="lazy" alt="The Courses page of a fēnix 8: four courses, two copied by openExpress and one from Garmin Connect, a GPX file waiting for the watch to be unplugged, and 14 saved locations">
-          </picture>
-        </a>
-        <figcaption>The courses on the watch, and a file waiting for it</figcaption>
-      </figure>
-      <figure class="shot" style="--ratio: 1.351">
-        <a class="zoom" href="screenshots/full/light-course-copy.webp" data-dark="screenshots/full/dark-course-copy.webp">
-          <picture>
-            <source media="(prefers-color-scheme: dark)" srcset="screenshots/dark-course-copy.webp">
-            <img src="screenshots/light-course-copy.webp" width="1400" height="1036" loading="lazy" alt="The confirmation dialog before a GPX track is copied: the track on a map of OpenStreetMap, the course's name, the track's distance, ascent and points, and its file name on the watch">
-          </picture>
-        </a>
-        <figcaption>Before the copy: the track on a map</figcaption>
-      </figure>
-    </div>
-    <p class="note">The courses in the screenshots are made up, around Gdańsk, Sopot and Gdynia.</p>
   </section>
 
   <section class="activities" id="activities" aria-labelledby="activities-title">
@@ -173,6 +261,41 @@ flatpak install --user bojanowski io.github.tomaszbojanowski.OpenExpress</code><
     <p class="note">The screenshots show made-up activities, drawn by the program from made-up data. Until you turn the map on, a track is drawn on a plain grid, as here.</p>
   </section>
 
+  <section class="updates" id="updates" aria-labelledby="updates-title">
+    <h2 id="updates-title">Software updates</h2>
+    <p>Updates for the device, downloaded from Garmin and checked before they are written to it. A car navigator whose folder of software and maps is hidden from the file manager, such as the Drive&nbsp;53&nbsp;EX, gets its software updates and its time zone map in that folder too, confirmed on one Drive&nbsp;53&nbsp;EX; its maps can be installed only as a command-line trial, which installed one map update there.</p>
+    <p>Some watches keep voice prompts, speech and keyboard models and fonts in folders hidden from the file manager: openExpress writes their updates there through <a href="#openpath">openPath</a> and checks each one after the copy; Install All goes on when one file is refused and says at the end what was not installed. Confirmed on one fēnix&nbsp;8 with the voice prompts and a font.</p>
+    <div class="shot-row">
+      <figure class="shot">
+        <a class="zoom" href="screenshots/full/light-updates.webp" data-dark="screenshots/full/dark-updates.webp">
+          <picture>
+            <source media="(prefers-color-scheme: dark)" srcset="screenshots/dark-updates.webp">
+            <img src="screenshots/light-updates.webp" width="1400" height="1036" loading="lazy" alt="The Updates page of a fēnix 8: 3 updates available, the system software 23.39 → 24.20 of 61.8 MB with Install, Install All and Check Again, an audio prompt bundle and a map support file with Install, and Reinstall Components under Advanced">
+          </picture>
+        </a>
+        <figcaption>The updates Garmin offers: their versions and their sizes</figcaption>
+      </figure>
+      <figure class="shot">
+        <a class="zoom" href="screenshots/full/light-update-confirm.webp" data-dark="screenshots/full/dark-update-confirm.webp">
+          <picture>
+            <source media="(prefers-color-scheme: dark)" srcset="screenshots/dark-update-confirm.webp">
+            <img src="screenshots/light-update-confirm.webp" width="1400" height="1036" loading="lazy" alt="The confirmation dialog before the System Software Bundle 23.39 → 24.20 of a fēnix 8 is installed: its size, 61.8 MB, where it goes on the device, the license agreement and a warning about a system update">
+          </picture>
+        </a>
+        <figcaption>Before anything is written: the version, its size and where it goes</figcaption>
+      </figure>
+      <figure class="shot">
+        <a class="zoom" href="screenshots/full/light-update-ready.webp" data-dark="screenshots/full/dark-update-ready.webp">
+          <picture>
+            <source media="(prefers-color-scheme: dark)" srcset="screenshots/dark-update-ready.webp">
+            <img src="screenshots/light-update-ready.webp" width="1400" height="1036" loading="lazy" alt="The Updates page of a fēnix 8 after a font component was copied: Update Ready, Unplug the device to install it, 0.01 → 2.00, TTF Binary Data, Garmin Misc, with Check Again">
+          </picture>
+        </a>
+        <figcaption>Copied: the device installs it once unplugged</figcaption>
+      </figure>
+    </div>
+  </section>
+
   <section class="spotlight" aria-labelledby="apps-title">
     <div class="spotlight-text">
       <h2 id="apps-title">Connect IQ apps</h2>
@@ -218,73 +341,6 @@ flatpak install --user bojanowski io.github.tomaszbojanowski.OpenExpress</code><
     <p class="also-new"><strong>Also new in 0.13.0:</strong> Large files are read from the device in one piece. On a fēnix&nbsp;8 (software 24.20), a 54&nbsp;MB file takes 4.4&nbsp;s instead of 19.4&nbsp;s.</p>
   </section>
 
-  <section class="updates" id="updates" aria-labelledby="updates-title">
-    <h2 id="updates-title">Software updates</h2>
-    <p>Updates for the device, downloaded from Garmin and checked before they are written to it. A car navigator whose folder of software and maps is hidden from the file manager, such as the Drive&nbsp;53&nbsp;EX, gets its software updates and its time zone map in that folder too, confirmed on one Drive&nbsp;53&nbsp;EX; its maps can be installed only as a command-line trial, which installed one map update there.</p>
-    <p>Some watches keep voice prompts, speech and keyboard models and fonts in folders hidden from the file manager: openExpress writes their updates there through <a href="#openpath">openPath</a> and checks each one after the copy; Install All goes on when one file is refused and says at the end what was not installed. Confirmed on one fēnix&nbsp;8 with the voice prompts and a font.</p>
-    <div class="shot-row">
-      <figure class="shot">
-        <a class="zoom" href="screenshots/full/light-updates.webp" data-dark="screenshots/full/dark-updates.webp">
-          <picture>
-            <source media="(prefers-color-scheme: dark)" srcset="screenshots/dark-updates.webp">
-            <img src="screenshots/light-updates.webp" width="1400" height="1036" loading="lazy" alt="The Updates page of a fēnix 8: 3 updates available, the system software 23.39 → 24.20 of 61.8 MB with Install, Install All and Check Again, an audio prompt bundle and a map support file with Install, and Reinstall Components under Advanced">
-          </picture>
-        </a>
-        <figcaption>The updates Garmin offers: their versions and their sizes</figcaption>
-      </figure>
-      <figure class="shot">
-        <a class="zoom" href="screenshots/full/light-update-confirm.webp" data-dark="screenshots/full/dark-update-confirm.webp">
-          <picture>
-            <source media="(prefers-color-scheme: dark)" srcset="screenshots/dark-update-confirm.webp">
-            <img src="screenshots/light-update-confirm.webp" width="1400" height="1036" loading="lazy" alt="The confirmation dialog before the System Software Bundle 23.39 → 24.20 of a fēnix 8 is installed: its size, 61.8 MB, where it goes on the device, the license agreement and a warning about a system update">
-          </picture>
-        </a>
-        <figcaption>Before anything is written: the version, its size and where it goes</figcaption>
-      </figure>
-      <figure class="shot">
-        <a class="zoom" href="screenshots/full/light-update-ready.webp" data-dark="screenshots/full/dark-update-ready.webp">
-          <picture>
-            <source media="(prefers-color-scheme: dark)" srcset="screenshots/dark-update-ready.webp">
-            <img src="screenshots/light-update-ready.webp" width="1400" height="1036" loading="lazy" alt="The Updates page of a fēnix 8 after a font component was copied: Update Ready, Unplug the device to install it, 0.01 → 2.00, TTF Binary Data, Garmin Misc, with Check Again">
-          </picture>
-        </a>
-        <figcaption>Copied: the device installs it once unplugged</figcaption>
-      </figure>
-    </div>
-  </section>
-
-  <section class="updates" id="satellite-data" aria-labelledby="satellite-title">
-    <h2 id="satellite-title">Satellite data (experimental)</h2>
-    <p>Satellite data helps a device get its first GPS fix sooner after a break; usually the phone app keeps it current. With Satellite Data turned on, openExpress keeps it current when the device syncs, without the phone: it only refreshes the files the device already keeps, downloaded from Garmin's server without your account or any detail of the device. Off by default; tried on a Forerunner&nbsp;45, a fēnix&nbsp;8 and an Edge&nbsp;1050 bike computer. The row says how old the data on the device is, read when the device page is opened. On a watch that hides these files, such as the fēnix&nbsp;8, openExpress looks for them then too, so the row appears without a first sync.</p>
-    <div class="shot-row single">
-      <figure class="shot">
-        <a class="zoom" href="screenshots/full/light-satellite.webp" data-dark="screenshots/full/dark-satellite.webp">
-          <picture>
-            <source media="(prefers-color-scheme: dark)" srcset="screenshots/dark-satellite.webp">
-            <img src="screenshots/light-satellite.webp" width="1400" height="1036" loading="lazy" alt="The device page of a fēnix 8 watch: under Updates, its software and maps up to date and Satellite Data turned on, experimental, updated just now">
-          </picture>
-        </a>
-        <figcaption>Turned on: refreshed by the sync just made</figcaption>
-      </figure>
-    </div>
-  </section>
-
-  <section class="updates" id="sensors" aria-labelledby="sensors-title">
-    <h2 id="sensors-title">Sensors and solar charging</h2>
-    <p>On the device page, Account Sensors lists the sensors on your Garmin Connect account with their batteries and when each was last connected, low batteries first. For a watch or bike computer that charges from the sun, Solar Charging says how much activity time the sun added today and in the last 7&nbsp;days. openExpress only reads them from your account; on the command line: <code>openexpress sensors</code> and <code>openexpress solar</code>.</p>
-    <div class="shot-row single">
-      <figure class="shot">
-        <a class="zoom" href="screenshots/full/light-account.webp" data-dark="screenshots/full/dark-account.webp">
-          <picture>
-            <source media="(prefers-color-scheme: dark)" srcset="screenshots/dark-account.webp">
-            <img src="screenshots/light-account.webp" width="1400" height="1036" loading="lazy" alt="The device page of a fēnix 8 Solar: the Garmin Connect account with Account Sensors expanded on five sensors, their batteries and last connections, and Solar Charging: under a minute in the last 7 days">
-          </picture>
-        </a>
-        <figcaption>The account's five sensors with their batteries, and solar charging</figcaption>
-      </figure>
-    </div>
-  </section>
-
   <section class="updates" id="device-status" aria-labelledby="status-title">
     <h2 id="status-title">Device Status</h2>
     <p>What needs attention on the device: its crashes and software updates, what takes its space, and the files it no longer needs (older memory dumps and updates it did not install), removed only after a confirmation.</p>
@@ -319,72 +375,62 @@ flatpak install --user bojanowski io.github.tomaszbojanowski.OpenExpress</code><
     </div>
   </section>
 
-  <section class="features" aria-labelledby="features-title">
-    <h2 id="features-title">What it does</h2>
-    <ul class="cards">
-      <li class="card">
-        <span class="chip"><svg viewBox="0 0 16 16" width="20" height="20" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M13.2 6.2A5.4 5.4 0 0 0 3.4 4.6"/><path d="M3 1.9v2.9h2.9"/><path d="M2.8 9.8a5.4 5.4 0 0 0 9.8 1.6"/><path d="M13 14.1v-2.9h-2.9"/></svg></span>
-        <div>
-          <h3>Sync with Garmin Connect</h3>
-          <p>New activities, sleep, HRV and other data go up; courses, workouts and Connect IQ apps queued in Garmin Connect come down to the device. TrueUp too. A device not yet on your account can be added from openExpress (experimental). Shows and sets the primary training device and the primary wearable.</p>
-        </div>
-      </li>
-      <li class="card">
-        <span class="chip"><svg viewBox="0 0 16 16" width="20" height="20" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M1.8 3.6 5.6 2l4.8 2 3.8-1.6v10L10.4 14l-4.8-2-3.8 1.6z"/><path d="M5.6 2v10M10.4 4v10"/></svg></span>
-        <div>
-          <h3>Maps and courses</h3>
-          <p>Free maps such as TopoActive, CourseView and Ski, checked by MD5 before they are written, and maps of your own. Courses from GPX files, copied to the device without Garmin Connect (experimental).</p>
-        </div>
-      </li>
-      <li class="card">
-        <span class="chip"><svg viewBox="0 0 16 16" width="20" height="20" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M6 12.4V3.3l7-1.5v9.1"/><circle cx="4.2" cy="12.4" r="1.8"/><circle cx="11.2" cy="10.9" r="1.8"/></svg></span>
-        <div>
-          <h3>Music</h3>
-          <p>Music, podcasts and audiobooks, with playlists.</p>
-        </div>
-      </li>
-      <li class="card">
-        <span class="chip"><svg viewBox="0 0 16 16" width="20" height="20" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="2.5" width="12" height="3.5" rx="1"/><path d="M3 6v6.5a1 1 0 0 0 1 1h8a1 1 0 0 0 1-1V6"/><path d="M6.3 9h3.4"/></svg></span>
-        <div>
-          <h3>Backups and diagnostics</h3>
-          <p>Backups of the device and copies of its diagnostic files, kept on your computer.</p>
-        </div>
-      </li>
-    </ul>
-    <ul class="badges" aria-label="Also">
-      <li>GTK 4 and libadwaita</li>
-      <li>Command line</li>
-      <li>Sync in the background</li>
-      <li>No telemetry</li>
-      <li>Light and dark style</li>
-      <li>English, Polish, German, Czech, French and Spanish</li>
-    </ul>
+  <section class="activities" id="courses" aria-labelledby="courses-title">
+    <h2 id="courses-title">Courses</h2>
+    <p>Experimental. Copy a GPX file to the watch or bike computer, and the device turns it into a course when you unplug the cable – no Garmin Connect needed. Before the copy, the file is shown on a map with its name on the device and what the device will do with it; the points of a route are joined with straight lines, not roads, and the confirmation dialog says so. The Courses page lists the courses on the device and where each came from, the files waiting for it and its saved locations. Tried on an Edge 1050 and a fēnix 8.</p>
+    <div class="shot-row pair">
+      <figure class="shot" style="--ratio: 1.351">
+        <a class="zoom" href="screenshots/full/light-courses.webp" data-dark="screenshots/full/dark-courses.webp">
+          <picture>
+            <source media="(prefers-color-scheme: dark)" srcset="screenshots/dark-courses.webp">
+            <img src="screenshots/light-courses.webp" width="1400" height="1036" loading="lazy" alt="The Courses page of a fēnix 8: four courses, two copied by openExpress and one from Garmin Connect, a GPX file waiting for the watch to be unplugged, and 14 saved locations">
+          </picture>
+        </a>
+        <figcaption>The courses on the watch, and a file waiting for it</figcaption>
+      </figure>
+      <figure class="shot" style="--ratio: 1.351">
+        <a class="zoom" href="screenshots/full/light-course-copy.webp" data-dark="screenshots/full/dark-course-copy.webp">
+          <picture>
+            <source media="(prefers-color-scheme: dark)" srcset="screenshots/dark-course-copy.webp">
+            <img src="screenshots/light-course-copy.webp" width="1400" height="1036" loading="lazy" alt="The confirmation dialog before a GPX track is copied: the track on a map of OpenStreetMap, the course's name, the track's distance, ascent and points, and its file name on the watch">
+          </picture>
+        </a>
+        <figcaption>Before the copy: the track on a map</figcaption>
+      </figure>
+    </div>
+    <p class="note">The courses in the screenshots are made up, around Gdańsk, Sopot and Gdynia.</p>
   </section>
 
-  <section class="devices" id="devices" aria-labelledby="devices-title">
-    <h2 id="devices-title">Devices</h2>
-    <p>Tested by the developer on a fēnix 8, an Edge 1050 and a Varia RTL515, and reported working by users on more fēnix, Venu, vívoactive, Instinct, Edge, Forerunner and inReach models. A user confirmed software updates and, as a command-line trial, a map update on a Drive&nbsp;53&nbsp;EX car navigator. Other Garmin watches and bike computers that connect over USB should work too – reports are welcome. What works on each: <a href="https://github.com/TomaszBojanowski/openExpress/blob/main/docs/devices.md">Supported devices</a>.</p>
+  <section class="updates" id="sensors" aria-labelledby="sensors-title">
+    <h2 id="sensors-title">Sensors and solar charging</h2>
+    <p>On the device page, Account Sensors lists the sensors on your Garmin Connect account with their batteries and when each was last connected, low batteries first. For a watch or bike computer that charges from the sun, Solar Charging says how much activity time the sun added today and in the last 7&nbsp;days. openExpress only reads them from your account; on the command line: <code>openexpress sensors</code> and <code>openexpress solar</code>.</p>
+    <div class="shot-row single">
+      <figure class="shot">
+        <a class="zoom" href="screenshots/full/light-account.webp" data-dark="screenshots/full/dark-account.webp">
+          <picture>
+            <source media="(prefers-color-scheme: dark)" srcset="screenshots/dark-account.webp">
+            <img src="screenshots/light-account.webp" width="1400" height="1036" loading="lazy" alt="The device page of a fēnix 8 Solar: the Garmin Connect account with Account Sensors expanded on five sensors, their batteries and last connections, and Solar Charging: under a minute in the last 7 days">
+          </picture>
+        </a>
+        <figcaption>The account's five sensors with their batteries, and solar charging</figcaption>
+      </figure>
+    </div>
   </section>
 
-  <section class="requirements" aria-labelledby="requirements-title">
-    <h2 id="requirements-title">Requirements</h2>
-    <ul class="needs">
-      <li>
-        <span class="chip"><svg viewBox="0 0 16 16" width="20" height="20" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><rect x="1.5" y="2" width="13" height="9" rx="1.5"/><path d="M8 11v3M5.5 14h5"/></svg></span>
-        <div>
-          <h3>System</h3>
-          <p>Linux with Flatpak; the GNOME runtime comes from Flathub. Devices that connect over MTP need gvfs with its MTP backend (gvfs-mtp), which GNOME has.</p>
-        </div>
-      </li>
-      <li>
-        <span class="chip"><svg viewBox="0 0 16 16" width="20" height="20" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="8" cy="5.2" r="2.7"/><path d="M2.8 14a5.2 5.2 0 0 1 10.4 0"/></svg></span>
-        <div>
-          <h3>Garmin</h3>
-          <p>A Garmin Connect account, and the Garmin Express installer for Windows. openExpress contains no Garmin code; the application key, its secret and the value that signs download addresses are read from your own copy of the installer during setup. No Windows needed.</p>
-        </div>
-      </li>
-    </ul>
-    <p class="note">Current version: <a href="https://github.com/TomaszBojanowski/openExpress/releases/tag/v0.17.0">0.17.0</a>. Updates arrive with <code>flatpak update</code> or in GNOME Software. Without the repository, download the <code>.flatpak</code> bundle from <a href="https://github.com/TomaszBojanowski/openExpress/releases">Releases</a>; a bundle does not update itself. <a href="https://github.com/TomaszBojanowski/openExpress/blob/main/docs/install.md">Other ways to install</a>.</p>
+  <section class="updates" id="satellite-data" aria-labelledby="satellite-title">
+    <h2 id="satellite-title">Satellite data (experimental)</h2>
+    <p>Satellite data helps a device get its first GPS fix sooner after a break; usually the phone app keeps it current. With Satellite Data turned on, openExpress keeps it current when the device syncs, without the phone: it only refreshes the files the device already keeps, downloaded from Garmin's server without your account or any detail of the device. Off by default; tried on a Forerunner&nbsp;45, a fēnix&nbsp;8 and an Edge&nbsp;1050 bike computer. The row says how old the data on the device is, read when the device page is opened. On a watch that hides these files, such as the fēnix&nbsp;8, openExpress looks for them then too, so the row appears without a first sync.</p>
+    <div class="shot-row single">
+      <figure class="shot">
+        <a class="zoom" href="screenshots/full/light-satellite.webp" data-dark="screenshots/full/dark-satellite.webp">
+          <picture>
+            <source media="(prefers-color-scheme: dark)" srcset="screenshots/dark-satellite.webp">
+            <img src="screenshots/light-satellite.webp" width="1400" height="1036" loading="lazy" alt="The device page of a fēnix 8 watch: under Updates, its software and maps up to date and Satellite Data turned on, experimental, updated just now">
+          </picture>
+        </a>
+        <figcaption>Turned on: refreshed by the sync just made</figcaption>
+      </figure>
+    </div>
   </section>
 
   <section class="privacy" aria-labelledby="privacy-title">
@@ -398,8 +444,40 @@ flatpak install --user bojanowski io.github.tomaszbojanowski.OpenExpress</code><
     <p class="note">More: <a href="https://github.com/TomaszBojanowski/openExpress/blob/main/docs/privacy.md">Privacy and security</a>.</p>
   </section>
 
-  <section class="press" aria-label="In the press">
-    <p>The no. 1 indie developer app on <a href="https://the5krunner.com/2026/11/17/best-indie-fitness-apps/">the5krunner for Q4 2026</a>. Read the <a href="https://the5krunner.com/2026/10/17/openexpress-garmin-express-linux/">Indie Spotlight article</a>.</p>
+  <section class="faq" id="faq" aria-labelledby="faq-title">
+    <h2 id="faq-title">Questions</h2>
+    <details>
+      <summary>Is it safe for my device?</summary>
+      <p>Sync never deletes files from the device, and every file written to it is checked. Software updates are installed only when you choose to, never as part of a sync, and on the command line a command that changes anything only shows its plan until you add <code>--apply</code>. openExpress is unofficial software in beta, and Garmin may change its services at any time: use it at your own risk.</p>
+    </details>
+    <details>
+      <summary>Do I need Windows?</summary>
+      <p>No. openExpress reads the application key from the Garmin Express installer for Windows, a file you download from garmin.com; it does not run it and installs nothing. The installer for macOS does not work.</p>
+    </details>
+    <details>
+      <summary>Does it work over Bluetooth or Wi-Fi?</summary>
+      <p>openExpress works with the device over a USB cable. It does not connect over Bluetooth or Wi-Fi.</p>
+    </details>
+    <details>
+      <summary>What does openExpress send to Garmin?</summary>
+      <p>A sync sends new activities, sleep, HRV and other data from the device to your Garmin Connect account. To check for software updates and maps, Garmin’s update server is asked about the device by its Unit ID. Your password is typed only on Garmin’s page. No telemetry: the device’s diagnostics are uploaded only when you ask for it on the command line. The map of an activity asks OpenStreetMap for its streets only after you turn them on. Request by request: <a href="https://github.com/TomaszBojanowski/openExpress/blob/main/docs/privacy.md">Privacy and security</a>.</p>
+    </details>
+    <details>
+      <summary>Where do I install it from?</summary>
+      <p>From its own Flatpak repository: the Install button, or the commands in the first step above. Updates then come with <code>flatpak update</code> or in GNOME Software. A <code>.flatpak</code> bundle of each version is on <a href="https://github.com/TomaszBojanowski/openExpress/releases">Releases</a> (it does not update itself), and openExpress also runs from source: <a href="https://github.com/TomaszBojanowski/openExpress/blob/main/docs/install.md">Other ways to install</a>. openExpress is not on Flathub.</p>
+    </details>
+    <details>
+      <summary>My device is not on the list. Will it work?</summary>
+      <p>Garmin watches and bike computers that connect over USB should work: try it, and send a device report – also when everything works. A device that connects as a USB drive gets its information, software updates and backups, and a watch in this mode is also synced; apps, maps and music need MTP. A device that connects only over HID, such as the first inReach Mini, is not supported.</p>
+    </details>
+    <details>
+      <summary>Does it work on KDE Plasma and other desktops?</summary>
+      <p>It needs gvfs with its MTP backend. GNOME has it; on other desktops install <code>gvfs-mtp</code> (Debian and Ubuntu: <code>gvfs-backends</code>), then log out and back in. If Dolphin has the device open, close Dolphin, run <code>kquitapp6 kiod6</code>, then unplug the cable and plug it in again.</p>
+    </details>
+    <details>
+      <summary>Do I need a Garmin Connect account?</summary>
+      <p>Yes, to sync and for Connect IQ apps: openExpress signs in to your Garmin Connect account, and the password is typed only on Garmin’s page. Software updates, music and backups do not use the account and work without signing in. Maps do not use it either, but they need the Garmin Express installer chosen first, as signing in does.</p>
+    </details>
   </section>
 </main>
 

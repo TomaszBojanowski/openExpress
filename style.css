@@ -630,3 +630,29 @@ dialog.lightbox::backdrop { background: transparent; }
 }
 
 @keyframes lightbox-in { from { opacity: 0; } }
+
+/* The page for a first visit: the second button and the needs under the hero, the lists of devices, the three steps and the questions, in the page’s own variables. */
+.hero .actions .secondary { background: transparent; color: var(--hero-fg); border: 1px solid var(--command-border); }
+.needs-line { margin: 14px auto 0; max-width: 34rem; color: var(--hero-dim); font-size: 0.95rem; }
+.needs-line a { color: inherit; text-decoration: underline; text-underline-offset: 3px; }
+.device-lists { margin: 0 0 12px; padding-left: 1.2em; max-width: 46rem; }
+.device-lists li { margin: 4px 0; }
+.devices p + p { margin-top: 12px; }
+.actions.left { justify-content: flex-start; margin: 14px 0 0; }
+.report { background: var(--install-bg); color: var(--install-fg); }
+.get-started .needs { margin-bottom: 16px; }
+.steps { list-style: none; counter-reset: step; margin: 0; padding: 0; display: grid; gap: 14px;
+  grid-template-columns: minmax(0, 1fr); }
+.steps > li { counter-increment: step; min-width: 0; }
+.steps .command { max-width: 100%; overflow-x: auto; }
+.steps > li::before { content: counter(step); flex: none; display: grid; place-items: center; width: 40px;
+  height: 40px; border-radius: 12px; background: var(--chip-bg); color: var(--chip-fg); font-weight: 700; }
+.steps > li > div { min-width: 0; }
+.steps p + p, .steps .command, .steps .repository { margin-top: 10px; }
+.steps .command { text-align: left; }
+.faq details { background: var(--card); border: 1px solid var(--border); border-radius: 14px; padding: 14px 18px;
+  margin: 0 0 10px; max-width: 46rem; }
+.faq summary { font-weight: 600; cursor: pointer; }
+.faq details p { margin: 10px 0 0; color: var(--dim); }
+@media (max-width: 640px) { .needs { grid-template-columns: 1fr; } }
+main > .more-shots { padding-top: 8px; }
