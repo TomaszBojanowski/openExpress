@@ -126,8 +126,8 @@ as GPX 1.1 files.
 
 `openexpress activities journal [--all] [--delete] [--apply]` shows the activity journal of the
 connected device: what this computer keeps of each of its activities, so that the Activities page
-can show them after the device deleted their files (an Edge 1050 keeps about 200 and deletes the
-oldest). See [The activity journal](privacy.md#the-activity-journal) for what it holds.
+can show them after the device deleted their files (a device may delete its oldest activity files
+itself). See [The activity journal](privacy.md#the-activity-journal) for what it holds.
 
 - It is kept only after your yes: the card on the Activities page, the switch **Keep an Activity
   Journal** in Preferences or `openexpress setup --activity-journal on` (`off` stops it; what it
@@ -217,14 +217,13 @@ now or later, then restarts.
 - On such a watch the check also reads, over a direct USB connection, the folder of each offered
   file the file manager does not show, once (as does `status --online`); a component found there
   with the name and size offered is listed as "already on the device".
-- On a car navigator that hides its `.System` folder from the file manager, that folder is read
-  once over a direct USB connection (names and sizes); every command that opens such a device
-  reads it once too, as does `status --online`, so that they count and compare its files as the
-  window does.
+- On a car navigator that hides its `.System` folder from the file manager, that folder is read once
+  over a direct USB connection (names and sizes); every command that opens such a device reads it
+  once too, as does `status --online`, so that they count and compare its files as the window does.
   The updates that go there (and with `--reinstalls` the components installed again) are written
-  as Garmin Express writes them: the old file of that name deleted first, the new one checked by
-  its size and read back whole against its MD5. The device's other updates go first, its own
-  software last, and the first failure stops the rest, saying what is on the device.
+  this way: the old file of that name deleted first, the new one checked by its size and read back
+  whole against its MD5. The device's other updates go first, its own software last, and the first
+  failure stops the rest, saying what is on the device.
 
 ### courses
 
@@ -265,9 +264,9 @@ waiting for the device.
 
 ### register
 
-`openexpress register [--apply]` (experimental) adds the connected device to the Garmin account
-you are signed in to, as an active device, as Garmin Express adds one: for a device the account
-does not list, for example one registered only as a product on garmin.com.
+`openexpress register [--apply]` (experimental) adds the connected device to the Garmin account you
+are signed in to, as an active device: for a device the account does not list, for example one
+registered only as a product on garmin.com.
 
 - The dry run says what would be sent (its `GarminDevice.xml`, which holds its Unit ID) and to
   which account (its name masked, as every command shows it).

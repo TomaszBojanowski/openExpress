@@ -31,11 +31,10 @@
 
 ## What it is
 
-Garmin Express exists only for Windows and macOS. openExpress is an independent implementation for
-Linux with its own code: how the Garmin services and the device's files work was learned by
-analysing the official application, solely to interoperate with them. It contains no Garmin code;
-the application key, its secret and the value that signs download addresses are read from **your
-own copy** of the official installer during setup.
+openExpress is an independent Linux application with its own code: how the Garmin services and the
+device's files work was learned by analysing the official application, solely to interoperate with
+them. It contains no Garmin code; the application key, its secret and the value that signs download
+addresses are read from **your own copy** of the official installer during setup.
 
 **Status:** beta. The main features are tested on the developer's fēnix 8 and Edge 1050; what
 was checked on other devices is in the table below. Other Garmin devices that connect over USB
@@ -306,8 +305,8 @@ also when everything works.
 
 <a href="https://hosted.weblate.org/projects/openexpress/"><img alt="Translation status on Hosted Weblate" src="https://hosted.weblate.org/widget/openexpress/openexpress/svg-badge.svg"></a>
 
-openExpress speaks English, Polish, German, Czech, French and Spanish; texts not translated yet stay
-in English. To add your language or correct one, translate it in your browser on [Hosted
+openExpress speaks English, Polish, German, Czech, French and Spanish; untranslated texts stay in
+English. To add your language or correct one, translate it in your browser on [Hosted
 Weblate](https://hosted.weblate.org/projects/openexpress/): [Translating
 openExpress](docs/translating.md). Polish is kept by the project itself: send a correction as an
 issue or a pull request. To see your translation in the program before a release, see [Trying a

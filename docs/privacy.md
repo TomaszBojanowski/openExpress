@@ -51,18 +51,17 @@ Flatpak and the version from source](install.md#the-flatpak-and-the-version-from
 
 ## Adding a device to the account
 
-**Add to Account** (experimental) sends Garmin Connect the device's `GarminDevice.xml` (its
-model, software and Unit ID), only after you confirm, as Garmin Express does. Garmin's answer
-carries the device's own Garmin Connect credentials, for its uploads over Wi-Fi. openExpress
-keeps only whether the device was added and its status, never those credentials: not in a file,
-the log or the device.
+**Add to Account** (experimental) sends Garmin Connect the device's `GarminDevice.xml` (its model,
+software and Unit ID), only after you confirm. Garmin's answer carries the device's own Garmin
+Connect credentials, for its uploads over Wi-Fi. openExpress keeps only whether the device was added
+and its status, never those credentials: not in a file, the log or the device.
 
 ## Diagnostics
 
-openExpress has no telemetry: unlike Garmin Express, it sends nothing to Microsoft Application
-Insights. The device's diagnostics (error logs, KPIs, memory dumps, behaviour log) are uploaded
-only with `openexpress sync --include-diagnostics`, which takes them from the device itself.
-Otherwise the device's diagnostic files stay on this computer:
+openExpress has no telemetry: it sends no usage data anywhere. The device's diagnostics (error logs,
+KPIs, memory dumps, behaviour log) are uploaded only with `openexpress sync --include-diagnostics`,
+which takes them from the device itself. Otherwise the device's diagnostic files stay on this
+computer:
 
 - Once per connection, when a device is opened, its error logs (`Garmin/Debug/err_log.*`) are
   read: by the window, to show a recent error, and by whatever opened the device first (the
@@ -128,11 +127,11 @@ not share that folder.
 
 ### The activity journal
 
-Devices keep a limited number of activities and delete the oldest themselves. So that your
-activities are kept after that, and the Activities page can show what is new since the device's last
-connection, openExpress can keep an activity journal on this computer, only after your yes: the card
-on the Activities page, the switch **Keep an Activity Journal** in Preferences, or `openexpress
-setup --activity-journal on`. Until you answer, and after a no, nothing is read or written for it.
+A device may delete its older activity files itself. So that your activities are kept after that,
+and the Activities page can show what is new since the device's last connection, openExpress can
+keep an activity journal on this computer, only after your yes: the card on the Activities page, the
+switch **Keep an Activity Journal** in Preferences, or `openexpress setup --activity-journal on`.
+Until you answer, and after a no, nothing is read or written for it.
 
 - **What it holds, for each activity:** the name and size of its file, where it was read (the
   device or a backup), its start and time zone, sport, times, distance, ascent and descent,
@@ -201,15 +200,15 @@ The map data is © OpenStreetMap contributors, under the Open Database License.
   failed its check.
 - Files shared by several maps (e.g. the Europe terrain model) are protected.
 - When Garmin's map service asks for old files to be cleaned up (`directoriesToRemove`), the
-  confirmation dialog before a map is installed, updated or removed and
-  `openexpress maps install/update/remove` list the files that would match (whole names, never a
-  map of the answer or a map of your own). openExpress does not remove them yet.
-- A write to the device that fails leaves no half-written file: what was written of it is
-  deleted, and when the copy did not start, the file that was there stays. On a device in mass
-  storage mode the new file is written beside the old one and only then takes its place. In a
-  car navigator's hidden `.System` the old file is deleted first, as Garmin Express does; when
-  the new one then fails, the message says what is on the device. In a folder a watch hides, the
-  old file is copied to this computer first and put back when the new one fails (below).
+  confirmation dialog before a map is installed, updated or removed and `openexpress maps
+  install/update/remove` list the files that would match (whole names, never a map of the answer or
+  a map of your own). openExpress does not remove them.
+- A write to the device that fails leaves no half-written file: what was written of it is deleted,
+  and when the copy did not start, the file that was there stays. On a device in mass storage mode
+  the new file is written beside the old one and only then takes its place. In a car navigator's
+  hidden `.System` the old file is deleted first; when the new one then fails, the message says what
+  is on the device. In a folder a watch hides, the old file is copied to this computer first and put
+  back when the new one fails (below).
 - After such a failure the list of apps waiting for the device (`IN.BIN`) is put back as it was,
   or, if even that fails, deleted, and the message says that the changes are lost.
 - Software updates and maps: the downloaded files are verified (size, MD5) and copied to the
@@ -230,13 +229,13 @@ The map data is © OpenStreetMap contributors, under the Open Database License.
 
 ## Uploads
 
-- Uploads work as in Garmin Express: activities that Garmin Connect already has (e.g. from the
-  phone) are detected and skipped; duplicates are rejected by the server.
+- Activities that Garmin Connect already has (e.g. from the phone) are detected and skipped;
+  duplicates are rejected by the server.
 - Nothing is uploaded unless the Garmin account has given the consent to upload data from devices
   and has device sync turned on; both are checked before every sync. Files from Garmin Connect are
   still written to the device.
-- A data type one of whose upload locations needs a further consent is not uploaded at all, to
-  any of its locations, until that consent is given (as in Garmin Express).
+- A data type one of whose upload locations needs a further consent is not uploaded at all, to any
+  of its locations, until that consent is given .
 
 ## What Garmin is asked about a device
 
@@ -276,9 +275,8 @@ Of the update server's answer:
 With **Satellite Data** on for a device, each sync asks `api.gcs.garmin.com` for the current
 satellite data file (for a watch such as the Forerunner 45, `CPE.BIN`; for a fēnix 8, each of its
 two files when the watch's is old enough; for an Edge 1050, its one file `GPES.bin`). The requests
-carry no account, Unit ID or other detail of the device (Garmin Express sends the Unit ID and the
-software version with some of them); each file is kept in the cache for up to four hours, and after
-the server asks to wait (HTTP 429), nothing is asked until the time it gives.
+carry no account, Unit ID or other detail of the device ; each file is kept in the cache for up to
+four hours, and after the server asks to wait (HTTP 429), nothing is asked until the time it gives.
 
 ## Readings of the account: sensors and solar charging
 
@@ -301,15 +299,15 @@ Charging** (signed out, or for a device not on your account, nothing is asked).
 
 ## How long Garmin's answers are kept
 
-What Garmin's servers answered is kept for a while, so that the program does not ask them more
-often than Garmin Express does. It is kept in memory and in the cache (`answers`, a folder and
-files only you can read), each answer for its own time:
+What Garmin's servers answered is kept for a while, so that the program does not ask them the same
+question again and again. It is kept in memory and in the cache (`answers`, a folder and files only
+you can read), each answer for its own time:
 
 | Answer | Kept for | Where | What is kept |
 |---|---|---|---|
 | The account's device list | 5 minutes | memory and cache | each device's Unit ID and Garmin Connect ID (they tell whether a device is on the account), its model, part number, software version, picture address and what the device can be (charging from the sun among it) |
 | The account's primary training device | 5 minutes | memory and cache | only its ID |
-| The software and map offers for a device | one hour | memory and cache | the offers, by the device's `GarminDevice.xml`, as Garmin Express keeps them |
+| The software and map offers for a device | one hour | memory and cache | the offers, by the device's `GarminDevice.xml` |
 | What Garmin's update server says of a device (unit-info) | seven days | memory and cache | see [What Garmin is asked about a device](#what-garmin-is-asked-about-a-device) |
 | The account's country | one hour | memory only | |
 | The Connect IQ Store's list of the device's apps | two minutes | memory only | |
@@ -379,11 +377,10 @@ Besides these, it has three permissions that weaken the sandbox:
    - To turn it off: `flatpak override --user --nodevice=usb io.github.tomaszbojanowski.OpenExpress`.
      A Flatpak older than 1.16 does not know this permission and runs as without it.
    - Without it, on devices that hide their app folder, installs and updates are only queued in
-     Garmin Connect, from where the phone or Garmin Express installs them; apps are removed on the
-     phone; nothing is written to the device; updates for a folder a watch hides are not
-     installed, and the Updates page says so; satellite data that needs that connection is not
-     written; the hidden crash logs and a navigator's hidden folder cannot be read, and nothing
-     is installed into that folder.
+     Garmin Connect, from where the phone installs them; apps are removed on the phone; nothing is
+     written to the device; updates for a folder a watch hides are not installed, and the Updates
+     page says so; satellite data that needs that connection is not written; the hidden crash logs
+     and a navigator's hidden folder cannot be read, and nothing is installed into that folder.
 3. It can read and write the drives the system mounts under `/run/media` and `/media`
    (`--filesystem=/run/media`, `--filesystem=/media`): every removable drive mounted there (USB
    sticks, memory cards, external disks), not only Garmin devices.

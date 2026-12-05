@@ -2,9 +2,9 @@
 
 ## What openExpress does
 
-What openExpress does and what it cannot do yet: [What it is](../README.md#what-it-is) and
-[Limitations](../README.md#limitations) in the README. It is in beta and developed on
-Fedora/GNOME; the devices it was tried on: [Supported devices](devices.md).
+What openExpress does and what it does not do: [What it is](../README.md#what-it-is) and
+[Limitations](../README.md#limitations) in the README. It is in beta and developed on Fedora/GNOME;
+the devices it was tried on: [Supported devices](devices.md).
 
 <p align="center">
   <img src="screenshots/updates.png" width="800"
@@ -168,7 +168,7 @@ connected device; no login is needed.
 - Devices that lose their data on an update: before every update of a device that Garmin classifies
   as one of these kinds (Wellness and Vivomove), the window and `openexpress updates --install` warn
   that the update erases the data stored on it and say to sync it first. The update is not held
-  back. No such device has been tried yet.
+  back. No such device has been tried.
 - After an update is copied, the device installs it once it is unplugged. Until then the top of
   the Updates page says **Update Ready** and under it *Unplug the device to install it* (*Eject
   the device to install it* for a USB drive), with how many more updates are available, if any;
@@ -237,21 +237,19 @@ connected device; no login is needed.
   program still uses the drive), it says why and offers to try again. Some of these devices
   install an update only after a clean eject. Until it is unplugged, the window does not open a
   drive it ejected again.
-- A car navigator may hide the folder where it keeps its software and maps (`.System` on a
-  Drive 53 EX) from the file manager. Right after such a device is opened, openExpress reads that
-  folder once over a direct USB connection (*Reading the folder .System…*; the device
-  disappears from the file manager for a moment) and compares the files offered with those there
-  by name and size; their contents are not read. It installs software updates and the time zone
-  map there as Garmin Express writes them: the old file of that name is deleted first, and the
-  new one is checked by its size and read back whole; the device's own software goes last, and
-  the message after it says to keep the device powered while it installs it; the first file not
-  written stops the rest and says what is on the device. **Reinstall Components** writes
-  a component already there again the same way; afterwards the page shows nothing waiting for
-  the device, as on a watch.
-  **Check Again** reads the folder anew. When the direct USB connection cannot be opened (the
-  Flatpak without its USB permission), the page says why the folder could not be read. Voices
-  and vehicles Garmin offers to add to such a device are listed as **Add-Ons** and not
-  installed.
+- A car navigator may hide the folder where it keeps its software and maps (`.System` on a Drive 53
+  EX) from the file manager. Right after such a device is opened, openExpress reads that folder once
+  over a direct USB connection (*Reading the folder .System…*; the device disappears from the file
+  manager for a moment) and compares the files offered with those there by name and size; their
+  contents are not read. It installs software updates and the time zone map there this way: the old
+  file of that name is deleted first, and the new one is checked by its size and read back whole;
+  the device's own software goes last, and the message after it says to keep the device powered
+  while it installs it; the first file not written stops the rest and says what is on the device.
+  **Reinstall Components** writes a component already there again the same way; afterwards the page
+  shows nothing waiting for the device, as on a watch. **Check Again** reads the folder anew. When
+  the direct USB connection cannot be opened (the Flatpak without its USB permission), the page says
+  why the folder could not be read. Voices and vehicles Garmin offers to add to such a device are
+  listed as **Add-Ons** and not installed.
 
 Installing a system update was tested on an Edge 1050 (betas 33.12, 33.20 and 33.21) and a fēnix 8
 (24.20), and reported working on other devices ([Supported devices](devices.md)); component updates
@@ -270,12 +268,11 @@ hidden from the file manager).
 
 ## Maps
 
-The Maps page and `openexpress maps` install and update the free maps Garmin offers for the
-device (TopoActive, CourseView, Ski…), checked by MD5 before they are written. A map Garmin does
-not offer in the country of your Garmin account is not installed or updated, and the window and
-`openexpress maps` say why. The country is read from the account's profile (Garmin Express uses
-the computer's IP address); without it (not signed in, a device of another account) such a map
-is only marked.
+The Maps page and `openexpress maps` install and update the free maps Garmin offers for the device
+(TopoActive, CourseView, Ski…), checked by MD5 before they are written. A map Garmin does not offer
+in the country of your Garmin account is not installed or updated, and the window and `openexpress
+maps` say why. The country is read from the account's profile ; without it (not signed in, a device
+of another account) such a map is only marked.
 
 Under the device's free space, **Maps use** is what the files of its maps take there, a file several
 maps use counted once; while a folder of them cannot be read, the size is left out. A map with an
@@ -699,26 +696,23 @@ Space, copying its crash logs and memory dumps, the report) is left out until it
   is not asked about it; its software updates and maps work as on any device. When that server
   does not answer, the device is synced as any other. A drive that is not synced has no **Sync**
   button either.
-- Adding a device to the account (experimental): a device the account does not list can be
-  added from openExpress, as Garmin Express adds one: **Add to Account** on the banner or on the
-  device page, or `openexpress register` (a dry run; `--apply` adds it). The confirmation dialog
-  names the device and the account first. openExpress sends Garmin the device's
-  `GarminDevice.xml` and adds it as an active device (one Garmin keeps as retired is made
-  active), then reads the account's list again to check. Garmin refuses a device of another
-  account; its owner has to remove it there first. Nothing is written to the device, and its
-  primary training device is not changed. A device is removed from an account only in Garmin
-  Connect.
+- Adding a device to the account (experimental): a device the account does not list can be added
+  from openExpress: **Add to Account** on the banner or on the device page, or `openexpress
+  register` (a dry run; `--apply` adds it). The confirmation dialog names the device and the account
+  first. openExpress sends Garmin the device's `GarminDevice.xml` and adds it as an active device
+  (one Garmin keeps as retired is made active), then reads the account's list again to check. Garmin
+  refuses a device of another account; its owner has to remove it there first. Nothing is written to
+  the device, and its primary training device is not changed. A device is removed from an account
+  only in Garmin Connect.
 - TrueUp (`FIT_TYPE_39`): when you own several Garmin devices, Garmin Connect asks the client to
-  check back after a delay and then sends adjusted daily totals, which are written to the
-  device. As Garmin Express does, openExpress waits the whole delay when it is under five
-  minutes and 90 s otherwise, at most three times; the window and the command line show how
-  much of the wait has passed. **Stop Waiting** in the window, or Ctrl+C on the command line
-  during the wait, stops it: the sync ends as usual, nothing of TrueUp is written, and it comes
-  with the next sync.
+  check back after a delay and then sends adjusted daily totals, which are written to the device.
+  openExpress waits the whole delay when it is under five minutes and 90 s otherwise, at most three
+  times; the window and the command line show how much of the wait has passed. **Stop Waiting** in
+  the window, or Ctrl+C on the command line during the wait, stops it: the sync ends as usual,
+  nothing of TrueUp is written, and it comes with the next sync.
 - Connect IQ apps queued for the device (e.g. chosen in the Connect IQ Store on your phone) are
   installed during a sync, except on devices that hide their app folder, where they stay queued
-  ([Connect IQ apps](#connect-iq-apps)). New watch faces are installed but not activated, as
-  Garmin Express does.
+  ([Connect IQ apps](#connect-iq-apps)). New watch faces are installed but not activated.
 - The dry run (`openexpress sync` without `--apply`) also says what each file waiting in Garmin
   Connect is before a sync writes it to the device – a workout's sport, name and steps, a
   course's sport and name, a schedule's days – who made it, and whether it is whole. It
@@ -746,13 +740,12 @@ Space, copying its crash logs and memory dumps, the report) is left out until it
 
 ## Satellite data (experimental)
 
-Some devices keep the satellite data that speeds up their first GPS fix in files that Garmin
-Express or the phone app refreshes. openExpress refreshes only the files a device already keeps,
-in a format it knows, downloaded from Garmin's server as it sends them, never changed, without
-your account or any detail of the device. The device page of such a device shows **Satellite
-Data**; turned on, each sync gets Garmin's current file (kept for four hours) and writes it when
-the device's is due, as below (one of a form or a size openExpress does not know is not written,
-and the row says so):
+Some devices keep the satellite data that speeds up their first GPS fix in files that the phone app
+refreshes. openExpress refreshes only the files a device already keeps, in a format it knows,
+downloaded from Garmin's server as it sends them, never changed, without your account or any detail
+of the device. The device page of such a device shows **Satellite Data**; turned on, each sync gets
+Garmin's current file (kept for four hours) and writes it when the device's is due, as below (one of
+a form or a size openExpress does not know is not written, and the row says so):
 
 - Older watches such as the Forerunner 45: `GARMIN/REMOTESW/CPE.BIN`, when it differs from the
   watch's. If the watch rejects it (it renames it to `CPE_BAD.bin`), openExpress turns the
@@ -807,9 +800,8 @@ name; an answer that took more than 5 s is noted too.
 
 ### Languages
 
-The interface is available in English, Polish, German, Czech, French and Spanish (texts a language
-has not translated yet stay in English). The language follows the system locale; you can override
-it:
+The interface is available in English, Polish, German, Czech, French and Spanish (untranslated texts
+stay in English). The language follows the system locale; you can override it:
 
 - in the window: main menu (☰) → Preferences → Language → **Interface Language** (after the
   application is restarted),

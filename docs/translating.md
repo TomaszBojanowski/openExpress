@@ -25,9 +25,9 @@ GitHub account:
 - **Sending**: Weblate sends the translations to this repository in a pull request, merged
   before each release: the tests are run then. Weblate also brings each new text of the
   template into your language.
-- **In a release**: as a rule a language goes into the program once at least 90% of its texts
-  are translated; the project then adds it to `po/LINGUAS` (Weblate does not). Texts not
-  translated yet stay in English.
+- **In a release**: as a rule a language goes into the program once at least 90% of its texts are
+  translated; the project then adds it to `po/LINGUAS` (Weblate does not). Untranslated texts stay
+  in English.
 
 ## What not to translate
 
@@ -99,7 +99,7 @@ python3 -m openexpress.catalogs        # builds the catalogs of po/LINGUAS
 python3 -m openexpress --lang de gui   # the window in that language
 ```
 
-A language not yet in `po/LINGUAS` needs its code added there first, on your computer only (the
+A language missing from `po/LINGUAS` needs its code added there first, on your computer only (the
 project adds it for a release, below); until then the list of languages shows it by its code.
 
 `--lang` (or `OPENEXPRESS_LANG=de`) wins over the language chosen in the Preferences.

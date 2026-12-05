@@ -9,11 +9,10 @@
   while taking in a change, for example a new map or a removed Connect IQ app. No data on the
   watch was lost.
   - Before a bigger change (maps, several apps), it may help to turn the watch off and on first.
-  - The watch keeps only the last such error in its log and overwrites it at the next restart,
-    sometimes already when it is unplugged. openExpress notes each crash in its connection log
-    whenever the watch is connected; Preferences → **Diagnostics** → **Keep Diagnostic Files**
-    also keeps the error log itself, for a report (what is copied and when:
-    [Diagnostics](privacy.md#diagnostics)).
+  - The watch's error log may be overwritten at its next restart, sometimes already when it is
+    unplugged. openExpress notes each crash in its connection log whenever the watch is connected;
+    Preferences → **Diagnostics** → **Keep Diagnostic Files** also keeps the error log itself, for a
+    report (what is copied and when: [Diagnostics](privacy.md#diagnostics)).
   - The page **Device Status** lists each crash once, from the watch's error logs, its boot log,
     the copies on this computer and its connection log, with its details; the device page's row
     **Device Status** says when it crashed in the last 30 days.
@@ -72,11 +71,11 @@ these steps.
 
 ## Signing in
 
-Signing in needs the Garmin Express installer for Windows first: openExpress signs in with
-the application key of Garmin Express, which it reads from the installer. No key or API
-access needs to be created in Garmin Connect. Until the installer is chosen, Preferences
-offers **Choose Installer…** instead of **Sign In**, and `openexpress login` says to run
-`openexpress setup --from-installer /path/to/GarminExpress.exe`.
+Signing in needs the Garmin Express installer for Windows first: openExpress signs in with the
+application key it reads from that installer. No key or API access needs to be created in Garmin
+Connect. Until the installer is chosen, Preferences offers **Choose Installer…** instead of **Sign
+In**, and `openexpress login` says to run `openexpress setup --from-installer
+/path/to/GarminExpress.exe`.
 
 If the login window does not capture the ticket, use `openexpress login --manual`: you
 sign in using a regular browser and paste the final URL containing `ticket=ST-…`.

@@ -101,7 +101,7 @@ The Flatpak cannot see the files of the version from source.
 
 ## Building the Flatpak yourself
 
-openExpress is not on Flathub and will not be: it uses Garmin's unofficial interfaces.
+openExpress is not on Flathub.
 Building the Flatpak needs `flatpak-builder` with Flatpak 1.16 or newer; older versions
 refuse `--device=usb` with "Unknown device type usb":
 
