@@ -473,6 +473,20 @@ def not_saved_text(e: Exception) -> str:
     return applog.system_words(e) or error_text(e)
 
 
+def setting_saved(win, save, value, undo) -> bool:
+    """A setting chosen in the window: `save(value)`; True when saved. A change that cannot be
+    saved is put back (`undo()`) and the window says why (Setting Not Saved): False."""
+    try:
+        save(value)
+    except (OSError, SetupError) as e:
+        undo()
+        # TRANSLATORS: heading of the error when a switch of a setting could not be saved (in
+        # the preferences, on the device page, under the map of an activity)
+        win.error(_("Setting Not Saved"), not_saved_text(e))
+        return False
+    return True
+
+
 def switch_saved(win, row, handler, saved: bool, save) -> bool:
     """A switch of a setting turned (its handler `handler` of notify::active): `save(on)` with
     what it shows now, unless that is `saved` already: the switch put back after a change that
@@ -482,17 +496,13 @@ def switch_saved(win, row, handler, saved: bool, save) -> bool:
     on = row.get_active()
     if on == saved:
         return False
-    try:
-        save(on)
-    except (OSError, SetupError) as e:
+
+    def back() -> None:
         row.handler_block_by_func(handler)
         row.set_active(not on)
         row.handler_unblock_by_func(handler)
-        # TRANSLATORS: heading of the error when a switch of a setting could not be saved (in
-        # the preferences, on the device page, under the map of an activity)
-        win.error(_("Setting Not Saved"), not_saved_text(e))
-        return False
-    return True
+
+    return setting_saved(win, save, on, back)
 
 
 def wait_for_the_diagnostics(session, fn) -> None:

@@ -1647,13 +1647,21 @@ def colours_text() -> str:
 
 
 def chart_series_name(kind: str) -> str:
-    """The name of a series of the chart, as its switch says it; "swim pace" is a pace too."""
+    """The name of a series of the chart, as its switch and the buttons under the map say it;
+    "swim pace" is a pace too."""
     names = {
-        # TRANSLATORS: the switch above the chart of an activity
+        # TRANSLATORS: the switch above the chart of an activity, and under its map (what colours
+        # the track)
         "heart rate": pgettext("activity chart", "Heart rate"),
+        # TRANSLATORS: the switch above the chart of an activity, and under its map (what colours
+        # the track)
         "elevation": pgettext("activity chart", "Elevation"),
+        # TRANSLATORS: the switch above the chart of an activity, and under its map (what colours
+        # the track)
         "pace": pgettext("activity chart", "Pace"),
         "swim pace": pgettext("activity chart", "Pace"),
+        # TRANSLATORS: the switch above the chart of an activity, and under its map (what colours
+        # the track)
         "speed": pgettext("activity chart", "Speed"),
     }
     return names[kind]

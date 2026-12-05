@@ -6,7 +6,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: openexpress\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-04 19:45+0100\n"
+"POT-Creation-Date: 2026-12-04 21:36+0100\n"
 "PO-Revision-Date: 2026-10-11 02:36+0200\n"
 "Last-Translator: Tomasz Bojanowski\n"
 "Language-Team: none\n"
@@ -12509,25 +12509,32 @@ msgstr "Kolor trasy: {series}"
 msgid "Colours"
 msgstr "Kolory"
 
-#. TRANSLATORS: the switch above the chart of an activity
+#. TRANSLATORS: the switch above the chart of an activity, and under its map (what colours
+#. the track)
 #: openexpress/gui/words.py
 #, ignore-reused, python-brace-format
 msgctxt "activity chart"
 msgid "Heart rate"
 msgstr "Tętno"
 
+#. TRANSLATORS: the switch above the chart of an activity, and under its map (what colours
+#. the track)
 #: openexpress/gui/words.py
 #, python-brace-format
 msgctxt "activity chart"
 msgid "Elevation"
 msgstr "Wysokość"
 
+#. TRANSLATORS: the switch above the chart of an activity, and under its map (what colours
+#. the track)
 #: openexpress/gui/words.py
 #, python-brace-format
 msgctxt "activity chart"
 msgid "Pace"
 msgstr "Tempo"
 
+#. TRANSLATORS: the switch above the chart of an activity, and under its map (what colours
+#. the track)
 #: openexpress/gui/words.py
 #, python-brace-format
 msgctxt "activity chart"

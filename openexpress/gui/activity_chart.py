@@ -1,7 +1,7 @@
 """The chart of an activity's page: one of the series its records give (heart rate, and pace or
 speed by its sport; their words in gui/words.py, in the units of its device) over the time since
-its first record; their elevation, which chart_series gives too (the map colours its track by
-it), has its own profile along the distance (gui/activity_profile.py), whose cursor is the
+its first record; their elevation, which chart_series gives too (the map can colour its track
+by it), has its own profile along the distance (gui/activity_profile.py), whose cursor is the
 chart's. A value not given and records that stop for a while (a
 pause) leave a gap in the line; so does a stop in the pace, never a slow climb. Pace is
 smoothed over about 30 s of moving and drawn with the faster on top, its axis from the pace of
@@ -793,15 +793,13 @@ def _toggled(button) -> None:
 
 class ActivityChart(Gtk.Box):
     """The chart with its switch (or the name of its one series) and, beside it, the value at
-    its cursor, said to the page too (cursor-moved), as is the series it shows (series-shown).
-    Its handlers reach it through the widget of their signal."""
+    its cursor, said to the page too (cursor-moved). Its handlers reach it through the widget of
+    their signal."""
 
     __gtype_name__ = "OpenExpressActivityChart"
     # The cursor placed, at this time since the first record (the map marks it).
-    # Another series shown, of this kind (the map colours the track by it).
     __gsignals__: ClassVar[dict] = {
-        "cursor-moved": (GObject.SignalFlags.RUN_FIRST, None, (float,)),
-        "series-shown": (GObject.SignalFlags.RUN_FIRST, None, (str,))}
+        "cursor-moved": (GObject.SignalFlags.RUN_FIRST, None, (float,))}
 
     def __init__(self, series: list[Series], zones=None):
         super().__init__(orientation=Gtk.Orientation.VERTICAL, spacing=8)
@@ -843,7 +841,6 @@ class ActivityChart(Gtk.Box):
     def show(self, kind: str) -> None:
         self.area.show_series(self.series[kind])
         self.value_label.set_label(self.area.cursor_text())
-        self.emit("series-shown", kind)
 
     def show_cursor(self, at: float) -> None:
         """The cursor placed elsewhere on the page (the elevation profile) at the time `at`:

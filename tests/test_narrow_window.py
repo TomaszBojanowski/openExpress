@@ -1791,6 +1791,7 @@ def test_the_page_of_an_activity_fits_the_narrowest_window(narrow_window, monkey
     from openexpress.gui.activity_effect import EffectList
     from openexpress.gui.activity_laps import LapList
     from openexpress.gui.activity_zones import ZoneList, ZoneShares
+    from openexpress.gui.words import chart_series_name
 
     win = narrow_window(language)
     win.set_default_size(NARROWEST, 800)
@@ -1814,7 +1815,11 @@ def test_the_page_of_an_activity_fits_the_narrowest_window(narrow_window, monkey
     lines = {round(c.compute_bounds(card)[1].get_y()) for c in card.cells}
     assert len(card.cells) == 4 and len(lines) == 2  # two by two
     assert [w for w in descendants(page) if isinstance(w, activity_overview.ElevationSection)]
-    assert len([w for w in descendants(page) if isinstance(w, Gtk.ToggleButton)]) == 2
+    buttons = [w for w in descendants(page) if isinstance(w, Gtk.ToggleButton)]
+    under_map = [b for b in buttons if b.get_ancestor(activity_map.ActivityMap) is not None]
+    assert len(buttons) - len(under_map) == 2  # the chart's switch
+    assert [b.get_label() for b in under_map] == [chart_series_name(kind) for kind in (
+        "heart rate", "elevation", "speed" if sport == CYCLING else "pace")]
     (chart,) = [w for w in descendants(page) if isinstance(w, ActivityChart)]
     chart.area.place(180_000)
     assert chart.value_label.get_label()

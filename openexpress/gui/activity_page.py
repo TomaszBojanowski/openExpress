@@ -1,22 +1,22 @@
-"""The page of one activity, opened from its row on the Activities page or from its tile: the
-back arrow and the GPX export in its header bar; on top (gui/activity_overview.py) its heading
-(its kind, when it started and on which device, a dot of its sport's colour, gui/sports.py, but
-in a narrow window), its numbers, the map of its track (gui/activity_map.py) with the place of
-the cursor, its elevation with its profile along the distance (gui/activity_profile.py) and its
-heart rate with the share and the rows of its zones (gui/activity_zones.py); under them the chart
-of its records but their elevation (gui/activity_chart.py; the profile and the chart share one
-cursor, each showing where the other puts it), its laps or kilometres (gui/activity_laps.py; one
-chosen shown on the chart, the profile and the map), training effect (gui/activity_effect.py)
-and details (gui/activity_details.py, closed); and what a file
-that could not be read, one still being written and one without a summary say. The page is in
-the units of its device, whether the activity journal is kept or not. Its file is read again
-each time it opens, in a task (fit.activity_data), from the device or from a copy in a backup;
-nothing is kept and nothing is written. An activity whose file is gone from the device and its
-backups opens, while the journal is kept, from its line of the journal (one_activity.py): the
-top alone, its shape on a grid under its numbers, no chart, laps, details nor GPX, one line
-saying where it comes from. The page is pushed onto the window's navigation above the device
-view and goes with the pages of that view (the device gone, or drawn anew), the journal's page
-also with the journal turned off.
+"""The page of one activity, opened from its row on the Activities page or from its tile: the back
+arrow and the GPX export in its header bar; on top (gui/activity_overview.py) its heading (its kind,
+when it started and on which device, a dot of its sport's colour, gui/sports.py, but in a narrow
+window), its numbers, the map of its track (gui/activity_map.py) coloured by the series chosen under
+it, with the place of the cursor, its elevation with its profile along the distance
+(gui/activity_profile.py) and its heart rate with the share and the rows of its zones
+(gui/activity_zones.py); under them the chart of its records but their elevation
+(gui/activity_chart.py; the profile and the chart share one cursor, each showing where the other
+puts it), its laps or kilometres (gui/activity_laps.py; one chosen shown on the chart, the profile
+and the map), training effect (gui/activity_effect.py) and details (gui/activity_details.py,
+closed); and what a file that could not be read, one still being written and one without a summary
+say. The page is in the units of its device, whether the activity journal is kept or not. Its file
+is read again each time it opens, in a task (fit.activity_data), from the device or from a copy in a
+backup; nothing is kept and nothing is written. An activity whose file is gone from the device and
+its backups opens, while the journal is kept, from its line of the journal (one_activity.py): the
+top alone, its shape on a grid under its numbers, no chart, laps, details nor GPX, one line saying
+where it comes from. The page is pushed onto the window's navigation above the device view and goes
+with the pages of that view (the device gone, or drawn anew), the journal's page also with the
+journal turned off.
 Has: no attribute of the window; the page keeps what it needs in its closures."""
 from __future__ import annotations
 
@@ -115,12 +115,6 @@ def _lap_chosen(laps, chosen: bool, start: float, end: float) -> None:
     for shown in _beside(laps, (ActivityChart, activity_overview.ElevationSection,
                                 activity_map.ActivityMap)):
         shown.show_lap(span)
-
-
-def _series_shown(chart, kind: str) -> None:
-    """Another series on the chart: the map beside it colours the track by it."""
-    for shown in _beside(chart, activity_map.ActivityMap):
-        shown.colour_by(chart.series[kind])
 
 
 def _cursor_moved(chart, at: float) -> None:
@@ -304,6 +298,7 @@ class ActivityView:
         numbers = self._numbers(shown)
         if track is not None and activity_map.available():
             mapped = activity_map.ActivityMap(track)
+            mapped.offer(series)  # the track coloured by the series chosen under it
             mapped.set_margin_top(12)
             self.content.append(mapped)
         elif track is not None:
@@ -320,18 +315,11 @@ class ActivityView:
             chart = ActivityChart(switched, data.zones.bounds if data.zones else None)
             chart.set_margin_top(12)
             chart.connect("cursor-moved", _cursor_moved)
-            chart.connect("series-shown", _series_shown)
             self.content.append(chart)
-            _series_shown(chart, switched[0].kind)  # the track coloured by the first one
-        else:
-            # The track coloured by the elevation, the one series left for it.
-            heights = next((s for s in series if s.kind == "elevation"), None)
-            for shown_map in self.content_maps() if heights is not None else ():
-                shown_map.colour_by(heights)
-            if drawn is None:
-                line = Gtk.Label(label=no_chart_text(), wrap=True, xalign=0, margin_top=12)
-                line.add_css_class("dim-label")
-                self.content.append(line)
+        elif drawn is None:
+            line = Gtk.Label(label=no_chart_text(), wrap=True, xalign=0, margin_top=12)
+            line.add_css_class("dim-label")
+            self.content.append(line)
         laps, splits = laps_of(data)
         if laps:
             listed = LapList(laps, splits, data.sport,
@@ -357,14 +345,6 @@ class ActivityView:
                  "a heart rate" if heart else "no heart rate",
                  ", ".join(s.kind for s in switched) or "nothing", len(laps),
                  ("miles" if shown.units.miles else "kilometres") if splits else "laps")
-
-    def content_maps(self):
-        """The maps of the page's content (one, or none)."""
-        child = self.content.get_first_child()
-        while child is not None:
-            if isinstance(child, activity_map.ActivityMap):
-                yield child
-            child = child.get_next_sibling()
 
     def show_journal(self, shown) -> None:
         """An activity from its line of the activity journal (one_activity.Overview): its

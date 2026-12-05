@@ -525,6 +525,7 @@ def test_the_whole_page_in_the_units_of_the_device(monkeypatch):
     chart = chart_of(page)
     legend = map_of(page).legend
     chart.show("pace")
+    map_buttons(page)[2].emit("clicked")  # Pace under the map
     chart.area.place(600)
     assert chart.value_label.get_label().endswith(" /mi")
     assert legend.low.get_label().endswith(" /mi") and legend.high.get_label().endswith(" /mi")
@@ -1005,9 +1006,13 @@ def chart_of(page):
 
 
 def switch_of(page) -> list:
+    """The buttons of the chart's switch (not those of the series under the map)."""
     from gi.repository import Gtk
 
-    return [w for w in descendants(page) if isinstance(w, Gtk.ToggleButton)]
+    from openexpress.gui.activity_map import ActivityMap
+
+    return [w for w in descendants(page) if isinstance(w, Gtk.ToggleButton)
+            and w.get_ancestor(ActivityMap) is None]
 
 
 def test_the_chart_of_a_walk_switches_between_what_it_has():
@@ -1964,10 +1969,10 @@ def rgb_of(hex_colour: str) -> tuple[int, int, int]:
     return tuple(int(hex_colour[i:i + 2], 16) for i in (1, 3, 5))
 
 
-def test_the_track_coloured_by_the_chart_s_series_with_its_legend(monkeypatch):
-    """By heart rate when the page opens (the chart's first series): the ends of the scale the
-    activity's 5th and 95th percentile, said under the map with their unit; another series on
-    the chart, the track and the legend follow it."""
+def test_the_track_coloured_by_its_first_series_with_its_legend(monkeypatch):
+    """By heart rate when the page opens (the first series of its records): the ends of the scale
+    the activity's 5th and 95th percentile, said under the map with their unit; Pace under the
+    map, the track and the legend follow it."""
     from openexpress.gui import activity_colours
 
     win, page = page_of(monkeypatch, lapped_walk())  # 100 bpm the first km, 115 the last
@@ -1981,7 +1986,7 @@ def test_the_track_coloured_by_the_chart_s_series_with_its_legend(monkeypatch):
     assert len(colours) == len(shown.path.times)
     assert colours[0] == activity_colours.SCALE[0] and colours[-1] == activity_colours.SCALE[-1]
     assert shown.path.edge.to_string() == rgba(activity_colours.EDGE).to_string()
-    chart_of(page).show("pace")
+    map_buttons(page)[2].emit("clicked")  # Pace
     assert legend.name.get_label() == "Track colour: pace"
     assert legend.low.get_label().endswith(" /km") and legend.high.get_label().endswith(" /km")
     assert shown.path.colours != colours
@@ -3313,3 +3318,169 @@ def test_the_page_of_an_activity_says_nothing_on_the_terminal(monkeypatch, capfd
         win.toplevel.destroy()
     said = terminal_complaints(capfd.readouterr().err)
     assert said == [], said
+
+
+
+# --- the series that colours the track ---------------------------------------------------------
+
+CYCLING = 2
+
+
+def map_buttons(page) -> list:
+    """The buttons of the series under the map, in their order."""
+    from gi.repository import Gtk
+
+    return [w for w in descendants(map_of(page).legend.buttons)
+            if isinstance(w, Gtk.ToggleButton)]
+
+
+def pressed(page) -> list[bool]:
+    return [b.get_active() for b in map_buttons(page)]
+
+
+def without(data, **gone):
+    """The activity `data` with these fields of each record taken off (None)."""
+    import dataclasses
+
+    return dataclasses.replace(data, samples=tuple(dataclasses.replace(s, **gone)
+                                                   for s in data.samples))
+
+
+def test_the_track_coloured_by_the_series_chosen_under_the_map_not_by_the_chart(monkeypatch):
+    """A button for each series the records have, in the chart's order, the elevation too; the
+    first pressed. Elevation pressed: the track in the colours of its elevation, the legend says
+    it with its ends, the choice kept in gui.json; the chart's switch moves neither."""
+    from openexpress.gui import activity_colours
+    from openexpress.gui.activity_chart import chart_series
+    from openexpress.gui.gui_settings import load_gui_settings
+    from openexpress.gui.words import chart_value_text
+
+    data = lapped_walk()
+    _win, page = page_of(monkeypatch, data)
+    shown, chart = map_of(page), chart_of(page)
+    legend = shown.legend
+    assert [b.get_label() for b in map_buttons(page)] == ["Heart rate", "Elevation", "Pace"]
+    assert pressed(page) == [True, False, False]
+    by_heart = shown.path.colours
+    chart.show("pace")
+    assert legend.name.get_label() == "Track colour: heart rate"
+    assert shown.path.colours == by_heart
+    map_buttons(page)[1].emit("clicked")
+    assert pressed(page) == [False, True, False]
+    heights = next(s for s in chart_series(data) if s.kind == "elevation")
+    assert legend.name.get_label() == "Track colour: elevation"
+    assert (legend.low.get_label(), legend.high.get_label()) == tuple(
+        chart_value_text("elevation", v, heights.units)
+        for v in activity_colours.scale_ends(heights))
+    assert shown.path.colours == activity_colours.point_colours(shown.path.times, heights)
+    assert load_gui_settings()[activity_colours.SERIES_SETTING] == "elevation"
+    assert chart.area.series.kind == "pace"
+
+
+def test_the_series_chosen_is_kept_for_the_next_page_a_pace_as_a_ride_s_speed(monkeypatch):
+    """Elevation chosen: the next page opens with the track by its elevation. Pace chosen on a
+    walk: a ride opens with its speed, the same choice."""
+    import dataclasses
+
+    from openexpress.gui import activity_colours
+    from openexpress.gui.gui_settings import load_gui_settings
+
+    _win, page = page_of(monkeypatch, lapped_walk())
+    map_buttons(page)[1].emit("clicked")
+    _win, page = page_of(monkeypatch, lapped_walk())
+    assert pressed(page) == [False, True, False]
+    assert map_of(page).legend.name.get_label() == "Track colour: elevation"
+    map_buttons(page)[2].emit("clicked")
+    assert load_gui_settings()[activity_colours.SERIES_SETTING] == "speed"
+    _win, page = page_of(monkeypatch, dataclasses.replace(lapped_walk(), sport=CYCLING),
+                         sport=CYCLING)
+    assert [b.get_label() for b in map_buttons(page)] == ["Heart rate", "Elevation", "Speed"]
+    assert pressed(page) == [False, False, True]
+    assert map_of(page).legend.name.get_label() == "Track colour: speed"
+
+
+@pytest.mark.parametrize("kept", ["elevation", ["not", "a", "series"]])
+def test_a_choice_the_activity_has_not_the_first_series_and_the_choice_stays(monkeypatch, kept):
+    """Elevation kept, an activity without one (or gui.json saying nothing it knows): its first
+    series pressed; gui.json as it was until a button is pressed."""
+    from openexpress.gui import activity_colours
+    from openexpress.gui.gui_settings import load_gui_settings, update_gui_settings
+
+    update_gui_settings(**{activity_colours.SERIES_SETTING: kept})
+    _win, page = page_of(monkeypatch, without(lapped_walk(), altitude=None))
+    assert [b.get_label() for b in map_buttons(page)] == ["Heart rate", "Pace"]
+    assert pressed(page) == [True, False]
+    assert map_of(page).legend.name.get_label() == "Track colour: heart rate"
+    assert load_gui_settings()[activity_colours.SERIES_SETTING] == kept
+
+
+def test_the_colours_off_no_buttons_and_one_series_none(monkeypatch):
+    """Colours off: the switch alone, no buttons; on again, the buttons back. A track with only
+    a heart rate: no buttons, the legend names it."""
+    _win, page = page_of(monkeypatch, lapped_walk())
+    legend = map_of(page).legend
+    assert seen(legend.buttons, page)
+    legend.switch.set_active(False)
+    assert not seen(legend.buttons, page) and seen(legend.switch, page)
+    legend.switch.set_active(True)
+    assert seen(legend.buttons, page)
+    _win, page = page_of(monkeypatch, without(lapped_walk(), altitude=None, distance=None,
+                                              speed=None))
+    legend = map_of(page).legend
+    assert map_buttons(page) == [] and not seen(legend.buttons, page)
+    assert seen(legend.name, page) and legend.name.get_label() == "Track colour: heart rate"
+
+
+def test_the_buttons_under_the_map_are_a_group_named_by_what_colours_the_track(monkeypatch,
+                                                                              recwarn):
+    """For a screen reader: a group, named by the legend's words ("Track colour: heart rate"),
+    of toggle buttons, one pressed; GTK takes the name without a word against it."""
+    from gi.repository import Gtk
+
+    told = []
+
+    def record(self, relations, values, real=Gtk.Box.update_relation):
+        told.append((self, list(relations), values))
+        return real(self, relations, values)
+
+    monkeypatch.setattr(Gtk.Box, "update_relation", record)
+    _win, page = page_of(monkeypatch, lapped_walk())
+    legend = map_of(page).legend
+    assert legend.buttons.get_accessible_role() == Gtk.AccessibleRole.GROUP
+    named = [(relations, [v.get_objects() for v in values]) for widget, relations, values in told
+             if widget is legend.buttons]
+    assert named == [([Gtk.AccessibleRelation.LABELLED_BY], [[legend.name]])], named
+    assert Gtk.test_accessible_has_relation(legend.buttons, Gtk.AccessibleRelation.LABELLED_BY)
+    assert [str(w.message) for w in recwarn] == []
+    assert all(isinstance(b, Gtk.ToggleButton) for b in map_buttons(page))
+
+
+@pytest.mark.parametrize("width", [1000, 360])
+def test_the_legend_one_line_wide_and_each_part_under_the_other_narrow(monkeypatch, width):
+    """1000 px: the buttons, the name, the ends and the switch on one line, in that order. 360 px:
+    the buttons on the first line, the name under them, the ends under it and the switch last,
+    all within the legend; the page no wider."""
+    from itertools import pairwise
+
+    from gi.repository import Gtk
+
+    win, page = page_of(monkeypatch, lapped_walk())
+    shown_at(win, width)
+    try:
+        legend = map_of(page).legend
+        until(lambda: legend.get_width() > 0)
+        turn(0.2)
+        parts = [legend.buttons, legend.name, legend.low, legend.switch]
+        boxes = [part.compute_bounds(legend)[1] for part in parts]
+        if width == 1000:
+            middles = [b.get_y() + b.get_height() / 2 for b in boxes]
+            assert max(middles) - min(middles) <= 4, middles
+            assert all(a.get_x() + a.get_width() <= b.get_x() for a, b in pairwise(boxes))
+        else:
+            assert all(b.get_y() >= a.get_y() + a.get_height() - 1 for a, b in pairwise(boxes)), [
+                (b.get_y(), b.get_height()) for b in boxes]
+            assert all(b.get_x() + b.get_width() <= legend.get_width() + 0.5 for b in boxes)
+            least = win.navigation.measure(Gtk.Orientation.HORIZONTAL, -1)[0]
+            assert least <= 360, least
+    finally:
+        win.toplevel.destroy()

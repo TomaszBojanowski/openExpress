@@ -120,6 +120,31 @@ def test_track_colours_never_saved_go_back_once_and_say_why(gui_json_refused, un
     assert got == ([{"track_colours": False}], [NOT_SAVED], True, [])
 
 
+@pytest.mark.needs_display
+def test_the_track_s_series_never_saved_goes_back_once_and_says_why(gui_json_refused, uncaught):
+    """gui.json cannot be written: one try, the button of the series before pressed again, the
+    track by it, its window says why."""
+    from gi.repository import Gtk
+
+    from openexpress.gui import activity_map
+    from openexpress.gui.activity_chart import Series
+
+    shown = activity_map.ActivityMap(
+        activity_map.Track((0, 600), ((51.5, -0.16), (51.51, -0.16))))
+    shown.offer([Series("heart rate", (0.0, 600.0), (120, 140)),
+                 Series("elevation", (0.0, 600.0), (90.0, 110.0))])
+    said = []
+    window = Gtk.Window(child=shown)  # the window of the page, as the button finds it
+    window.error = lambda title, text: said.append((title, text))
+    buttons = [w for w in descendants(shown.legend.buttons) if isinstance(w, Gtk.ToggleButton)]
+    buttons[1].emit("clicked")
+    got = (gui_json_refused, said, [b.get_active() for b in buttons],
+           shown.legend.name.get_label(), shown.series.kind, uncaught)
+    window.destroy()
+    assert got == ([{"track_colour_series": "elevation"}], [NOT_SAVED], [True, False],
+                   "Track colour: heart rate", "heart rate", [])
+
+
 # --- the switch Streets and Terrain From OpenStreetMap (Preferences): gui.json --------------------
 
 
