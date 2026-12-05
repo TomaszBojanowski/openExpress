@@ -316,9 +316,8 @@ class MapsPage:
         file and the space. Hyphens in the name do not break ("13-Oct-2026" stays together);
         only what is shown changes, not the name."""
         lines = [(plan.title or plan.name).replace("-", "\u2011"), "", plan.name,
-                 # TRANSLATORS: line of the confirmation before a map of your own is copied: the
-                 # size of its file on the device
-                 _("Map file on the device: {size}").format(size=human_size(plan.size)),
+                 # The words of the question before a map is installed (_ask_install_map).
+                 _("Map size: {size}").format(size=human_size(plan.size)),
                  free_after_text(plan.free, plan.size, plan.size, "copy")]
         return "\n".join(lines)
 
@@ -476,8 +475,9 @@ class MapsPage:
         from openexpress import maps as mp
 
         s = self.session
-        # TRANSLATORS: line of the confirmation before a map is installed or updated: the size of
-        # all its files once on the device (what is downloaded, when less, is said on its own line)
+        # TRANSLATORS: line of the confirmation before a map is installed or updated, and before a
+        # map of your own is copied: the size of all its files once on the device (what is
+        # downloaded, when less, is said on its own line)
         body = (_("Map size: {size}").format(size=human_size(m.size)) + "\n"
                 # The words of an update's row (maps.update_words): what is downloaded.
                 + (_("{size} to download").format(size=human_size(download)) + "\n"
