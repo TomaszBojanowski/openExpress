@@ -131,13 +131,15 @@ LONG = 2_000_000  # characters: a server's answer or a program's error output wi
                               "signs", "at signs", "addresses without a dot"])
 def test_long_text_without_spaces_is_redacted_quickly(unit):
     """Every rule looks at the text in time in proportion to its length: a line of megabytes
-    (the log, gio's output in a message) is filtered at once, not in minutes."""
+    (the log, gio's output in a message) is filtered at once, not in minutes. The time of this
+    process's processor, not of the clock: other tests running at once (workers of pytest-xdist)
+    stretch the clock, not the work done here."""
     import time
 
     text = unit * (LONG // len(unit))
-    started = time.perf_counter()
+    started = time.process_time()
     applog.redact(text)
-    assert time.perf_counter() - started < 2
+    assert time.process_time() - started < 2
 
 
 def test_an_address_with_the_longest_name_is_hidden_whole():
