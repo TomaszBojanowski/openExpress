@@ -19,12 +19,12 @@ the two are separate installations, see
 | `openexpress devices [--forget N] [--discard-pending] [--backups] [--apply]` | the devices this installation has seen; `--forget N` forgets device number N of the list and what this installation keeps of it, as **Forget Device** does ([what that is](guide.md#the-start-page-and-the-device-page)); files not uploaded yet go only with `--discard-pending`, its backups only with `--backups`; a connected device is not forgotten |
 | `openexpress setup --from-installer GarminExpress.exe` | one-time setup from the Garmin Express installer for Windows (only read, nothing installed); instead of it `--from-dll Networking.dll [--utilities-dll Utilities.dll]` or `--key KEY --secret SECRET` |
 | `openexpress setup [--ui-language en\|cs\|de\|es\|fr\|pl\|system] [--diagnostics-copy on\|off] [--activity-journal on\|off] [--locale LOCALE] [--environment production\|china]` | settings: the program's language, the copy of the device's diagnostic files, the [activity journal](#activities-journal) (`on` is your yes to it), the language to request from Garmin's servers (by default the program's), Garmin's servers; without options it shows the servers and that language |
-| `openexpress login [--manual]` | sign in on the Garmin SSO page (WebKitGTK window) |
-| `openexpress whoami [--check]`, `logout` | account (its name masked: a user name as `t…b`, an e-mail address as `t…@e…`, as in every command's output), sign out (removes the local token) |
+| `openexpress login [--manual]` | sign in on the Garmin SSO page (WebKitGTK window); `--manual`: in your usual browser instead – open the address it prints, sign in, paste the final address back |
+| `openexpress whoami [--check]`, `logout` | account (its name masked: a user name as `t…b`, an e-mail address as `t…@e…`, as in every command's output); `--check` verifies the token with Garmin's server; sign out (removes the local token) |
 | `openexpress upload-config [--json]` | what data is uploaded for this device and where (Garmin server) |
 | `openexpress sync [--all] [--upload-only] [--download-only] [--type TYPE]… [--include-diagnostics] [--apply]` | uploads new FIT files to Garmin Connect and writes the courses and workouts it has queued to the device ([details](#sync)) |
 | `openexpress baseline [--apply]` | marks current files as already uploaded (first run) |
-| `openexpress backup [--dest DIR] [--keep N] [--apply]` | local backup of the device's data (default `Garmin/Backups` in your Documents folder, or `--dest`; the newest 3 kept, or `--keep N`); a FIT file the device was still writing when it was connected is left out, and the summary says so |
+| `openexpress backup [--dest DIR] [--keep N] [--apply]` | local backup of the device's data (default `Garmin/Backups` in your Documents folder, or `--dest`; the newest 3 kept, or `--keep N`; `--keep 0` keeps them all); a FIT file the device was still writing when it was connected is left out, and the summary says so |
 | `openexpress cache [--clear] [--only maps,updates] [--apply]` | size of the cache by part (maps, updates, pictures, answers, tiles, temp) and clearing it (see [Cache](guide.md#cache)) |
 | `openexpress updates [--reinstalls]` | the device's software updates (no login needed); `--reinstalls` also lists what can be installed again; a file the device already has with the same size and MD5 is listed as "already on the device" ([details](#updates)) |
 | `openexpress updates --install PART…\|all [--apply]` | download with MD5 check and copy to the device, which installs the update once unplugged ([details](#updates)) |
@@ -35,7 +35,7 @@ the two are separate installations, see
 | `openexpress maps update [--apply]`, `maps remove NAME [--apply]` | update and remove maps |
 | `openexpress maps add FILE.img [--name NAME] [--apply]` | copy a map of your own (e.g. made from OpenStreetMap data) to the device; never overwrites a file |
 | `openexpress maps remove --own NAME [--apply]` | remove a map of your own that was copied with `maps add` |
-| `openexpress apps [--builtin]` | Connect IQ apps on the device and in your Garmin account, available updates |
+| `openexpress apps [--builtin]` | Connect IQ apps on the device and in your Garmin account, available updates; `--builtin` also lists built-in activities |
 | `openexpress apps install NAME [--allow-permissions] [--apply]` | install an app from your Garmin account; `--allow-permissions` allows the new permissions it asks for |
 | `openexpress apps update [--allow-permissions] [--apply]` | update every installed app that has an update |
 | `openexpress apps remove NAME [--forget] [--apply]` | remove an app; `--forget` also from your Garmin account's app list |
@@ -102,7 +102,8 @@ the device.
 - The newest 30 by default, `--limit N` the newest N, `--all` every one.
 - Backups are read from `Garmin/Backups` in your Documents folder, or from `--backups DIR`.
 - A file the device was still writing, a damaged file and one that cannot be read say so.
-- The page of an activity (its map, charts, laps, zones and details) is in the window only.
+- What is new, the year and the page of an activity (its map, elevation profile, chart, laps,
+  zones and details) are in the window only.
 
 ### activities export
 
@@ -317,6 +318,6 @@ fēnix 8 Solar
 |---|---|
 | 0 | done (also a dry run) |
 | 1 | an error or a refusal: the device, the account, a server or the network, or a value the command checks itself (e.g. an unknown part in `cache --only`); the message says why; for `fit inspect`, a file that is not a whole FIT file (cut short, damaged, not FIT) or cannot be read; for `diagnostics --free-space --apply`, a file the device kept, a copy that failed, files changed since they were listed, or the update server not asked again before an update file was removed (then none of those is removed) |
-| 2 | a wrong command line: an unknown command or option, a value that is not one of the choices or not a number (e.g. `setup --environment`, `devices --forget`), `--key` without `--secret`, `diagnostics --free-space` with `--crash-logs` or `--dumps`, `updates --hidden-folder-trial` with `--install all`, or a missing argument |
+| 2 | a wrong command line: an unknown command or option, a value that is not one of the choices, not a number or out of its range (e.g. `setup --environment`, `devices --forget`, `solar --days 40`), `--key` without `--secret`, `diagnostics --free-space` with `--crash-logs` or `--dumps`, `updates --hidden-folder-trial` with `--install all`, or a missing argument |
 | 3 | the first sync with this program waits for a choice: `openexpress baseline --apply` or `openexpress sync --apply --all` |
 | 130 | interrupted (Ctrl+C); not while `sync` waits for TrueUp, which Ctrl+C only stops (the sync then ends as usual) |

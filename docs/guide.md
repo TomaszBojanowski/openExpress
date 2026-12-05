@@ -25,7 +25,9 @@ not work.
 3. Click **Sign In** in the same banner (or in Preferences; until the installer is chosen,
    Preferences offers **Choose Installer…** there instead). No key needs to be created in
    Garmin Connect.
-4. To sync whenever the device is connected, turn on **Background Sync** on the device page
+4. Click **Sync**. The first sync asks whether to upload everything on the device or new data
+   only.
+5. To sync whenever the device is connected, turn on **Background Sync** on the device page
    (or in Preferences).
 
 ## The start page and the device page
@@ -94,12 +96,13 @@ checked since …* when that check is older than 30 days), and, while the accoun
 known, its **Primary Wearable**.
 
 **Forget Device** at the bottom of that page removes what this installation keeps of the device:
-what was uploaded from it, its last sync, its connection log, the maps of your own copied to it and
-the copies of its diagnostic files. Connected again, it is a new device, and its first sync asks
-again whether to upload everything or new data only. While files of it are not uploaded yet, it is
-forgotten only once you tick that they are discarded; its backups go only when you tick that too.
-Nothing changes on the device or on your Garmin account. From the command line, with the device
-unplugged: `openexpress devices --forget N --apply` (without `--apply` it only says what would go).
+what was uploaded from it, its last sync, its connection log, its activity journal, the maps of your
+own copied to it and the copies of its diagnostic files. Connected again, it is a new device, and
+its first sync asks again whether to upload everything or new data only. While files of it are not
+uploaded yet, it is forgotten only once you tick that they are discarded; its backups go only when
+you tick that too. Nothing changes on the device or on your Garmin account. From the command line,
+with the device unplugged: `openexpress devices --forget N --apply` (without `--apply` it only says
+what would go).
 
 ## Application window and background sync
 
@@ -184,15 +187,16 @@ connected device; no login is needed.
   all` prints the same and ends with exit code 1). It stops at once only when the device stops
   answering or is unplugged, or at the first file a car navigator's hidden folder does not take
   (below).
-- An update copied before that the server offers again was not installed by the device: the
-  window says when it was copied and offers **Reinstall**, and says when the device changed or
-  refused its file since (the same size, other bytes); `openexpress updates` says the same.
-  When the device was unplugged since and the file is still on it as copied, both say what to do
-  on the device: unplug it (a USB drive: eject it first) and look at its screen, choose to install
-  if it asks and wait until it has finished, and do not copy the update again before plugging the
-  device in again; if the update is no longer offered then, it has been installed.
-  openExpress keeps only the part number, the version and the time, until the server offers it
-  no more.
+- An update copied before that the server offers again was not installed by the device: the window
+  says when it was copied and offers **Reinstall**, and says when the device changed or refused its
+  file since (the same size, other bytes); `openexpress updates` says the same. When the device was
+  unplugged since and the file is still on it as copied, both say what to do on the device: unplug
+  it (a USB drive: eject it first) and look at its screen, choose to install if it asks and wait
+  until it has finished, and do not copy the update again before plugging the device in again; if
+  the update is no longer offered then, it has been installed. When the device changed or refused
+  the file, they say to check its version in Settings → System → About; for a car navigator, to
+  power it from its car cable or a USB charger until it has installed the update. openExpress keeps
+  only the part number, the version and the time, until the server offers it no more.
 - Garmin sometimes offers a component for **Reinstall Components** at a lower version than the
   device lists for it. openExpress then decides by the file, not by the numbers: when the file on
   the device is the one Garmin offers (the same size and checksum; in a folder the device hides,
@@ -210,7 +214,8 @@ connected device; no login is needed.
 - On a watch that hides folders where its updates go, the check for updates also reads, over a
   direct USB connection, the folder of each offered file the file manager does not show, once per
   connection (*Reading the folder GARMIN…*; the device disappears from the file manager for a
-  moment). A component found there with the name and size offered is not an update to install: the
+  moment). Until that folder is read, the page keeps saying *Checking for Updates…*, then shows one
+  result. A component found there with the name and size offered is not an update to install: the
   page lists it in **Reinstall Components**. `openexpress updates` and `openexpress status --online`
   read these folders the same way.
 - While software updates or a map's files are copied, openExpress keeps the computer from
@@ -279,6 +284,12 @@ with an update names the version offered and what the update downloads. A map th
 device than the version Garmin offers says so, and `openexpress maps install` does not replace it with
 the older one.
 
+A map only partly on the device shows as *incomplete on the device*, without the version and the
+size the server lists, with **Install**. Before a map is installed, a question gives its *Map
+size* on the device, what is downloaded when that is less (a map partly on the device), the free
+space after it, how many files it has, the old files it removes and its license; before a map of
+your own is copied, its name, its *Map size* and the free space after it.
+
 On a car navigator that keeps its maps in the folder it hides from the file manager
 (`.System/Map`), the Maps page shows them as read over that direct USB connection (see
 [Software updates](#software-updates)), without
@@ -318,11 +329,13 @@ example from OpenStreetMap data (such as the Garmin `.img` downloads of BBBike.o
 openExpress lists these files on the Maps page and in `openexpress maps`, with the name that
 is stored in the file.
 
-- Adding: **Add Map…** on the Maps page, or `openexpress maps add FILE.img --apply`. The
-  file keeps its name on the device; the name may have letters, digits, spaces and
-  `. _ - ( )`, must start with a letter or digit and end in `.img`. `--name` gives it another
-  one; in the window, rename the file first. After the copy its size on the device is
-  checked; a map of another size is removed and not listed.
+- Adding: **Add Map…** on the Maps page, or `openexpress maps add FILE.img --apply`. The file keeps
+  its name on the device; the name may have plain Latin letters (no accents), digits, spaces and `.
+  _ - ( )`, must start with a letter or digit, end in `.img` and have at most 64 characters.
+  `--name` gives it another one; in the window, rename the file first. After the copy its size on
+  the device is checked; a map of another size is removed and not listed. In the Flatpak,
+  `openexpress maps add` reads a file only from Downloads, Music or `Garmin` in your Documents
+  folder; the window's file chooser reaches any file.
 - Nothing is overwritten: a file that is already on the device is never replaced, and
   names that Garmin's own maps use are refused. Garmin's maps cannot be replaced or removed
   this way.
@@ -370,11 +383,11 @@ the device, the files waiting for it and how many saved locations it keeps;
 - The date beside a course is the day its file was made: for a GPX file the device turned
   into a course, the day it did so; for a course from Garmin Connect, the day Garmin Connect made
   the file, when it sent the course to the device – not the day the course was created there.
-- The file's name on the device is made from the course's name: plain Latin letters, `_` for
-  spaces, at most 64 characters with the extension; a name already taken gets `_2`, `_3`…
-  Nothing on the device is overwritten, and a copy or a removal is refused while a sync is
-  running. In the Flatpak, `openexpress courses add` reads a file only from Downloads or from
-  `Garmin` in your Documents folder; the window's file chooser reaches any file.
+- The file's name on the device is made from the course's name: plain Latin letters, `_` for spaces,
+  at most 64 characters with the extension; a name already taken gets `_2`, `_3`… Nothing on the
+  device is overwritten, and a copy or a removal is refused while a sync is running. In the Flatpak,
+  `openexpress courses add` reads a file only from Downloads, Music or `Garmin` in your Documents
+  folder; the window's file chooser reaches any file.
 - Where it works: the page is shown for a device that declares GPX files in
   `GARMIN/NewFiles`. Copying, the device turning the copies into courses and their removal were
   tried on an Edge 1050 and a fēnix 8 ([Supported devices](devices.md)); other devices may
@@ -603,11 +616,11 @@ other values come from the summary the device wrote into its file.
        alt="The page of a made-up trail run: its kind, date and device, its distance, time, pace and ascent, and its track on a plain grid coloured by heart rate, chosen with the buttons under it beside Elevation and Pace">
 </p>
 
-When the file of an activity is no longer on the device or in its backups, its tile opens what
-the journal kept, and a line on the page says so: its numbers, the shape of its track on a plain
-grid in the colour of its sport, its start marked, its elevation profile, and its heart rate with
-the share of each zone (the journal keeps no bounds of the zones). Without the file there is no
-map, chart, laps, details or GPX.
+When the file of an activity is no longer on the device or in its backups, its tile opens what the
+journal kept, and a line on the page says so: its numbers, the shape of its track on a plain grid in
+the colour of its sport, its start marked, its elevation profile, and its heart rate with the share
+of each zone (the journal keeps no bounds of the zones). Without the file there is no map, chart,
+laps, training effect, details or GPX.
 
 The export button of an activity, or `openexpress activities export NAME… --apply`, writes it
 as a GPX 1.1 file named `YYYY-MM-DD HH.MM Sport.gpx`: each point with its position, elevation
@@ -800,7 +813,8 @@ The interface is available in English, Polish, German, Czech, French and Spanish
 has not translated yet stay in English). The language follows the system locale; you can override
 it:
 
-- in the window: main menu (☰) → Preferences → **Language**,
+- in the window: main menu (☰) → Preferences → Language → **Interface Language** (after the
+  application is restarted),
 - for one command: `openexpress --lang pl …` or `OPENEXPRESS_LANG=pl`,
 - permanently: `openexpress setup --ui-language pl` (`system` restores the default).
 

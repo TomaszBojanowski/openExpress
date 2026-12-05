@@ -22,6 +22,12 @@
   again.
 - **An Edge 1050 restarts each time it is unplugged.** That is normal for this model; nothing
   needs to be done.
+- **Device Not Ready.** The device is on USB but offers no files after 45 s: check its screen;
+  unlock it if it asks for a PIN, confirm what it asks, or unplug the cable and plug it in again.
+  On KDE see [KDE Plasma and Dolphin](#kde-plasma-and-dolphin).
+- **No MTP Support in the System (gvfs-mtp).** gvfs has no MTP backend: install gvfs-mtp (Debian
+  and Ubuntu: gvfs-backends), log out and back in, then plug the device in again ([System
+  requirements](../README.md#system-requirements)).
 - **Device Not Supported.** The Garmin device connects neither over MTP nor as a USB drive
   that stays (an inReach Mini of the first generation connects with HID, and for its first
   minute with a small drive beside it): openExpress cannot use it. The window says so with

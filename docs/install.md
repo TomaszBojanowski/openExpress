@@ -44,6 +44,8 @@ cd openExpress
 python3 -m openexpress.catalogs      # the translations (gettext); install-desktop builds them too
 pip install --user .                 # or run without installing: python3 -m openexpress …
                                      # (where pip refuses with "externally-managed-environment")
+openexpress install-desktop --apply # the "openExpress (source)" menu entry and the background
+                                     # sync service
 
 # 1. One-time setup from the official installer (downloaded from garmin.com)
 openexpress setup --from-installer ~/Downloads/GarminExpress.exe

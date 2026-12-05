@@ -58,15 +58,17 @@ was checked on other devices is in the table below. Other Garmin devices that co
 - Copies music, podcasts and audiobooks, with playlists.
 - Shows the activities of the device and of its backups and, with an activity journal kept on
   this computer after your yes, what is new since the last connection. Each activity has its own
-  page in the units of the device: its numbers, the track on a map coloured by heart rate, pace or
-  elevation (streets from OpenStreetMap once you turn them on), elevation, heart rate zones,
-  charts, laps, training effect and details. Exports them as GPX.
+  page in the units of the device: its numbers, the track on a map coloured by heart rate,
+  elevation, pace or speed (streets from OpenStreetMap once you turn them on), its elevation along
+  the distance with a cursor shared with the chart and the map, heart rate zones, charts, laps,
+  training effect and details. Exports them as GPX.
 - Shows the year of a device from that journal: its numbers, a calendar whose days you can read
   one by one, its records and a switch between this year and the year before.
 - Shows what any FIT file holds, and what a sync will write to the device.
 - Shows what needs attention on the device: its crashes, its software updates and what takes
   its space; frees up space taken by older memory dumps and updates it did not install.
-- Makes backups of the device and keeps copies of its diagnostic files on this computer.
+- Makes backups of the device and, with **Keep Diagnostic Files** turned on, keeps copies of its
+  diagnostic files on this computer.
 - Shows and sets the primary training device and the primary wearable.
 - Shows the sensors on your Garmin Connect account with their batteries, low ones first, and the
   activity time the sun added to a device that charges from the sun: on the device page and with
@@ -192,6 +194,11 @@ from kio-extras, in the `kiod6` process), which keeps the device, so the window 
 **Device Not Ready**. Close Dolphin, run `kquitapp6 kiod6`, then unplug the cable and
 plug it in again ([more](docs/troubleshooting.md#kde-plasma-and-dolphin)).
 
+In the Flatpak, the direct USB connection (openPath) needs Flatpak 1.16 or newer: an older one
+ignores its USB permission, and then Connect IQ apps on watches that hide their app folder are
+only queued in Garmin Connect, and the folders the device hides are not read or written
+([Flatpak permissions](docs/privacy.md#flatpak-permissions)).
+
 ## Getting started
 
 1. Download the Garmin Express installer **for Windows** (`GarminExpress.exe`, free from
@@ -263,12 +270,14 @@ More: [Privacy and security](docs/privacy.md).
 
 ### Flatpak permissions
 
-Besides a window and the network, the Flatpak may run `gio copy` on the host (gvfs lets no
-sandboxed app write to MTP devices), open USB devices (`--device=usb`: a direct USB connection,
-for Connect IQ apps and updates in folders hidden from the file manager, satellite data, hidden
-crash logs and a car navigator's hidden `.System` folder) and use the drives mounted under
-`/run/media` and `/media` (devices in mass storage mode). What each is for and how to turn it
-off: [Flatpak permissions](docs/privacy.md#flatpak-permissions).
+Besides a window, the network, gvfs, your Downloads and Music folders (read-only) and
+Documents/Garmin, the Flatpak has three permissions that weaken the sandbox: it can run commands on
+the host (`gio copy`, as gvfs lets no sandboxed app write to MTP devices, and `flatpak info`, to
+read where it was installed from), open USB devices (`--device=usb`: a direct USB connection, for
+Connect IQ apps and updates in folders hidden from the file manager, satellite data, hidden crash
+logs and a car navigator's hidden `.System` folder) and use the drives mounted under `/run/media`
+and `/media` (devices in mass storage mode). What each is for and how to turn it off: [Flatpak
+permissions](docs/privacy.md#flatpak-permissions).
 
 ## Support
 

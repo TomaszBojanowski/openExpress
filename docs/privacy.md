@@ -1,10 +1,12 @@
 # Privacy and security
 
 openExpress contains no Garmin code: the application key, its secret and the value that signs
-download addresses are read from **your own copy** of the official installer during setup
-([What it is](../README.md#what-it-is)). It does contain the names by which Garmin Express
-introduces itself to Garmin's servers: its client identifiers and the values of its client
-headers (see [How openExpress identifies itself](#how-openexpress-identifies-itself)).
+download addresses are read from **your own copy** of the official installer during setup ([What it
+is](../README.md#what-it-is)). Setup keeps them in `~/.config/openexpress/consumer.json` (in the
+Flatpak `~/.var/app/io.github.tomaszbojanowski.OpenExpress/config/openexpress/consumer.json`),
+readable only by you (permissions 0600). It does contain the names by which Garmin Express
+introduces itself to Garmin's servers: its client identifiers and the values of its client headers
+(see [How openExpress identifies itself](#how-openexpress-identifies-itself)).
 
 ## Signing in
 
@@ -23,10 +25,16 @@ Besides the login, this installation keeps what it knows of each device in
 
 - the devices it has seen: name, part number, Unit ID, software version, what the last update
   check found, and the updates copied to the device that Garmin's server still offers (part
-  number, version and when);
+  number, version and when); for a device connected as a USB drive, its USB serial number and the
+  UUID of its volume, to know it before it is mounted; whether your account lists it and whether
+  it is your primary wearable;
 - the names of the files already uploaded, and the last sync;
 - copies of files whose upload failed, until they are uploaded;
 - the list of your own maps;
+- the GPX files it copied for courses: each one's name on the device, the names of its courses,
+  its size, MD5 and when (`courses.json`);
+- the app folders a device refused to create, with its software version, so that it is not asked
+  again (`ciq.json`);
 - for a device that keeps satellite data in a format openExpress knows: whether **Satellite
   Data** is on, when its files were last written or looked at and the checksums of those written
   (`satellite.json`, `satellite-checked.json`);
@@ -97,6 +105,13 @@ readable only by you, each kind within its limit, the oldest removed first:
 
 **Forget Device** removes them. These copies are never sent.
 
+## Backups
+
+A backup (the row **Backup** on the device page, `openexpress backup --apply`) copies the
+device's data files and its `GarminDevice.xml` (Unit ID, serial number, map unlock codes) to
+`~/Documents/Garmin/Backups/<Unit ID>/`, with your usual file permissions. It is never sent; do
+not share that folder.
+
 ## Activities
 
 - The **Activities** page and `openexpress activities` read the activity files of the device and
@@ -150,15 +165,16 @@ setup --activity-journal on`. Until you answer, and after a no, nothing is read 
 
 ## Activity maps from OpenStreetMap
 
-The page of an activity with positions draws its track on a plain background. Streets and terrain
-under it come from the tile server of OpenStreetMap (`tile.openstreetmap.org`) only after you turn
-them on, with **Show the Map** on such a page or in Preferences → **Activity Maps** → **Streets and
-Terrain From OpenStreetMap** (off until then; it can be turned off there at any time). From then on:
+The page of an activity with positions, and the map of a GPX file in the question before it is
+copied to the device, draw the track on a plain background. Streets and terrain under it come from
+the tile server of OpenStreetMap (`tile.openstreetmap.org`) only after you turn them on, with **Show
+the Map** on such a page or in Preferences → **Activity Maps** → **Streets and Terrain From
+OpenStreetMap** (off until then; it can be turned off there at any time). From then on:
 
 - Each map you look at asks that server for the tiles of the area it shows, and for more as you
   move or zoom it.
-- The server, and the network on the way, learn that area (often near where you live or were),
-  when it was asked and your IP address.
+- The server, and the network on the way, learn that area (often near where you live, were or plan
+  to go), when it was asked and your IP address.
 - Each request names the program, its version and its address
   (`User-Agent: openExpress/<version> (+https://github.com/TomaszBojanowski/openExpress)`). It
   never carries the activity, its track, the device or your account.
@@ -223,10 +239,13 @@ The map data is © OpenStreetMap contributors, under the Open Database License.
 
 ## What Garmin is asked about a device
 
-Garmin's update server describes a device in one request. Like the update check, that request
-names the device by its Unit ID. Your Garmin Connect account is asked about a device that is not
-on it only when you click **Get Picture From Account** or **Add to Account** (`openexpress
-register`); nothing else asks the account about such a device.
+Garmin's update server describes a device in one request (unit-info), which names it by its Unit ID
+and part number. The software update check, the map check and the activation of an installed map
+send the same server the device's whole `GarminDevice.xml` (model, software, Unit ID and whatever
+else the file holds), without your account. The upload configuration, asked before each sync, sends
+the Unit ID with this installation's `client_guid`. Your Garmin Connect account is asked about a
+device that is not on it only when you click **Get Picture From Account** or **Add to Account**
+(`openexpress register`); nothing else asks the account about such a device.
 
 | Request | When | What it sends | What is kept |
 |---|---|---|---|
@@ -254,11 +273,11 @@ Of the update server's answer:
   always with the part number only, never the Unit ID.
 
 With **Satellite Data** on for a device, each sync asks `api.gcs.garmin.com` for the current
-satellite data file (for a fēnix 8, each of its two files when the watch's is old enough; for an
-Edge 1050, its one file `GPES.bin`). The requests carry no account, Unit ID or other detail of
-the device (Garmin Express sends the Unit ID and the software version with some of them); each
-file is kept in the cache for up to four hours, and after the server asks to wait (HTTP 429),
-nothing is asked until the time it gives.
+satellite data file (for a watch such as the Forerunner 45, `CPE.BIN`; for a fēnix 8, each of its
+two files when the watch's is old enough; for an Edge 1050, its one file `GPES.bin`). The requests
+carry no account, Unit ID or other detail of the device (Garmin Express sends the Unit ID and the
+software version with some of them); each file is kept in the cache for up to four hours, and after
+the server asks to wait (HTTP 429), nothing is asked until the time it gives.
 
 ## Readings of the account: sensors and solar charging
 
