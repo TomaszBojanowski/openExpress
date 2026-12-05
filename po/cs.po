@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: openexpress 0.9.1\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-04 21:36+0100\n"
+"POT-Creation-Date: 2026-12-05 15:20+0100\n"
 "PO-Revision-Date: 2026-12-03 18:52+0000\n"
 "Last-Translator: prajzner <prajzner@users.noreply.hosted.weblate.org>\n"
 "Language-Team: Czech <https://hosted.weblate.org/projects/openexpress/"
@@ -8625,12 +8625,14 @@ msgstr "Vybrat soubor mapy (.img)"
 msgid "Garmin map files (*.img)"
 msgstr "Soubory map Garmin (*.img)"
 
-#. TRANSLATORS: line of the confirmation before a map of your own is copied: the
-#. size of its file on the device
+#. TRANSLATORS: line of the confirmation before a map is installed or updated, and before a
+#. map of your own is copied: the size of all its files once on the device (what is
+#. downloaded, when less, is said on its own line)
 #: openexpress/gui/maps_page.py
-#, python-brace-format
-msgid "Map file on the device: {size}"
-msgstr "Soubor mapy v zařízení: {size}"
+#, fuzzy, python-brace-format
+#| msgid "Maps use {size}"
+msgid "Map size: {size}"
+msgstr "Mapy zabírají {size}"
 
 #: openexpress/gui/maps_page.py
 #, python-brace-format
@@ -8708,13 +8710,6 @@ msgstr ""
 #, python-brace-format
 msgid "Checking the Space…"
 msgstr "Kontroluje se volné místo…"
-
-#. TRANSLATORS: line of the confirmation before a map is installed or updated: the size of
-#. its files on the device, which is also what is downloaded
-#: openexpress/gui/maps_page.py
-#, python-brace-format
-msgid "Map files on the device: {size}"
-msgstr "Soubory map v zařízení: {size}"
 
 #. TRANSLATORS: on the Maps page and in `openexpress maps`, for a map with an update, and in
 #. the question before a map partly on the device is installed again: {size} what is
