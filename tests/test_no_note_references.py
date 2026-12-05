@@ -56,7 +56,7 @@ NUMBERED_HEADING = re.compile(r"^#\s*-+\s*\d+(?:/\d+)*[.:](?=\s)")
 
 # The design documents say what is decided and why, not the story of the work: no conversation
 # it came from, no "a yes" that let a step begin, nothing someone read, chose or compared, no
-# clock of a log, no commits and no dates. Their blocks of code are examples of what a command
+# clock of a log, no commits, no dates and no private notes it was planned in. Their blocks of code are examples of what a command
 # prints: data. "The user" saving a file or told something is the program's user, and stays.
 DESIGN = ROOT / "docs" / "design"
 # A date of the work written as 2026-11-01 (not a file's name); a quoted example is data.
@@ -67,6 +67,8 @@ STORY = re.compile("|".join((
     (r"\bthe user(?:'s)? (?:rule|read|reads|compares|chose|chooses|changed|accepted|asked"
      r"|decided|corrects)\b"),
     r"\b\d{2}:\d{2}:\d{2}\b")))
+# The private notes are not in the repository: a design names none of them.
+PRIVATE_NOTES = re.compile(r"\bPLAN(?:-archiwum)?\.md\b|\bAGENTS\.md\b")
 # An implemented design says what the program does: the program before it is "Before this
 # change", never "today", and the steps of the work and who took them belong to the notes.
 IMPLEMENTED = re.compile(r"^Status: implemented\b", re.MULTILINE)
@@ -147,7 +149,8 @@ def design_references(path: Path) -> list[str]:
     """What a design document tells of the work, outside its blocks of code: "line: words"."""
     said, in_code = [], False
     text = path.read_text(encoding="utf-8")
-    story = (STORY, DATE, WHEN[1], WHEN[4]) + ((WORK,) if IMPLEMENTED.search(text) else ())
+    story = (STORY, DATE, WHEN[1], WHEN[4], PRIVATE_NOTES) + ((WORK,) if IMPLEMENTED.search(text)
+                                                            else ())
     for n, line in enumerate(text.splitlines(), 1):
         if line.lstrip().startswith("```"):
             in_code = not in_code
@@ -293,6 +296,14 @@ def test_an_implemented_design_tells_no_work_still_to_do(tmp_path):
     assert [r.split(": ", 1)[1] for r in design_references(implemented)] == [
         "today", "maintainer", "### D15. Steps"]
     assert design_references(proposed) == []
+
+
+def test_a_design_names_no_private_notes(tmp_path):
+    made_up = tmp_path / "made-up.md"
+    made_up.write_text("What this says of the causes (PLAN.md):\nas AGENTS.md asks; PLAN-archiwum.md.\n"
+                       "```\nPLAN.md in an example\n```\n", encoding="utf-8")
+    assert [r.split(": ", 1)[1] for r in design_references(made_up)] == [
+        "PLAN.md", "AGENTS.md", "PLAN-archiwum.md"]
 
 
 def test_what_a_design_document_does_not_tell(tmp_path):
