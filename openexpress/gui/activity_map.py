@@ -48,7 +48,7 @@ from openexpress.gui import activity_colours  # noqa: E402
 from openexpress.gui.activity_chart import nearest  # noqa: E402
 from openexpress.gui.gui_settings import load_gui_settings, update_gui_settings  # noqa: E402
 from openexpress.gui.palette import GREEN, rgba  # noqa: E402
-from openexpress.gui.window_tasks import switch_saved  # noqa: E402
+from openexpress.gui.window_tasks import setting_saved, switch_saved  # noqa: E402
 from openexpress.gui.words import shape_only_text  # noqa: E402
 from openexpress.i18n import _  # noqa: E402
 
@@ -843,6 +843,20 @@ def _colours_switched(switch, _pspec) -> None:
         shown.colour_by(shown.series)
 
 
+def _series_chosen(legend, kind: str) -> None:
+    """A button of a series under the map pressed: the track coloured by that series, the choice
+    kept for the next pages; one that cannot be saved is put back and the window says why."""
+    shown = legend.get_ancestor(ActivityMap)
+    if shown is None:
+        return
+    before = shown.series.kind if shown.series is not None else None
+    if not setting_saved(legend.get_root(), activity_colours.choose_series, kind,
+                         lambda: legend.press(before)):
+        return
+    log.info("activity map: the track coloured by its %s", kind)
+    shown.colour_by(next(s for s in shown.choices if s.kind == kind))
+
+
 def _disc(cr, width: int, height: int, ring: float) -> tuple[float, float, float]:
     """A marker's disc: a thin dark edge and a white ring `ring` wide; its middle (x, y,
     radius) left to fill."""
@@ -1084,9 +1098,9 @@ class ActivityMap(MapView):
     """The map of a track: the tiles (after the yes) under the track (a lap chosen at full
     strength), the markers of its ends and of the chart's cursor above them, the attribution,
     the buttons that zoom it; the mouse wheel scrolls the page, Ctrl and the wheel zoom the map.
-    Under it the legend of the track's colours with their switch, the note and its button
-    before the yes, or what is missing. Its handlers reach it
-    through the widget of their signal."""
+    Under it the legend of the track's colours with the buttons of the series that can colour it
+    and their switch, the note and its button before the yes, or what is missing. Its handlers
+    reach it through the widget of their signal."""
 
     __gtype_name__ = "OpenExpressActivityMap"
 
@@ -1144,9 +1158,11 @@ class ActivityMap(MapView):
         self.shape_only.add_css_class("caption")
         self.shape_only.add_css_class("dim-label")
         self.overlay.add_overlay(self.shape_only)
-        self.series = None  # the chart's series the track is coloured by
+        self.series = None  # the series the track is coloured by
+        self.choices = []  # the series it can be coloured by, with a button each under it
         self.legend = activity_colours.TrackLegend()
         self.legend.switch.connect("notify::active", _colours_switched)
+        self.legend.connect("series-chosen", _series_chosen)
         self.append(self.legend)
 
         self.note = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=8)
@@ -1168,8 +1184,18 @@ class ActivityMap(MapView):
         MapView.show_tiles(self, on)
         self.shape_only.set_visible(self.tiles is None)
 
+    def offer(self, series) -> None:
+        """The series of the activity's records (the chart's, its elevation too, in its order):
+        those with a value can colour the track, a button each under the map; the track coloured
+        by the one chosen under a map before, else by the first (activity_colours.chosen_series)."""
+        self.choices = [s for s in series if activity_colours.scale_ends(s) is not None]
+        shown = activity_colours.chosen_series(self.choices)
+        self.legend.show_choices([s.kind for s in self.choices],
+                                 shown.kind if shown is not None else None)
+        self.colour_by(shown)
+
     def colour_by(self, series) -> None:
-        """The track coloured by this series of the chart (gui/activity_colours.py) while the
+        """The track coloured by this series of its records (gui/activity_colours.py) while the
         switch under the map is on; None: no series, no colours and no legend."""
         self.series = series
         on = activity_colours.colours_on()

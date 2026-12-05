@@ -6,7 +6,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: openexpress\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-04 02:19+0100\n"
+"POT-Creation-Date: 2026-12-04 21:36+0100\n"
 "PO-Revision-Date: 2026-10-11 02:36+0200\n"
 "Last-Translator: Tomasz Bojanowski\n"
 "Language-Team: none\n"
@@ -12509,25 +12509,32 @@ msgstr "Kolor trasy: {series}"
 msgid "Colours"
 msgstr "Kolory"
 
-#. TRANSLATORS: the switch above the chart of an activity
+#. TRANSLATORS: the switch above the chart of an activity, and under its map (what colours
+#. the track)
 #: openexpress/gui/words.py
 #, ignore-reused, python-brace-format
 msgctxt "activity chart"
 msgid "Heart rate"
 msgstr "Tętno"
 
+#. TRANSLATORS: the switch above the chart of an activity, and under its map (what colours
+#. the track)
 #: openexpress/gui/words.py
 #, python-brace-format
 msgctxt "activity chart"
 msgid "Elevation"
 msgstr "Wysokość"
 
+#. TRANSLATORS: the switch above the chart of an activity, and under its map (what colours
+#. the track)
 #: openexpress/gui/words.py
 #, python-brace-format
 msgctxt "activity chart"
 msgid "Pace"
 msgstr "Tempo"
 
+#. TRANSLATORS: the switch above the chart of an activity, and under its map (what colours
+#. the track)
 #: openexpress/gui/words.py
 #, python-brace-format
 msgctxt "activity chart"
@@ -12604,11 +12611,19 @@ msgstr "{series} w czasie"
 msgid "No heart rate, elevation or speed in this activity"
 msgstr "Brak tętna, wysokości i prędkości w tej aktywności"
 
-#. TRANSLATORS: beside the chart of an activity, where its cursor is on a gap or a pause
+#. TRANSLATORS: beside the chart of an activity and beside the title of its elevation
+#. profile, where the cursor is on a gap or a pause
 #: openexpress/gui/words.py
 #, python-brace-format
 msgid "no reading"
 msgstr "brak odczytu"
+
+#. TRANSLATORS: the name of the elevation profile on the page of an activity for a screen
+#. reader; it is moved along the distance like a slider
+#: openexpress/gui/words.py
+#, python-brace-format
+msgid "Elevation along the distance"
+msgstr "Wysokość wzdłuż dystansu"
 
 #. TRANSLATORS: why the satellite data was not updated, after "not updated: "
 #: openexpress/gui/words.py

@@ -100,7 +100,7 @@ the usual checks; each waits for acceptance.
 
 ## 9. The live trial
 
-Run by the user, never by the agent, on the branch of step 2, through `bash ~/oe`: rename one sensor
+Run by the user, never by the agent, on the branch of step 2, through `oe`: rename one sensor
 and give it its old name back.
 - `openexpress sensors rename "Speed" "Speed test" --apply`: the list (1 request, unless kept), the
   change (1), the list read back (1);

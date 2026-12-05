@@ -1,6 +1,7 @@
-"""The colours of an activity's track by the series chosen on its chart (heart rate, elevation,
-pace or speed), and their legend under the map with the switch that turns them on and off (on
-at first, kept in gui.json).
+"""The colours of an activity's track by a series of its records (heart rate, elevation, pace
+or speed), chosen with its buttons in the legend under the map (the first series at first, the
+one chosen kept in gui.json for the next pages: a pace and a speed are one choice), and the
+switch in that legend that turns them on and off (on at first, kept in gui.json).
 
 The scale runs from blue (low; for a pace, slow) through purple to red-orange (high; for a pace,
 fast), over the activity's own range: from its 5th to its 95th percentile, a value beyond an end
@@ -17,6 +18,7 @@ from __future__ import annotations
 
 import bisect
 import math
+from typing import ClassVar
 
 import cairo
 import gi
@@ -24,19 +26,24 @@ import gi
 gi.require_version("Gtk", "4.0")
 gi.require_version("Adw", "1")
 
-from gi.repository import Adw, Gdk, Gtk  # noqa: E402 - imports must follow gi.require_version
+from gi.repository import Adw, Gdk, GObject, Gtk  # noqa: E402 - imports must follow gi.require_version
 
 from openexpress.gui.activity_zones import rounded_bar  # noqa: E402
 from openexpress.gui.gui_settings import load_gui_settings, update_gui_settings  # noqa: E402
 from openexpress.gui.palette import GREY, rgba  # noqa: E402
 from openexpress.gui.words import (  # noqa: E402
     PACES,
+    chart_series_name,
     chart_value_text,
     colours_text,
     track_colour_text,
 )
 
 SETTING = "track_colours"  # in gui.json: the switch under the map (on when not there)
+SERIES_SETTING = "track_colour_series"  # in gui.json: the series chosen under the map
+# The choice kept of each series: a pace or a speed is the same choice, as a sport has one.
+CHOICES = {"heart rate": "heart rate", "elevation": "elevation", "pace": "speed",
+           "swim pace": "speed", "speed": "speed"}
 STEPS = 64  # colours of the scale
 PERCENTILES = 0.05, 0.95  # at the ends of the scale
 EDGE = "#241f31"  # the dark edge under a coloured track
@@ -56,6 +63,13 @@ def accent_colour() -> Gdk.RGBA:
     if hasattr(Adw, "AccentColor"):
         return Adw.AccentColor.to_standalone_rgba(manager.get_accent_color(), manager.get_dark())
     return rgba(LINE_BLUE[manager.get_dark()])
+
+
+def high_contrast() -> bool:
+    """Whether the desktop asks for high contrast (libadwaita's style manager): the lines of the
+    chart and of the elevation profile are drawn thicker, their words in the full colour of the
+    text."""
+    return Adw.StyleManager.get_default().get_high_contrast()
 
 
 def _srgb(linear: float) -> float:
@@ -126,6 +140,20 @@ def set_colours(on: bool) -> None:
     update_gui_settings(**{SETTING: bool(on)})
 
 
+def chosen_series(series):
+    """Of the series a track can be coloured by (in the chart's order), the one of the choice
+    made under a map before (kept in gui.json), else the first; None without any."""
+    if not series:
+        return None
+    kept = load_gui_settings().get(SERIES_SETTING)
+    return next((s for s in series if CHOICES[s.kind] == kept), series[0])
+
+
+def choose_series(kind: str) -> None:
+    """The series of this kind chosen under a map: kept for the next pages."""
+    update_gui_settings(**{SERIES_SETTING: CHOICES[kind]})
+
+
 def _draw_scale(_area, cr, width: int, height: int) -> None:
     gradient = cairo.LinearGradient(0, 0, width, 0)
     for i, colour in enumerate(SCALE):
@@ -136,26 +164,65 @@ def _draw_scale(_area, cr, width: int, height: int) -> None:
     cr.fill()
 
 
-def plain_flow(**props) -> Gtk.FlowBox:
-    """One or two children a line, nothing selected and no background under the pointer: only
-    the buttons in it have one."""
+def plain_flow(per_line: int = 2, **props) -> Gtk.FlowBox:
+    """One to `per_line` children a line, nothing selected and no background under the pointer:
+    only the buttons in it have one."""
     flow = Gtk.FlowBox(selection_mode=Gtk.SelectionMode.NONE, min_children_per_line=1,
-                       max_children_per_line=2, **props)
+                       max_children_per_line=per_line, **props)
     flow.add_css_class("oe-plain")
     return flow
 
 
+class SteadyLabel(Gtk.Label):
+    """A label whose natural width is that of the widest words it may show (`room`, set by its
+    owner), so that new words never change where the widgets beside it go (a value beside a
+    switch while it fits, under it when not: never one and then the other as it changes)."""
+
+    __gtype_name__ = "OpenExpressSteadyLabel"
+
+    def __init__(self, **props):
+        super().__init__(**props)
+        self.room: tuple[str, ...] = ()
+
+    def do_measure(self, orientation, for_size):
+        least, natural, least_base, natural_base = Gtk.Label.do_measure(self, orientation,
+                                                                        for_size)
+        if orientation == Gtk.Orientation.HORIZONTAL:
+            for text in self.room:  # measured in the label's own font, as it is drawn
+                natural = max(natural, self.create_pango_layout(text).get_pixel_size()[0] + 1)
+            # A width has no baseline: GTK leaves it unset across and warns of any other.
+            return least, natural, -1, -1
+        return least, natural, least_base, natural_base
+
+
+def _series_toggled(button) -> None:
+    """A button of a series pressed (the one it lets go of says nothing): told by the legend."""
+    if button.get_active():
+        legend = button.get_ancestor(TrackLegend)
+        if legend is not None:
+            legend.emit("series-chosen", button.kind)
+
+
 class TrackLegend(Gtk.Box):
-    """Under the map: what colours the track and the values of the scale's ends, its unit
-    with them ("Track colour: heart rate  96 bpm ▬ 122 bpm"), and the switch "Colours"; its
-    switch alone while the colours are off. Hidden without a series. In a narrow window the
-    ends go under the name and the switch under them."""
+    """Under the map: the buttons of the series that can colour the track, one pressed (none
+    for a single series), what colours it and the values of the scale's ends, its unit with them
+    ("[Heart rate | Elevation | Pace]  Track colour: heart rate  96 bpm ▬ 122 bpm"), and the switch
+    "Colours"; its switch alone while the colours are off. Hidden without a series. In a narrow
+    window the name goes under the buttons, the ends under it and the switch under them. A
+    screen reader has the buttons as a group named by the words of what colours the track."""
 
     __gtype_name__ = "OpenExpressTrackLegend"
+    # A button of a series pressed, of this kind (the map colours the track by it).
+    __gsignals__: ClassVar[dict] = {
+        "series-chosen": (GObject.SignalFlags.RUN_FIRST, None, (str,))}
 
     def __init__(self):
         super().__init__(orientation=Gtk.Orientation.VERTICAL, visible=False)
         self.name = Gtk.Label(xalign=0, wrap=True)
+        self.buttons = Gtk.Box(valign=Gtk.Align.CENTER, accessible_role=Gtk.AccessibleRole.GROUP)
+        self.buttons.add_css_class("linked")
+        self.buttons.update_relation([Gtk.AccessibleRelation.LABELLED_BY],
+                                     [Gtk.AccessibleList.new_from_list([self.name])])
         self.low, self.high = (Gtk.Label(css_classes=["caption", "numeric"])
                                for _side in range(2))
         ends = Gtk.Box(spacing=6, valign=Gtk.Align.CENTER)
@@ -165,9 +232,12 @@ class TrackLegend(Gtk.Box):
         bar.set_draw_func(_draw_scale)
         for widget in (self.low, bar, self.high):
             ends.append(widget)
-        # The name and the ends packed to the left, the ends under the name when narrow.
-        self.scale = plain_flow(column_spacing=10, row_spacing=4, halign=Gtk.Align.START,
-                                 valign=Gtk.Align.CENTER)
+        # The buttons, the name and the ends packed to the left, each under the one before when
+        # narrow.
+        self.scale = plain_flow(3, column_spacing=10, row_spacing=4, halign=Gtk.Align.START,
+                                valign=Gtk.Align.CENTER)
+        self.choices = Gtk.FlowBoxChild(child=self.buttons, focusable=False, visible=False)
+        self.scale.append(self.choices)
         for widget in (self.name, ends):
             self.scale.append(Gtk.FlowBoxChild(child=widget, focusable=False))
         label = Gtk.Label(label=colours_text())
@@ -192,3 +262,33 @@ class TrackLegend(Gtk.Box):
         self.low.set_label(chart_value_text(series.kind, ends[0], series.units))
         self.high.set_label(chart_value_text(series.kind, ends[1], series.units))
         self.scale.set_visible(on)
+
+    def show_choices(self, kinds, chosen: str | None) -> None:
+        """The buttons of the series of these kinds, the one of `chosen` pressed; none for one
+        series or none."""
+        while (child := self.buttons.get_first_child()) is not None:
+            self.buttons.remove(child)
+        first = None
+        for kind in kinds if len(kinds) > 1 else ():
+            button = Gtk.ToggleButton(label=chart_series_name(kind), active=kind == chosen)
+            button.kind = kind
+            if first is None:
+                first = button
+            else:
+                button.set_group(first)
+            button.connect("toggled", _series_toggled)
+            self.buttons.append(button)
+        self.choices.set_visible(first is not None)
+
+    def press(self, kind: str | None) -> None:
+        """The button of this series pressed again, told to no one (a choice put back)."""
+        button = self.buttons.get_first_child()
+        while button is not None:
+            button.handler_block_by_func(_series_toggled)
+            if button.kind == kind:
+                button.set_active(True)
+            button = button.get_next_sibling()
+        button = self.buttons.get_first_child()
+        while button is not None:
+            button.handler_unblock_by_func(_series_toggled)
+            button = button.get_next_sibling()

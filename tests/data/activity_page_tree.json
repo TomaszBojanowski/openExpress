@@ -269,6 +269,69 @@
                "css": [],
                "children": [
                 {
+                 "type": "GtkBox",
+                 "css": [
+                  "horizontal",
+                  "linked"
+                 ],
+                 "children": [
+                  {
+                   "type": "GtkToggleButton",
+                   "css": [
+                    "text-button",
+                    "toggle"
+                   ],
+                   "label": "Heart rate",
+                   "icon": null,
+                   "children": [
+                    {
+                     "type": "GtkLabel",
+                     "css": [],
+                     "label": "Heart rate"
+                    }
+                   ]
+                  },
+                  {
+                   "type": "GtkToggleButton",
+                   "css": [
+                    "text-button",
+                    "toggle"
+                   ],
+                   "label": "Elevation",
+                   "icon": null,
+                   "children": [
+                    {
+                     "type": "GtkLabel",
+                     "css": [],
+                     "label": "Elevation"
+                    }
+                   ]
+                  },
+                  {
+                   "type": "GtkToggleButton",
+                   "css": [
+                    "text-button",
+                    "toggle"
+                   ],
+                   "label": "Pace",
+                   "icon": null,
+                   "children": [
+                    {
+                     "type": "GtkLabel",
+                     "css": [],
+                     "label": "Pace"
+                    }
+                   ]
+                  }
+                 ]
+                }
+               ]
+              },
+              {
+               "type": "GtkFlowBoxChild",
+               "css": [],
+               "children": [
+                {
                  "type": "GtkLabel",
                  "css": [],
                  "label": "Track colour: heart rate"
@@ -435,7 +498,8 @@
          "type": "GtkLabel",
          "css": [
           "caption",
-          "dim-label"
+          "dim-label",
+          "numeric"
          ],
          "label": "95 m lowest · 105 m highest"
         }
@@ -449,7 +513,7 @@
        ],
        "children": [
         {
-         "type": "OpenExpressProfileArea",
+         "type": "OpenExpressElevationProfile",
          "css": []
         }
        ]
@@ -852,22 +916,6 @@
               "text-button",
               "toggle"
              ],
-             "label": "Elevation",
-             "icon": null,
-             "children": [
-              {
-               "type": "GtkLabel",
-               "css": [],
-               "label": "Elevation"
-              }
-             ]
-            },
-            {
-             "type": "GtkToggleButton",
-             "css": [
-              "text-button",
-              "toggle"
-             ],
              "label": "Pace",
              "icon": null,
              "children": [
@@ -887,7 +935,7 @@
          "css": [],
          "children": [
           {
-           "type": "GtkLabel",
+           "type": "OpenExpressSteadyLabel",
            "css": [
             "numeric"
            ],
@@ -2355,6 +2403,69 @@
                "css": [],
                "children": [
                 {
+                 "type": "GtkBox",
+                 "css": [
+                  "horizontal",
+                  "linked"
+                 ],
+                 "children": [
+                  {
+                   "type": "GtkToggleButton",
+                   "css": [
+                    "text-button",
+                    "toggle"
+                   ],
+                   "label": "Heart rate",
+                   "icon": null,
+                   "children": [
+                    {
+                     "type": "GtkLabel",
+                     "css": [],
+                     "label": "Heart rate"
+                    }
+                   ]
+                  },
+                  {
+                   "type": "GtkToggleButton",
+                   "css": [
+                    "text-button",
+                    "toggle"
+                   ],
+                   "label": "Elevation",
+                   "icon": null,
+                   "children": [
+                    {
+                     "type": "GtkLabel",
+                     "css": [],
+                     "label": "Elevation"
+                    }
+                   ]
+                  },
+                  {
+                   "type": "GtkToggleButton",
+                   "css": [
+                    "text-button",
+                    "toggle"
+                   ],
+                   "label": "Pace",
+                   "icon": null,
+                   "children": [
+                    {
+                     "type": "GtkLabel",
+                     "css": [],
+                     "label": "Pace"
+                    }
+                   ]
+                  }
+                 ]
+                }
+               ]
+              },
+              {
+               "type": "GtkFlowBoxChild",
+               "css": [],
+               "children": [
+                {
                  "type": "GtkLabel",
                  "css": [],
                  "label": "Track colour: heart rate"
@@ -2521,7 +2632,8 @@
          "type": "GtkLabel",
          "css": [
           "caption",
-          "dim-label"
+          "dim-label",
+          "numeric"
          ],
          "label": "312 ft lowest · 344 ft highest"
         }
@@ -2535,7 +2647,7 @@
        ],
        "children": [
         {
-         "type": "OpenExpressProfileArea",
+         "type": "OpenExpressElevationProfile",
          "css": []
         }
        ]
@@ -2938,22 +3050,6 @@
               "text-button",
               "toggle"
              ],
-             "label": "Elevation",
-             "icon": null,
-             "children": [
-              {
-               "type": "GtkLabel",
-               "css": [],
-               "label": "Elevation"
-              }
-             ]
-            },
-            {
-             "type": "GtkToggleButton",
-             "css": [
-              "text-button",
-              "toggle"
-             ],
              "label": "Pace",
              "icon": null,
              "children": [
@@ -2973,7 +3069,7 @@
          "css": [],
          "children": [
           {
-           "type": "GtkLabel",
+           "type": "OpenExpressSteadyLabel",
            "css": [
             "numeric"
            ],
@@ -4441,6 +4537,69 @@
                "css": [],
                "children": [
                 {
+                 "type": "GtkBox",
+                 "css": [
+                  "horizontal",
+                  "linked"
+                 ],
+                 "children": [
+                  {
+                   "type": "GtkToggleButton",
+                   "css": [
+                    "text-button",
+                    "toggle"
+                   ],
+                   "label": "Heart rate",
+                   "icon": null,
+                   "children": [
+                    {
+                     "type": "GtkLabel",
+                     "css": [],
+                     "label": "Heart rate"
+                    }
+                   ]
+                  },
+                  {
+                   "type": "GtkToggleButton",
+                   "css": [
+                    "text-button",
+                    "toggle"
+                   ],
+                   "label": "Elevation",
+                   "icon": null,
+                   "children": [
+                    {
+                     "type": "GtkLabel",
+                     "css": [],
+                     "label": "Elevation"
+                    }
+                   ]
+                  },
+                  {
+                   "type": "GtkToggleButton",
+                   "css": [
+                    "text-button",
+                    "toggle"
+                   ],
+                   "label": "Pace",
+                   "icon": null,
+                   "children": [
+                    {
+                     "type": "GtkLabel",
+                     "css": [],
+                     "label": "Pace"
+                    }
+                   ]
+                  }
+                 ]
+                }
+               ]
+              },
+              {
+               "type": "GtkFlowBoxChild",
+               "css": [],
+               "children": [
+                {
                  "type": "GtkLabel",
                  "css": [],
                  "label": "Track colour: heart rate"
@@ -4607,7 +4766,8 @@
          "type": "GtkLabel",
          "css": [
           "caption",
-          "dim-label"
+          "dim-label",
+          "numeric"
          ],
          "label": "95 m lowest · 105 m highest"
         }
@@ -4621,7 +4781,7 @@
        ],
        "children": [
         {
-         "type": "OpenExpressProfileArea",
+         "type": "OpenExpressElevationProfile",
          "css": []
         }
        ]
@@ -4674,22 +4834,6 @@
               "text-button",
               "toggle"
              ],
-             "label": "Elevation",
-             "icon": null,
-             "children": [
-              {
-               "type": "GtkLabel",
-               "css": [],
-               "label": "Elevation"
-              }
-             ]
-            },
-            {
-             "type": "GtkToggleButton",
-             "css": [
-              "text-button",
-              "toggle"
-             ],
              "label": "Pace",
              "icon": null,
              "children": [
@@ -4709,7 +4853,7 @@
          "css": [],
          "children": [
           {
-           "type": "GtkLabel",
+           "type": "OpenExpressSteadyLabel",
            "css": [
             "numeric"
            ],
@@ -7139,7 +7283,7 @@
          "css": [],
          "children": [
           {
-           "type": "GtkLabel",
+           "type": "OpenExpressSteadyLabel",
            "css": [
             "numeric"
            ],
@@ -7433,6 +7577,20 @@
               {
                "type": "GtkFlowBoxChild",
                "css": [],
+               "hidden": true,
+               "children": [
+                {
+                 "type": "GtkBox",
+                 "css": [
+                  "horizontal",
+                  "linked"
+                 ]
+                }
+               ]
+              },
+              {
+               "type": "GtkFlowBoxChild",
+               "css": [],
                "children": [
                 {
                  "type": "GtkLabel",
@@ -7640,7 +7798,7 @@
          "css": [],
          "children": [
           {
-           "type": "GtkLabel",
+           "type": "OpenExpressSteadyLabel",
            "css": [
             "numeric"
            ],

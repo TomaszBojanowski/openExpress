@@ -548,26 +548,40 @@ A tile or a row (a click, or Enter) opens the page of the activity, read from it
 - On top its kind (with its sub sport, such as *Trail running*), when it started and on which
   device, and its numbers in a card: distance, time, pace or speed and ascent; a workout without
   a distance: its time, calories, rest time and ascent. Each only when the file gives it.
-- An activity with positions has a map of its track, its start and finish marked, the track
-  coloured by what the chart shows: from blue (low, or a slow pace) to red (high, or a fast
-  pace), with the legend and the **Colours** switch under the map. The colours cover the middle
-  of the activity's range. The lowest and the highest twentieth of the values take the colour of
-  the nearer end, so that one spike does not wash out the rest. The legend shows the two values
-  between which the colours change, so they can differ from the lowest and highest values given
-  elsewhere on the page. Streets and terrain come from OpenStreetMap only once you turn them on,
-  with **Show the Map** or in Preferences → **Activity Maps**
-  ([Activity maps from OpenStreetMap](privacy.md#activity-maps-from-openstreetmap)); until then
-  the track is drawn on a plain grid. Ctrl + scroll or the buttons on the map zoom it.
-- Its elevation: the lowest and the highest point, and its profile along the distance.
+- An activity with positions has a map of its track, its start and finish marked, the track coloured
+  by the series chosen with the buttons under the map (**Heart rate**, **Elevation**, **Pace** or
+  **Speed**, those the file gives): from blue (low, or a slow pace) to red (high, or a fast pace),
+  with the legend and the **Colours** switch beside the buttons. The first series colours it until
+  you choose another, and the choice is kept for the next pages; a pace and a speed are one choice.
+  With the colours off, or with one series only, there are no buttons. The place of the cursor of
+  the profile and the chart is marked on the map. The colours cover the middle of the activity's
+  range. The lowest and the highest twentieth of the values take the colour of the nearer end, so
+  that one spike does not wash out the rest. The legend shows the two values between which the
+  colours change, so they can differ from the lowest and highest values given elsewhere on the page.
+  Streets and terrain come from OpenStreetMap only once you turn them on, with **Show the Map** or
+  in Preferences → **Activity Maps**
+  ([Activity maps from OpenStreetMap](privacy.md#activity-maps-from-openstreetmap)); until then the
+  track is drawn on a plain grid. Ctrl + scroll or the buttons on the map zoom it.
+- Its elevation: the lowest and the highest point, and its profile along the distance, its axes
+  in the units of the device (along the time for a workout without a distance). A pause, or a
+  stretch the device recorded no elevation for, is a gap in the line. A click or a drag on the
+  profile places a cursor on the record nearest to it; once the profile has the focus, the arrows
+  move it by a hundredth of the profile, Page Up and Page Down by a tenth, Home and End to the
+  start and the end. Beside the title the distance and the elevation of the cursor's record then
+  stand in place of the lowest and the highest point, such as *12.40 km · 431 m*.
 - Its heart rate: the average and the highest, and the zones as the device worked them out, a bar
   of the share of each and a row for each with its bounds, time and share. When the whole time
   was below zone 1, one sentence says so instead.
-- The chart shows heart rate, elevation and pace or speed, one at a time; behind the heart rate,
-  the bands of the zones, each named on the chart's right after a square of its colour. The
-  place of its cursor is marked on the map.
+- The chart shows heart rate and pace or speed, one at a time (the elevation has its profile);
+  behind the heart rate, the bands of the zones, each named on the chart's right after a square
+  of its colour. Its cursor moves with the mouse and the same keys as the profile's, and it is
+  one cursor: placed on the chart, the profile shows it at the same moment, and placed on the
+  profile, the chart shows its value there. An activity with neither a heart rate nor a pace or
+  speed has no chart.
 - The laps: the device's or, when it kept none and the activity is at least two kilometres
   long, each kilometre (each mile from two miles, on a device set to miles). Choose one to see it
-  on the map and on the chart.
+  on the map, and as a band with stronger edges on the chart and on the elevation profile;
+  choose it again to take it off.
 - The training effect and training load, then, in a row that opens, the details: elapsed and
   moving time, descent, elevation, best pace, cadence, steps, temperature and more, only those
   the file gives.

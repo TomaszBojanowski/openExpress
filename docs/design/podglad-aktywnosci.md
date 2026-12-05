@@ -1,7 +1,9 @@
 # Design: the full view of an activity (summary, map, chart, laps)
 
 Status: implemented; D10b (the units of the account) and D19a (the sets of a strength workout)
-put off. The scope in section 1 is set: what it does not list is not added.
+put off. The scope in section 1 is set: what it does not list is not added. The elevation left
+the chart (item 4) and the track is coloured by a series chosen under the map (item 9, D13): see
+[the elevation profile](profil-wysokosci.md).
 
 ## 1. Scope
 
