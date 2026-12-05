@@ -47,13 +47,13 @@ Checked by the developer over MTP:
 - Sign-in and sync: uploads, files from Garmin Connect, TrueUp. The dry run of `sync` lists the
   files Garmin Connect has queued for the watch (a workout sent from Garmin Connect, which the
   sync then wrote to the watch).
-- Software updates downloaded. A component update (a map support file) installed from the window
-  in the Flatpak: **Update ready** until the watch was unplugged, up to date once it was plugged
-  in again, and no longer offered. The system software 23.39 → 24.20 installed from the window.
-  Voice prompts (154 MB) and a font, which the watch keeps in folders hidden from the file
-  manager, installed over a direct USB connection (the voice prompts on the
-  command line, the font in the window, and the font installed again in the window over the
-  file there): the watch took each once unplugged, and they are no longer offered.
+- Software updates downloaded. A component update (a map support file) installed from the window in
+  the Flatpak: **Update ready** until the watch was unplugged, up to date once it was plugged in
+  again, and no longer offered. The system software 23.39 → 24.20 installed from the window. Voice
+  prompts (154 MB) and a font, which the watch keeps in folders hidden from the file manager,
+  installed over a direct USB connection (the voice prompts on the command line, the font in the
+  window, and the font installed again in the window over the file there): the watch took each once
+  unplugged, and they are no longer offered.
 - Garmin maps: install, update and removal, on the command line and in the window. In the
   Flatpak a Garmin Ski Map update, with the new version on the watch after it was unplugged and
   plugged in again.
@@ -137,10 +137,10 @@ through MTP, it is in mass storage mode.
 What openExpress does with such a device, in the window and on the command line, in the Flatpak
 and in the version from source:
 
-- Finding it: the window and the command line find it by themselves. The window gives it a tile
-  of its own, also when the system has not mounted it yet (as on KDE, until a file manager opens
-  it), and mounts it when you choose it. When an MTP device is connected too, the command line opens the MTP device.
-  `--path` is only for a folder without a device, such as a copy.
+- Finding it: the window and the command line find it by themselves. The window gives it a tile of
+  its own, also when the system has not mounted it yet (as on KDE, until a file manager opens it),
+  and mounts it when you choose it. When an MTP device is connected too, the command line opens the
+  MTP device. `--path` is only for a folder without a device, such as a copy.
 - Its information, software updates and backups, as for any other device.
 - Sync, both ways, as over MTP: its new files are uploaded and the files Garmin Connect queues
   for it (courses, workouts, training plans, TrueUp) are written to it, with the **Sync** button

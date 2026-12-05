@@ -20,7 +20,7 @@
 <p align="center">
   <picture>
     <source media="(prefers-color-scheme: dark)" srcset="docs/screenshots/activity.png">
-    <img alt="openExpress – the page of a made-up trail run: its kind, date and device, its distance, time, pace and ascent, and its track on a plain grid coloured by heart rate, chosen with the buttons under it beside Elevation and Pace" src="docs/screenshots/activity-light.png" width="800">
+    <img alt="openExpress – the page of a made-up trail run: its kind, date and device, its distance, time, pace and ascent, and its track on a plain grid coloured by heart rate, chosen with the Heart rate button under it, beside Elevation and Pace" src="docs/screenshots/activity-light.png" width="800">
   </picture>
 </p>
 
@@ -41,9 +41,10 @@ own copy** of the official installer during setup.
 was checked on other devices is in the table below. Other Garmin devices that connect over USB
 (MTP) should work too – reports are welcome.
 
-- Syncs with Garmin Connect: new activities, sleep, HRV and other data go up; courses, workouts
-  and Connect IQ apps queued in Garmin Connect come down to the device; TrueUp. A device not yet
-  on your account can be added from openExpress (experimental).
+- Syncs with Garmin Connect: new activities, sleep, HRV and other data go up; courses, workouts and
+  Connect IQ apps queued in Garmin Connect come down to the device; TrueUp (the daily totals Garmin
+  Connect adjusts when you own several devices). A device not yet on your account can be added from
+  openExpress (experimental).
 - Installs and updates software and free maps (TopoActive, CourseView, Ski…), checked by MD5
   before they are written, and copies maps of your own.
 - Keeps the GPS satellite data of the Forerunner 45, the fēnix 8 and the Edge 1050 current when
@@ -61,7 +62,7 @@ was checked on other devices is in the table below. Other Garmin devices that co
   elevation (streets from OpenStreetMap once you turn them on), elevation, heart rate zones,
   charts, laps, training effect and details. Exports them as GPX.
 - Shows the year of a device from that journal: its numbers, a calendar whose days you can read
-  one by one, its records and a switch between two years.
+  one by one, its records and a switch between this year and the year before.
 - Shows what any FIT file holds, and what a sync will write to the device.
 - Shows what needs attention on the device: its crashes, its software updates and what takes
   its space; frees up space taken by older memory dumps and updates it did not install.
@@ -218,7 +219,7 @@ changes anything only shows its plan until you add `--apply`. Every command:
 - A device that connects as a USB drive gets no apps, maps or music, and is synced only with the
   **Sync** button or `openexpress sync`, never in the background
   ([USB modes](docs/devices.md#usb-modes-mtp-and-mass-storage)).
-- Maps are not updated on devices whose maps Garmin serves another way than its universal map
+- Maps are not updated on devices whose maps Garmin serves other than through its universal map
   service; the window and `openexpress maps` say so, and the Maps page names the map update type
   Garmin gives the device, for a report. Maps go only to the device's internal memory, not to a
   memory card.

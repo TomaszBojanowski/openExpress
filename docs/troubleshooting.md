@@ -146,9 +146,9 @@ does the same. The report contains no serial number, Unit ID or e-mail. Nothing 
 until you submit the form.
 
 When no device can be opened (one not ready or not supported, none connected), the window and
-`openexpress report` still give a report: why no device is open, the Garmin devices on USB (their USB ID, the name each
-gives itself and the kinds of its interfaces) and whether gvfs has MTP, then the system;
-`openexpress report --log` gives the log as always.
+`openexpress report` still give a report: why no device is open, the Garmin devices on USB (their
+USB ID, the name each gives itself and the kinds of its interfaces) and whether gvfs has MTP, then
+the system; `openexpress report --log` gives the log as always.
 
 For a bug, send the device report with the command you ran and, if something failed, the
 output of `openexpress report --log` (see [Log file](#log-file)). Never post:

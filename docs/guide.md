@@ -58,10 +58,10 @@ Up to two labels on a tile say what is waiting and what the device is:
 | **Not on your account** | The device is not registered to the Garmin account you are signed in to. |
 | **Synced** | Synced before, nothing new to upload; shown when nothing else needs saying. |
 
-The tiles show what was last known at once, and change when the device and the account have
-been read again. While you are not signed in, the tiles show neither the account's labels nor
-**To sync**, **Never synced** or **Synced**, and a sentence under the tiles says so; it also
-says when the account's list could not be read (the tiles then keep what was known before).
+At first the tiles show what was last known; they change once the device and the account have been
+read again. While you are not signed in, the tiles show neither the account's labels nor **To
+sync**, **Never synced** or **Synced**, and a sentence under the tiles says so; it also says when
+the account's list could not be read (the tiles then keep what was known before).
 
 The device page of a connected device:
 
@@ -94,13 +94,12 @@ checked since …* when that check is older than 30 days), and, while the accoun
 known, its **Primary Wearable**.
 
 **Forget Device** at the bottom of that page removes what this installation keeps of the device:
-what was uploaded from it, its last sync, its connection log, the maps of your own copied to it
-and the copies of its diagnostic files. Connected again, it is a new device, and its first sync asks again whether
-to upload everything or new data only. While files of it are not uploaded yet, it is forgotten
-only once you tick that they are discarded; its backups go only when you tick that too. Nothing
-changes on the device or on your Garmin account. From the command line, with the device
-unplugged: `openexpress devices --forget N --apply` (without `--apply` it only says what would
-go).
+what was uploaded from it, its last sync, its connection log, the maps of your own copied to it and
+the copies of its diagnostic files. Connected again, it is a new device, and its first sync asks
+again whether to upload everything or new data only. While files of it are not uploaded yet, it is
+forgotten only once you tick that they are discarded; its backups go only when you tick that too.
+Nothing changes on the device or on your Garmin account. From the command line, with the device
+unplugged: `openexpress devices --forget N --apply` (without `--apply` it only says what would go).
 
 ## Application window and background sync
 
@@ -162,10 +161,10 @@ connected device; no login is needed.
   charge the device and not to unplug it while copying. The confirmation dialog shows both
   versions, the size, where the file goes on the device, the list of changes when Garmin
   provides one, and links to the license (EULA).
-- Devices that lose their data on an update: before every update of a device that Garmin files
-  as one of these kinds (Wellness and Vivomove), the window and `openexpress updates --install`
-  warn that the update erases the data stored on it and say to sync it first. The update is not
-  held back. No such device has been tried yet.
+- Devices that lose their data on an update: before every update of a device that Garmin classifies
+  as one of these kinds (Wellness and Vivomove), the window and `openexpress updates --install` warn
+  that the update erases the data stored on it and say to sync it first. The update is not held
+  back. No such device has been tried yet.
 - After an update is copied, the device installs it once it is unplugged. Until then the top of
   the Updates page says **Update Ready** and under it *Unplug the device to install it* (*Eject
   the device to install it* for a USB drive), with how many more updates are available, if any;
@@ -209,11 +208,11 @@ connected device; no login is needed.
   (the Flatpak without its USB permission) it is not installed: its group says
   so once, its row says it in short and its **Install** button is off.
 - On a watch that hides folders where its updates go, the check for updates also reads, over a
-  direct USB connection, the folder of each offered file the file manager does not show, once a
+  direct USB connection, the folder of each offered file the file manager does not show, once per
   connection (*Reading the folder GARMIN…*; the device disappears from the file manager for a
-  moment). A component found there with the name and size offered is not an update to install:
-  the page lists it in **Reinstall Components**. `openexpress updates` and `openexpress status
-  --online` read these folders the same way.
+  moment). A component found there with the name and size offered is not an update to install: the
+  page lists it in **Reinstall Components**. `openexpress updates` and `openexpress status --online`
+  read these folders the same way.
 - While software updates or a map's files are copied, openExpress keeps the computer from
   sleeping (through the desktop, or else logind); when that cannot be asked, it says so and the
   copy goes on.
@@ -234,7 +233,6 @@ connected device; no login is needed.
   device changed the file. Without such an unplugging seen (openExpress was closed when the
   cable went out, or the watch only switched to its Garmin USB mode on the cable), the update
   still waits for the device.
-
 - A car navigator may hide the folder where it keeps its software and maps (`.System` on a
   Drive 53 EX) from the file manager. Right after such a device is opened, openExpress reads that
   folder once over a direct USB connection (*Reading the folder .System…*; the device
@@ -251,8 +249,10 @@ connected device; no login is needed.
   and vehicles Garmin offers to add to such a device are listed as **Add-Ons** and not
   installed.
 
-Installing a system update was tested on an Edge 1050 (betas 33.12, 33.20 and 33.21) and a
-fēnix 8 (24.20), and reported working on other devices ([Supported devices](devices.md)); component updates were tested on a Venu 2 and a fēnix 8 (a map support file, and voice prompts and a font in folders hidden from the file manager).
+Installing a system update was tested on an Edge 1050 (betas 33.12, 33.20 and 33.21) and a fēnix 8
+(24.20), and reported working on other devices ([Supported devices](devices.md)); component updates
+were tested on a Venu 2 and a fēnix 8 (a map support file, and voice prompts and a font in folders
+hidden from the file manager).
 
 <p align="center">
   <img src="screenshots/update-confirm.png" width="700"
@@ -292,17 +292,17 @@ same way, before anything is downloaded, the trial included.
 
 ### Maps on a car navigator (a trial)
 
-`openexpress maps install NAME --hidden-folder-trial` installs a map into the folder a car
-navigator hides from the file manager, over a direct USB connection; it was tried once on a real
-device, a Drive 53 EX, with a map update of 8.3 GB. Without `--apply` it changes nothing: it lists the old files it would remove (none that
-other maps use) and the new ones it would write, with their sizes, the space on the device and on
-this computer, an estimate of the time and the largest file, and says what would refuse it (a
-folder not read or not on the device, a file over 4 GiB, a file without a checksum). With
-`--apply`, the whole map is downloaded, checked against its checksums and activated before the
-device changes; an activation that does not say where the unlock file goes refuses it then. Then
-the old files are removed and each new one is written and read back whole, the unlock files last;
-a file the device refuses is tried up to three times in all (an unlock file up to six) while the
-connection goes on.
+`openexpress maps install NAME --hidden-folder-trial` installs a map into the folder a car navigator
+hides from the file manager, over a direct USB connection; it was tried once on a real device, a
+Drive 53 EX, with a map update of 8.3 GB. Without `--apply` it changes nothing: it lists the old
+files it would remove (none that other maps use) and the new ones it would write, with their sizes,
+the space on the device and on this computer, an estimate of the time and the largest file, and says
+what would refuse it (a folder not read or not on the device, a file over 4 GiB, a file without a
+checksum). With `--apply`, the whole map is downloaded, checked against its checksums and activated
+before the device changes; when Garmin's activation does not say where the unlock file goes, the
+install stops there. Then the old files are removed and each new one is written and read back whole,
+the unlock files last; a file the device refuses is tried up to three times in all (an unlock file
+up to six) while the connection goes on.
 
 From the first removal until the last file is written, the device has no complete map: do not
 unplug it until openExpress has finished, and once unplugged keep it powered (its car cable or a
@@ -331,10 +331,10 @@ is stored in the file.
   that was copied by hand or by another installation
   ([each keeps its own list](install.md#the-flatpak-and-the-version-from-source)) can be
   removed in the window after an extra confirmation.
-- Where it works: on devices that have a folder for maps (e.g. the fēnix 8), not on one
-  in mass storage mode; a Venu 2 has none. Tested on a fēnix 8 with a map from BBBike.org,
-  and reported working on a fēnix 7 ([#6](https://github.com/TomaszBojanowski/openExpress/issues/6)). openExpress checks that the file
-  is a Garmin map file, not what is in the map.
+- Where it works: on devices that have a folder for maps (e.g. the fēnix 8), not on one in mass
+  storage mode; a Venu 2 has none. Tested on a fēnix 8 with a map from BBBike.org, and reported
+  working on a fēnix 7 ([#6](https://github.com/TomaszBojanowski/openExpress/issues/6)). openExpress
+  checks that the file is a Garmin map file, not what is in the map.
 
 <p align="center">
   <img src="screenshots/maps.png" width="700" alt="Maps, with a map of your own">
@@ -424,8 +424,9 @@ What courses from GPX files cannot do:
 - An app that already waits in Garmin's queue for the device is not requested a second time.
 - **Remove From Device and Account** in the window (`apps remove --forget`) also removes the app
   from your Garmin account's app list; **Remove** leaves it there.
-- A device that has no app list yet (`GARMIN/APPS/OUT.BIN`, before its first app) shows *No
-  Connect IQ apps on the device*; its apps are only queued in Garmin Connect ([#14](https://github.com/TomaszBojanowski/openExpress/issues/14)).
+- A device that has no app list yet (`GARMIN/APPS/OUT.BIN`, before its first app) shows *No Connect
+  IQ apps on the device*; its apps are only queued in Garmin Connect
+  ([#14](https://github.com/TomaszBojanowski/openExpress/issues/14)).
 - An app whose version in the Connect IQ Store asks for other permissions than before is
   installed or updated only once you allow them: the window lists them and asks, and
   `openexpress apps install` / `apps update` need `--allow-permissions`. A sync installs only what already
@@ -476,10 +477,11 @@ In Preferences → **Activity Journal**, **Keep an Activity Journal** turns it o
 what it holds) and **Delete the Activity Journal** deletes the journal of every device, after
 asking. **Forget Device** deletes the journal of that device. When you are signed in, a device
 registered to another Garmin Connect account gets no journal (the page says so at its bottom);
-signed out, or when the account's devices cannot be read, openExpress cannot tell whose a device
-is and keeps one. On the command line: `openexpress setup --activity-journal on` (or `off`), and `openexpress activities
-journal`, which tells how many activities the journal of the connected device holds, since when,
-its gaps and its size (`--all`: of every device; `--delete --apply` deletes it).
+signed out, or when the account's devices cannot be read, openExpress cannot tell whose a device is
+and keeps one. On the command line: `openexpress setup --activity-journal on` (or `off`), and
+`openexpress activities journal`, which tells how many activities the journal of the connected
+device holds, since when, its gaps and its size (`--all`: of every device; `--delete --apply`
+deletes it).
 
 ### What is new
 
@@ -563,9 +565,9 @@ A tile or a row (a click, or Enter) opens the page of the activity, read from it
   that one spike does not wash out the rest. The legend shows the two values between which the
   colours change, so they can differ from the lowest and highest values given elsewhere on the page.
   Streets and terrain come from OpenStreetMap only once you turn them on, with **Show the Map** or
-  in Preferences → **Activity Maps**
-  ([Activity maps from OpenStreetMap](privacy.md#activity-maps-from-openstreetmap)); until then the
-  track is drawn on a plain grid. Ctrl + scroll or the buttons on the map zoom it.
+  in Preferences → Activity Maps → **Streets and Terrain From OpenStreetMap** ([Activity maps from
+  OpenStreetMap](privacy.md#activity-maps-from-openstreetmap)); until then the track is drawn on a
+  plain grid. Ctrl + scroll or the buttons on the map zoom it.
 - Its elevation: the lowest and the highest point, and its profile along the distance, its axes
   in the units of the device (along the time for a workout without a distance). A pause, or a
   stretch the device recorded no elevation for, is a gap in the line. A click or a drag on the
@@ -638,12 +640,12 @@ choose under Free Up Space.
 - **Storage:** the space of each kind of file, counted when the device was connected (and again
   after anything was written to it or removed from it), the largest first (a kind the device holds
   none of is left out) and the free space last; the kinds with a page of their own lead to it.
-- **Crashes and Updates:** each crash once, from the device's error logs, its boot log, the
-  copies on this computer and its connection log, with its details inside; the software updates,
-  from its connection log (see [What is kept of each device](privacy.md#what-is-kept-of-each-device));
-  and when openExpress first saw the device. On a watch that hides its crash logs (such as a
-  fēnix 8), crashes are counted from them only once they are copied (**Crash Logs**, **Copy**);
-  until then the summary says so.
+- **Crashes and Updates:** each crash once, from the device's error logs, its boot log, the copies
+  on this computer and its connection log, with its details inside; the software updates, from its
+  connection log (see [What is kept of each device](privacy.md#what-is-kept-of-each-device)); and
+  when openExpress first saw the device. On a watch that hides its crash logs (such as a fēnix 8),
+  crashes are counted from them only once they are copied (**Crash Logs**, **Copy**); until then the
+  summary says so.
 - **Free Up Space:** the files the device no longer needs, with their size, each removed with
   **Remove** only after a confirmation dialog:
   - the memory dumps except the newest: those whose copies fit in 100 MB are copied to this
@@ -768,13 +770,13 @@ files the file manager shows and opens no direct USB connection.
 
 ## A device that stops responding
 
-Over MTP a device can stop answering in the middle of a read: its MTP session hangs while the
-cable and USB are fine, and a program waiting for it would wait for ever. openExpress waits at
-most 30 s for each answer of the device (a part of a folder's listing, a part of a file, a
-file's size and time, the free space). The time counts from the last answer, so a large file that comes
-steadily is read whole, however long it takes. With no answer by then the operation ends with
-*The device stopped responding. Unplug it and plug it in again.*, and nothing more is asked of
-that device until it is unplugged, as its connection (gvfs) stays blocked:
+Over MTP a device can stop answering in the middle of a read: its MTP session hangs while the cable
+and USB are fine, and a program waiting for it would wait for ever. openExpress waits at most 30 s
+for each answer of the device (a part of a folder's listing, a part of a file, a file's size and
+time, the free space). The time counts from the last answer, so a large file that comes steadily is
+read whole, however long it takes. With no answer by then the operation ends with *The device
+stopped responding. Unplug it and plug it in again.*, and nothing more is asked of that device until
+it is unplugged, as its connection (gvfs) stays blocked:
 
 - A sync stops. The files it uploaded before stay uploaded; a file from Garmin Connect that was
   not written to the device is not acknowledged, so it comes again with the next sync. A backup
@@ -795,7 +797,8 @@ name; an answer that took more than 5 s is noted too.
 ### Languages
 
 The interface is available in English, Polish, German, Czech, French and Spanish (texts a language
-has not translated yet stay in English). The language follows the system locale; you can override it:
+has not translated yet stay in English). The language follows the system locale; you can override
+it:
 
 - in the window: main menu (☰) → Preferences → **Language**,
 - for one command: `openexpress --lang pl …` or `OPENEXPRESS_LANG=pl`,
@@ -808,15 +811,15 @@ setup --locale de_DE` sets another one for them.
 
 Downloaded maps and software updates, device pictures and app icons, files on their way to the
 device and large files read from it (each deleted as soon as it is read) are kept in
-`~/.cache/openexpress` (the Flatpak: `~/.var/app/io.github.tomaszbojanowski.OpenExpress/cache/openexpress`;
-each installation has its own), in six parts: `maps`, `updates`, `pictures`, `answers` (what
-Garmin's servers answered a moment ago: see [How long Garmin's answers are kept](privacy.md#how-long-garmins-answers-are-kept)),
+`~/.cache/openexpress` (the Flatpak:
+`~/.var/app/io.github.tomaszbojanowski.OpenExpress/cache/openexpress`; each installation has its
+own), in six parts: `maps`, `updates`, `pictures`, `answers` (what Garmin's servers answered a
+moment ago: see [How long Garmin's answers are kept](privacy.md#how-long-garmins-answers-are-kept)),
 `tiles` (the tiles of OpenStreetMap under the maps of activities, once they are turned on) and
-`temp` (the files on their way to the device and those read from it).
-`openexpress cache` shows how big each part is, `openexpress cache --clear --apply` empties all of
-them except the pictures of the devices openExpress remembers (`--only pictures` deletes those
-too) and `openexpress cache --clear --only maps,updates --apply` only those named (without
-`--apply` it says what it would free). In the window, Preferences → **Storage** has a row for each
-part with a trash button, and **Clear All**; maps, updates and **Clear All** ask first. Maps are then downloaded
-again when they are installed or updated. Nothing is cleared while a download, an install or a
-copy to the device is running.
+`temp` (the files on their way to the device and those read from it). `openexpress cache` shows how
+big each part is, `openexpress cache --clear --apply` empties all of them except the pictures of the
+devices openExpress remembers (`--only pictures` deletes those too) and `openexpress cache --clear
+--only maps,updates --apply` only those named (without `--apply` it says what it would free). In the
+window, Preferences → **Storage** has a row for each part with a trash button, and **Clear All**;
+maps, updates and **Clear All** ask first. Maps are then downloaded again when they are installed or
+updated. Nothing is cleared while a download, an install or a copy to the device is running.

@@ -37,9 +37,9 @@ Besides the login, this installation keeps what it knows of each device in
   kept whatever **Keep Diagnostic Files** says;
 - only after your yes, its activity journal (`activities.jsonl`), see [Activities](#activities).
 
-**Forget Device** removes what it keeps of a device, its activity journal with it. The Flatpak and the version from source
-each keep their own files; what each sees of the other is described in
-[The Flatpak and the version from source](install.md#the-flatpak-and-the-version-from-source).
+**Forget Device** removes what it keeps of a device, its activity journal with it. The Flatpak and
+the version from source each keep their own files; what each sees of the other is described in [The
+Flatpak and the version from source](install.md#the-flatpak-and-the-version-from-source).
 
 ## Adding a device to the account
 
@@ -114,12 +114,10 @@ readable only by you, each kind within its limit, the oldest removed first:
 ### The activity journal
 
 Devices keep a limited number of activities and delete the oldest themselves. So that your
-activities are kept after that, and the Activities page can show
-what is new since the device's last connection, openExpress can keep an activity journal on this
-computer, only after your yes: the card on the Activities
-page, the switch **Keep an Activity Journal** in Preferences, or
-`openexpress setup --activity-journal on`. Until you answer, and after a no, nothing is read or
-written for it.
+activities are kept after that, and the Activities page can show what is new since the device's last
+connection, openExpress can keep an activity journal on this computer, only after your yes: the card
+on the Activities page, the switch **Keep an Activity Journal** in Preferences, or `openexpress
+setup --activity-journal on`. Until you answer, and after a no, nothing is read or written for it.
 
 - **What it holds, for each activity:** the name and size of its file, where it was read (the
   device or a backup), its start and time zone, sport, times, distance, ascent and descent,
@@ -152,10 +150,10 @@ written for it.
 
 ## Activity maps from OpenStreetMap
 
-The page of an activity with positions draws its track on a plain background. Streets and
-terrain under it come from the tile server of OpenStreetMap (`tile.openstreetmap.org`) only after
-you turn them on, with **Show the Map** on such a page or in Preferences → **Activity Maps** (off
-until then; it can be turned off there at any time). From then on:
+The page of an activity with positions draws its track on a plain background. Streets and terrain
+under it come from the tile server of OpenStreetMap (`tile.openstreetmap.org`) only after you turn
+them on, with **Show the Map** on such a page or in Preferences → **Activity Maps** → **Streets and
+Terrain From OpenStreetMap** (off until then; it can be turned off there at any time). From then on:
 
 - Each map you look at asks that server for the tiles of the area it shows, and for more as you
   move or zoom it.
@@ -233,7 +231,7 @@ register`); nothing else asks the account about such a device.
 | Request | When | What it sends | What is kept |
 |---|---|---|---|
 | Garmin's update server: which map service serves the device, and its picture | when a device is opened and no answer of the last seven days is kept, and again when its maps are checked again by hand | the device's Unit ID and part number | the answer's fields listed below |
-| The same request, for what the server says of an open device in mass storage mode whose kind Garmin has not told | when no answer of the last seven days is kept | the device's Unit ID and part number | the answer's fields listed below |
+| The same request, for what the server says of an open device in mass storage mode whose kind Garmin does not tell | when no answer of the last seven days is kept | the device's Unit ID and part number | the answer's fields listed below |
 | The same request, for whether Garmin Connect takes the data of a watch connected as a USB drive | before the watch is synced, when no answer of the last seven days is kept | the device's Unit ID and part number | the answer's fields listed below |
 | Your Garmin Connect account: **Get Picture From Account**, offered for a device not on your account when the update server gives no picture of it | only when you click it | the device's Unit ID, to your account | the picture in the cache, its address with the device |
 
@@ -266,20 +264,20 @@ nothing is asked until the time it gives.
 
 Two readings ask your Garmin Connect account, and only read; nothing on the account or a device
 changes. They are asked when you run `openexpress sensors` or `openexpress solar`, and when the
-window shows the page of a device on your account, for its rows Account Sensors and Solar
-Charging (signed out, or for a device not on your account, nothing is asked).
+window shows the page of a device on your account, for its rows **Account Sensors** and **Solar
+Charging** (signed out, or for a device not on your account, nothing is asked).
 
 | Request | What it sends | What is kept |
 |---|---|---|
-| The sensors on the account (`openexpress sensors`, the row Account Sensors) | nothing but the signed request | each sensor's name, type, battery and last connection, for 30 minutes |
-| The activity time the sun added to a device (`openexpress solar`, for each device of the account that charges from the sun; the row Solar Charging, for the device of the page) | the device's Garmin Connect ID and the days asked | the date and the time gained of each day, for an hour |
+| The sensors on the account (`openexpress sensors`, the row **Account Sensors**) | nothing but the signed request | each sensor's name, type, battery and last connection, for 30 minutes |
+| The activity time the sun added to a device (`openexpress solar`, for each device of the account that charges from the sun; the row **Solar Charging**, for the device of the page) | the device's Garmin Connect ID and the days asked | the date and the time gained of each day, for an hour |
 
 - Never kept, shown or logged: a sensor's serial number, part number, product, software version
   and picture.
 - The log has one line for each request, as for every request: the sensors' address without its
   query, and for the solar request only the host, since its address names the device. Never a
   sensor's name or a value.
-- A sync, Refresh in the window and another sign-in make both be asked anew.
+- A sync, Refresh in the window and another sign-in make the program ask both again.
 
 ## How long Garmin's answers are kept
 
@@ -300,7 +298,7 @@ files only you can read), each answer for its own time:
 
 - Of the device list and the primary training device, nothing else is kept: never a name you gave
   a device, a serial number, a date or anything of your profile.
-- **Refresh**, **Check Again**, an install, a change of a primary device and another login make
+- **Refresh**, **Check Again**, an install, a change of the primary device and another login make
   the program ask again.
 - Uploads, the consents, the queue of Garmin Connect and every change to the account are always
   asked anew.
@@ -349,16 +347,15 @@ Besides these, it has three permissions that weaken the sandbox:
    - If you prefer not to grant it, use the [version from source](install.md#from-source):
      writing to the device then works without it.
 2. It can open USB devices (`--device=usb`: the nodes in `/dev/bus/usb`, nothing else of `/dev`).
-   - It uses this only where openExpress needs a direct USB connection: Connect IQ apps on
-     devices that hide their app folder from the file manager (e.g. the fēnix 8: installing,
-     updating and removing them); software updates for folders a watch hides inside `GARMIN` from
-     the file manager (on a fēnix 8: voice prompts, speech and keyboard models, fonts); satellite
-     data (experimental: `GPE.bin` and `GPES.bin` of a fēnix 8, `GPES.bin` of an Edge 1050); the
-     hidden crash logs, when you ask; and the folder a car navigator hides from the file manager
-     (`.System`): reading the names and sizes of its files, once a
-     connection, and writing there the navigator's software updates, its time zone map and, as a
-     command-line trial, a map, when you install them.
-     The device disappears from the file manager for a moment while it is used.
+   - It uses this only where openExpress needs a direct USB connection: Connect IQ apps on devices
+     that hide their app folder from the file manager (e.g. the fēnix 8: installing, updating and
+     removing them); software updates for folders a watch hides inside `GARMIN` from the file
+     manager (on a fēnix 8: voice prompts, speech and keyboard models, fonts); satellite data
+     (experimental: `GPE.bin` and `GPES.bin` of a fēnix 8, `GPES.bin` of an Edge 1050); the hidden
+     crash logs, when you ask; and the folder a car navigator hides from the file manager
+     (`.System`): reading the names and sizes of its files, once a connection, and writing there the
+     navigator's software updates, its time zone map and, as a command-line trial, a map, when you
+     install them. The device disappears from the file manager for a moment while it is used.
    - To turn it off: `flatpak override --user --nodevice=usb io.github.tomaszbojanowski.OpenExpress`.
      A Flatpak older than 1.16 does not know this permission and runs as without it.
    - Without it, on devices that hide their app folder, installs and updates are only queued in
