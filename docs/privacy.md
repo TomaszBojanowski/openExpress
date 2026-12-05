@@ -132,8 +132,8 @@ written for it.
   shape and size.
 - **What it never holds:** where an activity was (no coordinate), the device's serial number or
   Unit ID, a path.
-  It also keeps a line for each connection: how many activities the device held, its oldest
-  and its newest, and a short digest that tells one connection from the next.
+- **For each connection:** how many activities the device held, its oldest and its newest, and a
+  short digest that tells one connection from the next.
 - **The year** on the Activities page (its numbers, calendar and records) is worked out from the
   journal each time the page is drawn; nothing more is kept for it, and nothing is sent.
 - **Where:** one file a device, `activities.jsonl` in the device's folder (see
@@ -144,7 +144,8 @@ written for it.
   Connect account gets no journal; signed out, or when the account's devices cannot be read,
   openExpress cannot tell whose a device is and keeps one.
 - **Turning it off** stops it and keeps what it holds. **Delete the Activity Journal** in
-  Preferences, or `openexpress activities journal --delete --apply`, deletes it; **Forget
+  Preferences, or `openexpress activities journal --delete --all --apply`, deletes the journal of
+  every device; without `--all` the command deletes that of the connected device. **Forget
   Device** deletes the journal of that device.
 - The log says how many activities were added and how long it took, never a file name, a date,
   a sport or a place. The device report holds nothing of it.
@@ -226,14 +227,14 @@ The map data is © OpenStreetMap contributors, under the Open Database License.
 
 Garmin's update server describes a device in one request. Like the update check, that request
 names the device by its Unit ID. Your Garmin Connect account is asked about a device that is not
-on it only when you click **Get Picture From Account**; nothing else asks the account about such
-a device.
+on it only when you click **Get Picture From Account** or **Add to Account** (`openexpress
+register`); nothing else asks the account about such a device.
 
 | Request | When | What it sends | What is kept |
 |---|---|---|---|
-| Garmin's update server: which map service serves the device, and its picture | once each time a device is opened, and again when its maps are checked again by hand | the device's Unit ID | the answer's fields listed below |
-| The same request, for what the server says of an open device in mass storage mode whose kind Garmin has not told | once each time openExpress runs | the device's Unit ID | the answer's fields listed below |
-| The same request, for whether Garmin Connect takes the data of a watch connected as a USB drive | once each time openExpress runs, before the watch is synced | the device's Unit ID | the answer's fields listed below |
+| Garmin's update server: which map service serves the device, and its picture | when a device is opened and no answer of the last seven days is kept, and again when its maps are checked again by hand | the device's Unit ID and part number | the answer's fields listed below |
+| The same request, for what the server says of an open device in mass storage mode whose kind Garmin has not told | when no answer of the last seven days is kept | the device's Unit ID and part number | the answer's fields listed below |
+| The same request, for whether Garmin Connect takes the data of a watch connected as a USB drive | before the watch is synced, when no answer of the last seven days is kept | the device's Unit ID and part number | the answer's fields listed below |
 | Your Garmin Connect account: **Get Picture From Account**, offered for a device not on your account when the update server gives no picture of it | only when you click it | the device's Unit ID, to your account | the picture in the cache, its address with the device |
 
 Of the update server's answer:
@@ -320,8 +321,9 @@ files only you can read), each answer for its own time:
   program.
 - These headers also carry a random session ID, made anew each time a device is opened in the
   window (also with Refresh) and for each command. There are two of them: one for Garmin's
-  device services (updates, maps, the upload configuration), another for Garmin Connect, so that
-  a request made without your account never carries the ID of a request signed with it.
+  device services (updates, maps, unit-info, the upload configuration), another for Garmin
+  Connect, so that a request made without your account never carries the ID of a request signed
+  with it.
 - The request for the upload configuration also carries a random ID made once for this
   installation (`client_guid` in `settings.json`).
 - The values can be changed in `~/.config/openexpress/settings.json` (in the Flatpak

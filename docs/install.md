@@ -2,7 +2,8 @@
 
 ## Flatpak bundle from a release
 
-For example to install offline, download `openexpress-<version>.flatpak` from the
+For example, to install without the repository (offline only once the GNOME 50 runtime from
+Flathub is installed), download `openexpress-<version>.flatpak` from the
 [latest release](https://github.com/TomaszBojanowski/openExpress/releases/latest) and run:
 
 ```bash
@@ -18,18 +19,17 @@ repository, keeping your setup, login and settings, add the repository as in
 
 Requirements:
 
-- Linux with Python 3.11+, `requests`, PyGObject 3.46+ with GTK 4, libadwaita 1.5+, WebKitGTK 6.0
-  (login window) and GIO/gvfs (MTP). Optional: `7z` (7-Zip or p7zip; setup needs it only for
-  a Garmin Express installer older than version 8), `mutagen` (music tags), `libusb-1.0`
-  (a direct USB connection: Connect IQ apps and updates in folders hidden from the file
+- Linux with Python 3.11+, `requests`, PyGObject 3.46+ with GTK 4 and its cairo support (pycairo),
+  libadwaita 1.5+, WebKitGTK 6.0 (login window) and GIO/gvfs (MTP). Optional: `7z` (7-Zip or p7zip;
+  setup needs it only for a Garmin Express installer older than version 8), `mutagen` (music tags),
+  `libusb-1.0` (a direct USB connection: Connect IQ apps and updates in folders hidden from the file
   manager, satellite data, hidden crash logs, a car navigator's `.System`; usually installed),
-  libshumate 1.1+ (the map on the page of an activity; without
-  libshumate the page says so and has no map, and with an older one the track has no
-  streets under it). GNU gettext (`msgfmt`)
-  builds the translations, which are not kept compiled in the repository; without it
-  openExpress runs in English.
+  libshumate 1.1+ (the map on the page of an activity; without libshumate the page says so and has
+  no map, and with an older one the track has no streets under it). GNU gettext (`msgfmt`) builds
+  the translations, which are not kept compiled in the repository; without it openExpress runs in
+  English.
   - Fedora: `sudo dnf install python3-requests python3-gobject gtk4 libadwaita webkitgtk6.0 gvfs-mtp python3-mutagen p7zip-plugins libusb1 libshumate gettext`
-  - Debian/Ubuntu: `sudo apt install python3-requests python3-gi gir1.2-gtk-4.0 gir1.2-adw-1 gir1.2-webkit-6.0 gvfs-backends python3-mutagen 7zip libusb-1.0-0 gir1.2-shumate-1.0 gettext`
+  - Debian/Ubuntu: `sudo apt install python3-requests python3-gi python3-gi-cairo gir1.2-gtk-4.0 gir1.2-adw-1 gir1.2-webkit-6.0 gvfs-backends python3-mutagen 7zip libusb-1.0-0 gir1.2-shumate-1.0 gettext`
 - A device connected with a USB cable. GNOME (gvfs-mtp) mounts it automatically, and
   openExpress uses the same connection, so the file manager can stay open.
 - The official Garmin Express installer for Windows (`GarminExpress.exe`, free download from
@@ -58,8 +58,9 @@ openexpress baseline --apply         # if the device also syncs via your phone
 openexpress sync --apply
 ```
 
-The easiest way is the window: `openexpress gui`, then click **Choose Installer…** in the
-banner at the top and **Sign In**.
+The easiest way is the window: `openexpress gui`, connect the device, then click **Choose
+Installer…** in the banner at the top of its page and **Sign In** (or, without a device,
+Preferences → **Setup** → **Choose File…**).
 
 ## The Flatpak and the version from source
 

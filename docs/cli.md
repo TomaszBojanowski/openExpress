@@ -15,7 +15,7 @@ the two are separate installations, see
 | `openexpress fit inspect FILE` | what a FIT file on this computer holds and whether it is whole ([details](#fit-inspect)) |
 | `openexpress report [--log]` | device report for GitHub, without serial numbers, Unit IDs or e-mail, with the device's last crashes (date, software version, error number) and its memory dumps; when no device can be opened, a report of what is connected over USB and of the system (exit code 0); `--log` prints the last 200 lines of the [log](troubleshooting.md#log-file) instead, filtered, for the form's “Log” field |
 | `openexpress diagnostics [--crash-logs] [--dumps] [--free-space] [--apply]` | what the device logged as errors, the crashes that restarted it, its memory dumps and its log of connections; copies its diagnostic files, or frees up space on it ([details](#diagnostics)) |
-| `openexpress status [--online]` | the sign-in, the Garmin devices connected (name, USB mode, whether they are on the account), the last sync of each with the activities it has to upload now, what the window's last check of its updates found, and for a device with satellite data (experimental) whether they are on and when they were last written; `--online` also asks Garmin Connect and Garmin's update server, or uses their answers from a moment ago ([How long Garmin's answers are kept](privacy.md#how-long-garmins-answers-are-kept)); without it nothing is asked of a server |
+| `openexpress status [--online]` | the sign-in, the Garmin devices connected (name, USB mode, whether they are on the account), the last sync of each with the activities it has to upload now, what the window's last check of its updates found, and for a device with satellite data (experimental) whether they are on and how old the data on the device is (when it cannot be read, when openExpress last wrote it); `--online` also asks Garmin Connect and Garmin's update server, or uses their answers from a moment ago ([How long Garmin's answers are kept](privacy.md#how-long-garmins-answers-are-kept)); without it nothing is asked of a server |
 | `openexpress devices [--forget N] [--discard-pending] [--backups] [--apply]` | the devices this installation has seen; `--forget N` forgets device number N of the list and what this installation keeps of it, as **Forget Device** does ([what that is](guide.md#the-start-page-and-the-device-page)); files not uploaded yet go only with `--discard-pending`, its backups only with `--backups`; a connected device is not forgotten |
 | `openexpress setup --from-installer GarminExpress.exe` | one-time setup from the Garmin Express installer for Windows (only read, nothing installed); instead of it `--from-dll Networking.dll [--utilities-dll Utilities.dll]` or `--key KEY --secret SECRET` |
 | `openexpress setup [--ui-language en\|cs\|de\|es\|fr\|pl\|system] [--diagnostics-copy on\|off] [--activity-journal on\|off] [--locale LOCALE] [--environment production\|china]` | settings: the program's language, the copy of the device's diagnostic files, the [activity journal](#activities-journal) (`on` is your yes to it), the language to request from Garmin's servers (by default the program's), Garmin's servers; without options it shows the servers and that language |
@@ -51,7 +51,7 @@ the two are separate installations, see
 | `openexpress music` | music, podcasts and audiobooks on the device, playlists, free space |
 | `openexpress music add PATH… [--as track\|podcast\|audiobook] [--playlist NAME] [--apply]` | copy files (music as Artist/Album, podcasts and audiobooks by album); `--playlist` also makes a playlist of them |
 | `openexpress music playlist FILE.m3u [--name NAME] [--apply]`, `music remove TEXT… [--apply]` | write a playlist as `.m3u8`; remove files whose name, artist or album folder matches TEXT (at least 3 characters) |
-| `openexpress gui` | application window (GTK 4 + libadwaita): device, sync, updates, maps, apps, music, activities |
+| `openexpress gui` | application window (GTK 4 + libadwaita): device, sync, updates, maps, courses, apps, music, activities, Device Status |
 | `openexpress watch` | background service: sync when a device is connected, with a notification |
 | `openexpress install-desktop [--remove] [--apply]` | the menu entry **openExpress (source)** and the systemd user service of the version from source (in the Flatpak it does nothing); first it removes what an older version from source wrote under the Flatpak's ID (only its own menu entries and the program's own icons); `--remove` removes them all |
 
@@ -92,7 +92,8 @@ what (an update, a map, an app, a type of data), never a file name or a song, fo
 ### activities
 
 `openexpress activities [--limit N | --all] [--backups DIR]` lists the activities of the
-connected device (also one connected as a USB drive) and of its backups. Nothing is written.
+connected device (also one connected as a USB drive) and of its backups. Nothing is written to
+the device.
 
 - Each with its date, sport, time (pauses left out), distance, ascent, source (the device, or
   the backup of a date) and file name, the newest first.
@@ -217,8 +218,8 @@ now or later, then restarts.
   with the name and size offered is listed as "already on the device".
 - On a car navigator that hides its `.System` folder from the file manager, that folder is read
   once over a direct USB connection (names and sizes); every command that opens such a device
-  reads it once too, as does `status --online`, so that they count and compare what the window
-  does.
+  reads it once too, as does `status --online`, so that they count and compare its files as the
+  window does.
   The updates that go there (and with `--reinstalls` the components installed again) are written
   as Garmin Express writes them: the old file of that name deleted first, the new one checked by
   its size and read back whole against its MD5. The device's other updates go first, its own
@@ -227,7 +228,7 @@ now or later, then restarts.
 ### courses
 
 `openexpress courses` (experimental) works only for a device that takes GPX files in
-`Garmin/NewFiles`. Nothing is written. It lists:
+`Garmin/NewFiles`. Nothing is written to the device. It lists:
 
 - the courses on the connected device, each with its name, where it came from (openExpress or
   Garmin Connect, when that is known), its distance and ascent, and the day its file was made
@@ -278,8 +279,8 @@ does not list, for example one registered only as a product on garmin.com.
 ### sensors and solar
 
 Both only read your Garmin Connect account (signing in is needed; no device), one request each,
-kept a while (sensors 30 minutes, solar charging an hour; a sync asks anew), never asked again
-after an error or HTTP 429.
+not retried after an error or HTTP 429, its answer kept a while (sensors 30 minutes, solar
+charging an hour; a sync asks anew).
 
 ```
 $ openexpress sensors

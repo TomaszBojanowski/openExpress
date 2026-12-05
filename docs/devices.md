@@ -72,7 +72,7 @@ Checked by the developer over MTP:
   - its summary tiles;
   - the map of its track: streets from OpenStreetMap once turned on, the track coloured by
     the chart's series, the tiles cleared with `openexpress cache`;
-  - its chart (heart rate, elevation, pace) and its laps (the one chosen shown on the chart and
+  - its chart (heart rate, pace) and its laps (the one chosen shown on the chart and
     the map);
   - its heart rate zones (the time in each), training effect and load, and details, the same as
     in Garmin Connect; the moving time, worked out from the records, within 1%.

@@ -47,7 +47,7 @@ reinstalls (Windows; not on macOS). openExpress describes no component itself: t
 parts and their versions from the `UpdateFile` entries of the XML; openExpress reads them only to
 show "6.10 → 6.70". The answer is kept by the XML's content and forgotten after a copy.
 
-What this says of the hypotheses of #24 (PLAN.md):
+What this says of the possible causes:
 
 - The server offers 6.70 because the XML lists 6.10: the same XML would give Garmin Express the same
   offer. A difference can only come from `isUserInteractive` (always true here) or `filter=all`

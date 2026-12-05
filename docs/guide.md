@@ -98,13 +98,15 @@ what was uploaded from it, its last sync, its connection log, the maps of your o
 and the copies of its diagnostic files. Connected again, it is a new device, and its first sync asks again whether
 to upload everything or new data only. While files of it are not uploaded yet, it is forgotten
 only once you tick that they are discarded; its backups go only when you tick that too. Nothing
-changes on the device or on your Garmin account. From the command line:
-`openexpress devices --forget N`.
+changes on the device or on your Garmin account. From the command line, with the device
+unplugged: `openexpress devices --forget N --apply` (without `--apply` it only says what would
+go).
 
 ## Application window and background sync
 
-In the Flatpak, turn on **Background Sync** in Preferences or on the device page. In the version
-from source:
+In both versions, turn on **Background Sync** in Preferences or on the device page (from source
+this writes and enables the background service). From source the same can be done on the
+command line:
 
 ```bash
 openexpress gui                       # application window
@@ -195,7 +197,8 @@ connected device; no login is needed.
 - Garmin sometimes offers a component for **Reinstall Components** at a lower version than the
   device lists for it. openExpress then decides by the file, not by the numbers: when the file on
   the device is the one Garmin offers (the same size and checksum; in a folder the device hides,
-  the same size), the row says both versions and *the same file* and keeps **Reinstall**;
+  the same size), the row says both versions and *the same file* (*the same size* in a folder the
+  device hides) and keeps **Reinstall**;
   otherwise the row says *an older version* and has no button, and `openexpress updates
   --install` refuses it.
 - A component that goes to a folder the watch hides from the file manager (on a fēnix 8
@@ -249,7 +252,7 @@ connected device; no login is needed.
   installed.
 
 Installing a system update was tested on an Edge 1050 (betas 33.12, 33.20 and 33.21) and a
-fēnix 8 (24.20), and reported working on a fēnix 7 ([#6](https://github.com/TomaszBojanowski/openExpress/issues/6)); component updates were tested on a Venu 2 and a fēnix 8 (a map support file, and voice prompts and a font in folders hidden from the file manager).
+fēnix 8 (24.20), and reported working on other devices ([Supported devices](devices.md)); component updates were tested on a Venu 2 and a fēnix 8 (a map support file, and voice prompts and a font in folders hidden from the file manager).
 
 <p align="center">
   <img src="screenshots/update-confirm.png" width="700"
@@ -298,7 +301,8 @@ folder not read or not on the device, a file over 4 GiB, a file without a checks
 `--apply`, the whole map is downloaded, checked against its checksums and activated before the
 device changes; an activation that does not say where the unlock file goes refuses it then. Then
 the old files are removed and each new one is written and read back whole, the unlock files last;
-a file the device refuses is written again up to three times while the connection goes on.
+a file the device refuses is tried up to three times in all (an unlock file up to six) while the
+connection goes on.
 
 From the first removal until the last file is written, the device has no complete map: do not
 unplug it until openExpress has finished, and once unplugged keep it powered (its car cable or a
@@ -386,7 +390,7 @@ What courses from GPX files cannot do:
   Edge 1050 ignores the activity type a GPX file gives: its course is a generic one.
 - Points of interest (`.gpi` files of Garmin's POI Loader) are not copied: Garmin's maps
   have their own.
-- Only GPX files, up to 25 MB.
+- Only GPX files, up to 26.2 MB.
 
 <p align="center">
   <img src="screenshots/course-copy.png" width="700"
@@ -406,12 +410,12 @@ What courses from GPX files cannot do:
   written back exactly as the device reported it, with only the requested change.
 - Removing an app deletes its file and its settings file, on every device; the data the
   app saved on the device stays.
-- Before every change to the apps (install, update, remove, enable/disable, order) a copy of
-  the device's app list is saved next to the backups, in a folder named `GARMIN-APPS <date>`.
-  Nothing is changed if the copy cannot be made. No new copy is made while the apps and their
-  order are those of the newest copy; of copies with the same apps in the same order only the
-  newest is kept, and the 10 newest copies of a device are kept: a new one takes the place of
-  the oldest (full backups keep their newest 3 the same way).
+- Before every change to the apps (install, update, remove, enable/disable, order) a copy of the
+  device's app list is saved next to the backups, in a folder named `GARMIN-APPS <date> <model>`.
+  Nothing is changed if the copy cannot be made. No new copy is made while the apps and their order
+  are those of the newest copy; of copies with the same apps in the same order only the newest is
+  kept, and the 10 newest copies of a device are kept: a new one takes the place of the oldest (full
+  backups keep their newest 3 the same way).
 - `openexpress apps order` (in the window: **Restore the Order From a Copy** on the Apps
   page, which lists only the copies in another order than now) lists these copies, each with
   how many apps would have to be moved, and puts the apps and widgets back in the order of
@@ -443,7 +447,7 @@ before copying, openExpress says which files on the device will be replaced. Eac
 playlist written is checked by its size on the device; one of another size is removed. Files
 and playlists can be removed (the trash button, `openexpress music remove`). In the Flatpak, the
 tracks of a playlist can be read only from the Music and Downloads folders. Tested on a
-fēnix 8.
+fēnix 8, and reported working on other devices ([Supported devices](devices.md)).
 
 <p align="center">
   <img src="screenshots/music.png" width="700" alt="Music">
@@ -487,9 +491,9 @@ one:
 - their distance, time, ascent and number in a card, and, when they climbed or went far enough,
   a comparison with a landmark (*That is the Eiffel Tower 2.1 times.*);
 - a tile for each of the newest six: the shape of its track in the colour of its sport (or its
-  sport's symbol), its numbers and its day; the page marks those that this computer's syncs know
-  to be in Garmin Connect *Uploaded* (sent by openExpress or found there already), and those
-  whose upload failed *Not uploaded yet* (tried again at the next sync). Files marked by a
+  sport's symbol), its numbers and its day; a tile says *Uploaded* when this computer's syncs
+  know the activity is in Garmin Connect (sent by openExpress or found there already), and *Not
+  uploaded yet* when its upload failed (tried again at the next sync). Files marked by a
   baseline (**Upload New Data Only** at the first sync, or `openexpress baseline --apply`) are
   *Uploaded* too; an activity this computer's syncs know nothing of has neither. With nothing
   new, the newest three under **Latest**;
@@ -572,12 +576,12 @@ A tile or a row (a click, or Enter) opens the page of the activity, read from it
 - Its heart rate: the average and the highest, and the zones as the device worked them out, a bar
   of the share of each and a row for each with its bounds, time and share. When the whole time
   was below zone 1, one sentence says so instead.
-- The chart shows heart rate and pace or speed, one at a time (the elevation has its profile);
-  behind the heart rate, the bands of the zones, each named on the chart's right after a square
-  of its colour. Its cursor moves with the mouse and the same keys as the profile's, and it is
-  one cursor: placed on the chart, the profile shows it at the same moment, and placed on the
-  profile, the chart shows its value there. An activity with neither a heart rate nor a pace or
-  speed has no chart.
+- The chart shows heart rate or pace (or speed), one at a time, chosen with the buttons above it
+  (the elevation has its profile); behind the heart rate, the bands of the zones, each named on the
+  chart's right after a square of its colour. A click or a drag places its cursor, and the same keys
+  as the profile's move it; it is one cursor: placed on the chart, the profile shows it at the same
+  moment, and placed on the profile, the chart shows its value there. An activity with neither a
+  heart rate nor a pace or speed has no chart.
 - The laps: the device's or, when it kept none and the activity is at least two kilometres
   long, each kilometre (each mile from two miles, on a device set to miles). Choose one to see it
   on the map, and as a band with stronger edges on the chart and on the elevation profile;
@@ -618,6 +622,7 @@ of a fēnix 8.
   <img src="screenshots/activities.png" width="700"
        alt="The Activities page of a made-up watch with its journal kept: what is new since the connection before this one, its numbers and a tile for each new activity, and under them the numbers of the year">
 </p>
+
 ## Device Status
 
 The Device Status page, last in the side panel, tells what needs attention on the connected
@@ -629,7 +634,7 @@ choose under Free Up Space.
   logs that could not be read (whether it crashed is then not known), or no problems found. A
   device that keeps no error logs or memory dumps shows no summary but says so in one sentence,
   and its row Device Status says "No diagnostic data"; error logs or dumps that could not be
-  read are not known, never none.
+  read are shown as *Not known*, never as *None*.
 - **Storage:** the space of each kind of file, counted when the device was connected (and again
   after anything was written to it or removed from it), the largest first (a kind the device holds
   none of is left out) and the free space last; the kinds with a page of their own lead to it.
@@ -710,14 +715,14 @@ Space, copying its crash logs and memory dumps, the report) is left out until it
   made. The dry run says who made each file (another device of your account by its name, "this
   device", Garmin Connect), and the program's log says it for each file a sync writes to the
   device.
-- A FIT file the device wrote while it was connected over MTP (a Garmin Coach plan, for
-  example) may read cut short: gvfs keeps the size the file had when it was first looked at.
-  At the first such file a sync mounts the device again for a moment, which gives fresh sizes,
-  and reads the file once more; once a sync. The progress says *Refreshing the device's
-  files…*, and the device disappears from the file manager for that moment. A file still cut
-  short is not uploaded: the summary says so, and the next sync reads it again. If the device is not
-  mounted again, the sync stops and says to unplug it and plug it in again. A device connected
-  as a USB drive needs none of this.
+- A FIT file the device wrote while it was connected over MTP (a Garmin Coach plan, for example) may
+  read cut short: gvfs keeps the size the file had when it was first looked at. At the first such
+  file a sync mounts the device again for a moment, which gives fresh sizes, and reads the file once
+  more. This happens at most once per sync. The progress says *Refreshing the device's files…*, and
+  the device disappears from the file manager for that moment. A file still cut short is not
+  uploaded: the summary says so, and the next sync reads it again. If the device is not mounted
+  again, the sync stops and says to unplug it and plug it in again. A device connected as a USB
+  drive needs none of this.
 - **Last Sync** on the device page, `openexpress sync` and the notification of the background
   sync use the same words for what a sync found, uploaded and received; on the device page and
   in `openexpress status` the row also says how many activities the connected device has to
@@ -732,8 +737,9 @@ Some devices keep the satellite data that speeds up their first GPS fix in files
 Express or the phone app refreshes. openExpress refreshes only the files a device already keeps,
 in a format it knows, downloaded from Garmin's server as it sends them, never changed, without
 your account or any detail of the device. The device page of such a device shows **Satellite
-Data**; turned on, each sync downloads Garmin's current file and writes it (one of a form or a
-size openExpress does not know is not written, and the row says so):
+Data**; turned on, each sync gets Garmin's current file (kept for four hours) and writes it when
+the device's is due, as below (one of a form or a size openExpress does not know is not written,
+and the row says so):
 
 - Older watches such as the Forerunner 45: `GARMIN/REMOTESW/CPE.BIN`, when it differs from the
   watch's. If the watch rejects it (it renames it to `CPE_BAD.bin`), openExpress turns the
@@ -745,8 +751,9 @@ size openExpress does not know is not written, and the row says so):
   unpacked them; openExpress looks for them over that direct USB connection when the device page
   is opened (for a watch it does not know yet, at most once a day), so the row appears without a
   first sync.
-  A file still as written when it is due again, although the watch was unplugged since, counts
-  as not taken: openExpress says so and turns the switch off.
+  If the file is still exactly as openExpress wrote it when the next one is due, although the
+  watch was unplugged in between, the watch has not taken it: openExpress says so and turns the
+  switch off.
 - Edge 1050: only `GPES.bin`, which the file manager shows, so the row appears as soon as the
   device page is opened; written when the Edge's is older than four hours, over a direct USB
   connection. The Edge unpacks it about two minutes after it is unplugged.
@@ -774,7 +781,7 @@ that device until it is unplugged, as its connection (gvfs) stays blocked:
   leaves no partial folder. The command line says it once and ends with exit code 1.
 - The window shows a banner with the device's name on the start page and on the device page,
   closes the device, and does not open it again while it stays plugged in; other devices
-  connected work as usual. The banner goes once the device is unplugged, or restarts.
+  connected work as usual. The banner goes away once the device is unplugged or restarted.
 
 Unplug the cable and plug it in again: that ends the hung session in the device. A window
 started again before that finds out at its first read of the device, after about 35 s. Writing

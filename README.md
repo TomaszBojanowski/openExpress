@@ -237,8 +237,8 @@ changes anything only shows its plan until you add `--apply`. Every command:
   turned on (experimental); other devices get it from the phone app.
 - ECG recordings are not uploaded: they go to Garmin Health, which needs a sign-in of its own. A
   sync leaves them on the device and says how many there are.
-- The privacy-policy consents are not checked before a sync; the upload consent is
-  ([Uploads](docs/privacy.md#uploads)).
+- Before a sync, openExpress checks your Garmin Connect consent to upload data from devices, but
+  not the consents of Garmin's privacy policy ([Uploads](docs/privacy.md#uploads)).
 - Software updates are never installed as part of a sync, only when you choose to: on the
   Updates page or with `openexpress updates --install`.
 - A device that connects only over HID, such as the inReach Mini of the first generation
@@ -276,10 +276,12 @@ Tried openExpress with another device, or something does not work? Please send a
 also when everything works.
 
 - In the window: main menu (☰) → **Report a Device or Problem…**; on the command line:
-  `openexpress report`, and `openexpress report --log` for the log. The report has no serial
-  number, Unit ID or e-mail.
+  `openexpress report` (in the Flatpak `flatpak run io.github.tomaszbojanowski.OpenExpress
+  report`), and `openexpress report --log` for the log. The report has no serial number, Unit ID
+  or e-mail.
 - Do not post the output of `openexpress info`, your `GarminDevice.xml` or the files in
-  `~/.config/openexpress`.
+  `~/.config/openexpress` (in the Flatpak
+  `~/.var/app/io.github.tomaszbojanowski.OpenExpress/config/openexpress`).
 - When something goes wrong: [Troubleshooting](docs/troubleshooting.md).
 
 ## Help translate
