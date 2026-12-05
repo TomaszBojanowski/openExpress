@@ -1225,7 +1225,8 @@ class DevicePage:
         g.add(self.backup_row)
         status_row(self, g)  # leads to the page Device Status, with its summary
         # TRANSLATORS: row with the device's Garmin part number, a product code such as 006-B1234-00
-        row = Adw.ActionRow(title=_("Part Number"), subtitle=d.part_number,
+        row = Adw.ActionRow(title=_("Part Number"),
+                            subtitle=GLib.markup_escape_text(d.part_number),
                             subtitle_selectable=True)
         g.add(row)
         sec.loaded = True

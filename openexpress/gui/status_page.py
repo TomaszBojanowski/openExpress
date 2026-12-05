@@ -521,8 +521,9 @@ def _event_row(event: status.Event) -> Adw.PreferencesRow:
             parts.append(ngettext("the same error as the one before",
                                   "the same error as the {count} before",
                                   event.same_before).format(count=event.same_before))
+        # The device's words (its software) as they are: the subtitle is markup.
         # TRANSLATORS: a row of "Crashes and Updates" on the page Device Status
-        row = Adw.ExpanderRow(title=_("Crash"), subtitle=caption(*parts))
+        row = Adw.ExpanderRow(title=_("Crash"), subtitle=GLib.markup_escape_text(caption(*parts)))
         row.add_prefix(Gtk.Image(icon_name="dialog-warning-symbolic", css_classes=["warning"]))
         details = [device_error_details(crash)]
         if crash.errnum:
@@ -536,15 +537,16 @@ def _event_row(event: status.Event) -> Adw.PreferencesRow:
         return row
     if event.kind == "update":
         # TRANSLATORS: a row of "Crashes and Updates": a new version of the device's software
-        row = Adw.ActionRow(title=_("Software Updated"),
-                            subtitle=caption(when, f"{event.previous}{ARROW}{event.software}"))
+        row = Adw.ActionRow(title=_("Software Updated"), subtitle=GLib.markup_escape_text(
+            caption(when, f"{event.previous}{ARROW}{event.software}")))
         row.add_prefix(Gtk.Image(icon_name="software-update-available-symbolic"))
         return row
     # The version only when the device log began with that connection (status.events).
     version = (_("software {version}").format(version=event.software)
                if event.software else "")
     # TRANSLATORS: a row of "Crashes and Updates": the first connection to this computer
-    row = Adw.ActionRow(title=_("First Connected Here"), subtitle=caption(when, version))
+    row = Adw.ActionRow(title=_("First Connected Here"),
+                        subtitle=GLib.markup_escape_text(caption(when, version)))
     row.add_prefix(Gtk.Image(icon_name=f"{APP_ID}-device-small-symbolic"))
     return row
 

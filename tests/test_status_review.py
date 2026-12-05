@@ -1264,3 +1264,67 @@ def test_an_unplug_while_the_hidden_folder_is_read_leaves_no_result_and_no_spinn
             assert kept.startswith(first), kept
         assert _spinners_shown(r.win) == [], _spinners_shown(r.win)
         assert r.asked == [] and said == [], (r.asked, said)
+
+
+# --- words of a device with "&", "<" and ">" ------------------------------------------------------
+
+MARKUP_NAME = "Made-up <Pendrive> & Co"
+MARKUP_PART = "006-B0000-00 <R&D>"
+
+
+def _drawn_texts(widget) -> list[str]:
+    """The texts of the labels under `widget` as they are drawn (a label given markup it could
+    not read draws nothing)."""
+    from gi.repository import Gtk
+
+    return [w.get_text() for w in descendants(widget) if isinstance(w, Gtk.Label) and w.get_text()]
+
+
+def _complaints(capfd) -> list[str]:
+    return [line for line in capfd.readouterr().err.splitlines()
+            if "-WARNING **" in line or "-CRITICAL **" in line]
+
+
+def test_a_drive_whose_words_hold_markup_characters_is_shown_whole(review, monkeypatch, capfd):
+    """A made-up test drive whose name and part number hold "<", ">" and "&" plugged in and
+    opened: its device page shows both whole; then it stops responding as its page Device Status
+    reads it, and the banners of the device view and of the start page name it whole. GTK says
+    nothing on the terminal all along."""
+    from xml.sax.saxutils import escape
+
+    from openexpress.device.storage import DeviceNotResponding
+
+    shape = types.SimpleNamespace(**{**vars(SHAPES["drive"]), "name": escape(MARKUP_NAME)})
+    monkeypatch.setitem(SHAPES, "markup", shape)
+    r = review("en", WIDE)
+    root = r.root / "markup"
+    make_device(root, shape)
+    xml = root / "Garmin" / "GarminDevice.xml"
+    xml.write_text(xml.read_text().replace("<PartNumber>006-B0000-00</PartNumber>",
+                                           f"<PartNumber>{escape(MARKUP_PART)}</PartNumber>", 1))
+    capfd.readouterr()  # what the window said as it was made
+    s = plug(r, "markup")
+    shown = _drawn_texts(r.win.sections["watch"].stack)
+    assert MARKUP_PART in shown, shown
+    assert any(MARKUP_NAME in text for text in _drawn_texts(r.win.device_view))
+    assert _complaints(capfd) == []
+    drive, stall = type(s.storage), []
+
+    def stalling(operation):
+        def stalls_or_goes_on(self, *args):
+            if stall:
+                raise stall[0]
+            return operation(self, *args)
+        return stalls_or_goes_on
+
+    for name in ("_list", "_read"):
+        monkeypatch.setattr(drive, name, stalling(getattr(drive, name)))
+    monkeypatch.setattr(drive, "stalled", property(lambda self: bool(stall)))
+    stall.append(DeviceNotResponding.during("Cannot list Garmin"))
+    r.win.select_section("status")
+    wait(lambda: r.win._stalled and not r.win.busy, "the stall told")
+    iterate(0.3)
+    told = f"The device {MARKUP_NAME} stopped responding. Unplug it and plug it in again."
+    assert _drawn_texts(r.win.banner) == [told]
+    assert _drawn_texts(r.win.start.banner) == [told]
+    assert _complaints(capfd) == []

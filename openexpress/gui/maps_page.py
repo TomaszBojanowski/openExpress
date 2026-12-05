@@ -262,8 +262,8 @@ class MapsPage:
             from openexpress import maps as mp
 
             add.set_sensitive(False)
-            g.add(Adw.ActionRow(title=_("Map Folder"),
-                                subtitle=mp.not_installed_into(overview.hidden_folder)))
+            g.add(Adw.ActionRow(title=_("Map Folder"), subtitle=GLib.markup_escape_text(
+                mp.not_installed_into(overview.hidden_folder))))
         if overview.unreadable:
             # TRANSLATORS: title of the row of the device's folder of own maps, when it could
             # not be read

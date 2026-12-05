@@ -394,7 +394,8 @@ class MainWindow(TaskRunner, DeviceDetection, StartWindow, DevicePage, MapsPage,
         self.sync_buttons.append(self.sync_button)
         header.pack_end(self.sync_buttons)
         content_view.add_top_bar(header)
-        self.banner = Adw.Banner(revealed=False)
+        # Its words as they are, not markup: they may name a device ("&", "<" in its name).
+        self.banner = Adw.Banner(revealed=False, use_markup=False)
         self.banner.connect("button-clicked", lambda *_a: self._banner_action())
         content_view.add_top_bar(self.banner)
 

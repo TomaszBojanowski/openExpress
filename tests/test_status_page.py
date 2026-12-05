@@ -343,6 +343,25 @@ def test_the_crashes_and_updates_with_their_dates_and_hours_and_the_error_inside
 
 
 @pytest.mark.needs_display
+def test_the_device_s_own_words_in_the_history_are_drawn_as_they_are(clock, capfd):
+    """The software versions in the rows of crashes and updates come from the device's files:
+    "<" and "&" in them are drawn as they are, not read as markup, and GTK says nothing."""
+    from fakes import descendants
+    from gi.repository import Gtk
+
+    odd = "21.18 <R&D>"
+    crashes = [crash(2, software=odd)]
+    lines = [line(150, "21.05"), line(25, odd)]
+    capfd.readouterr()
+    _win, section = page(facts(crashes=crashes, events=status.events(crashes, lines, FIRST_SEEN)))
+    drawn = [w.get_text() for w in descendants(section.stack) if isinstance(w, Gtk.Label)]
+    assert any(text.endswith(f"software {odd}") for text in drawn), drawn
+    assert any(text.endswith(f"21.05\u00a0→\u00a0{odd}") for text in drawn), drawn
+    said = capfd.readouterr().err
+    assert "-WARNING **" not in said and "-CRITICAL **" not in said, said
+
+
+@pytest.mark.needs_display
 @pytest.mark.parametrize("collapsed", [False, True], ids=["wide", "narrow"])
 def test_show_all_is_beside_the_description_or_the_last_row(clock, collapsed):
     more = [crash(d) for d in (2, 9, 21, 60, 70, 80, 90)]
