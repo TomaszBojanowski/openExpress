@@ -500,13 +500,6 @@ footer p { margin: 0 0 12px; }
   font-size: 0.92rem;
 }
 
-.also-new {
-  margin: 24px 0 0;
-  padding: 12px 18px;
-  border-radius: 14px;
-  background: var(--badge-bg);
-  border: 1px solid var(--badge-border);
-}
 
 /* Phones: everything in one column. */
 @media (max-width: 640px) {
@@ -656,3 +649,8 @@ dialog.lightbox::backdrop { background: transparent; }
 .faq details p { margin: 10px 0 0; color: var(--dim); }
 @media (max-width: 640px) { .needs { grid-template-columns: 1fr; } }
 main > .more-shots { padding-top: 8px; }
+/* What's new: the last three releases, each in a sentence. */
+.releases { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; max-width: 46rem; }
+.releases li { background: var(--card); border: 1px solid var(--border); border-radius: 14px; padding: 14px 18px; }
+.releases p { margin: 0; color: var(--dim); }
+.releases .release { margin-bottom: 4px; color: var(--fg); font-weight: 600; }
