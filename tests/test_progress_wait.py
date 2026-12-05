@@ -298,7 +298,7 @@ def test_loading_a_page_runs_its_task_as_one_with_its_own_indicator():
     from openexpress.gui.app import MainWindow
 
     asked = []
-    section = types.SimpleNamespace(show=lambda name: None)
+    section = types.SimpleNamespace(show=lambda name: None, loaded=False, read_quietly=False)
     win = stand_in(
         sections={"maps": section}, session="device", _retry_sources={}, busy=False,
         run_task=lambda *args, **kw: asked.append(kw))

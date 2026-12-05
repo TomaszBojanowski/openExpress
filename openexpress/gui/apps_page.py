@@ -122,8 +122,10 @@ class AppsPage:
         refused = refused_dirs_text(ciq.refused_dirs(self.session.device))
         # No app list yet: none on the device; the account's apps can be installed.
         space = ciq.no_apps_text() if state.no_app_list else self._apps_space(state)
+        # The description is markup; the folders are the device's words.
         # TRANSLATORS: heading above the apps, or the maps, installed on the device
-        g = sec.group(_("On the Device"), f"{space}\n{refused}" if refused else space)
+        g = sec.group(_("On the Device"), GLib.markup_escape_text(
+            f"{space}\n{refused}" if refused else space))
         if updates:
             # TRANSLATORS: button above the apps on the device: installs every available app update
             b = self._button(_("Update All"), lambda: self.install_apps(updates),

@@ -1095,7 +1095,7 @@ def test_window_adds_a_map_after_a_confirmation(window_device, my_map, monkeypat
         ("ask", "Copy This Map to the Device?",
          ("Sometown cyclemap/latin1 Example.org\n\n"  # the name of the map on its own
           "new-map.img\n"
-          "Map file on the device: 2.0\u00a0kB\n"
+          "Map size: 2.0\u00a0kB\n"
           "Free space after copying: 12.4\u00a0GB"), "Copy", False),
         ("task", "Copying the Map…"),
         ("toast", "Copied Sometown cyclemap/latin1 Example.org"),
@@ -1104,6 +1104,26 @@ def test_window_adds_a_map_after_a_confirmation(window_device, my_map, monkeypat
     assert (root / "Garmin" / "new-map.img").read_bytes() == target.read_bytes()
     assert [m["filename"] for m in ownmaps.recorded(dev)] == ["new-map.img"]
 
+
+
+@pytest.mark.needs_display
+@pytest.mark.parametrize("language, size_line", [("en", "Map size: {size}"),
+                                                 ("pl", "Rozmiar mapy: {size}")])
+def test_the_question_before_a_map_of_your_own_says_its_size_as_before_an_install(
+        window_device, my_map, monkeypatch, language, size_line):
+    """A map of your own chosen to be copied: the question says the size of its file in the
+    words of the question before a map is installed ("Map size"), in both languages."""
+    from openexpress.i18n import human_size
+
+    win, _dev, _root = window_device
+    monkeypatch.setattr(LocalStorage, "free_space", lambda self: 12_400_000_000)
+    target = my_map.with_name("new-map.img")  # osm-test.img is on the device already
+    my_map.rename(target)
+    with in_language(language):
+        win.add_own_map(target)
+        size = human_size(target.stat().st_size)
+    (body,) = [shown[2] for shown in win.shown if shown[0] == "ask"]
+    assert body.splitlines()[3] == size_line.format(size=size)
 
 class HalfCopy(LocalStorage):
     """A device that goes half way through a copy and leaves half the file under its name
@@ -1452,7 +1472,7 @@ def test_confirmation_keeps_a_date_in_the_name_together(tmp_path):
         "Gdynia openfietslite/latin1 BBBike.org 13\u2011Oct\u2011202",  # no break at the hyphens
         "",
         "osm-test.img",
-        "Map file on the device: 51.0\u00a0MB",
+        "Map size: 51.0\u00a0MB",
         "Free space after copying: 12.3\u00a0GB",
     ]
     assert plan.title.count("-") == 2  # the plan itself keeps the name as it is in the file

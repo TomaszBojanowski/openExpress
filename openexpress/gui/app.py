@@ -250,6 +250,7 @@ class MainWindow(TaskRunner, DeviceDetection, StartWindow, DevicePage, MapsPage,
         self.net_none = self.net_retry_line = None
         self.net_rows: dict = {}
         self.content_header = self.refresh_button = self.sync_button = None
+        self.list_refresh_button = None
         self.sync_icon_button = self.sync_buttons = self.banner = self.pages = None
         self.progress_bar = self.progress_label = self.busy_spinner = None
         self.progress_room = None
@@ -343,6 +344,12 @@ class MainWindow(TaskRunner, DeviceDetection, StartWindow, DevicePage, MapsPage,
         # Its back arrow goes to the start page (the device view is a page above it).
         self.sidebar_header = sidebar_header = Adw.HeaderBar()
         sidebar_header.pack_end(menu_button)
+        # Folded, Refresh is here, not in the bar of a page: the page's title takes its room
+        # (the breakpoint; Ctrl+R and F5 work on every page).
+        self.list_refresh_button = Gtk.Button(icon_name="view-refresh-symbolic",
+                                              tooltip_text=_("Refresh"),
+                                              action_name="win.refresh", visible=False)
+        sidebar_header.pack_start(self.list_refresh_button)
         sidebar_view = Adw.ToolbarView()
         sidebar_view.add_top_bar(sidebar_header)
         self.nav = Gtk.ListBox(selection_mode=Gtk.SelectionMode.BROWSE)
@@ -387,7 +394,8 @@ class MainWindow(TaskRunner, DeviceDetection, StartWindow, DevicePage, MapsPage,
         self.sync_buttons.append(self.sync_button)
         header.pack_end(self.sync_buttons)
         content_view.add_top_bar(header)
-        self.banner = Adw.Banner(revealed=False)
+        # Its words as they are, not markup: they may name a device ("&", "<" in its name).
+        self.banner = Adw.Banner(revealed=False, use_markup=False)
         self.banner.connect("button-clicked", lambda *_a: self._banner_action())
         content_view.add_top_bar(self.banner)
 
@@ -438,6 +446,8 @@ class MainWindow(TaskRunner, DeviceDetection, StartWindow, DevicePage, MapsPage,
         breakpoint.add_setter(self.content_header, "show-back-button", True)
         breakpoint.add_setter(self.sync_button, "visible", False)
         breakpoint.add_setter(self.sync_icon_button, "visible", True)
+        breakpoint.add_setter(self.refresh_button, "visible", False)
+        breakpoint.add_setter(self.list_refresh_button, "visible", True)
         self.add_breakpoint(breakpoint)
 
         # The start page is the root; the device view comes above it.

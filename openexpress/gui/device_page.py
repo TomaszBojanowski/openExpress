@@ -252,6 +252,7 @@ def show_loaded(win, key: str, show, result) -> None:
     instead of its content ("info"); a failure of it is said on the page."""
     sec = win.sections[key]
     sec.loaded = True
+    sec.shown_result = None
     sec.clear()
     # Without the buttons of the page that was just cleared.
     win._action_buttons = still_in_window(win._action_buttons)
@@ -267,6 +268,7 @@ def show_loaded(win, key: str, show, result) -> None:
         sec.show_error(_(PAGE_NOT_SHOWN))
         return
     sec.loaded = True
+    sec.shown_result = result
     sec.show(shown or "content")
 
 
@@ -713,6 +715,10 @@ class Section:
                  chip: str | None = None):
         self.key, self.title, self.icon, self.chip = key, title, icon, chip
         self.loaded = False
+        # What the page was last drawn from (show_loaded), and whether the next reading of it
+        # is the quiet one after the hidden folders were read (hidden_reading).
+        self.shown_result = None
+        self.read_quietly = False
         self.stack = Gtk.Stack(transition_type=Gtk.StackTransitionType.CROSSFADE)
         self.empty = Adw.StatusPage(
             icon_name=APP_ID, title=_("Connect Your Device"),
@@ -787,23 +793,41 @@ class Section:
         return g
 
 
+def _lone_title_x(widget, width: int, own: int) -> int:
+    """Where a title `own` wide starts in `widget` (`width` wide, the room of a header bar's
+    title) when it stands where the bar puts a title of its own: in the middle of the bar, moved
+    only as far as the room needs (as on the pages without a chip); outside a header bar, in the
+    middle of the room."""
+    bar = widget.get_ancestor(Adw.HeaderBar)
+    if bar is not None:
+        placed, origin = widget.compute_point(bar, Graphene.Point().init(0, 0))
+        if placed:
+            x = bar.get_width() // 2 - own // 2 - round(origin.x)
+            return max(0, min(width - own, x))
+    return (width - own) // 2
+
+
 class _TitleLayout(Gtk.LayoutManager):
     """A section's title and its chip side by side in the header: never wider than the title
     alone can get (the header of the narrowest window has little room), the chip drawn only
-    while all of it fits beside the whole title, both in the middle."""
+    while all of it fits beside the whole title, both in the middle; without the chip, the title
+    as tall as its lines at the width it gets (bar_title), and where the bar puts a title of its
+    own (_lone_title_x): the chip, measured though not drawn, makes the room wider than the
+    title's."""
 
     __gtype_name__ = "OpenExpressTitleLayout"
     SPACING = 8
 
     def do_get_request_mode(self, widget):
-        return Gtk.SizeRequestMode.CONSTANT_SIZE
+        return Gtk.SizeRequestMode.HEIGHT_FOR_WIDTH
 
     def do_measure(self, widget, orientation, for_size):
         title = widget.get_first_child()
         chip = title.get_next_sibling()
-        t, c = title.measure(orientation, -1), chip.measure(orientation, -1)
         if orientation == Gtk.Orientation.HORIZONTAL:
+            t, c = title.measure(orientation, -1), chip.measure(orientation, -1)
             return t[0], t[1] + self.SPACING + c[1], -1, -1
+        t, c = title.measure(orientation, for_size), chip.measure(orientation, -1)
         return max(t[0], c[0]), max(t[1], c[1]), -1, -1
 
     def do_allocate(self, widget, width, height, baseline):
@@ -814,7 +838,9 @@ class _TitleLayout(Gtk.LayoutManager):
         both = title_width + self.SPACING + chip_width <= width
         chip.set_child_visible(both)
         if not both:
-            title.allocate(width, height, baseline, None)
+            own = min(width, title_width)
+            title.allocate(own, height, baseline, Gsk.Transform().translate(
+                Graphene.Point().init(_lone_title_x(widget, width, own), 0)))
             return
         x = (width - title_width - self.SPACING - chip_width) // 2
         title.allocate(title_width, height, baseline,
@@ -824,16 +850,36 @@ class _TitleLayout(Gtk.LayoutManager):
             Graphene.Point().init(x + title_width + self.SPACING, (height - chip_height) // 2)))
 
 
-def section_title(sec: Section) -> Gtk.Widget | None:
-    """The title of a section in the header when it carries a chip: its title and the chip
-    (_TitleLayout: the chip only while there is room for it); None for the header's own title
-    (the page's)."""
+class _BarTitle(Gtk.Box):
+    """The place of a title in a header bar, as libadwaita's own title has it (its CSS node
+    "windowtitle": the bar's height and the title's room the same); vertical, as its box is, so
+    that it gives no baseline: its margins above and below are negative."""
+
+    __gtype_name__ = "OpenExpressBarTitle"
+
+
+_BarTitle.set_css_name("windowtitle")
+
+
+def bar_title(text: str) -> Gtk.Widget:
+    """A page's title in its header bar, in the bar's own style: on one line while it fits,
+    else broken between words onto a second, and cut only at the end of that (the header of
+    the narrowest window has room for little more than a word a line)."""
+    title = _BarTitle(orientation=Gtk.Orientation.VERTICAL, valign=Gtk.Align.CENTER)
+    title.append(Gtk.Label(label=text, wrap=True, wrap_mode=Pango.WrapMode.WORD, lines=2,
+                           ellipsize=Pango.EllipsizeMode.END, justify=Gtk.Justification.CENTER,
+                           css_classes=["title"]))
+    return title
+
+
+def section_title(sec: Section) -> Gtk.Widget:
+    """The title of a section in the header (bar_title), with its chip when it carries one
+    (_TitleLayout: the chip only while there is room for it)."""
     if sec.chip is None:
-        return None
+        return bar_title(sec.title)
     box = Gtk.Box()
     box.set_layout_manager(_TitleLayout())
-    box.append(Gtk.Label(label=sec.title, ellipsize=Pango.EllipsizeMode.END,
-                         css_classes=["title"]))
+    box.append(bar_title(sec.title))
     box.append(chip(sec.chip, "dimmed"))
     box.update_property([Gtk.AccessibleProperty.LABEL], [f"{sec.title}, {sec.chip}"])
     return box
@@ -977,22 +1023,33 @@ class DevicePage:
         getattr(self, f"load_{key}")()
 
     def _load(self, key: str, title: str, work, show, device: bool = True,
-              on_error=None) -> None:
+              on_error=None, quiet: bool | None = None) -> None:
         """Common pattern: spinner in the section, work in a thread, then `show(result)`, which
         may name what the section shows instead of its content ("info"). `on_error(e)` when
-        the work failed for the device that is still open."""
+        the work failed for the device that is still open. Quiet (a page drawn, read again as
+        the hidden folders were read: Section.read_quietly): no spinner, the page left as it is
+        when the result is the one it was drawn from, else drawn anew once."""
         sec = self.sections[key]
         sess = self.session
+        if quiet is None:
+            quiet = sec.loaded and sec.read_quietly
         source = self._retry_sources.pop(key, None)
         if source is not None:
             GLib.source_remove(source)
         if sess is None:
             return
-        sec.show("loading")
+        if not quiet:
+            sec.show("loading")
 
         def done(result):
             if self.session is not sess:
                 return  # the watch was disconnected or replaced meanwhile
+            if quiet:
+                same = sec.shown_result is not None and result == sec.shown_result
+                log.info("%s: read again after the hidden folders were read: %s", key,
+                         "the same" if same else "drawn anew")
+                if same:
+                    return
             show_loaded(self, key, show, result)
 
         def failed(e):
@@ -1007,7 +1064,7 @@ class DevicePage:
             def retry():
                 self._retry_sources.pop(key, None)
                 if self.session is sess:
-                    self._load(key, title, work, show, device, on_error)
+                    self._load(key, title, work, show, device, on_error, quiet)
                 return False
 
             self._retry_sources[key] = GLib.timeout_add(700, retry)
@@ -1186,7 +1243,8 @@ class DevicePage:
         g.add(self.backup_row)
         status_row(self, g)  # leads to the page Device Status, with its summary
         # TRANSLATORS: row with the device's Garmin part number, a product code such as 006-B1234-00
-        row = Adw.ActionRow(title=_("Part Number"), subtitle=d.part_number,
+        row = Adw.ActionRow(title=_("Part Number"),
+                            subtitle=GLib.markup_escape_text(d.part_number),
                             subtitle_selectable=True)
         g.add(row)
         sec.loaded = True

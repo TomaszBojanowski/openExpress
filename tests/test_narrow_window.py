@@ -34,6 +34,7 @@ from fakes import (
     program_style,
     record_sync,
     start_section,
+    turn_until,
     window_picture,
 )
 from fakes import iterate as _iterate
@@ -751,6 +752,129 @@ def test_every_page_of_the_device_view_fits_the_narrowest_window(narrow_window, 
     _iterate(0.05)
     assert win.pages.get_visible_child_name() == key
     assert _min_width(win.device_view) <= NARROWEST
+
+
+# The window's buttons in its title bar: three (as on Fedora's GNOME, DECORATION) or "close" alone
+# (GNOME's own default).
+CLOSE_ONLY = "appmenu:close"
+
+
+def _bar_title(header):
+    """The title of a header bar as it is drawn: its one label of the class "title" shown."""
+    from gi.repository import Gtk
+
+    (label,) = [w for w in descendants(header) if isinstance(w, Gtk.Label)
+                and w.get_mapped() and w.has_css_class("title")]
+    return label
+
+
+def _missing(label) -> int:
+    """The pixels an ellipsized label lacks to be drawn whole (0: none)."""
+    from gi.repository import Pango
+
+    layout = label.get_layout()
+    if not layout.is_ellipsized():
+        return 0
+    whole = layout.copy()
+    whole.set_ellipsize(Pango.EllipsizeMode.NONE)
+    whole.set_width(-1)
+    return whole.get_pixel_size()[0] - label.get_width()
+
+
+def _in_place(win) -> bool:
+    """The bar of the page shown is laid out at its place in the window (not sliding in)."""
+    bounds = win.content_header.compute_bounds(win.split)[1]
+    return bounds.get_width() > 0 and -2 < bounds.get_x() < 1
+
+
+@pytest.mark.parametrize("buttons", [DECORATION, CLOSE_ONLY], ids=["three-buttons", "close-only"])
+@pytest.mark.parametrize("language", EVERY_LANGUAGE)
+def test_the_title_of_each_page_is_whole_in_the_bar_of_the_narrowest_window(narrow_window, capfd,
+                                                                           language, buttons):
+    """Folded, the title bar of each page of the device view shows the page's title whole, on
+    one line or two, and is as tall with a title of two lines as with one ("Maps"). What is cut
+    is named, with the pixels it lacks. The bar of the list of pages, where Refresh is then,
+    shows the program's name whole with "close" alone, and with the three buttons cut by 4 px
+    at most. GTK says nothing of them on the terminal."""
+    from gi.repository import Gtk
+
+    win = narrow_window(language, width=NARROWEST)
+    Gtk.Settings.get_default().set_property("gtk-decoration-layout", buttons)
+    win.navigation.set_animate_transitions(False)
+    win.navigation.push(win.device_view)
+    _iterate(0.05)
+    capfd.readouterr()  # what the window said as it was made
+    listed = _bar_title(win.sidebar_header)
+    lacks = _missing(listed)
+    assert lacks <= (4 if buttons == DECORATION else 0), f"{listed.get_text()!r} lacks {lacks} px"
+    cut, heights = [], {}
+    for key in win.sections:
+        win.select_section(key)
+        # The page in front of the list slides in (the first time), then stays in its place.
+        assert turn_until(lambda: win.split.get_show_content() and _in_place(win)), (
+            "the page slid in")
+        _iterate(0.05)
+        if said := _cut(_bar_title(win.content_header), win, NARROWEST):
+            cut.append(f"{key}: {said}")
+        heights[key] = win.content_header.get_height()
+    assert not cut, "; ".join(cut)
+    assert set(heights.values()) == {heights["maps"]}, heights
+    said = [line for line in capfd.readouterr().err.splitlines() if "-WARNING **" in line
+            or "-CRITICAL **" in line]
+    assert not said, said
+
+
+def _words_end(label, header) -> float:
+    """Where the drawn words of a label end, across its header bar."""
+    from gi.repository import Graphene
+
+    ink = label.get_layout().get_pixel_extents()[0]
+    end = label.get_layout_offsets()[0] + ink.x + ink.width
+    return label.compute_point(header, Graphene.Point().init(end, 0))[1].x
+
+
+def _chip_drawn(win) -> bool:
+    """The chip beside the title of the page shown is drawn."""
+    chip = win.content_header.get_title_widget().get_last_child()
+    return chip.get_child_visible() and chip.get_mapped()
+
+
+@pytest.mark.parametrize("language", ["en", "pl"])
+def test_the_title_of_courses_stands_where_the_bar_puts_a_title_when_its_chip_has_no_room(
+        narrow_window, language):
+    """Folded at the narrowest width with the three buttons of the window, the chip
+    "Experimental" beside the title of Courses has no room: the title alone stands where the bar
+    puts every other title (in the middle of the window, moved only as far as its room needs),
+    so its words end as far from Sync as those of Maps. With "close" alone, and in a wide window,
+    the chip has room and is drawn beside the title."""
+    from gi.repository import Gtk
+
+    win = narrow_window(language, width=NARROWEST)
+    win.navigation.set_animate_transitions(False)
+    win.navigation.push(win.device_view)
+    _iterate(0.05)
+    to_sync, drawn = {}, {}
+    for buttons in (DECORATION, CLOSE_ONLY):
+        Gtk.Settings.get_default().set_property("gtk-decoration-layout", buttons)
+        for key in ("maps", "courses"):
+            win.select_section(key)
+            assert turn_until(lambda: win.split.get_show_content() and _in_place(win)), (
+                "the page slid in")
+            _iterate(0.1)
+            header = win.content_header
+            sync = win.sync_buttons.compute_bounds(header)[1].get_x()
+            to_sync[buttons, key] = round(sync - _words_end(_bar_title(header), header), 1)
+        drawn[buttons] = _chip_drawn(win)
+    maps, courses = to_sync[DECORATION, "maps"], to_sync[DECORATION, "courses"]
+    assert abs(courses - maps) <= 1, (
+        f"the words end {courses} px before Sync on Courses, {maps} px on Maps")
+    assert drawn == {DECORATION: False, CLOSE_ONLY: True}, drawn
+    wide = narrow_window(language, width=1000)
+    wide.navigation.set_animate_transitions(False)
+    wide.navigation.push(wide.device_view)
+    wide.select_section("courses")
+    _iterate(0.3)
+    assert _chip_drawn(wide), "in a wide window the chip is not drawn"
 
 
 @pytest.mark.journal_answer

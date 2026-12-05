@@ -577,8 +577,9 @@ class StartPage:
 
         view = Adw.ToolbarView(content=self.stack)
         view.add_top_bar(self.header)
-        # Devices that stopped responding: what to do, above everything (set_stalled).
-        self.banner = Adw.Banner(revealed=False)
+        # Devices that stopped responding: what to do, above everything (set_stalled); their
+        # names as they are, not markup ("&", "<" in a name).
+        self.banner = Adw.Banner(revealed=False, use_markup=False)
         view.add_top_bar(self.banner)
         # TRANSLATORS: title of the start page, which lists the Garmin devices
         self.page = Adw.NavigationPage(title=_("Devices"), tag="start", child=view)

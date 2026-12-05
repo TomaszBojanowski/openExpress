@@ -909,12 +909,16 @@ def _software_offered() -> dict:
                                        SOFTWARE, version="28.08", primary=True)]}
 
 
-def _opened_with(r, monkeypatch, offer: dict, prompts: bool = True, session=None):
+def _opened_with(r, monkeypatch, offer: dict, prompts: bool = True, session=None,
+                 page: str = "updates", maps=None, held=None):
     """The made-up watch as the review's other updates page has it (its voice prompts in
     Garmin/Prompts, which the file manager does not show), opened as the user plugs it in; the
     server's answer held until `gate` is set, so that the page asked at once and the row ask it
-    before the folder can be read. Returns (session, gate, what was shown): the page's views,
-    the counts to install on the page, in the row and in the tile's record."""
+    before the folder can be read. Returns (session, the section of `page`, what was shown): the
+    page's views, the counts to install on the page, in the row and in the tile's record.
+    `page` "maps": that page chosen instead, with `maps` as the map service's answer, and drawn
+    before the answer of the updates is let go. `held` (an Event): the reading of the folder
+    waits for it."""
     import contextlib
     import threading
 
@@ -966,6 +970,8 @@ def _opened_with(r, monkeypatch, offer: dict, prompts: bool = True, session=None
     def opened():
         if session is not None:
             raise session
+        if held is not None:
+            held.wait(20)
         fake.reconnect()
         with ptp.Session(fake) as own:
             yield own
@@ -979,15 +985,21 @@ def _opened_with(r, monkeypatch, offer: dict, prompts: bool = True, session=None
         return answer
 
     monkeypatch.setattr(s.client, "software_updates", software_updates)
-    monkeypatch.setattr(s.client, "unit_info", lambda unit_id, part_number: {})
+    monkeypatch.setattr(s.client, "unit_info", lambda unit_id, part_number: (
+        {} if maps is None else {"mapupdatetype": "Universal"}))
+    if maps is not None:
+        monkeypatch.setattr(s.client, "universal_maps", lambda raw: lower_keys(maps))
     r.plugged["now"] = s
     r.win.refresh_device()
     wait(lambda: r.win.session is s and not r.win.busy, "the watch opened")
-    sec = r.win.sections["updates"]
+    sec = r.win.sections[page]
     sec.stack.connect("notify::visible-child-name",
                       lambda stack, _pspec: shown["views"].append(stack.get_visible_child_name()))
-    r.win.select_section("updates")
+    r.win.select_section(page)
     iterate(0.3)
+    if page == "maps":
+        wait(lambda: not r.win.busy and sec.stack.get_visible_child_name() == "content",
+             "the page Maps drawn before the folder is read")
     gate.set()
     return s, sec, shown
 
@@ -1041,6 +1053,76 @@ def test_the_updates_page_shows_one_result_once_the_hidden_folder_is_read(review
             narrowest = r.win.get_content().measure(Gtk.Orientation.HORIZONTAL, -1)[0]
             assert narrowest <= NARROWEST, f"the window needs {narrowest} px"
         shot(r, "one-result-after-the-reading")
+
+
+@pytest.mark.parametrize("width", [NARROWEST, WIDE], ids=["360", "wide"])
+def test_the_maps_page_drawn_before_the_hidden_folder_is_read_stays_as_it_is(review, width,
+                                                                            monkeypatch, caplog):
+    """The page Maps chosen as soon as the watch opens and drawn while the check of its updates
+    waits for Garmin's answer, which then sends the reading of the folder the file manager does
+    not show: the page is read again after it without the spinner, and, the same maps found,
+    keeps its rows as they were; the log says so."""
+    import logging
+
+    from openexpress import hidden_folders
+
+    caplog.set_level(logging.INFO, logger="openexpress.gui.device_page")
+    with gtk_complaints(("Adwaita", "Gtk", "GLib", "GLib-GObject")) as said:
+        r = review("en", width)
+        r.shape = "maps-after-the-reading"
+        offer = _software_offered()
+        offer["updates"].append(_prompts_offered()["updates"][0])
+        s, sec, shown = _opened_with(r, monkeypatch, offer, page="maps", maps={"maps": []})
+        rows = list(sec.groups)
+        wait(lambda: not r.win.busy and not s.hidden_reading
+             and r.win._update_check_session is None, "the folder read")
+        iterate(1.0)  # nothing more comes
+        assert hidden_folders.kept(s.storage).state == hidden_folders.READ
+        views = shown["views"]  # from the page's first content on: nothing but it
+        assert views[views.index("content"):] == ["content"], views
+        assert sec.groups == rows and all(a is b for a, b in zip(sec.groups, rows, strict=True))
+        again = [rec.getMessage() for rec in caplog.records
+                 if rec.getMessage().startswith("maps: read again")]
+        assert again == ["maps: read again after the hidden folders were read: the same"], again
+        assert said == [], said
+        shot(r, "maps-after-the-reading")
+
+
+def test_the_updates_page_shown_before_the_reading_ends_is_drawn_anew_without_the_spinner(
+        review, monkeypatch, caplog):
+    """The page Updates chosen as soon as the watch opens, its first result shown as its check
+    found it because the reading of the folder the file manager does not show did not end in
+    time: once it ends, the page is read again without the spinner and drawn anew once, the
+    voice prompts no longer to install; the log says so."""
+    import logging
+    import threading
+
+    from openexpress import hidden_folders
+    from openexpress.gui import hidden_reading
+
+    caplog.set_level(logging.INFO, logger="openexpress.gui.device_page")
+    monkeypatch.setattr(hidden_reading, "WAIT_S", 0)
+    monkeypatch.setattr(hidden_reading, "WAIT_TICK_MS", 50)
+    held = threading.Event()
+    with gtk_complaints(("Adwaita", "Gtk", "GLib", "GLib-GObject")) as said:
+        r = review("en", WIDE)
+        r.shape = "updates-after-the-reading"
+        offer = _software_offered()
+        offer["updates"].append(_prompts_offered()["updates"][0])
+        s, sec, shown = _opened_with(r, monkeypatch, offer, held=held)
+        wait(lambda: shown["page"] == [2], "the first result, as its check found it")
+        held.set()
+        _settled(r, s, sec)
+        assert hidden_folders.kept(s.storage).state == hidden_folders.READ
+        views = shown["views"]  # from the page's first content on: nothing but it
+        assert views[views.index("content"):] == ["content"], views
+        assert shown["page"] == [2, 1], shown["page"]
+        again = [rec.getMessage() for rec in caplog.records
+                 if rec.getMessage().startswith("updates: read again")]
+        assert again == ["updates: read again after the hidden folders were read: drawn anew"], (
+            again)
+        assert said == [], said
+        shot(r, "updates-after-the-reading")
 
 
 @pytest.mark.parametrize("failure", ["failed", "busy"])
@@ -1182,3 +1264,67 @@ def test_an_unplug_while_the_hidden_folder_is_read_leaves_no_result_and_no_spinn
             assert kept.startswith(first), kept
         assert _spinners_shown(r.win) == [], _spinners_shown(r.win)
         assert r.asked == [] and said == [], (r.asked, said)
+
+
+# --- words of a device with "&", "<" and ">" ------------------------------------------------------
+
+MARKUP_NAME = "Made-up <Pendrive> & Co"
+MARKUP_PART = "006-B0000-00 <R&D>"
+
+
+def _drawn_texts(widget) -> list[str]:
+    """The texts of the labels under `widget` as they are drawn (a label given markup it could
+    not read draws nothing)."""
+    from gi.repository import Gtk
+
+    return [w.get_text() for w in descendants(widget) if isinstance(w, Gtk.Label) and w.get_text()]
+
+
+def _complaints(capfd) -> list[str]:
+    return [line for line in capfd.readouterr().err.splitlines()
+            if "-WARNING **" in line or "-CRITICAL **" in line]
+
+
+def test_a_drive_whose_words_hold_markup_characters_is_shown_whole(review, monkeypatch, capfd):
+    """A made-up test drive whose name and part number hold "<", ">" and "&" plugged in and
+    opened: its device page shows both whole; then it stops responding as its page Device Status
+    reads it, and the banners of the device view and of the start page name it whole. GTK says
+    nothing on the terminal all along."""
+    from xml.sax.saxutils import escape
+
+    from openexpress.device.storage import DeviceNotResponding
+
+    shape = types.SimpleNamespace(**{**vars(SHAPES["drive"]), "name": escape(MARKUP_NAME)})
+    monkeypatch.setitem(SHAPES, "markup", shape)
+    r = review("en", WIDE)
+    root = r.root / "markup"
+    make_device(root, shape)
+    xml = root / "Garmin" / "GarminDevice.xml"
+    xml.write_text(xml.read_text().replace("<PartNumber>006-B0000-00</PartNumber>",
+                                           f"<PartNumber>{escape(MARKUP_PART)}</PartNumber>", 1))
+    capfd.readouterr()  # what the window said as it was made
+    s = plug(r, "markup")
+    shown = _drawn_texts(r.win.sections["watch"].stack)
+    assert MARKUP_PART in shown, shown
+    assert any(MARKUP_NAME in text for text in _drawn_texts(r.win.device_view))
+    assert _complaints(capfd) == []
+    drive, stall = type(s.storage), []
+
+    def stalling(operation):
+        def stalls_or_goes_on(self, *args):
+            if stall:
+                raise stall[0]
+            return operation(self, *args)
+        return stalls_or_goes_on
+
+    for name in ("_list", "_read"):
+        monkeypatch.setattr(drive, name, stalling(getattr(drive, name)))
+    monkeypatch.setattr(drive, "stalled", property(lambda self: bool(stall)))
+    stall.append(DeviceNotResponding.during("Cannot list Garmin"))
+    r.win.select_section("status")
+    wait(lambda: r.win._stalled and not r.win.busy, "the stall told")
+    iterate(0.3)
+    told = f"The device {MARKUP_NAME} stopped responding. Unplug it and plug it in again."
+    assert _drawn_texts(r.win.banner) == [told]
+    assert _drawn_texts(r.win.start.banner) == [told]
+    assert _complaints(capfd) == []

@@ -120,7 +120,7 @@ def test_the_space_for_a_map_is_checked_off_the_window_thread(map_window, device
     (asked,) = Question.asked
     assert asked["heading"] == "Install Test Map?"
     assert asked["body"].startswith(
-        "Map files on the device: 3.0\u00a0kB\n"
+        "Map size: 3.0\u00a0kB\n"
         f"Free space after installing: {human_size(free - change)}\nFiles: 2")
 
 
