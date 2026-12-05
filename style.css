@@ -649,8 +649,22 @@ dialog.lightbox::backdrop { background: transparent; }
 .faq details p { margin: 10px 0 0; color: var(--dim); }
 @media (max-width: 640px) { .needs { grid-template-columns: 1fr; } }
 main > .more-shots { padding-top: 8px; }
+/* Opened from the contents, its first pictures stand as far from the top as the heading of any other section,
+   56 px (40 px in a narrow window): they are 34 px under its top, its 8 px of padding and the 26 px of their row. */
+main > .more-shots { scroll-margin-top: 22px; }
+@media (max-width: 640px) { main > .more-shots { scroll-margin-top: 6px; } }
 /* What's new: the last three releases, each in a sentence. */
 .releases { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; max-width: 46rem; }
 .releases li { background: var(--card); border: 1px solid var(--border); border-radius: 14px; padding: 14px 18px; }
 .releases p { margin: 0; color: var(--dim); }
 .releases .release { margin-bottom: 4px; color: var(--fg); font-weight: 600; }
+/* Contents: links to the parts of the page at the foot of the header, above the part the first screenshot covers;
+   in the style of the badges, each a touch target of 44 px, wrapped and centred in a narrow window. */
+.contents { padding: 24px 12px 0; }
+.contents ul { display: flex; flex-wrap: wrap; justify-content: center; gap: 6px; max-width: 64rem; margin: 0 auto;
+  padding: 0; list-style: none; }
+.contents a { display: inline-flex; align-items: center; box-sizing: border-box; min-height: 44px; padding: 0 12px;
+  border-radius: 9999px; background: var(--badge-bg); border: 1px solid var(--badge-border); color: var(--badge-fg);
+  font-size: 0.92rem; font-weight: 600; text-decoration: none; }
+.contents a:hover { text-decoration: underline; text-underline-offset: 3px; }
+.contents a:focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; }
