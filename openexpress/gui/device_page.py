@@ -252,6 +252,7 @@ def show_loaded(win, key: str, show, result) -> None:
     instead of its content ("info"); a failure of it is said on the page."""
     sec = win.sections[key]
     sec.loaded = True
+    sec.shown_result = None
     sec.clear()
     # Without the buttons of the page that was just cleared.
     win._action_buttons = still_in_window(win._action_buttons)
@@ -267,6 +268,7 @@ def show_loaded(win, key: str, show, result) -> None:
         sec.show_error(_(PAGE_NOT_SHOWN))
         return
     sec.loaded = True
+    sec.shown_result = result
     sec.show(shown or "content")
 
 
@@ -713,6 +715,10 @@ class Section:
                  chip: str | None = None):
         self.key, self.title, self.icon, self.chip = key, title, icon, chip
         self.loaded = False
+        # What the page was last drawn from (show_loaded), and whether the next reading of it
+        # is the quiet one after the hidden folders were read (hidden_reading).
+        self.shown_result = None
+        self.read_quietly = False
         self.stack = Gtk.Stack(transition_type=Gtk.StackTransitionType.CROSSFADE)
         self.empty = Adw.StatusPage(
             icon_name=APP_ID, title=_("Connect Your Device"),
@@ -999,22 +1005,33 @@ class DevicePage:
         getattr(self, f"load_{key}")()
 
     def _load(self, key: str, title: str, work, show, device: bool = True,
-              on_error=None) -> None:
+              on_error=None, quiet: bool | None = None) -> None:
         """Common pattern: spinner in the section, work in a thread, then `show(result)`, which
         may name what the section shows instead of its content ("info"). `on_error(e)` when
-        the work failed for the device that is still open."""
+        the work failed for the device that is still open. Quiet (a page drawn, read again as
+        the hidden folders were read: Section.read_quietly): no spinner, the page left as it is
+        when the result is the one it was drawn from, else drawn anew once."""
         sec = self.sections[key]
         sess = self.session
+        if quiet is None:
+            quiet = sec.loaded and sec.read_quietly
         source = self._retry_sources.pop(key, None)
         if source is not None:
             GLib.source_remove(source)
         if sess is None:
             return
-        sec.show("loading")
+        if not quiet:
+            sec.show("loading")
 
         def done(result):
             if self.session is not sess:
                 return  # the watch was disconnected or replaced meanwhile
+            if quiet:
+                same = sec.shown_result is not None and result == sec.shown_result
+                log.info("%s: read again after the hidden folders were read: %s", key,
+                         "the same" if same else "drawn anew")
+                if same:
+                    return
             show_loaded(self, key, show, result)
 
         def failed(e):
@@ -1029,7 +1046,7 @@ class DevicePage:
             def retry():
                 self._retry_sources.pop(key, None)
                 if self.session is sess:
-                    self._load(key, title, work, show, device, on_error)
+                    self._load(key, title, work, show, device, on_error, quiet)
                 return False
 
             self._retry_sources[key] = GLib.timeout_add(700, retry)
