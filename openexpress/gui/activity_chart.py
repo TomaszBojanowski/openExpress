@@ -11,8 +11,10 @@ bands of the heart rate zones 1-5 behind it, in their colours (gui/activity_zone
 its right the name of each band within its axis after a square of its zone's colour, level
 with the band, faint (drawn only: the screen reader has the chart's name and the value at its
 cursor); only then has the chart that margin, and its times keep the step of its full width
-while they fit. A click, a drag or the keys place a cursor, its value said beside the switch.
-The numbers need no screen; the drawing is Cairo in a Gtk.DrawingArea.
+while they fit. A click, a drag or the keys place a cursor, its value said beside the switch;
+a finger moved up or down on it is the page's (its scrolled window pans it). With high contrast
+the line is thicker and the words of the axes in the full colour of the text. The numbers need
+no screen; the drawing is Cairo in a Gtk.DrawingArea.
 Has: no attribute of the window; the chart's widgets keep their series and cursor themselves."""
 from __future__ import annotations
 
@@ -31,7 +33,12 @@ gi.require_version("PangoCairo", "1.0")
 from gi.repository import Gdk, GObject, Gtk, Pango, PangoCairo  # noqa: E402 - imports must follow gi.require_version
 
 from openexpress import since_last  # noqa: E402
-from openexpress.gui.activity_colours import SteadyLabel, accent_colour, plain_flow  # noqa: E402
+from openexpress.gui.activity_colours import (  # noqa: E402
+    SteadyLabel,
+    accent_colour,
+    high_contrast,
+    plain_flow,
+)
 from openexpress.gui.activity_zones import DOT, ZONE_COLOURS  # noqa: E402
 from openexpress.gui.focus import FRAME_SHADE, THE_WINDOW_S, take_focus  # noqa: E402
 from openexpress.gui.palette import rgba  # noqa: E402
@@ -68,6 +75,8 @@ CHART_HEIGHT = 200
 LAP_SHADE = 0.14  # the strength of the accent colour behind the lap chosen
 ZONE_SHADE = 0.13  # the strength of the zones' colours behind the line of heart rate
 TEXT_SHADE = 0.7  # the strength of the text's colour of the axes' values and times
+LINE = 2  # pixels of the line of the chart and of the elevation profile…
+HIGH_CONTRAST_LINE = 3  # …with high contrast, its words in the full colour of the text then
 NAME_SHADE = 0.55  # and of the names of the zones' bands (their squares' edges too): fainter
 NAME_GAP = 6  # pixels between the plot and a zone's square (DOT wide), and after its name
 SQUARE_GAP = 4  # pixels between the square and the name
@@ -509,9 +518,18 @@ def _time_axis(duration: float, full: float, plot: float, last: float) -> Axis:
     return axis
 
 
+def line_width() -> int:
+    """The width of the line of the chart and of the elevation profile: thicker with high
+    contrast."""
+    return HIGH_CONTRAST_LINE if high_contrast() else LINE
+
+
 def axis_text(area, cr, text: str, x: float, y: float, align: float, color,
-          shade: float = TEXT_SHADE) -> None:
-    """`text` at `y` (its top), `align` 0 left of `x`… 1 right of it."""
+              shade: float | None = None) -> None:
+    """`text` at `y` (its top), `align` 0 left of `x`… 1 right of it; `shade` the strength of
+    its colour (None: an axis's, TEXT_SHADE, full with high contrast)."""
+    if shade is None:
+        shade = 1.0 if high_contrast() else TEXT_SHADE
     layout = axis_layout(area, text)
     width = layout.get_pixel_size()[0]
     cr.set_source_rgba(color.red, color.green, color.blue, shade)
@@ -550,7 +568,7 @@ def _draw(area, cr, width: int, height: int) -> None:
     cr.rectangle(plot.left, plot.top - 2, plot.right - plot.left, plot.bottom - plot.top + 4)
     cr.clip()
     cr.set_source_rgba(accent.red, accent.green, accent.blue, 1)
-    cr.set_line_width(2)
+    cr.set_line_width(line_width())
     cr.set_line_join(cairo.LINE_JOIN_ROUND)
     for run in _drawn_runs(area, plot):
         if len(run) == 1:

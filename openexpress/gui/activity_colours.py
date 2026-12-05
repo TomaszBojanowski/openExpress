@@ -65,6 +65,13 @@ def accent_colour() -> Gdk.RGBA:
     return rgba(LINE_BLUE[manager.get_dark()])
 
 
+def high_contrast() -> bool:
+    """Whether the desktop asks for high contrast (libadwaita's style manager): the lines of the
+    chart and of the elevation profile are drawn thicker, their words in the full colour of the
+    text."""
+    return Adw.StyleManager.get_default().get_high_contrast()
+
+
 def _srgb(linear: float) -> float:
     linear = min(1.0, max(0.0, linear))
     return 12.92 * linear if linear <= 0.0031308 else 1.055 * linear ** (1 / 2.4) - 0.055

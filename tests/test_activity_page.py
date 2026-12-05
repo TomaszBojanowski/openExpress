@@ -3484,3 +3484,177 @@ def test_the_legend_one_line_wide_and_each_part_under_the_other_narrow(monkeypat
             assert least <= 360, least
     finally:
         win.toplevel.destroy()
+
+
+# --- the frame of the focus, high contrast and a finger ---------------------------------------
+
+
+@pytest.mark.parametrize("dark", [False, True])
+@pytest.mark.parametrize("accent", ACCENTS)
+def test_the_frame_of_the_focus_of_the_profile_stands_out_on_its_card_in_each_accent_colour(
+        monkeypatch, in_the_window, accent, dark):
+    """On its card, as drawn, on all four sides, for every accent colour of the desktop and the
+    blue of a libadwaita that has none: 3:1 at least."""
+    from gi.repository import Adw
+
+    colour = accent_drawn(accent, dark)
+    in_the_window("accent_colour", lambda: colour)
+    card = "#343437" if dark else "#ffffff"
+    style = Adw.StyleManager.get_default()
+    style.set_color_scheme(Adw.ColorScheme.FORCE_DARK if dark else Adw.ColorScheme.FORCE_LIGHT)
+    win, page = page_of(monkeypatch, a_climb(), sport=RUNNING)
+    shown_at(win, 1000)
+    try:
+        area = elevation_of(page).profile
+        until(lambda: area.get_width() > 0)
+        turn(0.2)
+        without = colours_of(area, card)
+        toplevel = area.get_root()
+        toplevel.set_focus_visible(True)
+        assert area.grab_focus()
+        toplevel.set_focus_visible(True)
+        turn(0.2)
+        framed = colours_of(area, card)
+        width, height = len(framed[0]), len(framed)
+        edges = [(x, y) for x in range(width) for y in (0, 1, height - 2, height - 1)]
+        edges += [(x, y) for y in range(height) for x in (0, 1, width - 2, width - 1)]
+        on_the_card = [(x, y) for x, y in edges if hex_of(without[y][x]) == card]
+        assert len(on_the_card) > 0.8 * len(edges)  # but for the words the frame passes over
+        found = [contrast(hex_of(framed[y][x]), card) for x, y in on_the_card]
+        assert min(found) >= NON_TEXT_CONTRAST, (accent, round(min(found), 2))
+    finally:
+        win.toplevel.destroy()
+        style.set_color_scheme(Adw.ColorScheme.DEFAULT)
+
+
+def what_is_drawn(draw, area):
+    """What the draw function of `area` does, drawn on an image of its size: each stroke (its
+    colour with its strength, its width) and each colour taken, in their order."""
+    import cairo
+
+    strokes, sources = [], []
+
+    class Recording(cairo.Context):
+        def set_source_rgba(self, red, green, blue, alpha=1.0):
+            sources.append(tuple(round(c, 3) for c in (red, green, blue, alpha)))
+            super().set_source_rgba(red, green, blue, alpha)
+
+        def stroke(self):
+            strokes.append((sources[-1], self.get_line_width()))
+            super().stroke()
+
+    width, height = area.get_width(), area.get_height()
+    draw(area, Recording(cairo.ImageSurface(cairo.FORMAT_ARGB32, width, height)), width, height)
+    return strokes, sources
+
+
+@pytest.mark.parametrize("high", [False, True], ids=["usual", "high-contrast"])
+def test_with_high_contrast_the_lines_are_thicker_and_the_axes_words_in_full(
+        monkeypatch, in_the_window, high):
+    """The desktop asking for high contrast: the line of the profile and of the chart three pixels
+    wide (else two), the words of their axes in the full colour of the text (else at
+    TEXT_SHADE)."""
+    from openexpress.gui import activity_chart, activity_colours, activity_profile
+
+    in_the_window("high_contrast", lambda: high)
+    win, page = page_of(monkeypatch, a_climb(), sport=RUNNING)
+    shown_at(win, 1000)
+    try:
+        profile, chart = elevation_of(page).profile, chart_of(page).area
+        until(lambda: profile.get_width() > 0 and chart.get_width() > 0)
+        accent = activity_colours.accent_colour()
+        line = tuple(round(c, 3) for c in (accent.red, accent.green, accent.blue, 1.0))
+        for draw, area in ((activity_profile._draw, profile), (activity_chart._draw, chart)):
+            strokes, sources = what_is_drawn(draw, area)
+            widths = {width for colour, width in strokes if colour == line}
+            assert widths == {3 if high else 2}, (area, widths)
+            fg = area.get_color()
+            text = {colour[3] for colour in sources
+                    if colour[:3] == tuple(round(c, 3) for c in (fg.red, fg.green, fg.blue))}
+            assert (1.0 in text, activity_chart.TEXT_SHADE in text) == (high, not high), text
+    finally:
+        win.toplevel.destroy()
+
+
+@pytest.mark.parametrize("high", [False, True], ids=["usual", "high-contrast"])
+def test_with_high_contrast_a_lap_s_edges_two_pixels_in_the_full_accent_colour(
+        monkeypatch, in_the_window, high):
+    """A lap chosen on the profile: with high contrast its two edges two pixels wide each, in the
+    accent colour itself; else a pixel each, fainter. A minute standing still: its two pixels."""
+    from gi.repository import Adw
+
+    from openexpress.gui import activity_colours, activity_profile
+
+    in_the_window("high_contrast", lambda: high)
+    style = Adw.StyleManager.get_default()
+    style.set_color_scheme(Adw.ColorScheme.FORCE_LIGHT)
+    win, page = page_of(monkeypatch, intervals_on_a_track(), sport=RUNNING)
+    shown_at(win, 1000)
+    try:
+        area = elevation_of(page).profile
+        until(lambda: area.get_width() > 0)
+        turn(0.2)
+        plot = activity_profile.plot_of(area, area.get_width(), area.get_height())
+        rows = range(round(plot.top) + 2, round(plot.bottom) - 2)
+        accent = activity_colours.accent_colour()
+        full = tuple(round(c * 255) for c in (accent.red, accent.green, accent.blue))
+
+        def in_full(pixels, x) -> bool:
+            middle = sorted((pixels[y][x][:3] for y in rows), key=sum)[len(rows) // 2]
+            return all(abs(middle[k] - full[k]) <= 2 for k in range(3))
+
+        rows_of = lap_rows(page)
+        rows_of[2].emit("activated")  # 400 m
+        turn(0.2)
+        first, last = expected_band(area, area.lap)
+        pixels = colours_of(area, "#ffffff")
+        edges = [in_full(pixels, x) for x in (first, first + 1, last - 1, last)]
+        assert edges == ([True] * 4 if high else [False] * 4), edges
+        rows_of[3].emit("activated")  # standing still
+        turn(0.2)
+        first, last = expected_band(area, area.lap)
+        pixels = colours_of(area, "#ffffff")
+        assert last == first + 1
+        assert [in_full(pixels, x) for x in (first, last)] == [high, high]
+    finally:
+        win.toplevel.destroy()
+        style.set_color_scheme(Adw.ColorScheme.DEFAULT)
+
+
+def test_a_finger_moved_up_or_down_on_the_chart_or_the_profile_is_the_page_s(monkeypatch):
+    """The page's scrolled window has the finger first: its gestures for a touchscreen are in the
+    capture phase, one group with a pan up and down (a pan along its axis claims the finger, the
+    gestures under it are cancelled and the page scrolls; any other way it is let go, to the
+    chart's or the profile's drag). Theirs are in the bubble phase, after it, and claim nothing
+    when the finger comes down."""
+    import types
+
+    from gi.repository import Gtk
+
+    from openexpress.gui import activity_chart, activity_profile
+
+    _win, page = page_of(monkeypatch, a_climb(), sport=RUNNING)
+    chart, profile = chart_of(page).area, elevation_of(page).profile
+    scrolled = chart.get_ancestor(Gtk.ScrolledWindow)
+    assert scrolled is profile.get_ancestor(Gtk.ScrolledWindow)
+    assert scrolled.get_kinetic_scrolling()
+    assert scrolled.get_policy()[1] != Gtk.PolicyType.NEVER
+    gestures = [g for g in controllers_of(scrolled) if isinstance(g, Gtk.Gesture)]
+    (pan,) = [g for g in gestures if isinstance(g, Gtk.GesturePan)]
+    assert pan.get_orientation() == Gtk.Orientation.VERTICAL
+    assert all(g.get_touch_only() and g.get_propagation_phase() == Gtk.PropagationPhase.CAPTURE
+               for g in gestures)
+    assert all(pan.is_grouped_with(g) for g in gestures if g is not pan)
+    claims = []
+    for module, area in ((activity_chart, chart), (activity_profile, profile)):
+        (drag,) = [g for g in controllers_of(area) if isinstance(g, Gtk.GestureDrag)]
+        assert drag.get_propagation_phase() == Gtk.PropagationPhase.BUBBLE
+        finger = types.SimpleNamespace(get_widget=lambda area=area: area,
+                                       set_state=claims.append)
+        module._drag_begin(finger, 40.0, 40.0)
+    assert claims == []
+
+
+def controllers_of(widget) -> list:
+    model = widget.observe_controllers()
+    return [model.get_item(i) for i in range(model.get_n_items())]

@@ -12,8 +12,10 @@ least MIN_BAND pixels wide: a lap standing still is its two edges. The axes have
 elevation as on the chart, the distance in kilometres or miles (the device's); the words of the
 axis and of the cursor are in gui/words.py, from the records themselves, never from the line
 brought down. The numbers need no screen; the widget (ElevationProfile) draws the line in the
-accent colour over a fainter fill, its axes and its cursor with Cairo, and is moved as a slider:
-a click, a drag, the arrows, Page Up and Page Down, Home and End.
+accent colour over a fainter fill, its axes and its cursor with Cairo (with high contrast as the
+chart: a thicker line, its words in the full colour of the text, a lap's edges stronger), and is
+moved as a slider: a click, a drag, the arrows, Page Up and Page Down, Home and End. A finger
+moved up or down on it is the page's (its scrolled window pans it).
 Has: no attribute of the window; a Profile keeps all it needs, the widget its cursor."""
 from __future__ import annotations
 
@@ -35,18 +37,18 @@ from openexpress import since_last  # noqa: E402
 from openexpress.gui import activity_chart  # noqa: E402 - its drawing helpers, as it has them
 from openexpress.gui.activity_chart import (  # noqa: E402
     LAP_SHADE,
-    TEXT_SHADE,
     Axis,
     Plot,
     Series,
     brought_down,
     line_pieces,
+    line_width,
     round_step,
     time_axis,
     value_axis,
 )
 from openexpress.gui.activity_chart import nearest as nearest_in_time  # noqa: E402
-from openexpress.gui.activity_colours import accent_colour  # noqa: E402
+from openexpress.gui.activity_colours import accent_colour, high_contrast  # noqa: E402
 from openexpress.gui.focus import FRAME_SHADE, THE_WINDOW_S, take_focus  # noqa: E402
 from openexpress.gui.words import (  # noqa: E402
     METRES_A_FOOT,
@@ -249,7 +251,8 @@ def widest_readings(profile: Profile) -> tuple[str, ...]:
 
 PROFILE_HEIGHT = 150  # pixels of the profile's widget
 PROFILE_FILL = 0.18  # the strength of the accent colour under its line
-EDGE_SHADE = 0.6  # the strength of the accent colour of a lap's edges, a pixel wide
+EDGE_SHADE = 0.6  # the strength of the accent colour of a lap's edges, a pixel wide…
+HIGH_CONTRAST_EDGE = 2  # …with high contrast two pixels wide, in the full accent colour
 TICK_GAP = 24  # pixels at least between two values of the axis under the profile
 
 
@@ -304,15 +307,18 @@ def lap_columns(area, plot: Plot) -> tuple[int, int] | None:
 
 
 def _draw_lap(cr, plot: Plot, columns: tuple[int, int], accent) -> None:
-    """The band of the lap chosen down the plot, its edges a pixel wide and stronger."""
+    """The band of the lap chosen down the plot, its edges a pixel wide and stronger (with high
+    contrast two pixels and in the full accent colour, a band of two pixels all edge)."""
     first, past = columns
     top, tall = plot.top, plot.bottom - plot.top
     cr.set_source_rgba(accent.red, accent.green, accent.blue, LAP_SHADE)
     cr.rectangle(first, top, past - first, tall)
     cr.fill()
-    cr.set_source_rgba(accent.red, accent.green, accent.blue, EDGE_SHADE)
-    cr.rectangle(first, top, 1, tall)
-    cr.rectangle(past - 1, top, 1, tall)
+    strong = high_contrast()
+    edge = min(HIGH_CONTRAST_EDGE if strong else 1, (past - first) / 2)
+    cr.set_source_rgba(accent.red, accent.green, accent.blue, 1.0 if strong else EDGE_SHADE)
+    cr.rectangle(first, top, edge, tall)
+    cr.rectangle(past - edge, top, edge, tall)
     cr.fill()
 
 
@@ -331,11 +337,11 @@ def _draw(area, cr, width: int, height: int) -> None:
     activity_chart.grid_lines(cr, plot, fg, plot.values.ticks)
     for value in plot.values.ticks:
         text(area, cr, chart_tick("elevation", value, plot.values.step), plot.left - 6,
-             round(plot.y(value)) + 0.5 - text_height / 2, 1, fg, TEXT_SHADE)
-    text(area, cr, chart_unit("elevation", profile.units), 0, 0, 0, fg, TEXT_SHADE)
+             round(plot.y(value)) + 0.5 - text_height / 2, 1, fg)
+    text(area, cr, chart_unit("elevation", profile.units), 0, 0, 0, fg)
     for value in plot.times.ticks:
         text(area, cr, tick_text(profile, value, plot.times.step), plot.x(value),
-             plot.bottom + 4, 0.5, fg, TEXT_SHADE)
+             plot.bottom + 4, 0.5, fg)
     cr.save()
     cr.rectangle(plot.left, plot.top - 2, plot.right - plot.left, plot.bottom - plot.top + 4)
     cr.clip()
@@ -351,7 +357,7 @@ def _draw(area, cr, width: int, height: int) -> None:
             cr.close_path()
             cr.fill()
     cr.set_source_rgba(accent.red, accent.green, accent.blue, 1)
-    cr.set_line_width(2)
+    cr.set_line_width(line_width())
     cr.set_line_join(cairo.LINE_JOIN_ROUND)
     for piece in pieces:
         if len(piece) == 1:
