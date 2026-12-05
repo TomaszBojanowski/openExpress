@@ -594,7 +594,7 @@ other values come from the summary the device wrote into its file.
 
 <p align="center">
   <img src="screenshots/activity.png" width="800"
-       alt="The page of a made-up trail run: its kind, date and device, its distance, time, pace and ascent, and its track on a plain grid coloured by heart rate">
+       alt="The page of a made-up trail run: its kind, date and device, its distance, time, pace and ascent, and its track on a plain grid coloured by heart rate, chosen with the buttons under it beside Elevation and Pace">
 </p>
 
 When the file of an activity is no longer on the device or in its backups, its tile opens what

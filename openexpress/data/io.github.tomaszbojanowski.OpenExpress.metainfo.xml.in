@@ -105,6 +105,26 @@
   </supports>
   <content_rating type="oars-1.1"/>
   <releases>
+    <release version="0.17.0" date="2026-12-05">
+      <description translate="no">
+        <p>The page of an activity draws its elevation along the distance in full detail, with a cursor shared with the
+        chart and the map; the track on the map can be coloured by heart rate, elevation or pace.</p>
+        <ul>
+          <li><em>Narrow window.</em> Refresh is in the bar of the list of pages, and the title of every page is shown
+          whole, on a second line when one is not enough.</li>
+          <li><em>Maps.</em> The question before a map is installed, and before a map of your own is copied, gives the
+          size of the map once it is on the device as “Map size”.</li>
+          <li><em>Maps and Updates.</em> After the folders the file manager does not show are read, both pages are read
+          again quietly, without a spinner, and drawn again only when something changed.</li>
+          <li><em>Text from a device.</em> Text that comes from a device, such as its part number, the versions in the
+          history of Device Status or the names of its folders, is shown exactly as it is, also with “&amp;”, “&lt;” or
+          “&gt;” in it.</li>
+          <li><em>Session IDs.</em> Requests to Garmin's device services and requests to Garmin Connect carry separate
+          random session IDs, so a request made without your account never carries the ID of a request signed with
+          it.</li>
+        </ul>
+      </description>
+    </release>
     <release version="0.16.3" date="2026-12-04">
       <description translate="no">
         <p>A maintenance release with one fix.</p>
