@@ -824,6 +824,59 @@ def test_the_title_of_each_page_is_whole_in_the_bar_of_the_narrowest_window(narr
     assert not said, said
 
 
+def _words_end(label, header) -> float:
+    """Where the drawn words of a label end, across its header bar."""
+    from gi.repository import Graphene
+
+    ink = label.get_layout().get_pixel_extents()[0]
+    end = label.get_layout_offsets()[0] + ink.x + ink.width
+    return label.compute_point(header, Graphene.Point().init(end, 0))[1].x
+
+
+def _chip_drawn(win) -> bool:
+    """The chip beside the title of the page shown is drawn."""
+    chip = win.content_header.get_title_widget().get_last_child()
+    return chip.get_child_visible() and chip.get_mapped()
+
+
+@pytest.mark.parametrize("language", ["en", "pl"])
+def test_the_title_of_courses_stands_where_the_bar_puts_a_title_when_its_chip_has_no_room(
+        narrow_window, language):
+    """Folded at the narrowest width with the three buttons of the window, the chip
+    "Experimental" beside the title of Courses has no room: the title alone stands where the bar
+    puts every other title (in the middle of the window, moved only as far as its room needs),
+    so its words end as far from Sync as those of Maps. With "close" alone, and in a wide window,
+    the chip has room and is drawn beside the title."""
+    from gi.repository import Gtk
+
+    win = narrow_window(language, width=NARROWEST)
+    win.navigation.set_animate_transitions(False)
+    win.navigation.push(win.device_view)
+    _iterate(0.05)
+    to_sync, drawn = {}, {}
+    for buttons in (DECORATION, CLOSE_ONLY):
+        Gtk.Settings.get_default().set_property("gtk-decoration-layout", buttons)
+        for key in ("maps", "courses"):
+            win.select_section(key)
+            assert turn_until(lambda: win.split.get_show_content() and _in_place(win)), (
+                "the page slid in")
+            _iterate(0.1)
+            header = win.content_header
+            sync = win.sync_buttons.compute_bounds(header)[1].get_x()
+            to_sync[buttons, key] = round(sync - _words_end(_bar_title(header), header), 1)
+        drawn[buttons] = _chip_drawn(win)
+    maps, courses = to_sync[DECORATION, "maps"], to_sync[DECORATION, "courses"]
+    assert abs(courses - maps) <= 1, (
+        f"the words end {courses} px before Sync on Courses, {maps} px on Maps")
+    assert drawn == {DECORATION: False, CLOSE_ONLY: True}, drawn
+    wide = narrow_window(language, width=1000)
+    wide.navigation.set_animate_transitions(False)
+    wide.navigation.push(wide.device_view)
+    wide.select_section("courses")
+    _iterate(0.3)
+    assert _chip_drawn(wide), "in a wide window the chip is not drawn"
+
+
 @pytest.mark.journal_answer
 @pytest.mark.parametrize("language", LANGUAGES)
 @pytest.mark.parametrize("answer", [None, True])

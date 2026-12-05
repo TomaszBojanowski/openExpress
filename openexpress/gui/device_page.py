@@ -793,11 +793,27 @@ class Section:
         return g
 
 
+def _lone_title_x(widget, width: int, own: int) -> int:
+    """Where a title `own` wide starts in `widget` (`width` wide, the room of a header bar's
+    title) when it stands where the bar puts a title of its own: in the middle of the bar, moved
+    only as far as the room needs (as on the pages without a chip); outside a header bar, in the
+    middle of the room."""
+    bar = widget.get_ancestor(Adw.HeaderBar)
+    if bar is not None:
+        placed, origin = widget.compute_point(bar, Graphene.Point().init(0, 0))
+        if placed:
+            x = bar.get_width() // 2 - own // 2 - round(origin.x)
+            return max(0, min(width - own, x))
+    return (width - own) // 2
+
+
 class _TitleLayout(Gtk.LayoutManager):
     """A section's title and its chip side by side in the header: never wider than the title
     alone can get (the header of the narrowest window has little room), the chip drawn only
     while all of it fits beside the whole title, both in the middle; without the chip, the title
-    as tall as its lines at the width it gets (bar_title)."""
+    as tall as its lines at the width it gets (bar_title), and where the bar puts a title of its
+    own (_lone_title_x): the chip, measured though not drawn, makes the room wider than the
+    title's."""
 
     __gtype_name__ = "OpenExpressTitleLayout"
     SPACING = 8
@@ -822,7 +838,9 @@ class _TitleLayout(Gtk.LayoutManager):
         both = title_width + self.SPACING + chip_width <= width
         chip.set_child_visible(both)
         if not both:
-            title.allocate(width, height, baseline, None)
+            own = min(width, title_width)
+            title.allocate(own, height, baseline, Gsk.Transform().translate(
+                Graphene.Point().init(_lone_title_x(widget, width, own), 0)))
             return
         x = (width - title_width - self.SPACING - chip_width) // 2
         title.allocate(title_width, height, baseline,
