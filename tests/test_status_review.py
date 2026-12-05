@@ -910,14 +910,15 @@ def _software_offered() -> dict:
 
 
 def _opened_with(r, monkeypatch, offer: dict, prompts: bool = True, session=None,
-                 page: str = "updates", maps=None):
+                 page: str = "updates", maps=None, held=None):
     """The made-up watch as the review's other updates page has it (its voice prompts in
     Garmin/Prompts, which the file manager does not show), opened as the user plugs it in; the
     server's answer held until `gate` is set, so that the page asked at once and the row ask it
     before the folder can be read. Returns (session, the section of `page`, what was shown): the
     page's views, the counts to install on the page, in the row and in the tile's record.
     `page` "maps": that page chosen instead, with `maps` as the map service's answer, and drawn
-    before the answer of the updates is let go."""
+    before the answer of the updates is let go. `held` (an Event): the reading of the folder
+    waits for it."""
     import contextlib
     import threading
 
@@ -969,6 +970,8 @@ def _opened_with(r, monkeypatch, offer: dict, prompts: bool = True, session=None
     def opened():
         if session is not None:
             raise session
+        if held is not None:
+            held.wait(20)
         fake.reconnect()
         with ptp.Session(fake) as own:
             yield own
@@ -1083,6 +1086,43 @@ def test_the_maps_page_drawn_before_the_hidden_folder_is_read_stays_as_it_is(rev
         assert again == ["maps: read again after the hidden folders were read: the same"], again
         assert said == [], said
         shot(r, "maps-after-the-reading")
+
+
+def test_the_updates_page_shown_before_the_reading_ends_is_drawn_anew_without_the_spinner(
+        review, monkeypatch, caplog):
+    """The page Updates chosen as soon as the watch opens, its first result shown as its check
+    found it because the reading of the folder the file manager does not show did not end in
+    time: once it ends, the page is read again without the spinner and drawn anew once, the
+    voice prompts no longer to install; the log says so."""
+    import logging
+    import threading
+
+    from openexpress import hidden_folders
+    from openexpress.gui import hidden_reading
+
+    caplog.set_level(logging.INFO, logger="openexpress.gui.device_page")
+    monkeypatch.setattr(hidden_reading, "WAIT_S", 0)
+    monkeypatch.setattr(hidden_reading, "WAIT_TICK_MS", 50)
+    held = threading.Event()
+    with gtk_complaints(("Adwaita", "Gtk", "GLib", "GLib-GObject")) as said:
+        r = review("en", WIDE)
+        r.shape = "updates-after-the-reading"
+        offer = _software_offered()
+        offer["updates"].append(_prompts_offered()["updates"][0])
+        s, sec, shown = _opened_with(r, monkeypatch, offer, held=held)
+        wait(lambda: shown["page"] == [2], "the first result, as its check found it")
+        held.set()
+        _settled(r, s, sec)
+        assert hidden_folders.kept(s.storage).state == hidden_folders.READ
+        views = shown["views"]  # from the page's first content on: nothing but it
+        assert views[views.index("content"):] == ["content"], views
+        assert shown["page"] == [2, 1], shown["page"]
+        again = [rec.getMessage() for rec in caplog.records
+                 if rec.getMessage().startswith("updates: read again")]
+        assert again == ["updates: read again after the hidden folders were read: drawn anew"], (
+            again)
+        assert said == [], said
+        shot(r, "updates-after-the-reading")
 
 
 @pytest.mark.parametrize("failure", ["failed", "busy"])

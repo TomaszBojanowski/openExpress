@@ -276,8 +276,8 @@ def _shown_again(win, s) -> None:
     """After the reading: a first result that waited for it shown, completed with what was read
     (_release); the rows of the device page checked again and the pages read before read again
     (not the page Updates that waited), with what was read (Garmin's answers are kept: nothing
-    is asked anew), and the device counted again for Device Status. The page Maps is read again
-    quietly: no spinner, drawn anew only when what was read changed it."""
+    is asked anew), and the device counted again for Device Status. Those pages are read again
+    quietly: no spinner, drawn anew only when what was read changed them."""
     waiting = getattr(s, "updates_waiting", None)
     _release(win, s, complete=True)
     win._check_updates_quietly()
@@ -288,7 +288,7 @@ def _shown_again(win, s) -> None:
             continue  # its one result is _release's
         section = win.sections.get(key)
         if section is not None and getattr(section, "loaded", False):
-            section.read_quietly = key == "maps"
+            section.read_quietly = True
             try:
                 win.load_section(key, force=True)
             finally:
