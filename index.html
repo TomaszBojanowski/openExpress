@@ -31,7 +31,7 @@
     <h1>openExpress</h1>
     <p class="summary">Manage your Garmin device on Linux</p>
     <p class="lead">An unofficial app for Garmin watches and bike computers: sync with Garmin Connect, software updates, maps, Connect IQ apps and music, over USB.</p>
-    <p class="new"><a href="#activities">New in 0.16.0: the year of your device on the Activities page</a></p>
+    <p class="new"><a href="#activities">New in 0.17.0: the elevation of an activity along the distance</a></p>
     <p class="unofficial">Unofficial and independent: not affiliated with, endorsed by or supported by Garmin.</p>
     <p class="actions">
       <a class="button install" href="https://flatpak.bojanowski.me/io.github.tomaszbojanowski.OpenExpress.flatpakref">Install</a>
@@ -55,7 +55,7 @@ flatpak install --user bojanowski io.github.tomaszbojanowski.OpenExpress</code><
       <a class="zoom" href="screenshots/full/light-activity-elevation.webp" data-dark="screenshots/full/dark-activity-elevation.webp">
         <picture>
           <source media="(prefers-color-scheme: dark)" srcset="screenshots/dark-activity-elevation.webp">
-          <img src="screenshots/light-activity-elevation.webp" width="1400" height="1036" alt="The page of a made-up trail run: its kind, date and device, its distance, time, pace and ascent, and its track on a plain grid coloured by elevation with the legend of the colours">
+          <img src="screenshots/light-activity-elevation.webp" width="1400" height="1036" alt="The page of a made-up trail run: its kind, date and device, its distance, time, pace and ascent, and its track on a plain grid coloured by elevation, chosen with the button under it, with the legend of the colours">
         </picture>
       </a>
       <figcaption>A trail run: its numbers, and its track coloured by elevation</figcaption>
@@ -119,7 +119,7 @@ flatpak install --user bojanowski io.github.tomaszbojanowski.OpenExpress</code><
 
   <section class="activities" id="activities" aria-labelledby="activities-title">
     <h2 id="activities-title">Activities</h2>
-    <p>Open an activity to see its numbers, its track on a map, coloured by heart rate, pace or elevation, its elevation and its heart rate zones, then charts of heart rate, elevation and pace. Choose a lap to find it on the map and on the chart; the heart rate zones and the training effect are as the device worked them out. The map's tiles come from OpenStreetMap only once you turn them on; until then the track is drawn on a plain background. The activities of the device and of its backups are listed together, and each can be saved as a GPX file.</p>
+    <p>Open an activity to see its numbers, its track on a map, coloured by heart rate, pace or elevation, its elevation along the distance with a cursor shared with the chart and the map, its heart rate zones, then charts of heart rate and pace. Choose a lap to find it on the map and on the chart; the heart rate zones and the training effect are as the device worked them out. The map's tiles come from OpenStreetMap only once you turn them on; until then the track is drawn on a plain background. The activities of the device and of its backups are listed together, and each can be saved as a GPX file.</p>
     <div class="shot-row">
       <figure class="shot" style="--ratio: 1.351">
         <a class="zoom" href="screenshots/full/light-activity-hr.webp" data-dark="screenshots/full/dark-activity-hr.webp">
@@ -134,7 +134,7 @@ flatpak install --user bojanowski io.github.tomaszbojanowski.OpenExpress</code><
         <a class="zoom" href="screenshots/full/light-activity-laps.webp" data-dark="screenshots/full/dark-activity-laps.webp">
           <picture>
             <source media="(prefers-color-scheme: dark)" srcset="screenshots/dark-activity-laps.webp">
-            <img src="screenshots/light-activity-laps.webp" width="1400" height="1036" loading="lazy" alt="The third lap of the trail run chosen: a band on the chart of heart rate and its row ticked in the list of laps">
+            <img src="screenshots/light-activity-laps.webp" width="1400" height="1036" loading="lazy" alt="The third lap of the trail run chosen: a band with its edges on the chart of heart rate and its row ticked in the list of laps">
           </picture>
         </a>
         <figcaption>A lap chosen: on the chart and in the list</figcaption>
@@ -143,7 +143,7 @@ flatpak install --user bojanowski io.github.tomaszbojanowski.OpenExpress</code><
         <a class="zoom" href="screenshots/full/light-activity-zones.webp" data-dark="screenshots/full/dark-activity-zones.webp">
           <picture>
             <source media="(prefers-color-scheme: dark)" srcset="screenshots/dark-activity-zones.webp">
-            <img src="screenshots/light-activity-zones.webp" width="1400" height="1036" loading="lazy" alt="The trail run's elevation profile with its lowest and highest point, and its heart rate zones: a bar of the share of each, and a row for each with its bounds and its time">
+            <img src="screenshots/light-activity-zones.webp" width="1400" height="1036" loading="lazy" alt="The trail run's elevation profile along the distance, its cursor at 9.66 km and 448 m where the cursor of the chart is, and its heart rate zones: a bar of the share of each, and a row for each with its bounds and its time">
           </picture>
         </a>
         <figcaption>Elevation and heart rate zones</figcaption>
@@ -384,7 +384,7 @@ flatpak install --user bojanowski io.github.tomaszbojanowski.OpenExpress</code><
         </div>
       </li>
     </ul>
-    <p class="note">Current version: <a href="https://github.com/TomaszBojanowski/openExpress/releases/tag/v0.16.3">0.16.3</a>. Updates arrive with <code>flatpak update</code> or in GNOME Software. Without the repository, download the <code>.flatpak</code> bundle from <a href="https://github.com/TomaszBojanowski/openExpress/releases">Releases</a>; a bundle does not update itself. <a href="https://github.com/TomaszBojanowski/openExpress/blob/main/docs/install.md">Other ways to install</a>.</p>
+    <p class="note">Current version: <a href="https://github.com/TomaszBojanowski/openExpress/releases/tag/v0.17.0">0.17.0</a>. Updates arrive with <code>flatpak update</code> or in GNOME Software. Without the repository, download the <code>.flatpak</code> bundle from <a href="https://github.com/TomaszBojanowski/openExpress/releases">Releases</a>; a bundle does not update itself. <a href="https://github.com/TomaszBojanowski/openExpress/blob/main/docs/install.md">Other ways to install</a>.</p>
   </section>
 
   <section class="privacy" aria-labelledby="privacy-title">
