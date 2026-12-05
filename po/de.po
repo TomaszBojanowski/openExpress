@@ -6,7 +6,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: openexpress\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-04 21:36+0100\n"
+"POT-Creation-Date: 2026-12-05 15:20+0100\n"
 "PO-Revision-Date: 2026-12-03 18:15+0000\n"
 "Last-Translator: Tomasz Bojanowski "
 "<tbojanowski@users.noreply.hosted.weblate.org>\n"
@@ -8585,12 +8585,14 @@ msgstr "Kartendatei auswählen (.img)"
 msgid "Garmin map files (*.img)"
 msgstr "Garmin-Kartendateien (*.img)"
 
-#. TRANSLATORS: line of the confirmation before a map of your own is copied: the
-#. size of its file on the device
+#. TRANSLATORS: line of the confirmation before a map is installed or updated, and before a
+#. map of your own is copied: the size of all its files once on the device (what is
+#. downloaded, when less, is said on its own line)
 #: openexpress/gui/maps_page.py
-#, python-brace-format
-msgid "Map file on the device: {size}"
-msgstr "Kartendatei auf dem Gerät: {size}"
+#, fuzzy, python-brace-format
+#| msgid "Maps use {size}"
+msgid "Map size: {size}"
+msgstr "Karten belegen {size}"
 
 #: openexpress/gui/maps_page.py
 #, python-brace-format
@@ -8669,13 +8671,6 @@ msgstr ""
 #, python-brace-format
 msgid "Checking the Space…"
 msgstr "Speicherplatz wird geprüft…"
-
-#. TRANSLATORS: line of the confirmation before a map is installed or updated: the size of
-#. its files on the device, which is also what is downloaded
-#: openexpress/gui/maps_page.py
-#, python-brace-format
-msgid "Map files on the device: {size}"
-msgstr "Kartendateien auf dem Gerät: {size}"
 
 #. TRANSLATORS: on the Maps page and in `openexpress maps`, for a map with an update, and in
 #. the question before a map partly on the device is installed again: {size} what is
