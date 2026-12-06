@@ -105,6 +105,19 @@
   </supports>
   <content_rating type="oars-1.1"/>
   <releases>
+    <release version="0.17.1" date="2026-12-06">
+      <description translate="no">
+        <p>A maintenance release with three fixes on the page of an activity.</p>
+        <ul>
+          <li><em>Track colours.</em> Choosing another series under the map moves nothing below it: the legend and the
+          “Colours” switch keep their place for every series.</li>
+          <li><em>Narrow window.</em> When the buttons of the series do not fit side by side, they go one under the
+          other, so the map and its legend stay within the window in every language.</li>
+          <li><em>Keyboard.</em> Tab moves on from the buttons of the series under the map and above the chart, to the
+          “Colours” switch and the rest of the page.</li>
+        </ul>
+      </description>
+    </release>
     <release version="0.17.0" date="2026-12-05">
       <description translate="no">
         <p>The page of an activity draws its elevation along the distance in full detail, with a cursor shared with the
