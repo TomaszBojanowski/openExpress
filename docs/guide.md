@@ -271,7 +271,7 @@ hidden from the file manager).
 The Maps page and `openexpress maps` install and update the free maps Garmin offers for the device
 (TopoActive, CourseView, Ski…), checked by MD5 before they are written. A map Garmin does not offer
 in the country of your Garmin account is not installed or updated, and the window and `openexpress
-maps` say why. The country is read from the account's profile ; without it (not signed in, a device
+maps` say why. The country is read from the account's profile; without it (not signed in, a device
 of another account) such a map is only marked.
 
 Under the device's free space, **Maps use** is what the files of its maps take there, a file several

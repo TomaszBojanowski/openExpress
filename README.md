@@ -177,7 +177,7 @@ the same repository and keeps updating. Not using Flatpak, or installing offline
 side by side and keep their own menu entry, setup, sign-in and records:
 [The Flatpak and the version from source](docs/install.md#the-flatpak-and-the-version-from-source).
 
-Or in one step, also from GNOME Software:
+Or with one command in a terminal, which adds both repositories itself:
 
 ```bash
 flatpak install --user https://flatpak.bojanowski.me/io.github.tomaszbojanowski.OpenExpress.flatpakref

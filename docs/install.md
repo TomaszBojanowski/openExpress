@@ -101,9 +101,8 @@ The Flatpak cannot see the files of the version from source.
 
 ## Building the Flatpak yourself
 
-openExpress is not on Flathub.
-Building the Flatpak needs `flatpak-builder` with Flatpak 1.16 or newer; older versions
-refuse `--device=usb` with "Unknown device type usb":
+openExpress is not on Flathub; building its Flatpak needs `flatpak-builder` with Flatpak 1.16
+or newer, as older versions refuse `--device=usb` with "Unknown device type usb":
 
 ```bash
 flatpak install --user flathub org.gnome.Platform//50 org.gnome.Sdk//50

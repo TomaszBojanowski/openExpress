@@ -4,9 +4,9 @@ openExpress contains no Garmin code: the application key, its secret and the val
 download addresses are read from **your own copy** of the official installer during setup ([What it
 is](../README.md#what-it-is)). Setup keeps them in `~/.config/openexpress/consumer.json` (in the
 Flatpak `~/.var/app/io.github.tomaszbojanowski.OpenExpress/config/openexpress/consumer.json`),
-readable only by you (permissions 0600). It does contain the names by which Garmin Express
-introduces itself to Garmin's servers: its client identifiers and the values of its client headers
-(see [How openExpress identifies itself](#how-openexpress-identifies-itself)).
+readable only by you (permissions 0600). openExpress does contain the names by which Garmin
+Express introduces itself to Garmin's servers: its client identifiers and the values of its client
+headers (see [How openExpress identifies itself](#how-openexpress-identifies-itself)).
 
 ## Signing in
 
@@ -235,7 +235,7 @@ The map data is © OpenStreetMap contributors, under the Open Database License.
   and has device sync turned on; both are checked before every sync. Files from Garmin Connect are
   still written to the device.
 - A data type one of whose upload locations needs a further consent is not uploaded at all, to any
-  of its locations, until that consent is given .
+  of its locations, until that consent is given.
 
 ## What Garmin is asked about a device
 
@@ -251,7 +251,7 @@ device that is not on it only when you click **Get Picture From Account** or **A
 |---|---|---|---|
 | Garmin's update server: which map service serves the device, and its picture | when a device is opened and no answer of the last seven days is kept, and again when its maps are checked again by hand | the device's Unit ID and part number | the answer's fields listed below |
 | The same request, for what the server says of an open device in mass storage mode whose kind Garmin does not tell | when no answer of the last seven days is kept | the device's Unit ID and part number | the answer's fields listed below |
-| The same request, for whether Garmin Connect takes the data of a watch connected as a USB drive | before the watch is synced, when no answer of the last seven days is kept | the device's Unit ID and part number | the answer's fields listed below |
+| The same request, for whether Garmin Connect takes the data of a watch or bike computer connected as a USB drive | before it is synced, when no answer of the last seven days is kept | the device's Unit ID and part number | the answer's fields listed below |
 | Your Garmin Connect account: **Get Picture From Account**, offered for a device not on your account when the update server gives no picture of it | only when you click it | the device's Unit ID, to your account | the picture in the cache, its address with the device |
 
 Of the update server's answer:
@@ -275,7 +275,7 @@ Of the update server's answer:
 With **Satellite Data** on for a device, each sync asks `api.gcs.garmin.com` for the current
 satellite data file (for a watch such as the Forerunner 45, `CPE.BIN`; for a fēnix 8, each of its
 two files when the watch's is old enough; for an Edge 1050, its one file `GPES.bin`). The requests
-carry no account, Unit ID or other detail of the device ; each file is kept in the cache for up to
+carry no account, Unit ID or other detail of the device; each file is kept in the cache for up to
 four hours, and after the server asks to wait (HTTP 429), nothing is asked until the time it gives.
 
 ## Readings of the account: sensors and solar charging
