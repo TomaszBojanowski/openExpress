@@ -565,7 +565,7 @@ A tile or a row (a click, or Enter) opens the page of the activity, read from it
 - An activity with positions has a map of its track, its start and finish marked, the track coloured
   by the series chosen with the buttons under the map (**Heart rate**, **Elevation**, **Pace** or
   **Speed**, those the file gives): from blue (low, or a slow pace) to red (high, or a fast pace),
-  with the legend and the **Colours** switch beside the buttons. The first series colours it until
+  with the legend and the **Colours** switch after the buttons. The first series colours it until
   you choose another, and the choice is kept for the next pages; a pace and a speed are one choice.
   With the colours off, or with one series only, there are no buttons. The place of the cursor of
   the profile and the chart is marked on the map. The colours cover the middle of the activity's
