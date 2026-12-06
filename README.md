@@ -111,9 +111,12 @@ was checked on other devices is in the table below. Other Garmin devices that co
 
 openPath is openExpress's own direct USB connection to the device. Through it, openExpress reads and
 writes what the file manager does not show: hidden folders and files such as voice prompts and
-fonts, hidden crash logs and Connect IQ apps. While it works, the device disappears from the file
-manager for a moment. The window and the command line call it a direct USB connection; in the
-Flatpak it needs the USB permission ([Flatpak permissions](#flatpak-permissions)).
+fonts, hidden crash logs and Connect IQ apps. openPath is used on devices that hide such folders:
+tried on the fēnix 8, the Venu X1 and the Drive 53 EX (its `.System` folder). A device that hides
+nothing where its updates go, such as the Edge 1050, is updated the ordinary way. While it works,
+the device disappears from the file manager for a moment. The window and the command line call it a
+direct USB connection; in the Flatpak it needs the USB permission ([Flatpak
+permissions](#flatpak-permissions)).
 
 <p align="center">
   <img src="docs/openpath/openpath-drogi.png" width="800"
