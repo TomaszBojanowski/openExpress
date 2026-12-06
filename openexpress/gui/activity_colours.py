@@ -164,11 +164,21 @@ def _draw_scale(_area, cr, width: int, height: int) -> None:
     cr.fill()
 
 
+class PlainFlow(Gtk.FlowBox):
+    """A FlowBox whose focus goes through the widgets in it as through a box: Tab leaves it after
+    the last of them (a FlowBox keeps the focus there when the child after it takes none)."""
+
+    __gtype_name__ = "OpenExpressPlainFlow"
+
+    def do_focus(self, direction):
+        return Gtk.Widget.do_focus(self, direction)
+
+
 def plain_flow(per_line: int = 2, **props) -> Gtk.FlowBox:
     """One to `per_line` children a line, nothing selected and no background under the pointer:
-    only the buttons in it have one."""
-    flow = Gtk.FlowBox(selection_mode=Gtk.SelectionMode.NONE, min_children_per_line=1,
-                       max_children_per_line=per_line, **props)
+    only the buttons in it have one (PlainFlow)."""
+    flow = PlainFlow(selection_mode=Gtk.SelectionMode.NONE, min_children_per_line=1,
+                     max_children_per_line=per_line, **props)
     flow.add_css_class("oe-plain")
     return flow
 

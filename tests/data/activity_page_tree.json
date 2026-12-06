@@ -247,7 +247,7 @@
        ],
        "children": [
         {
-         "type": "GtkFlowBox",
+         "type": "OpenExpressPlainFlow",
          "css": [
           "horizontal",
           "oe-plain"
@@ -258,7 +258,7 @@
            "css": [],
            "children": [
             {
-             "type": "GtkFlowBox",
+             "type": "OpenExpressPlainFlow",
              "css": [
               "horizontal",
               "oe-plain"
@@ -877,7 +877,7 @@
      ],
      "children": [
       {
-       "type": "GtkFlowBox",
+       "type": "OpenExpressPlainFlow",
        "css": [
         "horizontal",
         "oe-plain"
@@ -2381,7 +2381,7 @@
        ],
        "children": [
         {
-         "type": "GtkFlowBox",
+         "type": "OpenExpressPlainFlow",
          "css": [
           "horizontal",
           "oe-plain"
@@ -2392,7 +2392,7 @@
            "css": [],
            "children": [
             {
-             "type": "GtkFlowBox",
+             "type": "OpenExpressPlainFlow",
              "css": [
               "horizontal",
               "oe-plain"
@@ -3011,7 +3011,7 @@
      ],
      "children": [
       {
-       "type": "GtkFlowBox",
+       "type": "OpenExpressPlainFlow",
        "css": [
         "horizontal",
         "oe-plain"
@@ -4515,7 +4515,7 @@
        ],
        "children": [
         {
-         "type": "GtkFlowBox",
+         "type": "OpenExpressPlainFlow",
          "css": [
           "horizontal",
           "oe-plain"
@@ -4526,7 +4526,7 @@
            "css": [],
            "children": [
             {
-             "type": "GtkFlowBox",
+             "type": "OpenExpressPlainFlow",
              "css": [
               "horizontal",
               "oe-plain"
@@ -4795,7 +4795,7 @@
      ],
      "children": [
       {
-       "type": "GtkFlowBox",
+       "type": "OpenExpressPlainFlow",
        "css": [
         "horizontal",
         "oe-plain"
@@ -7259,7 +7259,7 @@
      ],
      "children": [
       {
-       "type": "GtkFlowBox",
+       "type": "OpenExpressPlainFlow",
        "css": [
         "horizontal",
         "oe-plain"
@@ -7557,7 +7557,7 @@
        ],
        "children": [
         {
-         "type": "GtkFlowBox",
+         "type": "OpenExpressPlainFlow",
          "css": [
           "horizontal",
           "oe-plain"
@@ -7568,7 +7568,7 @@
            "css": [],
            "children": [
             {
-             "type": "GtkFlowBox",
+             "type": "OpenExpressPlainFlow",
              "css": [
               "horizontal",
               "oe-plain"
@@ -7774,7 +7774,7 @@
      ],
      "children": [
       {
-       "type": "GtkFlowBox",
+       "type": "OpenExpressPlainFlow",
        "css": [
         "horizontal",
         "oe-plain"

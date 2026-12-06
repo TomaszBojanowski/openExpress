@@ -2023,6 +2023,50 @@ def test_nothing_of_the_map_and_its_row_sticks_out_of_the_narrowest_window(
     assert one_line or stacked, (across, down)
 
 
+@pytest.mark.parametrize("width", [NARROWEST, 1000])
+def test_tab_goes_through_the_buttons_of_the_series_then_the_switch(narrow_window, monkeypatch,
+                                                                   x_input, width):
+    """Real keys: in the row under the map Tab goes through the buttons of the series in their
+    order, then to the switch "Colours", also where the buttons have no room side by side
+    (French at 360 px, the longest names of the series)."""
+    from gi.repository import Gtk
+
+    page, shown = _run_from_its_row(narrow_window, monkeypatch, "fr", RUNNING, width)
+    legend = shown.legend
+    buttons = [w for w in descendants(legend) if isinstance(w, Gtk.ToggleButton)]
+    win = legend.get_root()
+    x_input.move(*on_screen(win, win.get_width() / 2, 20))  # the keys go to the window there
+    _iterate(0.3)
+    assert buttons[0].grab_focus()
+    _iterate(0.2)
+    went = [win.get_focus()]
+    for _step in range(len(buttons)):
+        x_input.key("Tab")
+        went.append(win.get_focus())
+    assert [b.get_label() for b in buttons] == ["Fréquence cardiaque", "Altitude", "Allure"]
+    assert went == [*buttons, legend.switch], [
+        w.get_label() if isinstance(w, Gtk.Button) else type(w).__name__ for w in went]
+
+
+def test_tab_leaves_the_buttons_of_the_chart(narrow_window, monkeypatch, x_input):
+    """Real keys: Tab from the last button of the chart's series goes on to the chart."""
+    from gi.repository import Gtk
+
+    from openexpress.gui.activity_chart import ActivityChart
+
+    page, _shown = _run_from_its_row(narrow_window, monkeypatch, "en", RUNNING, 1000)
+    (chart,) = [w for w in descendants(page) if isinstance(w, ActivityChart)]
+    buttons = [w for w in descendants(chart) if isinstance(w, Gtk.ToggleButton)]
+    win = chart.get_root()
+    x_input.move(*on_screen(win, win.get_width() / 2, 20))  # the keys go to the window there
+    _iterate(0.3)
+    assert buttons[-1].grab_focus()
+    _iterate(0.2)
+    x_input.key("Tab")
+    went = win.get_focus()
+    assert went not in buttons and went.is_ancestor(chart), type(went).__name__
+
+
 @pytest.mark.parametrize("tiles", [False, True])  # the map before the yes, and after
 @pytest.mark.parametrize("sport", [HIKING, CYCLING])
 @pytest.mark.parametrize("language", LANGUAGES)
