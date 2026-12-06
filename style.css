@@ -481,24 +481,7 @@ footer p { margin: 0 0 12px; }
 
 .openpath h2 { margin-top: 8px; }
 
-.cards.three { grid-template-columns: repeat(3, 1fr); margin-bottom: 20px; }
-.cards.three > .card:last-child:nth-child(odd) { grid-column: auto; }
 
-.story {
-  margin: 0 0 18px;
-  padding: 16px 20px;
-  border-left: 4px solid var(--chip-fg);
-  border-radius: 0 14px 14px 0;
-  background: var(--card);
-}
-
-.story p { margin: 0; font-style: italic; }
-
-.fine {
-  margin: 0;
-  color: var(--dim);
-  font-size: 0.92rem;
-}
 
 
 /* Phones: everything in one column. */
@@ -519,7 +502,7 @@ footer p { margin: 0 0 12px; }
     grid-template-areas: "text" "image";
     gap: 18px;
   }
-  .cards, .cards.three { grid-template-columns: 1fr; grid-auto-rows: auto; }
+  .cards { grid-template-columns: 1fr; grid-auto-rows: auto; }
   .needs { grid-template-columns: 1fr; }
 }
 

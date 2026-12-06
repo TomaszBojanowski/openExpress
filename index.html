@@ -10,7 +10,7 @@
 <meta name="theme-color" content="#1c1f24" media="(prefers-color-scheme: dark)">
 <link rel="icon" type="image/png" href="favicon.png">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
-<link rel="stylesheet" href="style.css?v=a4909284">
+<link rel="stylesheet" href="style.css?v=fc6b64c3">
 <link rel="canonical" href="https://openexpress.bojanowski.me/">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="openExpress">
@@ -107,7 +107,7 @@
         <span class="chip"><svg viewBox="0 0 16 16" width="20" height="20" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="2.5" width="12" height="3.5" rx="1"/><path d="M3 6v6.5a1 1 0 0 0 1 1h8a1 1 0 0 0 1-1V6"/><path d="M6.3 9h3.4"/></svg></span>
         <div>
           <h3>Backups and diagnostics</h3>
-          <p>Backups of the device and copies of its diagnostic files, kept on your computer.</p>
+          <p>Backups of the device and, with Keep Diagnostic Files turned on, copies of its diagnostic files, kept on your computer.</p>
         </div>
       </li>
     </ul>
@@ -129,9 +129,9 @@
     <h2 id="devices-title">Does it work with my device?</h2>
     <ul class="device-lists">
       <li><strong>Tested by the developer:</strong> fēnix&nbsp;8, Edge&nbsp;1050, Varia&nbsp;RTL515.</li>
-      <li><strong>Reported by users:</strong> more fēnix models (7, 7X, 7S, 6&nbsp;Pro, 5X), Instinct&nbsp;3 and Instinct&nbsp;2S&nbsp;Solar, Edge&nbsp;1040, 540 and 820, Forerunner&nbsp;970, 955, 920XT, 55 and 45, Venu&nbsp;3, Venu&nbsp;X1 and Venu&nbsp;2S, vívoactive&nbsp;5, inReach&nbsp;Mini&nbsp;2, the zūmo&nbsp;595LM and the Drive&nbsp;53&nbsp;EX car navigator.</li>
+      <li><strong>Reported by users:</strong> more fēnix models (8&nbsp;AMOLED, 7, 7X, 7S, 6&nbsp;Pro, 5X), Instinct&nbsp;3 and Instinct&nbsp;2S&nbsp;Solar, Edge&nbsp;1040, 540 and 820, Forerunner&nbsp;970, 955, 920XT, 55 and 45, Venu&nbsp;3, Venu&nbsp;X1 and Venu&nbsp;2S, vívoactive&nbsp;5, inReach&nbsp;Mini&nbsp;2, the zūmo&nbsp;595LM and the Drive&nbsp;53&nbsp;EX car navigator.</li>
     </ul>
-    <p>Other Garmin watches and bike computers that connect over USB should work too. What works on each: <a href="https://github.com/TomaszBojanowski/openExpress/blob/main/docs/devices.md">Supported devices</a>.</p>
+    <p>Other Garmin watches and bike computers that connect over USB as a media device (MTP) should work too. What works on each: <a href="https://github.com/TomaszBojanowski/openExpress/blob/main/docs/devices.md">Supported devices</a>.</p>
     <p class="actions left"><a class="button report" href="https://github.com/TomaszBojanowski/openExpress/issues/new?template=device_report.yml">Report your device</a></p>
     <p class="note">Also when everything works: a report tells others that their device works too.</p>
   </section>
@@ -148,7 +148,7 @@
       <li>
         <div>
           <h3>System</h3>
-          <p>Linux with Flatpak; the GNOME runtime comes from Flathub. Devices that connect over MTP need gvfs with its MTP backend (gvfs-mtp), which GNOME has: <a href="https://github.com/TomaszBojanowski/openExpress#system-requirements">System requirements</a>.</p>
+          <p>Linux with Flatpak; the GNOME runtime comes from Flathub. Devices that connect over MTP need gvfs with its MTP backend (gvfs-mtp), which GNOME has: <a href="https://github.com/TomaszBojanowski/openExpress#system-requirements">System requirements</a>. In the Flatpak, the direct USB connection (openPath) needs Flatpak&nbsp;1.16 or newer: an older one ignores its USB permission, and then Connect IQ apps on watches that hide their app folder are only queued in Garmin Connect, and the folders the device hides are not read or written.</p>
         </div>
       </li>
     </ul>
@@ -176,7 +176,7 @@ flatpak install --user bojanowski io.github.tomaszbojanowski.OpenExpress</code><
       <li class="card">
         <div>
           <h3>Connect the device</h3>
-          <p>Plug it in with its USB cable, and its page opens. The first sync asks whether to upload everything on the device or new data only. To sync whenever the device is connected, turn on Background Sync on its page.</p>
+          <p>Plug it in with its USB cable, and its page opens; click Sync. The first sync asks whether to upload everything on the device or new data only. To sync whenever the device is connected, turn on Background Sync on its page.</p>
         </div>
       </li>
     </ol>
@@ -217,7 +217,7 @@ flatpak install --user bojanowski io.github.tomaszbojanowski.OpenExpress</code><
 
   <section class="activities" id="activities" aria-labelledby="activities-title">
     <h2 id="activities-title">Activities</h2>
-    <p>Open an activity to see its numbers, its track on a map, coloured by heart rate, pace or elevation, its elevation along the distance with a cursor shared with the chart and the map, its heart rate zones, then charts of heart rate and pace. Choose a lap to find it on the map and on the chart; the heart rate zones and the training effect are as the device worked them out. The map's tiles come from OpenStreetMap only once you turn them on; until then the track is drawn on a plain background. The activities of the device and of its backups are listed together, and each can be saved as a GPX file.</p>
+    <p>Open an activity, from the device or from its backups, to see its numbers, its track on a map coloured by heart rate, elevation, pace or speed, its elevation along the distance with a cursor shared with the chart and the map, and its heart rate zones.</p>
     <div class="shot-row">
       <figure class="shot" style="--ratio: 1.351">
         <a class="zoom" href="screenshots/full/light-activity-hr.webp" data-dark="screenshots/full/dark-activity-hr.webp">
@@ -247,7 +247,7 @@ flatpak install --user bojanowski io.github.tomaszbojanowski.OpenExpress</code><
         <figcaption>Elevation and heart rate zones</figcaption>
       </figure>
     </div>
-    <p>With an activity journal, which openExpress keeps on this computer only after your yes, the Activities page shows what is new since the device's last connection: how many activities, their distance, time and ascent, and a tile for each of the newest six. Under it stands the year: its numbers and longest streak; a calendar with a cell for each day, shaded by how long its activities took, where you can point at a day, or move with the arrow keys, to read how many activities it has and how long they took; its records; and a switch between two years. The journal keeps a summary and the shape of each activity, without its place, and still has them after the device deletes its old files. It sends nothing anywhere; you can turn it off or delete it in Preferences.</p>
+    <p>With an activity journal, which openExpress keeps on this computer only after your yes, the Activities page also shows what is new since the device’s last connection, and the year: its numbers, a calendar and records. The journal sends nothing anywhere; you can turn it off or delete it in Preferences.</p>
     <div class="shot-row pair">
       <figure class="shot" style="--ratio: 1.351">
         <a class="zoom" href="screenshots/full/light-activities-new.webp" data-dark="screenshots/full/dark-activities-new.webp">
@@ -268,7 +268,7 @@ flatpak install --user bojanowski io.github.tomaszbojanowski.OpenExpress</code><
         <figcaption>The year: its numbers, calendar and records</figcaption>
       </figure>
     </div>
-    <p class="note">The screenshots show made-up activities, drawn by the program from made-up data. Until you turn the map on, a track is drawn on a plain grid, as here.</p>
+    <p class="note">The screenshots show made-up activities, drawn by the program from made-up data. More: <a href="https://github.com/TomaszBojanowski/openExpress/blob/main/docs/guide.md#activities">Activities in the guide</a>.</p>
   </section>
 
   <section class="updates" id="updates" aria-labelledby="updates-title">
@@ -320,34 +320,10 @@ flatpak install --user bojanowski io.github.tomaszbojanowski.OpenExpress</code><
   </section>
 
   <section class="openpath" id="openpath" aria-labelledby="openpath-title">
-    <img class="openpath-picture" src="openpath/openpath-baner.png" width="2400" height="800" alt="openPath: straight to the device, past the file manager">
     <h2 id="openpath-title">Reaches what the file manager cannot</h2>
-    <p>Newer Garmin watches keep part of their storage out of the file manager’s sight. Voice prompts, fonts and some updates live there, and a tool that sees only what the file manager shows cannot put them in place. openExpress has its own direct USB connection for exactly that. We call it openPath.</p>
+    <p>Newer Garmin watches keep voice prompts, fonts and some updates in folders the file manager does not show. openPath, openExpress’s own direct USB connection, reads and writes there, so those updates go where they belong.</p>
     <img class="openpath-picture" src="openpath/openpath-drogi.png" width="2400" height="880" loading="lazy" alt="Two routes from the computer to the watch: the file manager takes a detour; openPath goes straight">
-    <ul class="cards three">
-      <li class="card">
-        <div>
-          <h3>Reads what the watch hides.</h3>
-          <p>Hidden folders, hidden files, hidden crash logs: openPath lists them, so openExpress knows what is really on the watch.</p>
-        </div>
-      </li>
-      <li class="card">
-        <div>
-          <h3>Writes where updates belong.</h3>
-          <p>Voice prompts, fonts and speech models go straight into the hidden folders they were made for.</p>
-        </div>
-      </li>
-      <li class="card">
-        <div>
-          <h3>Gives the watch back.</h3>
-          <p>openPath takes the watch for a moment, does its work, and returns it to the file manager.</p>
-        </div>
-      </li>
-    </ul>
-    <blockquote class="story">
-      <p>A Venu&nbsp;X1 owner spent days getting “Cannot create directory” from older versions, because the speech models of an update had to go into a folder the watch hides. After updating openExpress, openPath wrote them there and the update went through.</p>
-    </blockquote>
-    <p class="fine">openPath works on the watches that need it: fēnix&nbsp;8, epix, Venu&nbsp;2 and Venu&nbsp;X1 so far. Devices that hide nothing where updates go, like the Edge&nbsp;1050, are updated the ordinary way, after openPath takes one quick look.</p>
+    <p class="note">More: <a href="https://github.com/TomaszBojanowski/openExpress#openpath">openPath in the documentation</a>.</p>
   </section>
 
   <section class="updates" id="device-status" aria-labelledby="status-title">
@@ -466,7 +442,7 @@ flatpak install --user bojanowski io.github.tomaszbojanowski.OpenExpress</code><
     <ul class="points">
       <li>No telemetry.</li>
       <li>Your password is typed only on Garmin's page.</li>
-      <li>Sync never deletes files from the device, and every file written to it is checked.</li>
+      <li>Sync never deletes your files from the device (with Satellite Data on, it replaces the satellite data files with Garmin’s newer ones), and every file written to it is checked.</li>
       <li>The map of an activity asks OpenStreetMap for its streets only after you turn them on.</li>
     </ul>
     <p class="note">More: <a href="https://github.com/TomaszBojanowski/openExpress/blob/main/docs/privacy.md">Privacy and security</a>.</p>
@@ -476,7 +452,7 @@ flatpak install --user bojanowski io.github.tomaszbojanowski.OpenExpress</code><
     <h2 id="faq-title">Questions</h2>
     <details>
       <summary>Is it safe for my device?</summary>
-      <p>Sync never deletes files from the device, and every file written to it is checked. Software updates are installed only when you choose to, never as part of a sync, and on the command line a command that changes anything only shows its plan until you add <code>--apply</code>. openExpress is unofficial software in beta, and Garmin may change its services at any time: use it at your own risk.</p>
+      <p>Sync never deletes your files from the device (with Satellite Data on, it replaces the satellite data files with Garmin’s newer ones), and every file written to it is checked. Software updates are installed only when you choose to, never as part of a sync, and on the command line a command that changes the device or your account only shows its plan until you add <code>--apply</code>. openExpress is unofficial software in beta, and Garmin may change its services at any time: use it at your own risk.</p>
     </details>
     <details>
       <summary>Do I need Windows?</summary>
@@ -488,7 +464,7 @@ flatpak install --user bojanowski io.github.tomaszbojanowski.OpenExpress</code><
     </details>
     <details>
       <summary>What does openExpress send to Garmin?</summary>
-      <p>A sync sends new activities, sleep, HRV and other data from the device to your Garmin Connect account. To check for software updates and maps, Garmin’s update server is asked about the device by its Unit ID. Your password is typed only on Garmin’s page. No telemetry: the device’s diagnostics are uploaded only when you ask for it on the command line. The map of an activity asks OpenStreetMap for its streets only after you turn them on. Request by request: <a href="https://github.com/TomaszBojanowski/openExpress/blob/main/docs/privacy.md">Privacy and security</a>.</p>
+      <p>A sync sends new activities, sleep, HRV and other data from the device to your Garmin Connect account. To check for software updates and maps, Garmin’s update server is sent the device’s description (its <code>GarminDevice.xml</code>, which holds its Unit ID), without your account. Your password is typed only on Garmin’s page. No telemetry: the device’s diagnostics are uploaded only when you ask for it on the command line. The map of an activity asks OpenStreetMap for its streets only after you turn them on. Request by request: <a href="https://github.com/TomaszBojanowski/openExpress/blob/main/docs/privacy.md">Privacy and security</a>.</p>
     </details>
     <details>
       <summary>Where do I install it from?</summary>
@@ -496,7 +472,7 @@ flatpak install --user bojanowski io.github.tomaszbojanowski.OpenExpress</code><
     </details>
     <details>
       <summary>My device is not on the list. Will it work?</summary>
-      <p>Garmin watches and bike computers that connect over USB should work: try it, and send a device report – also when everything works. A device that connects as a USB drive gets its information, software updates and backups, and a watch in this mode is also synced; apps, maps and music need MTP. A device that connects only over HID, such as the first inReach Mini, is not supported.</p>
+      <p>Garmin watches and bike computers that connect over USB should work: try it, and send a device report – also when everything works. A device that connects as a USB drive gets its information, software updates and backups, and a watch or bike computer in this mode is also synced, unless Garmin Connect does not take its data; apps, maps and music need MTP. A device that connects only over HID, such as the first inReach Mini, is not supported.</p>
     </details>
     <details>
       <summary>Does it work on KDE Plasma and other desktops?</summary>
@@ -504,7 +480,7 @@ flatpak install --user bojanowski io.github.tomaszbojanowski.OpenExpress</code><
     </details>
     <details>
       <summary>Do I need a Garmin Connect account?</summary>
-      <p>Yes, to sync and for Connect IQ apps: openExpress signs in to your Garmin Connect account, and the password is typed only on Garmin’s page. Software updates, music and backups do not use the account and work without signing in. Maps do not use it either, but they need the Garmin Express installer chosen first, as signing in does.</p>
+      <p>Yes, to sync and for Connect IQ apps: openExpress signs in to your Garmin Connect account, and the password is typed only on Garmin’s page. Software updates, music and backups do not use the account and work without signing in. Maps work without it too, but they need the Garmin Express installer chosen first, as signing in does, and a map Garmin offers only in some countries is only marked until you sign in.</p>
     </details>
   </section>
 </main>
