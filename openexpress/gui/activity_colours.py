@@ -173,6 +173,76 @@ def plain_flow(per_line: int = 2, **props) -> Gtk.FlowBox:
     return flow
 
 
+class SideBySideOrStacked(Gtk.LayoutManager):
+    """The linked buttons of a box side by side at their natural width while they all fit, else
+    one under the other, as wide as the widest of them, in the same order (the box then has the
+    look of a vertical box, linked as one)."""
+
+    __gtype_name__ = "OpenExpressSideBySideOrStacked"
+
+    @staticmethod
+    def _buttons(widget) -> list:
+        found, child = [], widget.get_first_child()
+        while child is not None:
+            if child.should_layout():
+                found.append(child)
+            child = child.get_next_sibling()
+        return found
+
+    @staticmethod
+    def side_by_side(buttons, width: int) -> bool:
+        """Whether the buttons go side by side at `width` (-1: any)."""
+        return width < 0 or sum(b.measure(Gtk.Orientation.HORIZONTAL, -1)[1]
+                                for b in buttons) <= width
+
+    def do_get_request_mode(self, widget):
+        return Gtk.SizeRequestMode.HEIGHT_FOR_WIDTH
+
+    def do_measure(self, widget, orientation, for_size):
+        buttons = self._buttons(widget)
+        if not buttons:
+            return 0, 0, -1, -1
+        sizes = [b.measure(orientation, -1)[:2] for b in buttons]
+        if orientation == Gtk.Orientation.HORIZONTAL:  # at least one under the other
+            return max(s[0] for s in sizes), sum(s[1] for s in sizes), -1, -1
+        if self.side_by_side(buttons, for_size):
+            return max(s[0] for s in sizes), max(s[1] for s in sizes), -1, -1
+        return sum(s[0] for s in sizes), sum(s[1] for s in sizes), -1, -1
+
+    def do_allocate(self, widget, width, height, baseline):
+        buttons = self._buttons(widget)
+        if not buttons:
+            return
+        beside = self.side_by_side(buttons, width)
+        if widget.has_css_class("horizontal") is not beside:  # as Gtk.Box marks its orientation
+            widget.remove_css_class("vertical" if beside else "horizontal")
+            widget.add_css_class("horizontal" if beside else "vertical")
+            # A token of GTK's, read as an int.
+            widget.update_property([Gtk.AccessibleProperty.ORIENTATION],
+                                   [int(Gtk.Orientation.HORIZONTAL if beside
+                                        else Gtk.Orientation.VERTICAL)])
+        mirrored = widget.get_direction() == Gtk.TextDirection.RTL
+        widths = [b.measure(Gtk.Orientation.HORIZONTAL, -1)[1] for b in buttons]
+        if beside:
+            x = 0
+            for button, w in zip(buttons, widths, strict=True):
+                button.size_allocate(_rectangle(width - x - w if mirrored else x, 0, w, height),
+                                     -1)
+                x += w
+            return
+        w, y = min(width, max(widths)), 0
+        for button in buttons:
+            tall = button.measure(Gtk.Orientation.VERTICAL, w)[1]
+            button.size_allocate(_rectangle(width - w if mirrored else 0, y, w, tall), -1)
+            y += tall
+
+
+def _rectangle(x: int, y: int, width: int, height: int) -> Gdk.Rectangle:
+    found = Gdk.Rectangle()
+    found.x, found.y, found.width, found.height = x, y, width, height
+    return found
+
+
 class SteadyLabel(Gtk.Label):
     """A label whose natural width is that of the widest words it may show (`room`, set by its
     owner), so that new words never change where the widgets beside it go (a value beside a
@@ -229,7 +299,8 @@ class TrackLegend(Gtk.Box):
     for a single series), what colours it and the values of the scale's ends, its unit with them
     ("[Heart rate | Elevation | Pace]  Track colour: heart rate  96 bpm ▬ 122 bpm"), and the switch
     "Colours"; its switch alone while the colours are off. Hidden without a series. In a narrow
-    window the name goes under the buttons, the ends under it and the switch under them. The
+    window the name goes under the buttons, the ends under it and the switch under them, and the
+    buttons go one under the other when they have no room side by side. The
     name and the ends take the room of the widest words of every series offered (set_room), so
     that another series chosen never moves what is under the map. A screen reader has the
     buttons as a group named by the words of what colours the track."""
@@ -243,6 +314,7 @@ class TrackLegend(Gtk.Box):
         super().__init__(orientation=Gtk.Orientation.VERTICAL, visible=False)
         self.name = SteadyWrapLabel(xalign=0, wrap=True)
         self.buttons = Gtk.Box(valign=Gtk.Align.CENTER, accessible_role=Gtk.AccessibleRole.GROUP)
+        self.buttons.set_layout_manager(SideBySideOrStacked())
         self.buttons.add_css_class("linked")
         self.buttons.update_relation([Gtk.AccessibleRelation.LABELLED_BY],
                                      [Gtk.AccessibleList.new_from_list([self.name])])

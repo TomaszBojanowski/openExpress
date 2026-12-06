@@ -1983,6 +1983,46 @@ def test_another_series_moves_nothing_under_the_map(narrow_window, monkeypatch, 
     assert moved == [], "the section under the map moved with the series: " + "; ".join(moved)
 
 
+@pytest.mark.parametrize("sport", [RUNNING, CYCLING])
+@pytest.mark.parametrize("language", EVERY_LANGUAGE)
+def test_nothing_of_the_map_and_its_row_sticks_out_of_the_narrowest_window(
+        narrow_window, monkeypatch, language, sport):
+    """At 360 px the column of the page keeps its margin on both sides, and the map, the buttons
+    of the series, the legend, the switch "Colours" and the note about OpenStreetMap are all
+    within it, in every language, for a run and a ride (their longest names of the series): the
+    buttons one under the other when they have no room side by side, in their order."""
+    from gi.repository import Gtk
+
+    from openexpress.gui.activity_overview import Heading
+    from openexpress.gui.words import chart_series_name
+
+    page, shown = _run_from_its_row(narrow_window, monkeypatch, language, sport, NARROWEST)
+    legend = shown.legend
+    note = shown.note.get_first_child()  # the paragraph about OpenStreetMap
+    assert isinstance(note, Gtk.Label) and "OpenStreetMap" in note.get_label()
+    (heading,) = [w for w in descendants(page) if isinstance(w, Heading)]
+    margin = heading.compute_bounds(page)[1].get_x()  # the column's, on the left
+    assert margin >= 12
+    parts = {"the column": heading, "the map": shown.overlay, "the buttons": legend.buttons,
+             "the legend": legend, "the switch": legend.switch, "the note": note}
+    out = []
+    for name, part in parts.items():
+        assert part.get_visible() and part.get_mapped(), name
+        bounds = part.compute_bounds(page)[1]
+        left, right = bounds.get_x(), bounds.get_x() + bounds.get_width()
+        if left < margin - 0.5 or right > page.get_width() - margin + 0.5:
+            out.append(f"{name} {left:.0f}–{right:.0f} px of {page.get_width()}")
+    assert out == [], f"out of the column ({margin:.0f} px each side): " + "; ".join(out)
+    buttons = [w for w in descendants(legend.buttons) if isinstance(w, Gtk.ToggleButton)]
+    assert [b.get_label() for b in buttons] == [chart_series_name(kind) for kind in (
+        "heart rate", "elevation", "speed" if sport == CYCLING else "pace")]
+    boxes = [b.compute_bounds(page)[1] for b in buttons]
+    across, down = ([round(getattr(b, f"get_{axis}")()) for b in boxes] for axis in "xy")
+    one_line = len(set(down)) == 1 and across == sorted(across)
+    stacked = len(set(across)) == 1 and down == sorted(down)
+    assert one_line or stacked, (across, down)
+
+
 @pytest.mark.parametrize("tiles", [False, True])  # the map before the yes, and after
 @pytest.mark.parametrize("sport", [HIKING, CYCLING])
 @pytest.mark.parametrize("language", LANGUAGES)
