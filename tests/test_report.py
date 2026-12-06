@@ -516,9 +516,11 @@ def test_cli_report_prints_an_address_with_the_report(device_root, xdg, log_file
 
 
 def test_cli_report_with_log_keeps_the_log_out_of_the_address(device_root, xdg, log_file,
-                                                              capsys):
+                                                              capsys, monkeypatch):
     from openexpress.cli import main
 
+    # One free space for both reports: the disk's own changes while other tests write to it.
+    monkeypatch.setattr(LocalStorage, "free_space", lambda self: 6_553_600_000)
     _write_log(log_file, ["a line of the log"])
     assert main(["--path", str(device_root), "report", "--log"]) == 0
     out = capsys.readouterr()
