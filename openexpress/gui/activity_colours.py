@@ -26,7 +26,7 @@ import gi
 gi.require_version("Gtk", "4.0")
 gi.require_version("Adw", "1")
 
-from gi.repository import Adw, Gdk, GObject, Gtk  # noqa: E402 - imports must follow gi.require_version
+from gi.repository import Adw, Gdk, GObject, Gtk, Pango  # noqa: E402 - imports must follow gi.require_version
 
 from openexpress.gui.activity_zones import rounded_bar  # noqa: E402
 from openexpress.gui.gui_settings import load_gui_settings, update_gui_settings  # noqa: E402
@@ -164,13 +164,93 @@ def _draw_scale(_area, cr, width: int, height: int) -> None:
     cr.fill()
 
 
+class PlainFlow(Gtk.FlowBox):
+    """A FlowBox whose focus goes through the widgets in it as through a box: Tab leaves it after
+    the last of them (a FlowBox keeps the focus there when the child after it takes none)."""
+
+    __gtype_name__ = "OpenExpressPlainFlow"
+
+    def do_focus(self, direction):
+        return Gtk.Widget.do_focus(self, direction)
+
+
 def plain_flow(per_line: int = 2, **props) -> Gtk.FlowBox:
     """One to `per_line` children a line, nothing selected and no background under the pointer:
-    only the buttons in it have one."""
-    flow = Gtk.FlowBox(selection_mode=Gtk.SelectionMode.NONE, min_children_per_line=1,
-                       max_children_per_line=per_line, **props)
+    only the buttons in it have one (PlainFlow)."""
+    flow = PlainFlow(selection_mode=Gtk.SelectionMode.NONE, min_children_per_line=1,
+                     max_children_per_line=per_line, **props)
     flow.add_css_class("oe-plain")
     return flow
+
+
+class SideBySideOrStacked(Gtk.LayoutManager):
+    """The linked buttons of a box side by side at their natural width while they all fit, else
+    one under the other, as wide as the widest of them, in the same order (the box then has the
+    look of a vertical box, linked as one)."""
+
+    __gtype_name__ = "OpenExpressSideBySideOrStacked"
+
+    @staticmethod
+    def _buttons(widget) -> list:
+        found, child = [], widget.get_first_child()
+        while child is not None:
+            if child.should_layout():
+                found.append(child)
+            child = child.get_next_sibling()
+        return found
+
+    @staticmethod
+    def side_by_side(buttons, width: int) -> bool:
+        """Whether the buttons go side by side at `width` (-1: any)."""
+        return width < 0 or sum(b.measure(Gtk.Orientation.HORIZONTAL, -1)[1]
+                                for b in buttons) <= width
+
+    def do_get_request_mode(self, widget):
+        return Gtk.SizeRequestMode.HEIGHT_FOR_WIDTH
+
+    def do_measure(self, widget, orientation, for_size):
+        buttons = self._buttons(widget)
+        if not buttons:
+            return 0, 0, -1, -1
+        sizes = [b.measure(orientation, -1)[:2] for b in buttons]
+        if orientation == Gtk.Orientation.HORIZONTAL:  # at least one under the other
+            return max(s[0] for s in sizes), sum(s[1] for s in sizes), -1, -1
+        if self.side_by_side(buttons, for_size):
+            return max(s[0] for s in sizes), max(s[1] for s in sizes), -1, -1
+        return sum(s[0] for s in sizes), sum(s[1] for s in sizes), -1, -1
+
+    def do_allocate(self, widget, width, height, baseline):
+        buttons = self._buttons(widget)
+        if not buttons:
+            return
+        beside = self.side_by_side(buttons, width)
+        if widget.has_css_class("horizontal") is not beside:  # as Gtk.Box marks its orientation
+            widget.remove_css_class("vertical" if beside else "horizontal")
+            widget.add_css_class("horizontal" if beside else "vertical")
+            # A token of GTK's, read as an int.
+            widget.update_property([Gtk.AccessibleProperty.ORIENTATION],
+                                   [int(Gtk.Orientation.HORIZONTAL if beside
+                                        else Gtk.Orientation.VERTICAL)])
+        mirrored = widget.get_direction() == Gtk.TextDirection.RTL
+        widths = [b.measure(Gtk.Orientation.HORIZONTAL, -1)[1] for b in buttons]
+        if beside:
+            x = 0
+            for button, w in zip(buttons, widths, strict=True):
+                button.size_allocate(_rectangle(width - x - w if mirrored else x, 0, w, height),
+                                     -1)
+                x += w
+            return
+        w, y = min(width, max(widths)), 0
+        for button in buttons:
+            tall = button.measure(Gtk.Orientation.VERTICAL, w)[1]
+            button.size_allocate(_rectangle(width - w if mirrored else 0, y, w, tall), -1)
+            y += tall
+
+
+def _rectangle(x: int, y: int, width: int, height: int) -> Gdk.Rectangle:
+    found = Gdk.Rectangle()
+    found.x, found.y, found.width, found.height = x, y, width, height
+    return found
 
 
 class SteadyLabel(Gtk.Label):
@@ -195,6 +275,27 @@ class SteadyLabel(Gtk.Label):
         return least, natural, least_base, natural_base
 
 
+class SteadyWrapLabel(SteadyLabel):
+    """A SteadyLabel that wraps: also as tall as the tallest of the words it may show, wrapped at
+    the width it is given, so that other words never change the height of what holds it."""
+
+    __gtype_name__ = "OpenExpressSteadyWrapLabel"
+
+    def do_measure(self, orientation, for_size):
+        least, natural, least_base, natural_base = SteadyLabel.do_measure(self, orientation,
+                                                                          for_size)
+        if orientation == Gtk.Orientation.VERTICAL and for_size > 0 and self.room:
+            for text in self.room:
+                layout = self.create_pango_layout(text)
+                layout.set_width(for_size * Pango.SCALE)
+                layout.set_wrap(Pango.WrapMode.WORD_CHAR)
+                tall = layout.get_pixel_size()[1]
+                least, natural = max(least, tall), max(natural, tall)
+            # Its height is that of other words too: no baseline of its own.
+            return least, natural, -1, -1
+        return least, natural, least_base, natural_base
+
+
 def _series_toggled(button) -> None:
     """A button of a series pressed (the one it lets go of says nothing): told by the legend."""
     if button.get_active():
@@ -208,8 +309,11 @@ class TrackLegend(Gtk.Box):
     for a single series), what colours it and the values of the scale's ends, its unit with them
     ("[Heart rate | Elevation | Pace]  Track colour: heart rate  96 bpm ▬ 122 bpm"), and the switch
     "Colours"; its switch alone while the colours are off. Hidden without a series. In a narrow
-    window the name goes under the buttons, the ends under it and the switch under them. A
-    screen reader has the buttons as a group named by the words of what colours the track."""
+    window the name goes under the buttons, the ends under it and the switch under them, and the
+    buttons go one under the other when they have no room side by side. The
+    name and the ends take the room of the widest words of every series offered (set_room), so
+    that another series chosen never moves what is under the map. A screen reader has the
+    buttons as a group named by the words of what colours the track."""
 
     __gtype_name__ = "OpenExpressTrackLegend"
     # A button of a series pressed, of this kind (the map colours the track by it).
@@ -218,12 +322,13 @@ class TrackLegend(Gtk.Box):
 
     def __init__(self):
         super().__init__(orientation=Gtk.Orientation.VERTICAL, visible=False)
-        self.name = Gtk.Label(xalign=0, wrap=True)
+        self.name = SteadyWrapLabel(xalign=0, wrap=True)
         self.buttons = Gtk.Box(valign=Gtk.Align.CENTER, accessible_role=Gtk.AccessibleRole.GROUP)
+        self.buttons.set_layout_manager(SideBySideOrStacked())
         self.buttons.add_css_class("linked")
         self.buttons.update_relation([Gtk.AccessibleRelation.LABELLED_BY],
                                      [Gtk.AccessibleList.new_from_list([self.name])])
-        self.low, self.high = (Gtk.Label(css_classes=["caption", "numeric"])
+        self.low, self.high = (SteadyLabel(css_classes=["caption", "numeric"])
                                for _side in range(2))
         ends = Gtk.Box(spacing=6, valign=Gtk.Align.CENTER)
         bar = Gtk.DrawingArea(content_width=LEGEND_WIDTH, content_height=LEGEND_HEIGHT,
@@ -250,6 +355,15 @@ class TrackLegend(Gtk.Box):
         row.append(Gtk.FlowBoxChild(child=self.scale, focusable=False, hexpand=True))
         row.append(Gtk.FlowBoxChild(child=right, focusable=False))
         self.append(row)
+
+    def set_room(self, offered) -> None:
+        """The room of the words of every series offered (its name and the two ends of its
+        scale), taken whichever of them is chosen."""
+        self.name.room = tuple(track_colour_text(s.kind) for s in offered)
+        self.low.room = self.high.room = tuple(
+            chart_value_text(s.kind, end, s.units) for s in offered for end in scale_ends(s) or ())
+        for label in (self.name, self.low, self.high):
+            label.queue_resize()
 
     def show_series(self, series, on: bool) -> None:
         """The series that colours the track (None: none, the legend hidden), the colours on

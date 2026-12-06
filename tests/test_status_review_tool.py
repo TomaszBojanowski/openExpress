@@ -35,3 +35,24 @@ def test_a_review_into_a_folder_keeps_the_files_that_are_not_its_own(tmp_path, m
     assert left == ["index.html", "mockup.png", "notes.txt", "renders/step-c.png"]
     assert all((tmp_path / name).read_bytes() == data for name, data in others.items())
     assert "an earlier review" not in (tmp_path / "index.html").read_text()
+
+
+def test_a_failed_review_prints_the_whole_trace_before_its_summary(tmp_path, monkeypatch, capsys):
+    """Where a failure came from (each line of its trace, not only its last), then the summary
+    and the pictures' line last, as the log of a review is read."""
+    tool = _tool()
+    out = ("F\n=== FAILURES ===\n>       texture = renderer.render_texture(node, bounds)\n"
+           "E       TypeError: Argument 1 does not allow None as a value\n"
+           "tests/fakes.py:805: TypeError\nFAILED tests/test_status_review.py::test_a - TypeError\n"
+           "1 failed in 1.00s\n")
+    monkeypatch.setattr(tool.subprocess, "run", lambda *a, **kw: subprocess.CompletedProcess(
+        a, 1, out, "a warning on stderr\n"))
+    monkeypatch.setattr(sys, "argv", ["status-review.py", str(tmp_path)])
+
+    assert tool.main() == 1
+    printed = capsys.readouterr().out.splitlines()
+    assert ">       texture = renderer.render_texture(node, bounds)" in printed
+    assert "tests/fakes.py:805: TypeError" in printed
+    assert "a warning on stderr" in printed
+    assert printed[-2] == "1 failed in 1.00s"
+    assert printed[-1].startswith("0 pictures: ")

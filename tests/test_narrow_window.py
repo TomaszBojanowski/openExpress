@@ -1847,7 +1847,7 @@ def _starts(label, anywhere=False) -> set[int]:
     return starts
 
 
-HIKING, CYCLING = 17, 2  # FIT sports: a pace, a speed
+HIKING, CYCLING, RUNNING = 17, 2, 1  # FIT sports: a pace, a speed, a pace
 LONG_DETAILS = 15  # the rows of details of _long_hike; a ride has no steps
 
 
@@ -1894,6 +1894,177 @@ def _zone_bounds_break_between_words(zones) -> None:
         assert _starts(span) <= spaces, bounds  # a range on one line
         # Pango breaks after a dash whatever it is told; nowhere else in a word.
         assert _starts(span, anywhere=True) <= spaces | dashes, bounds
+
+
+def _trail_run(sport=RUNNING):
+    """A made-up run (15.80 km in 1:47:42, 6:49 /km, 431 m up) or ride, a record every 10 s, its
+    heart rate, elevation and pace (or speed) changing, so that each colours the track with ends
+    of its own: words of other widths in the legend under the map."""
+    from openexpress import activities, fit
+
+    start = int(datetime(2026, 11, 21, 9, 14).timestamp())
+    total, distance, samples = 6462, 0.0, []
+    for s in range(0, total, 10):
+        phase = s / total
+        speed = (7.0 + 2.0 * math.sin(phase * 17) if sport == CYCLING
+                 else 2.45 + 0.4 * math.sin(phase * 23))
+        distance += speed * 10
+        samples.append(fit.Sample(start + s, distance=distance, speed=speed,
+                                  heart_rate=round(140 + 18 * math.sin(phase * 11)),
+                                  altitude=240 + 190 * math.sin(phase * 3),
+                                  latitude=54.40 + 0.03 * math.sin(phase * 6.3),
+                                  longitude=18.55 + 0.05 * math.cos(phase * 6.3)))
+    data = fit.ActivityData(fit.FileState.WHOLE, start=start, sport=sport, timer_time=float(total),
+                            distance=distance, avg_speed=distance / total, avg_heart_rate=140,
+                            max_heart_rate=170, calories=900, ascent=431, samples=tuple(samples))
+    read = activities.Read(
+        activities.Activity(activities.Source.DEVICE, "GARMIN/Activity/run.fit", "run.fit", 1,
+                            1.0, datetime(2026, 11, 21, 9, 14)),
+        fit.ActivitySummary(fit.FileState.WHOLE, start=start, sport=sport, has_positions=True))
+    return read, data
+
+
+def _run_from_its_row(narrow_window, monkeypatch, language, sport, width):
+    """The window in `language` at `width`, the page of the made-up run (or ride) opened as the
+    user opens it, from its row on the Activities page, before the yes to the map's tiles (its
+    note under the legend); its page and its map."""
+    from fakes import RunNow
+
+    from openexpress.gui import activities_page, activity_map, activity_page
+
+    win = narrow_window(language, width=width)
+    _fill(win, "activities")
+    win.navigation.set_animate_transitions(False)
+    win.navigation.push(win.device_view)
+    win.select_section("activities")
+    read, data = _trail_run(sport)
+    monkeypatch.setattr(activity_page, "_data", lambda found, activity: data)
+    monkeypatch.setattr(activity_map, "_fetch",
+                        lambda url, etag: activity_map.Fetched(404, None, None, 0))
+    activity_map.set_tiles(False)
+    win.run_task = RunNow()
+    activities_page.activity_row(win, read).activate()
+    _iterate(0.3)
+    page = win.navigation.get_visible_page()
+    assert page.get_tag() == "activity"
+    (shown,) = [w for w in descendants(page) if isinstance(w, activity_map.ActivityMap)]
+    return page, shown
+
+
+# The widths where a series wrapped its words otherwise in some language (measured before the
+# legend took the room of its widest words), and the narrowest, the breakpoint and a wide one.
+SERIES_WIDTHS = [360, 460, 560, 620, 700, 760, 840, 920, 1000, 1060]
+
+
+@pytest.mark.parametrize("sport", [RUNNING, CYCLING])
+@pytest.mark.parametrize("language", EVERY_LANGUAGE)
+def test_another_series_moves_nothing_under_the_map(narrow_window, monkeypatch, language, sport):
+    """Each button of the series under the map clicked in turn, the first again at the end: the
+    section under the map (Elevation) stays where it was after each click, at every width where
+    the words of a series used to wrap otherwise, in every language, for a run and a ride."""
+    from gi.repository import Gtk
+
+    from openexpress.gui.activity_overview import ElevationSection
+
+    moved = []
+    for width in SERIES_WIDTHS:
+        page, shown = _run_from_its_row(narrow_window, monkeypatch, language, sport, width)
+        (below,) = [w for w in descendants(page) if isinstance(w, ElevationSection)]
+        buttons = [w for w in descendants(shown.legend) if isinstance(w, Gtk.ToggleButton)]
+        assert len(buttons) == 3, [b.get_label() for b in buttons]
+        places = [round(below.compute_bounds(page)[1].get_y())]
+        for button in [*buttons[1:], buttons[0]]:
+            button.emit("clicked")
+            _iterate(0.1)
+            assert button.get_active()
+            places.append(round(below.compute_bounds(page)[1].get_y()))
+        if len(set(places)) > 1:
+            moved.append(f"{width} px: {places}")
+    assert moved == [], "the section under the map moved with the series: " + "; ".join(moved)
+
+
+@pytest.mark.parametrize("sport", [RUNNING, CYCLING])
+@pytest.mark.parametrize("language", EVERY_LANGUAGE)
+def test_nothing_of_the_map_and_its_row_sticks_out_of_the_narrowest_window(
+        narrow_window, monkeypatch, language, sport):
+    """At 360 px the column of the page keeps its margin on both sides, and the map, the buttons
+    of the series, the legend, the switch "Colours" and the note about OpenStreetMap are all
+    within it, in every language, for a run and a ride (their longest names of the series): the
+    buttons one under the other when they have no room side by side, in their order."""
+    from gi.repository import Gtk
+
+    from openexpress.gui.activity_overview import Heading
+    from openexpress.gui.words import chart_series_name
+
+    page, shown = _run_from_its_row(narrow_window, monkeypatch, language, sport, NARROWEST)
+    legend = shown.legend
+    note = shown.note.get_first_child()  # the paragraph about OpenStreetMap
+    assert isinstance(note, Gtk.Label) and "OpenStreetMap" in note.get_label()
+    (heading,) = [w for w in descendants(page) if isinstance(w, Heading)]
+    margin = heading.compute_bounds(page)[1].get_x()  # the column's, on the left
+    assert margin >= 12
+    parts = {"the column": heading, "the map": shown.overlay, "the buttons": legend.buttons,
+             "the legend": legend, "the switch": legend.switch, "the note": note}
+    out = []
+    for name, part in parts.items():
+        assert part.get_visible() and part.get_mapped(), name
+        bounds = part.compute_bounds(page)[1]
+        left, right = bounds.get_x(), bounds.get_x() + bounds.get_width()
+        if left < margin - 0.5 or right > page.get_width() - margin + 0.5:
+            out.append(f"{name} {left:.0f}–{right:.0f} px of {page.get_width()}")
+    assert out == [], f"out of the column ({margin:.0f} px each side): " + "; ".join(out)
+    buttons = [w for w in descendants(legend.buttons) if isinstance(w, Gtk.ToggleButton)]
+    assert [b.get_label() for b in buttons] == [chart_series_name(kind) for kind in (
+        "heart rate", "elevation", "speed" if sport == CYCLING else "pace")]
+    boxes = [b.compute_bounds(page)[1] for b in buttons]
+    across, down = ([round(getattr(b, f"get_{axis}")()) for b in boxes] for axis in "xy")
+    one_line = len(set(down)) == 1 and across == sorted(across)
+    stacked = len(set(across)) == 1 and down == sorted(down)
+    assert one_line or stacked, (across, down)
+
+
+@pytest.mark.parametrize("width", [NARROWEST, 1000])
+def test_tab_goes_through_the_buttons_of_the_series_then_the_switch(narrow_window, monkeypatch,
+                                                                   x_input, width):
+    """Real keys: in the row under the map Tab goes through the buttons of the series in their
+    order, then to the switch "Colours", also where the buttons have no room side by side
+    (French at 360 px, the longest names of the series)."""
+    from gi.repository import Gtk
+
+    page, shown = _run_from_its_row(narrow_window, monkeypatch, "fr", RUNNING, width)
+    legend = shown.legend
+    buttons = [w for w in descendants(legend) if isinstance(w, Gtk.ToggleButton)]
+    win = legend.get_root()
+    x_input.move(*on_screen(win, win.get_width() / 2, 20))  # the keys go to the window there
+    _iterate(0.3)
+    assert buttons[0].grab_focus()
+    _iterate(0.2)
+    went = [win.get_focus()]
+    for _step in range(len(buttons)):
+        x_input.key("Tab")
+        went.append(win.get_focus())
+    assert [b.get_label() for b in buttons] == ["Fréquence cardiaque", "Altitude", "Allure"]
+    assert went == [*buttons, legend.switch], [
+        w.get_label() if isinstance(w, Gtk.Button) else type(w).__name__ for w in went]
+
+
+def test_tab_leaves_the_buttons_of_the_chart(narrow_window, monkeypatch, x_input):
+    """Real keys: Tab from the last button of the chart's series goes on to the chart."""
+    from gi.repository import Gtk
+
+    from openexpress.gui.activity_chart import ActivityChart
+
+    page, _shown = _run_from_its_row(narrow_window, monkeypatch, "en", RUNNING, 1000)
+    (chart,) = [w for w in descendants(page) if isinstance(w, ActivityChart)]
+    buttons = [w for w in descendants(chart) if isinstance(w, Gtk.ToggleButton)]
+    win = chart.get_root()
+    x_input.move(*on_screen(win, win.get_width() / 2, 20))  # the keys go to the window there
+    _iterate(0.3)
+    assert buttons[-1].grab_focus()
+    _iterate(0.2)
+    x_input.key("Tab")
+    went = win.get_focus()
+    assert went not in buttons and went.is_ancestor(chart), type(went).__name__
 
 
 @pytest.mark.parametrize("tiles", [False, True])  # the map before the yes, and after

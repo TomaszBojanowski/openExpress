@@ -1187,9 +1187,11 @@ class ActivityMap(MapView):
     def offer(self, series) -> None:
         """The series of the activity's records (the chart's, its elevation too, in its order):
         those with a value can colour the track, a button each under the map; the track coloured
-        by the one chosen under a map before, else by the first (activity_colours.chosen_series)."""
+        by the one chosen under a map before, else by the first (activity_colours.chosen_series);
+        the legend takes the room of the words of them all."""
         self.choices = [s for s in series if activity_colours.scale_ends(s) is not None]
         shown = activity_colours.chosen_series(self.choices)
+        self.legend.set_room(self.choices)
         self.legend.show_choices([s.kind for s in self.choices],
                                  shown.kind if shown is not None else None)
         self.colour_by(shown)

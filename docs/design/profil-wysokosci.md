@@ -55,7 +55,10 @@ after the marker, units chosen in the program.
   activity" stays only when there is neither a chart nor a profile.
 - **Under the map:** the buttons of the series, then the legend ("Track colour: elevation",
   the two ends of the scale) and the switch "Colours". In a narrow window each goes under the
-  one before: the buttons, the name, the ends, the switch.
+  one before: the buttons, the name, the ends, the switch. The legend takes the room of the
+  widest words of the series offered, so that another series chosen moves nothing under the
+  map; the buttons go one under the other, in their order, when they have no room side by
+  side.
 - **The narrowest window (360 px):** the profile about 312 px wide, two to four values on each
   axis; nothing cut, in every language of the tests.
 

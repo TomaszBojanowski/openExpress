@@ -5,8 +5,9 @@ of every state written to OUT_DIR and an index.html to look at them.
 
 Usage: tools/status-review.py OUT_DIR
 
-The exit code is the tests': 0 when every state holds what the review asks of it. Nothing is read
-from a device, the network or the program's folders (the tests run in folders of their own).
+The exit code is the tests': 0 when every state holds what the review asks of it. When one does
+not, pytest's whole output (each failure's trace) comes before the summary. Nothing is read from a
+device, the network or the program's folders (the tests run in folders of their own).
 """
 
 import html
@@ -91,6 +92,8 @@ def main() -> int:
     failures = [line for line in lines if line.startswith(("FAILED", "E   "))]
     summary = "\n".join([*failures[:40], lines[-1] if lines else ""])
     index(folder, run.returncode, summary)
+    if run.returncode:
+        print(run.stdout.rstrip(), run.stderr.rstrip(), "-" * 40, sep="\n")
     print(summary)
     print(f"{len(list(folder.glob('*.png')))} pictures: {folder / 'index.html'}")
     return run.returncode

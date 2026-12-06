@@ -247,7 +247,7 @@
        ],
        "children": [
         {
-         "type": "GtkFlowBox",
+         "type": "OpenExpressPlainFlow",
          "css": [
           "horizontal",
           "oe-plain"
@@ -258,7 +258,7 @@
            "css": [],
            "children": [
             {
-             "type": "GtkFlowBox",
+             "type": "OpenExpressPlainFlow",
              "css": [
               "horizontal",
               "oe-plain"
@@ -332,7 +332,7 @@
                "css": [],
                "children": [
                 {
-                 "type": "GtkLabel",
+                 "type": "OpenExpressSteadyWrapLabel",
                  "css": [],
                  "label": "Track colour: heart rate"
                 }
@@ -349,7 +349,7 @@
                  ],
                  "children": [
                   {
-                   "type": "GtkLabel",
+                   "type": "OpenExpressSteadyLabel",
                    "css": [
                     "caption",
                     "numeric"
@@ -361,7 +361,7 @@
                    "css": []
                   },
                   {
-                   "type": "GtkLabel",
+                   "type": "OpenExpressSteadyLabel",
                    "css": [
                     "caption",
                     "numeric"
@@ -877,7 +877,7 @@
      ],
      "children": [
       {
-       "type": "GtkFlowBox",
+       "type": "OpenExpressPlainFlow",
        "css": [
         "horizontal",
         "oe-plain"
@@ -2381,7 +2381,7 @@
        ],
        "children": [
         {
-         "type": "GtkFlowBox",
+         "type": "OpenExpressPlainFlow",
          "css": [
           "horizontal",
           "oe-plain"
@@ -2392,7 +2392,7 @@
            "css": [],
            "children": [
             {
-             "type": "GtkFlowBox",
+             "type": "OpenExpressPlainFlow",
              "css": [
               "horizontal",
               "oe-plain"
@@ -2466,7 +2466,7 @@
                "css": [],
                "children": [
                 {
-                 "type": "GtkLabel",
+                 "type": "OpenExpressSteadyWrapLabel",
                  "css": [],
                  "label": "Track colour: heart rate"
                 }
@@ -2483,7 +2483,7 @@
                  ],
                  "children": [
                   {
-                   "type": "GtkLabel",
+                   "type": "OpenExpressSteadyLabel",
                    "css": [
                     "caption",
                     "numeric"
@@ -2495,7 +2495,7 @@
                    "css": []
                   },
                   {
-                   "type": "GtkLabel",
+                   "type": "OpenExpressSteadyLabel",
                    "css": [
                     "caption",
                     "numeric"
@@ -3011,7 +3011,7 @@
      ],
      "children": [
       {
-       "type": "GtkFlowBox",
+       "type": "OpenExpressPlainFlow",
        "css": [
         "horizontal",
         "oe-plain"
@@ -4515,7 +4515,7 @@
        ],
        "children": [
         {
-         "type": "GtkFlowBox",
+         "type": "OpenExpressPlainFlow",
          "css": [
           "horizontal",
           "oe-plain"
@@ -4526,7 +4526,7 @@
            "css": [],
            "children": [
             {
-             "type": "GtkFlowBox",
+             "type": "OpenExpressPlainFlow",
              "css": [
               "horizontal",
               "oe-plain"
@@ -4600,7 +4600,7 @@
                "css": [],
                "children": [
                 {
-                 "type": "GtkLabel",
+                 "type": "OpenExpressSteadyWrapLabel",
                  "css": [],
                  "label": "Track colour: heart rate"
                 }
@@ -4617,7 +4617,7 @@
                  ],
                  "children": [
                   {
-                   "type": "GtkLabel",
+                   "type": "OpenExpressSteadyLabel",
                    "css": [
                     "caption",
                     "numeric"
@@ -4629,7 +4629,7 @@
                    "css": []
                   },
                   {
-                   "type": "GtkLabel",
+                   "type": "OpenExpressSteadyLabel",
                    "css": [
                     "caption",
                     "numeric"
@@ -4795,7 +4795,7 @@
      ],
      "children": [
       {
-       "type": "GtkFlowBox",
+       "type": "OpenExpressPlainFlow",
        "css": [
         "horizontal",
         "oe-plain"
@@ -7259,7 +7259,7 @@
      ],
      "children": [
       {
-       "type": "GtkFlowBox",
+       "type": "OpenExpressPlainFlow",
        "css": [
         "horizontal",
         "oe-plain"
@@ -7557,7 +7557,7 @@
        ],
        "children": [
         {
-         "type": "GtkFlowBox",
+         "type": "OpenExpressPlainFlow",
          "css": [
           "horizontal",
           "oe-plain"
@@ -7568,7 +7568,7 @@
            "css": [],
            "children": [
             {
-             "type": "GtkFlowBox",
+             "type": "OpenExpressPlainFlow",
              "css": [
               "horizontal",
               "oe-plain"
@@ -7593,7 +7593,7 @@
                "css": [],
                "children": [
                 {
-                 "type": "GtkLabel",
+                 "type": "OpenExpressSteadyWrapLabel",
                  "css": [],
                  "label": "Track colour: heart rate"
                 }
@@ -7610,7 +7610,7 @@
                  ],
                  "children": [
                   {
-                   "type": "GtkLabel",
+                   "type": "OpenExpressSteadyLabel",
                    "css": [
                     "caption",
                     "numeric"
@@ -7622,7 +7622,7 @@
                    "css": []
                   },
                   {
-                   "type": "GtkLabel",
+                   "type": "OpenExpressSteadyLabel",
                    "css": [
                     "caption",
                     "numeric"
@@ -7774,7 +7774,7 @@
      ],
      "children": [
       {
-       "type": "GtkFlowBox",
+       "type": "OpenExpressPlainFlow",
        "css": [
         "horizontal",
         "oe-plain"

@@ -13,8 +13,9 @@ as GPX. This design adds what a user sees of one activity, in the same window:
 1. Its page, opened from its row: a back arrow and a GPX export in the header bar.
 2. A summary on top: up to five tiles, chosen by what the activity has (D11).
 3. A map of the track, for an activity with positions (D2–D4).
-4. A chart of heart rate, elevation or pace/speed (only those the file has), with the value
-   where the cursor is, and that place marked on the map (D5, D6).
+4. A chart of heart rate or pace/speed (only those the file has), with the value where the
+   cursor is, and that place marked on the map (D5, D6); the elevation has a profile of its own
+   ([the elevation profile](profil-wysokosci.md)).
 5. Its laps, as the device recorded them; a lap chosen is highlighted on the map and on the
    chart, chosen again it is not (D7, D20); kilometres from the records where the device kept no
    laps (D16).
@@ -22,8 +23,9 @@ as GPX. This design adds what a user sees of one activity, in the same window:
    heart rate (D14, D19b).
 7. Its training effect and load (D15).
 8. Its details, in a row that opens (D17).
-9. The track coloured by the series of the chart (D13); the sport's colour and the tiles'
-   icons (D18).
+9. The track coloured by a series chosen with buttons under the map (D13;
+   [the elevation profile](profil-wysokosci.md), D7); the sport's colour and the tiles' icons
+   (D18).
 10. The mouse wheel over the map scrolls the page; Ctrl and the wheel zoom it (D21).
 
 From the device (MTP or USB drive) and from a copy in a backup, the same way; in the window
@@ -147,30 +149,31 @@ is in the units the device shows.
  ←                                                          [GPX]
  ● Trail running
    2026-11-21 · 09:14 · fēnix 8
- ┌ 21.30 km      2:51:08      8:02 /km      640 m ┐
+ ┌ 15.80 km      1:47:42      6:49 /km      431 m ┐
  ┌───────────────────────────────────────── [+] ┐
  │ the track coloured by heart rate, a lap      │
  │ chosen: thick, the rest thin and faded  [−]  │
  │                © OpenStreetMap contributors  │
  └──────────────────────────────────────────────┘
- Track colour: heart rate  94 ▬▬▬▬▬ 118 bpm        Colours [on]
- Elevation                           38 m lowest · 212 m highest
+ [ Heart rate | Elevation | Pace ]  Track colour: heart rate  122 ▬▬▬▬▬ 158 bpm
+                                                   Colours [on]
+ Elevation                                      9.66 km · 448 m
  ┌ the profile along the distance ┐
- Heart Rate Zones                   148 bpm average · 176 bpm highest
-   Bounds from the device: % of lactate threshold (… bpm)
+ Heart Rate Zones                   144 bpm average · 167 bpm highest
+   Bounds from the device: % of lactate threshold (165 bpm)
    ▬▬▬▬ the share of each zone in its colour ▬▬▬▬
-   Zone 5  above … bpm                              0:00 · 0%
+   Zone 5  above 177 bpm                            0:00 · 0%
    …
-   Below Zone 1  below … bpm                      38:24 · 96%
- [ Heart rate | Elevation | Pace ]          15:00 · 101 bpm
+   Below Zone 1  below 120 bpm                      4:55 · 5%
+ [ Heart rate | Pace ]                      1:06:40 · 155 bpm
  ┌ the chart, the bands of the zones named, the chosen lap a band behind it ┐
  Laps
-   Lap 1   1.00 km · 12:42 · 110 bpm
-   Lap 2   1.00 km · 12:20 · 101 bpm                     ✓
+   Lap 1   1.00 km · 7:46 · 114 bpm
+   Lap 2   1.00 km · 7:03 · 136 bpm                      ✓
  Training Effect
-   Aerobic                                  1.6 · Minor benefit
-   Anaerobic                                    0.0 · No benefit
-   Training Load                                              28
+   Aerobic                                      3.4 · Improving
+   Anaerobic                                    0.4 · No benefit
+   Training Load                                             173
  Details ▾
 ```
 
@@ -179,9 +182,10 @@ is in the units the device shows.
 - The numbers: with a distance, distance, time, pace or speed and ascent. Most activities of
   some users are workouts without one: their numbers are time, calories, rest time and ascent
   (D11), not dashes. Four on a line, two by two when they do not fit.
-- The map, then the elevation and the heart rate, then the chart with Heart rate / Elevation /
-  Pace and the value at the cursor. The map only for an activity with positions (no empty map
-  for a treadmill, a pool, a trainer or a workout); the switch only lists what the file has;
+- The map with the buttons of the series that colour its track, then the elevation and the
+  heart rate, then the chart with Heart rate / Pace and the value at the cursor. The map only
+  for an activity with positions (no empty map for a treadmill, a pool, a trainer or a
+  workout); the chart's switch and the buttons under the map list only what the file has;
   "Pace" is "Speed" for a ride (D12).
 - Clicking or dragging on the chart moves a marker on the map, and the arrow keys move the
   cursor too (the chart takes the focus), so that it works without a mouse.
@@ -310,10 +314,11 @@ when both do not fit.
     under the switch in a narrow window); with no record within 30 s, "no reading". The arrow
     keys move it by a hundredth of the activity, to the next record at least that far (never
     stuck at a pause); Home and End to the first and the last.
-  - The series: heart rate first (chosen when the page opens), elevation, then pace or speed
-    (D12) for an activity with a distance; pace drawn with the faster on top, speed as recorded.
-    One series: its name in place of the switch; none: the line "No heart rate, elevation or
-    speed in this activity". The switch has no background under the pointer around its buttons
+  - The series: heart rate first (chosen when the page opens), then pace or speed (D12) for an
+    activity with a distance; pace drawn with the faster on top, speed as recorded; the
+    elevation has its profile. One series: its name in place of the switch; neither: no chart,
+    and the line "No heart rate, elevation or speed in this activity" only when there is no
+    profile either. The switch has no background under the pointer around its buttons
     (libadwaita gives one to a flow box's child that can be activated); only the buttons show
     it.
   - Stops: a stop is a gap in the pace. Drawn as a pace, each stop pulls the line down to the
@@ -417,14 +422,15 @@ when both do not fit.
 
 ### D13: the colours of the track — chosen: 13a
 
-- 13a. By the series chosen on the chart (recommended; chosen): heart rate, elevation, pace or
+- 13a. By a series chosen with buttons under the map (recommended; chosen;
+  [the elevation profile](profil-wysokosci.md), D7): heart rate, elevation, pace or
   speed, on a scale from blue to red over the activity's own range (its 5th to 95th
   percentile; faster pace is red), a dark edge under it; a legend under the map with the two
   ends and the series' name; a switch "Colours" beside it, kept for the program in `gui.json`
   (`track_colours`), on until turned off; off, the track is the plain one of D2 (`#e5420e` on
   `#6b1d05`) and the legend its switch alone. The track becomes a layer of openExpress (as the
   tiles' layer), needed by the laps (D20) anyway.
-  - \+ Where the effort, the climb or the pace changed, on the map; follows the chart.
+  - \+ Where the effort, the climb or the pace changed, on the map.
   - − Colours that mean something else for each series; the legend says which.
   - The scale (`gui/activity_colours.py`): 64 steps of OKLCH from blue `#017dd6` through purple
     to red-orange `#f75e1c` (hue 250° rising to 40°, chroma 0.17 to 0.20, lightness rising from
@@ -435,9 +441,12 @@ when both do not fit.
   - The values: the ends are the activity's 5th and 95th percentile (nearest rank); a point
     takes the value of the record at its time or the last before it, beyond an end the colour
     of that end, without a value grey `#8a898e`; a series of one value is the middle. The
-    series is the chart's: another chosen there, the track and the legend follow.
-  - The legend is under the map, before the note of the tiles: "Track colour: heart rate", the
-    two ends with their unit around the scale, and the switch "Colours". The guide
+    series is the one pressed under the map: another pressed, the track and the legend
+    follow; the choice is kept for the next pages.
+  - The legend is under the map, before the note of the tiles: the buttons of the series,
+    "Track colour: heart rate", the two ends with their unit around the scale, and the switch
+    "Colours"; it takes the room of the widest words of the series offered, so that another
+    series chosen moves nothing under the map. The guide
     ([The page of an activity](../guide.md#the-page-of-an-activity)) explains the ends: the
     lowest and the highest twentieth of the values take the colour of the nearer end, so the
     legend's two values can differ from the lowest and highest values given elsewhere on the
@@ -649,7 +658,7 @@ when both do not fit.
     in a square of a few pixels read as the background, an empty frame. In the band itself a name
     would be crossed by the line or the grid, and a band lower than a line of text would have
     none. Only a chart that draws bands has that margin, its width that of the widest name in
-    the window's language; elevation and pace have the whole width. The names narrowing the
+    the window's language; pace and speed have the whole width. The names narrowing the
     plot keep the times' step of its whole width while two times stay 12 px apart (the times
     reach under the names, never into them).
 - 19c. The fastest lap marked: not recommended (one more sign on each row).
@@ -745,7 +754,7 @@ Polish words as everywhere; every row fits 360 px.
 | `gui/activity_laps.py` (new) | The laps' rows, the kilometres of D16, the lap chosen told to the chart and the map. |
 | `gui/activity_zones.py` (new) | The section of the heart rate zones (D14): its rows and bars, the zones' colours. |
 | `gui/activity_effect.py` (new) | The section of the training effect and load (D15): its rows, the effects' bars. |
-| `gui/activity_colours.py` (new) | The track's colours by the chart's series (D13): the scale, its ends, each point's colour, the legend and its switch. |
+| `gui/activity_colours.py` (new) | The track's colours by a series chosen under the map (D13): the scale, its ends, each point's colour, the legend with its buttons and its switch. |
 | `gui/activity_details.py` (new) | The closed row of the details (D17) and its rows. |
 | `gui/sports.py`, `gui/palette.py` (new) | The sport's group and its colour (D18); the colours that more than one module of the page uses. |
 | `gui/activities_page.py` | Rows of FIT files activatable (an arrow at their end); a click opens the page; the export button shared with the page. |
