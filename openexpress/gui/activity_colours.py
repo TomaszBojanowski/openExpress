@@ -26,7 +26,7 @@ import gi
 gi.require_version("Gtk", "4.0")
 gi.require_version("Adw", "1")
 
-from gi.repository import Adw, Gdk, GObject, Gtk  # noqa: E402 - imports must follow gi.require_version
+from gi.repository import Adw, Gdk, GObject, Gtk, Pango  # noqa: E402 - imports must follow gi.require_version
 
 from openexpress.gui.activity_zones import rounded_bar  # noqa: E402
 from openexpress.gui.gui_settings import load_gui_settings, update_gui_settings  # noqa: E402
@@ -195,6 +195,27 @@ class SteadyLabel(Gtk.Label):
         return least, natural, least_base, natural_base
 
 
+class SteadyWrapLabel(SteadyLabel):
+    """A SteadyLabel that wraps: also as tall as the tallest of the words it may show, wrapped at
+    the width it is given, so that other words never change the height of what holds it."""
+
+    __gtype_name__ = "OpenExpressSteadyWrapLabel"
+
+    def do_measure(self, orientation, for_size):
+        least, natural, least_base, natural_base = SteadyLabel.do_measure(self, orientation,
+                                                                          for_size)
+        if orientation == Gtk.Orientation.VERTICAL and for_size > 0 and self.room:
+            for text in self.room:
+                layout = self.create_pango_layout(text)
+                layout.set_width(for_size * Pango.SCALE)
+                layout.set_wrap(Pango.WrapMode.WORD_CHAR)
+                tall = layout.get_pixel_size()[1]
+                least, natural = max(least, tall), max(natural, tall)
+            # Its height is that of other words too: no baseline of its own.
+            return least, natural, -1, -1
+        return least, natural, least_base, natural_base
+
+
 def _series_toggled(button) -> None:
     """A button of a series pressed (the one it lets go of says nothing): told by the legend."""
     if button.get_active():
@@ -208,8 +229,10 @@ class TrackLegend(Gtk.Box):
     for a single series), what colours it and the values of the scale's ends, its unit with them
     ("[Heart rate | Elevation | Pace]  Track colour: heart rate  96 bpm ▬ 122 bpm"), and the switch
     "Colours"; its switch alone while the colours are off. Hidden without a series. In a narrow
-    window the name goes under the buttons, the ends under it and the switch under them. A
-    screen reader has the buttons as a group named by the words of what colours the track."""
+    window the name goes under the buttons, the ends under it and the switch under them. The
+    name and the ends take the room of the widest words of every series offered (set_room), so
+    that another series chosen never moves what is under the map. A screen reader has the
+    buttons as a group named by the words of what colours the track."""
 
     __gtype_name__ = "OpenExpressTrackLegend"
     # A button of a series pressed, of this kind (the map colours the track by it).
@@ -218,12 +241,12 @@ class TrackLegend(Gtk.Box):
 
     def __init__(self):
         super().__init__(orientation=Gtk.Orientation.VERTICAL, visible=False)
-        self.name = Gtk.Label(xalign=0, wrap=True)
+        self.name = SteadyWrapLabel(xalign=0, wrap=True)
         self.buttons = Gtk.Box(valign=Gtk.Align.CENTER, accessible_role=Gtk.AccessibleRole.GROUP)
         self.buttons.add_css_class("linked")
         self.buttons.update_relation([Gtk.AccessibleRelation.LABELLED_BY],
                                      [Gtk.AccessibleList.new_from_list([self.name])])
-        self.low, self.high = (Gtk.Label(css_classes=["caption", "numeric"])
+        self.low, self.high = (SteadyLabel(css_classes=["caption", "numeric"])
                                for _side in range(2))
         ends = Gtk.Box(spacing=6, valign=Gtk.Align.CENTER)
         bar = Gtk.DrawingArea(content_width=LEGEND_WIDTH, content_height=LEGEND_HEIGHT,
@@ -250,6 +273,15 @@ class TrackLegend(Gtk.Box):
         row.append(Gtk.FlowBoxChild(child=self.scale, focusable=False, hexpand=True))
         row.append(Gtk.FlowBoxChild(child=right, focusable=False))
         self.append(row)
+
+    def set_room(self, offered) -> None:
+        """The room of the words of every series offered (its name and the two ends of its
+        scale), taken whichever of them is chosen."""
+        self.name.room = tuple(track_colour_text(s.kind) for s in offered)
+        self.low.room = self.high.room = tuple(
+            chart_value_text(s.kind, end, s.units) for s in offered for end in scale_ends(s) or ())
+        for label in (self.name, self.low, self.high):
+            label.queue_resize()
 
     def show_series(self, series, on: bool) -> None:
         """The series that colours the track (None: none, the legend hidden), the colours on

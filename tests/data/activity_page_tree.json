@@ -332,7 +332,7 @@
                "css": [],
                "children": [
                 {
-                 "type": "GtkLabel",
+                 "type": "OpenExpressSteadyWrapLabel",
                  "css": [],
                  "label": "Track colour: heart rate"
                 }
@@ -349,7 +349,7 @@
                  ],
                  "children": [
                   {
-                   "type": "GtkLabel",
+                   "type": "OpenExpressSteadyLabel",
                    "css": [
                     "caption",
                     "numeric"
@@ -361,7 +361,7 @@
                    "css": []
                   },
                   {
-                   "type": "GtkLabel",
+                   "type": "OpenExpressSteadyLabel",
                    "css": [
                     "caption",
                     "numeric"
@@ -2466,7 +2466,7 @@
                "css": [],
                "children": [
                 {
-                 "type": "GtkLabel",
+                 "type": "OpenExpressSteadyWrapLabel",
                  "css": [],
                  "label": "Track colour: heart rate"
                 }
@@ -2483,7 +2483,7 @@
                  ],
                  "children": [
                   {
-                   "type": "GtkLabel",
+                   "type": "OpenExpressSteadyLabel",
                    "css": [
                     "caption",
                     "numeric"
@@ -2495,7 +2495,7 @@
                    "css": []
                   },
                   {
-                   "type": "GtkLabel",
+                   "type": "OpenExpressSteadyLabel",
                    "css": [
                     "caption",
                     "numeric"
@@ -4600,7 +4600,7 @@
                "css": [],
                "children": [
                 {
-                 "type": "GtkLabel",
+                 "type": "OpenExpressSteadyWrapLabel",
                  "css": [],
                  "label": "Track colour: heart rate"
                 }
@@ -4617,7 +4617,7 @@
                  ],
                  "children": [
                   {
-                   "type": "GtkLabel",
+                   "type": "OpenExpressSteadyLabel",
                    "css": [
                     "caption",
                     "numeric"
@@ -4629,7 +4629,7 @@
                    "css": []
                   },
                   {
-                   "type": "GtkLabel",
+                   "type": "OpenExpressSteadyLabel",
                    "css": [
                     "caption",
                     "numeric"
@@ -7593,7 +7593,7 @@
                "css": [],
                "children": [
                 {
-                 "type": "GtkLabel",
+                 "type": "OpenExpressSteadyWrapLabel",
                  "css": [],
                  "label": "Track colour: heart rate"
                 }
@@ -7610,7 +7610,7 @@
                  ],
                  "children": [
                   {
-                   "type": "GtkLabel",
+                   "type": "OpenExpressSteadyLabel",
                    "css": [
                     "caption",
                     "numeric"
@@ -7622,7 +7622,7 @@
                    "css": []
                   },
                   {
-                   "type": "GtkLabel",
+                   "type": "OpenExpressSteadyLabel",
                    "css": [
                     "caption",
                     "numeric"
