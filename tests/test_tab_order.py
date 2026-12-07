@@ -194,3 +194,168 @@ def test_the_row_chosen_and_then_unchosen_is_chosen_again_and_nothing_is_read(na
     iterate(0.1)
     assert (win.nav.get_selected_row(), win.pages.get_visible_child_name(), loads) == (
         chosen, shown, [])
+
+
+# --- every page: Tab round the window and back ----------------------------------------------------
+
+def _controls(root) -> list:
+    """What a person with the keyboard must reach on `root`: its buttons, switches, entries and
+    choices, the rows that act and the program's own areas (the calendar, a chart); not the
+    buttons of the window itself."""
+    from gi.repository import Adw, Gtk
+
+    kinds = (Gtk.Button, Gtk.Switch, Gtk.CheckButton, Gtk.DropDown, Gtk.Entry, Gtk.SpinButton,
+             Gtk.Scale, Adw.ExpanderRow)
+    return [w for w in descendants(root)
+            if w.get_mapped() and w.is_sensitive() and w.get_focusable() and w.get_can_focus()
+            and w.get_ancestor(Gtk.WindowControls) is None and not isinstance(w, Gtk.Text)
+            and (isinstance(w, kinds) or (isinstance(w, Gtk.ListBoxRow) and w.get_activatable())
+                 or type(w).__module__.startswith("openexpress"))]
+
+
+def _reached(control, went) -> bool:
+    return any(w is not None and (w is control or w.is_ancestor(control) or control.is_ancestor(w))
+               for w in went)
+
+
+def _assert_tab_goes_round(win, x_input, root) -> None:
+    """Tab from the first control of `root` round the whole window back to it, every control of
+    `root` on the way; Shift+Tab from there round again back to it; the focus nowhere kept."""
+    x_input.move(*on_screen(win, win.get_width() / 2, 12))
+    controls = _controls(root)
+    assert controls
+    controls[0].grab_focus()
+    iterate(0.1)
+    start = win.get_focus()
+    for held in ((), ("Shift",)):
+        went = [start]
+        for _press in range(4 * len(controls) + 40):
+            x_input.key("Tab", *held, wait=0.03)
+            went.append(win.get_focus())
+            assert not (went[-1] is went[-2] is went[-3] if len(went) > 2 else False), (
+                f"{'+'.join([*held, 'Tab'])} stays on {type(went[-1]).__name__}")
+            if went[-1] is start:
+                break
+        else:
+            pytest.fail(f"{'+'.join([*held, 'Tab'])} does not come back round")
+        if not held:
+            missed = [type(c).__name__ for c in controls if not _reached(c, went)]
+            assert missed == [], f"Tab never reaches {missed}"
+
+
+PAGES = ["device", "updates-beta", "maps", "apps", "music", "activities", "courses", "status"]
+
+
+@pytest.mark.parametrize("width", WIDTHS)
+@pytest.mark.parametrize("page", PAGES)
+def test_tab_goes_round_each_page_of_the_device_view(narrow_window, x_input, page, width):
+    win = _device_page(narrow_window, page, width)
+    _assert_tab_goes_round(win, x_input, win.pages.get_visible_child())
+
+
+@pytest.mark.parametrize("width", WIDTHS)
+def test_tab_goes_round_the_start_page(narrow_window, x_input, width):
+    from test_narrow_window import _tiles
+
+    win = narrow_window("en", width=width)
+    win.start.show(_tiles(), False)
+    iterate(0.3)
+    _assert_tab_goes_round(win, x_input, win.start.page)
+
+
+@pytest.mark.parametrize("width", WIDTHS)
+def test_tab_goes_round_the_page_of_a_remembered_device(narrow_window, x_input, width):
+    from fakes import fill_remembered
+    from test_narrow_window import UNIT
+
+    from openexpress import known_devices
+
+    known = known_devices.remember(UNIT, "Edge 1050", "006-B4440-00", "33.13", "mtp", now=1.0)
+    win = narrow_window("en", width=width)
+    fill_remembered(win, known)
+    win.navigation.set_animate_transitions(False)
+    win.navigation.push(win.remembered.page)
+    iterate(0.3)
+    _assert_tab_goes_round(win, x_input, win.remembered.page)
+
+
+@pytest.mark.journal_answer
+@pytest.mark.parametrize("width", WIDTHS)
+def test_tab_goes_round_a_year_of_the_activity_journal(narrow_window, x_input, clock, width):
+    from datetime import datetime
+
+    from test_narrow_window import _year_page
+
+    from openexpress.settings import Settings
+
+    clock.current = datetime(2026, 10, 21, 12, 0)
+    s = Settings.load()
+    s.activity_journal = True
+    s.save()
+    win = narrow_window("en", width=width)
+    _year_page(win, "whole")
+    _settled(win)
+    _assert_tab_goes_round(win, x_input, win.pages.get_visible_child())
+
+
+@pytest.mark.parametrize("width", WIDTHS)
+def test_tab_goes_round_the_page_of_a_run(narrow_window, x_input, monkeypatch, width):
+    from test_narrow_window import _run_from_its_row
+
+    page, _shown = _run_from_its_row(narrow_window, monkeypatch, "en", 1, width)
+    iterate(0.3)
+    _assert_tab_goes_round(page.get_root(), x_input, page)
+
+
+@pytest.mark.parametrize("width", WIDTHS)
+def test_tab_goes_round_the_page_of_a_hike_through_its_zones(narrow_window, x_input, monkeypatch,
+                                                             width):
+    from fakes import RunNow
+    from test_narrow_window import _run_through_four_zones
+
+    from openexpress.gui import activities_page, activity_map, activity_page
+
+    win = narrow_window("en", width=width)
+    _fill(win, "activities")
+    win.navigation.set_animate_transitions(False)
+    win.navigation.push(win.device_view)
+    win.select_section("activities")
+    activity_map.set_tiles(False)
+    read, data = _run_through_four_zones()
+    monkeypatch.setattr(activity_page, "_data", lambda found, activity: data)
+    win.run_task = RunNow()
+    activities_page.activity_row(win, read).activate()
+    iterate(0.4)
+    _assert_tab_goes_round(win, x_input, win.navigation.get_visible_page())
+
+
+@pytest.mark.parametrize("width", WIDTHS)
+def test_tab_goes_round_the_page_of_an_activity_from_the_journal(narrow_window, x_input, width):
+    win, page = _journal_page(narrow_window, width)
+    _assert_tab_goes_round(win, x_input, page)
+
+
+@pytest.mark.parametrize("width", WIDTHS)
+def test_tab_goes_round_the_preferences(narrow_window, x_input, monkeypatch, width):
+    """Each page of the preferences that has a title (not libadwaita's own page of a search)."""
+    from gi.repository import Adw
+
+    from openexpress import cache
+
+    monkeypatch.setattr(cache, "usage", lambda only=None: cache.CacheUsage(
+        cache.paths.cache_dir(), {"maps": 6_000_000_000, "updates": 90_000_000, "pictures": 300_000,
+                                  "temp": 0}, {"maps": 128, "updates": 2, "pictures": 7, "temp": 0}))
+    win = narrow_window("en", width=width)
+    win.show_preferences()
+    deadline = time.monotonic() + 5
+    while win._storage.usage is None and time.monotonic() < deadline:
+        iterate(0.01)
+    iterate(0.3)
+    dialog = win._preferences
+    pages = [w for w in descendants(dialog) if isinstance(w, Adw.PreferencesPage) and w.get_title()]
+    assert pages
+    for page in pages:
+        dialog.set_visible_page(page)
+        iterate(0.3)
+        _assert_tab_goes_round(win, x_input, page)
+    dialog.force_close()

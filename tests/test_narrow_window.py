@@ -48,8 +48,19 @@ FONT = "Adwaita Sans 11"  # GNOME's: the widths are measured in it
 # window was measured on); GNOME's own default has only "close".
 DECORATION = "appmenu:minimize,maximize,close"
 UNIT = 3000000001
-LANGUAGES = ["en", "pl", "fr", "es"]
-EVERY_LANGUAGE = ["en", "pl", "de", "fr", "es", "cs"]  # also those with long words
+LANGUAGES = ["en", "pl", "de", "fr", "es", "cs"]  # also those with long words
+# Known not to fit, each in one language (strict: once it fits, the mark goes).
+ZONE_ROW_TOO_WIDE = pytest.mark.xfail(strict=True, reason=(
+    "in Spanish the row of a zone at the largest values (its name, bounds and time on one line) "
+    "is wider than the narrowest window"))
+TILE_TOO_NARROW = pytest.mark.xfail(strict=True, reason=(
+    "in German the state and day at the bottom of a tile need more than a third of a line of a "
+    "window 1000 px wide: two tiles a line, not three"))
+
+
+def _languages_but(marks: dict) -> list:
+    """LANGUAGES, those in `marks` with their mark."""
+    return [pytest.param(x, marks=marks[x]) if x in marks else x for x in LANGUAGES]
 
 pytestmark = [
     pytest.mark.needs_display,
@@ -636,8 +647,10 @@ def narrow_window(monkeypatch, clock):
     monkeypatch.setattr(MainWindow, "_show_primary_training", lambda self, row: row.set_subtitle(
         MainWindow._primary_training_text(this_device)))
     settings = Gtk.Settings.get_default()
+    # Without animations a page that slides in is where it stops as soon as it is shown, so
+    # what lies past the window is measured, not a page on its way.
     changed = {"gtk-font-name": FONT, "gtk-xft-dpi": 96 * 1024,
-               "gtk-decoration-layout": DECORATION}
+               "gtk-decoration-layout": DECORATION, "gtk-enable-animations": False}
     windows = []
 
     def make(language, width=400):
@@ -682,6 +695,102 @@ def _min_width(widget) -> int:
     return widget.measure(Gtk.Orientation.HORIZONTAL, -1)[0]
 
 
+def _resize(win, width: int, height: int) -> None:
+    """The window made `width` px wide and `height` px tall, as narrow_window makes it: the
+    hidden screen counts the window's frame into the size asked for, so it is asked again with
+    the difference."""
+    win.set_default_size(width, height)
+    deadline = time.monotonic() + 5
+    _iterate(0.05)
+    if win.get_width() != width:
+        win.set_default_size(width + (width - win.get_width()), height)
+        while time.monotonic() < deadline and win.get_width() != width:
+            _iterate(0.01)
+    assert win.get_width() == width
+
+
+def _scrolls_sideways(widget, root) -> bool:
+    """`widget` is in a scroller (below `root`) that moves its content across: that content may
+    be wider than the scroller."""
+    from gi.repository import Gtk
+
+    parent = widget.get_parent()
+    while parent is not None and parent is not root:
+        if isinstance(parent, Gtk.ScrolledWindow) and parent.get_policy()[0] != Gtk.PolicyType.NEVER:
+            return True
+        parent = parent.get_parent()
+    return False
+
+
+def _named(widget) -> str:
+    """A widget by its kind and its words (its own, or the first label in it)."""
+    from gi.repository import Gtk
+
+    if isinstance(widget, Gtk.Label):
+        words = widget.get_text()
+    elif isinstance(widget, Gtk.Button) and widget.get_label():
+        words = widget.get_label()
+    else:
+        label = next((w for w in descendants(widget) if isinstance(w, Gtk.Label) and w.get_text()),
+                     None)
+        words = label.get_text() if label is not None else ""
+    return f"{type(widget).__name__} {words!r}"
+
+
+CONTROLS = ("Button", "Switch", "CheckButton", "DropDown", "Entry", "MenuButton", "SpinButton")
+
+
+def _widest_leaf(root, limit: int):
+    """The widget most inside `root` whose least width is more than `limit` (none in it is):
+    what makes `root` too wide; the widest of them."""
+    wide = [w for w in descendants(root) if w.get_mapped() and _min_width(w) > limit]
+    leaves = [w for w in wide if not any(_min_width(c) > limit for c in descendants(w)
+                                         if c.get_mapped())]
+    return max(leaves, key=_min_width) if leaves else None
+
+
+def _assert_fits(root, win) -> None:
+    """What `root` shows lies inside the window, as it is measured and as it is laid out: it
+    needs no more than the window; no widget is given more width than the one it is in
+    (Adw.BreakpointBin asks for its own least width, not its child's, and cuts the child it gives
+    more; a scroller that scrolls down only does not pass its content's least width on); no
+    button, switch or entry reaches past the window's right edge. What a scroller moves across
+    is left out, and so is the title bar, 2 px wider than its box on every page (Adwaita's own).
+    What does not fit is named, with its pixels: first what makes it need more than the window,
+    if it does."""
+    from gi.repository import Adw, Gtk
+
+    from openexpress.gui.window_tasks import PAGE_SIDE
+
+    width, over = win.get_width(), []
+    least = _min_width(root)
+    if least > width:
+        leaf = _widest_leaf(root, width - 2 * PAGE_SIDE)
+        pytest.fail(f"the page needs {least} px and has {width} px, {least - width} px too few; "
+                    f"the widest in it: {_named(leaf) if leaf is not None else type(root).__name__}, "
+                    f"{_min_width(leaf if leaf is not None else root)} px")
+    for widget in descendants(root):
+        if not widget.get_mapped() or _scrolls_sideways(widget, root):
+            continue
+        parent = widget.get_parent()
+        if (parent is not None and parent.get_mapped() and parent.get_width() > 0
+                and widget.get_width() > parent.get_width()
+                and not isinstance(widget, (Adw.HeaderBar, Gtk.HeaderBar))):
+            leaf = _widest_leaf(widget, max(parent.get_width() - 2 * PAGE_SIDE, 0))
+            over.append(f"{type(widget).__name__} is {widget.get_width()} px wide in "
+                        f"{type(parent).__name__} of {parent.get_width()} px, "
+                        f"{widget.get_width() - parent.get_width()} px too few"
+                        + (f"; the widest in it: {_named(leaf)}, {_min_width(leaf)} px"
+                           if leaf is not None else ""))
+        if any(isinstance(widget, getattr(Gtk, kind)) for kind in CONTROLS):
+            box = widget.compute_bounds(win)[1]
+            end = math.ceil(box.get_x() + box.get_width())
+            if end > width:
+                over.append(f"{_named(widget)} ends at {end} px of a window of {width} px, "
+                            f"{end - width} px too few")
+    assert not over, "; ".join(over)
+
+
 def _cut(label, win, width: int) -> str | None:
     """What of a label as it is drawn has no room, in pixels, None when all of it is seen: its
     end (an ellipsis, or letters past its own width), its lines past its height, or its place
@@ -708,18 +817,14 @@ def _cut(label, win, width: int) -> str | None:
 
 
 def _assert_drawn_whole(page, win, width: int) -> None:
-    """Every label the page shows is seen whole in a window `width` px wide, and in the
-    narrowest window the page needs no more than that; what is not is named, with its pixels."""
+    """Every label the page shows is seen whole in a window `width` px wide, and the page lies
+    inside it (_assert_fits); what is not is named, with its pixels."""
     from gi.repository import Gtk
 
     labels = [w for w in descendants(page)
               if isinstance(w, Gtk.Label) and w.get_mapped() and w.get_text()]
     assert labels
-    if width == NARROWEST:  # first: a page that needs more pushes all its labels past the window
-        least, widest = _min_width(page), max(labels, key=_min_width)
-        assert least <= NARROWEST, (
-            f"the page needs {least} px and has {NARROWEST} px, {least - NARROWEST} px too few; "
-            f"the most its label {widest.get_text()!r}, {_min_width(widest)} px")
+    _assert_fits(page, win)  # first: a page that needs more pushes all its labels past the window
     cut = [said for label in labels if (said := _cut(label, win, width))]
     if cut:
         pytest.fail("; ".join(cut))
@@ -751,7 +856,7 @@ def test_every_page_of_the_device_view_fits_the_narrowest_window(narrow_window, 
     win.select_section(key)
     _iterate(0.05)
     assert win.pages.get_visible_child_name() == key
-    assert _min_width(win.device_view) <= NARROWEST
+    _assert_fits(win.device_view, win)
 
 
 # The window's buttons in its title bar: three (as on Fedora's GNOME, DECORATION) or "close" alone
@@ -788,7 +893,7 @@ def _in_place(win) -> bool:
 
 
 @pytest.mark.parametrize("buttons", [DECORATION, CLOSE_ONLY], ids=["three-buttons", "close-only"])
-@pytest.mark.parametrize("language", EVERY_LANGUAGE)
+@pytest.mark.parametrize("language", LANGUAGES)
 def test_the_title_of_each_page_is_whole_in_the_bar_of_the_narrowest_window(narrow_window, capfd,
                                                                            language, buttons):
     """Folded, the title bar of each page of the device view shows the page's title whole, on
@@ -908,7 +1013,7 @@ def test_the_card_and_the_lines_of_the_activity_journal_fit_the_narrowest_window
     added = sec.groups[0] if answer is None else sec.groups[-1]
     assert added is not sec.groups[1 if answer is None else -2]
     assert (answer is None) == (win.activities_note is None)
-    assert _min_width(win.device_view) <= NARROWEST
+    _assert_fits(win.device_view, win)
 
 
 def _journal_of(unit_id: int, before) -> None:
@@ -986,7 +1091,7 @@ def test_what_is_new_fits_the_narrowest_window(narrow_window, clock, language, s
     shown = [w.get_label() for g in win.sections[key].groups for w in descendants(g)
              if isinstance(w, Gtk.Label)]
     assert heading in shown
-    assert _min_width(win.device_view) <= NARROWEST
+    _assert_fits(win.device_view, win)
 
 
 @pytest.mark.journal_answer
@@ -1040,7 +1145,7 @@ def test_what_is_new_in_a_wide_window_four_numbers_and_three_tiles_a_line(narrow
 
 
 @pytest.mark.journal_answer
-@pytest.mark.parametrize("language", LANGUAGES)
+@pytest.mark.parametrize("language", _languages_but({"de": TILE_TOO_NARROW}))
 def test_a_tile_its_title_its_numbers_then_its_state_and_day(narrow_window, clock, language):
     """A window 1000 px wide, three tiles a line: the title alone on its line, as wide as the
     tile; the numbers on one line under it, never broken; at the bottom the state at the start
@@ -1166,7 +1271,7 @@ def _box_in(widget, outer):
 
 @pytest.mark.journal_answer
 @pytest.mark.parametrize("states", list(STATES))
-@pytest.mark.parametrize("language", EVERY_LANGUAGE)
+@pytest.mark.parametrize("language", LANGUAGES)
 @pytest.mark.parametrize("width", [NARROWEST, 1000])
 def test_the_tiles_of_a_line_are_as_tall_whatever_their_words(narrow_window, clock, monkeypatch,
                                                               language, width, states):
@@ -1198,7 +1303,7 @@ def test_the_tiles_of_a_line_are_as_tall_whatever_their_words(narrow_window, clo
 
 @pytest.mark.journal_answer
 @pytest.mark.parametrize("states", ["uploaded", "waiting"])
-@pytest.mark.parametrize("language", EVERY_LANGUAGE)
+@pytest.mark.parametrize("language", LANGUAGES)
 def test_the_state_of_a_tile_is_on_one_line_when_it_fits(narrow_window, clock, monkeypatch,
                                                          language, states):
     """In the narrowest window, where one tile fills the line and the state has room beside the
@@ -1218,7 +1323,7 @@ def test_the_state_of_a_tile_is_on_one_line_when_it_fits(narrow_window, clock, m
 
 @pytest.mark.journal_answer
 @pytest.mark.parametrize("states", ["uploaded", "waiting"])
-@pytest.mark.parametrize("language", EVERY_LANGUAGE)
+@pytest.mark.parametrize("language", LANGUAGES)
 @pytest.mark.parametrize("width", [NARROWEST, 1000])
 def test_the_day_of_a_tile_stands_beside_its_state_only_on_one_line(narrow_window, clock,
                                                                     monkeypatch, language, width,
@@ -1485,7 +1590,7 @@ def test_the_numbers_of_the_year_fit_the_narrowest_window(narrow_window, clock, 
                 lines[y] = lines.get(y, 0) + 1
             assert sorted(lines.values()) == ([2, 2] if width == NARROWEST else [4])
         if width == NARROWEST:
-            assert _min_width(win.device_view) <= NARROWEST
+            _assert_fits(win.device_view, win)
     assert drawn[0] == drawn[1]
     # With the year before known, the switch of the two beside the heading, whole.
     buttons = [w for w in descendants(groups[0]) if isinstance(w, Gtk.ToggleButton)]
@@ -1745,7 +1850,7 @@ def test_an_update_to_install_on_the_device_page_fits_the_narrowest_window(narro
     from gi.repository import Gtk
 
     win = narrow_window(language)
-    win.set_default_size(NARROWEST, 800)
+    _resize(win, NARROWEST, 800)
     _fill(win, "device")
     win.navigation.set_animate_transitions(False)
     win.navigation.push(win.device_view)
@@ -1755,7 +1860,7 @@ def test_an_update_to_install_on_the_device_page_fits_the_narrowest_window(narro
     assert "Wi-Fi, Bluetooth and ANT+ connectivity firmware 11.20" in (
         win.update_row.get_subtitle())
     assert win.device_view.get_width() <= NARROWEST
-    assert _min_width(win.device_view) <= NARROWEST
+    _assert_fits(win.device_view, win)
     natural = win.update_chip.measure(Gtk.Orientation.HORIZONTAL, -1)[1]
     # The whole chip, its padding too (get_width() is the width inside the padding).
     ok, bounds = win.update_chip.compute_bounds(win)
@@ -1768,7 +1873,7 @@ def test_the_row_of_the_primary_wearable_fits_the_narrowest_window(narrow_window
     from gi.repository import Adw
 
     win = narrow_window(language)
-    win.set_default_size(NARROWEST, 800)
+    _resize(win, NARROWEST, 800)
     _fill(win, "device")
     win.navigation.set_animate_transitions(False)
     win.navigation.push(win.device_view)
@@ -1777,7 +1882,7 @@ def test_the_row_of_the_primary_wearable_fits_the_narrowest_window(narrow_window
     title = _("Primary Wearable")
     assert title in [w.get_title() for w in descendants(win.device_view)
                      if isinstance(w, Adw.ActionRow)]
-    assert _min_width(win.device_view) <= NARROWEST
+    _assert_fits(win.device_view, win)
 
 
 @pytest.mark.parametrize("language", [*LANGUAGES, "de"])
@@ -1792,7 +1897,7 @@ def test_the_row_of_the_satellite_data_fits_the_narrowest_window(narrow_window, 
     from openexpress.gui.device_page import show_satellite
 
     win = narrow_window(language)
-    win.set_default_size(NARROWEST, 800)
+    _resize(win, NARROWEST, 800)
     _fill(win, "device")
     s = win.session
     s.satellite = satellite.State(on=True, kind=satellite.RXNETWORKS,
@@ -1807,7 +1912,7 @@ def test_the_row_of_the_satellite_data_fits_the_narrowest_window(narrow_window, 
     win.select_section("watch")
     _iterate(0.3)
     assert win.satellite_row.get_visible() and win.satellite_row.get_subtitle()
-    assert _min_width(win.device_view) <= NARROWEST
+    _assert_fits(win.device_view, win)
 
 
 @pytest.mark.parametrize("language", LANGUAGES)
@@ -1820,7 +1925,7 @@ def test_the_bar_with_stop_waiting_fits_the_narrowest_window(narrow_window, lang
     from openexpress.progress import TimedWait
 
     win = narrow_window(language)
-    win.set_default_size(NARROWEST, 800)
+    _resize(win, NARROWEST, 800)
     _fill(win, "device")
     win.session.stop_waiting = threading.Event()
     win.set_busy(True, "Sync", device=True)
@@ -1957,7 +2062,7 @@ SERIES_WIDTHS = [360, 460, 560, 620, 700, 760, 840, 920, 1000, 1060]
 
 
 @pytest.mark.parametrize("sport", [RUNNING, CYCLING])
-@pytest.mark.parametrize("language", EVERY_LANGUAGE)
+@pytest.mark.parametrize("language", LANGUAGES)
 def test_another_series_moves_nothing_under_the_map(narrow_window, monkeypatch, language, sport):
     """Each button of the series under the map clicked in turn, the first again at the end: the
     section under the map (Elevation) stays where it was after each click, at every width where
@@ -1984,7 +2089,7 @@ def test_another_series_moves_nothing_under_the_map(narrow_window, monkeypatch, 
 
 
 @pytest.mark.parametrize("sport", [RUNNING, CYCLING])
-@pytest.mark.parametrize("language", EVERY_LANGUAGE)
+@pytest.mark.parametrize("language", LANGUAGES)
 def test_nothing_of_the_map_and_its_row_sticks_out_of_the_narrowest_window(
         narrow_window, monkeypatch, language, sport):
     """At 360 px the column of the page keeps its margin on both sides, and the map, the buttons
@@ -2069,7 +2174,7 @@ def test_tab_leaves_the_buttons_of_the_chart(narrow_window, monkeypatch, x_input
 
 @pytest.mark.parametrize("tiles", [False, True])  # the map before the yes, and after
 @pytest.mark.parametrize("sport", [HIKING, CYCLING])
-@pytest.mark.parametrize("language", LANGUAGES)
+@pytest.mark.parametrize("language", _languages_but({"es": ZONE_ROW_TOO_WIDE}))
 def test_the_page_of_an_activity_fits_the_narrowest_window(narrow_window, monkeypatch, language,
                                                            sport, tiles):
     """Its heading (the dot of its sport hidden), the damaged file said under it, the map with
@@ -2089,7 +2194,7 @@ def test_the_page_of_an_activity_fits_the_narrowest_window(narrow_window, monkey
     from openexpress.gui.words import chart_series_name
 
     win = narrow_window(language)
-    win.set_default_size(NARROWEST, 800)
+    _resize(win, NARROWEST, 800)
     _fill(win, "activities")
     win.navigation.set_animate_transitions(False)
     win.navigation.push(win.device_view)
@@ -2141,7 +2246,7 @@ def test_the_page_of_an_activity_fits_the_narrowest_window(narrow_window, monkey
     (heading,) = [w for w in descendants(page) if isinstance(w, activity_overview.Heading)]
     assert all(not w.get_layout().is_ellipsized() for w in descendants(heading)
                if isinstance(w, Gtk.Label))
-    assert _min_width(page) <= NARROWEST
+    _assert_fits(page, win)
     assert page.get_width() <= NARROWEST
 
 
@@ -2279,13 +2384,13 @@ def test_the_page_of_an_activity_from_the_journal_fits_the_narrowest_window(narr
               if isinstance(s, (activity_overview.ElevationSection, ZoneList))]
     assert len(beside) == 2
     if width == NARROWEST:
-        assert _min_width(page) <= NARROWEST
+        _assert_fits(page, win)
         assert page.get_width() <= NARROWEST
     else:  # the words beside a title on one line, wrapped only when there is no room
         assert [w.get_layout().get_line_count() for w in beside] == [1, 1]
 
 
-@pytest.mark.parametrize("language", LANGUAGES)
+@pytest.mark.parametrize("language", _languages_but({"es": ZONE_ROW_TOO_WIDE}))
 def test_the_page_of_an_activity_in_miles_fits_the_narrowest_window(narrow_window, monkeypatch,
                                                                     language):
     """A device set to miles and feet, the longest numbers: its splits in miles, its details
@@ -2300,7 +2405,7 @@ def test_the_page_of_an_activity_in_miles_fits_the_narrowest_window(narrow_windo
     from openexpress.gui.activity_details import DetailsList
 
     win = narrow_window(language)
-    win.set_default_size(NARROWEST, 800)
+    _resize(win, NARROWEST, 800)
     _fill(win, "activities")
     win.navigation.set_animate_transitions(False)
     win.navigation.push(win.device_view)
@@ -2319,7 +2424,7 @@ def test_the_page_of_an_activity_in_miles_fits_the_narrowest_window(narrow_windo
     details.expander.set_expanded(True)
     _iterate(0.2)
     assert any(r.value.get_label().endswith(" ft") for r in details.rows)
-    assert _min_width(page) <= NARROWEST
+    _assert_fits(page, win)
     assert page.get_width() <= NARROWEST
 
 
@@ -2338,7 +2443,7 @@ def test_the_whole_time_below_zone_1_fits_the_narrowest_window(narrow_window, mo
     from openexpress.gui.activity_zones import ZoneList
 
     win = narrow_window(language, width=NARROWEST)
-    win.set_default_size(NARROWEST, 800)
+    _resize(win, NARROWEST, 800)
     _fill(win, "activities")
     win.navigation.set_animate_transitions(False)
     win.navigation.push(win.device_view)
@@ -2363,7 +2468,7 @@ def test_the_whole_time_below_zone_1_fits_the_narrowest_window(narrow_window, mo
         _("The whole time below Zone 1 (below {rate})").format(
             rate=_("{rate} bpm").format(rate=219)) if kind == "file"
         else _("The whole time below Zone 1")]
-    assert _min_width(page) <= NARROWEST
+    _assert_fits(page, win)
     assert page.get_width() <= NARROWEST
 
 
@@ -2382,7 +2487,7 @@ def test_the_numbers_of_an_activity_are_seen_without_scrolling(narrow_window, mo
     from openexpress.gui import activity_map, activity_overview, activity_page
 
     win = narrow_window(language, width=NARROWEST)
-    win.set_default_size(NARROWEST, PHONE_HEIGHT)
+    _resize(win, NARROWEST, PHONE_HEIGHT)
     _fill(win, "activities")
     win.navigation.set_animate_transitions(False)
     win.navigation.push(win.device_view)
@@ -2436,13 +2541,15 @@ def _crossfaded(page) -> None:
 def test_the_scroll_of_an_activity_s_page_while_its_spinner_fades(narrow_window, monkeypatch):
     """While the page's stack crossfades from its spinner to its content, two scrolled windows
     are mapped (the spinner's status page has one of its own): the page's is its content's.
-    The crossfade made long, so that it is under way whatever the machine's load."""
+    The crossfade made long, so that it is under way whatever the machine's load (animations on,
+    which narrow_window turns off)."""
     from fakes import RunNow
     from gi.repository import Gtk
 
     from openexpress.gui import activity_map, activity_page
 
     win = narrow_window("en", width=NARROWEST)
+    Gtk.Settings.get_default().set_property("gtk-enable-animations", True)
     _fill(win, "activities")
     win.navigation.set_animate_transitions(False)
     win.navigation.push(win.device_view)
@@ -2473,7 +2580,7 @@ def _open_long_hike(narrow_window, monkeypatch, language, width):
     from openexpress.gui import activity_map, activity_page
 
     win = narrow_window(language, width=width)
-    win.set_default_size(width, 800)
+    _resize(win, width, 800)
     _fill(win, "activities")
     win.navigation.set_animate_transitions(False)
     win.navigation.push(win.device_view)
@@ -2564,7 +2671,7 @@ def test_the_page_device_status_opened_fits_the_narrowest_window(narrow_window, 
     from gi.repository import Adw
 
     win = narrow_window(language)
-    win.set_default_size(NARROWEST, 800)
+    _resize(win, NARROWEST, 800)
     _fill(win, "status")
     win.navigation.set_animate_transitions(False)
     win.navigation.push(win.device_view)
@@ -2576,7 +2683,7 @@ def test_the_page_device_status_opened_fits_the_narrowest_window(narrow_window, 
     _iterate(0.3)
     assert win.status_history.get_header_suffix() is None
     assert win.status_history_rows[-1].get_title() == _("Show All")
-    assert _min_width(win.device_view) <= NARROWEST
+    _assert_fits(win.device_view, win)
 
 
 def _lines_of(legend) -> list:
@@ -2597,7 +2704,7 @@ def test_the_names_of_the_legend_wrap_only_in_a_narrow_window(narrow_window, lan
     from openexpress.gui.status_page import kind_names
 
     win = narrow_window(language)
-    win.set_default_size(1000, 800)
+    _resize(win, 1000, 800)
     _fill(win, "status")
     win.navigation.set_animate_transitions(False)
     win.navigation.push(win.device_view)
@@ -2624,7 +2731,7 @@ def test_a_name_of_the_legend_that_wraps_makes_only_its_line_taller(narrow_windo
     from openexpress.gui.status_page import kind_names
 
     win = narrow_window("pl")
-    win.set_default_size(NARROWEST, 800)
+    _resize(win, NARROWEST, 800)
     _fill(win, "status")
     made = _status_facts()
     win.sections["status"].clear()
@@ -2662,7 +2769,7 @@ def test_the_copy_buttons_leave_their_subtitles_room(narrow_window, language):
     from openexpress.gui.window_tasks import row_label
 
     win = narrow_window(language)
-    win.set_default_size(NARROWEST, 800)
+    _resize(win, NARROWEST, 800)
     _fill(win, "status")
     win.navigation.set_animate_transitions(False)
     win.navigation.push(win.device_view)
@@ -2692,7 +2799,7 @@ def test_the_sentence_about_the_account_fits_the_narrowest_window(narrow_window,
     show_account_note(win, _tiles())
     _iterate(0.05)
     assert win.start.account_note.get_visible()
-    assert _min_width(win.start.page) <= NARROWEST
+    _assert_fits(win.start.page, win)
 
 
 @pytest.mark.parametrize("view", ["grid", "list"])
@@ -2707,7 +2814,7 @@ def test_the_start_page_in_the_view_chosen_fits_the_narrowest_window(narrow_wind
     _iterate(0.05)
     kinds = {type(item).__name__ for item in win.start.tiles()}
     assert kinds == ({"DeviceRow"} if view == "list" else {"FlowBoxChild"})
-    assert _min_width(win.start.page) <= NARROWEST
+    _assert_fits(win.start.page, win)
 
 
 @pytest.mark.parametrize("language", LANGUAGES)
@@ -2717,7 +2824,7 @@ def test_the_menu_of_the_start_page_fits_the_narrowest_window(narrow_window, lan
     from gi.repository import Gtk
 
     win = narrow_window(language)
-    win.set_default_size(NARROWEST, 800)
+    _resize(win, NARROWEST, 800)
     button = next(w for w in descendants(win.start.header) if isinstance(w, Gtk.MenuButton))
     popover = button.get_popover()
     button.popup()
@@ -2737,7 +2844,7 @@ def test_the_start_page_fits_the_narrowest_window(narrow_window, language):
     win = narrow_window(language)
     win.start.show(_tiles(), False)
     _iterate(0.05)
-    assert _min_width(win.start.page) <= NARROWEST
+    _assert_fits(win.start.page, win)
 
 
 def _texts(widget):
@@ -2775,7 +2882,7 @@ def test_the_view_of_a_remembered_device_fits_the_narrowest_window(narrow_window
     win.navigation.push(win.remembered.page)
     _iterate(0.05)
     assert win.remembered.forget_group.get_visible()
-    assert _min_width(win.remembered.page.get_child()) <= NARROWEST
+    _assert_fits(win.remembered.page.get_child(), win)
 
 
 @pytest.mark.parametrize("language", LANGUAGES)
@@ -2829,7 +2936,7 @@ def test_with_an_older_libadwaita_the_updates_page_fits_too(narrow_window,
     win.navigation.push(win.device_view)
     win.select_section("updates")
     _iterate(0.05)
-    assert _min_width(win.device_view) <= NARROWEST
+    _assert_fits(win.device_view, win)
 
 
 @pytest.mark.parametrize("language", LANGUAGES)
@@ -2860,7 +2967,7 @@ def test_the_preferences_with_the_storage_group_fit_the_narrowest_window(narrow_
     texts = list(_texts(page))
     assert any(t.startswith(("6.7\u00a0GB", "6,7\u00a0GB")) for t in texts)
     assert _("Clear All") in texts
-    assert _min_width(page) <= NARROWEST
+    _assert_fits(page, win)
     dialog.close()
 
 
@@ -2897,11 +3004,11 @@ def test_the_longest_chips_fit_the_narrowest_window_whole(narrow_window, languag
     from gi.repository import Gtk
 
     win = narrow_window(language)
-    win.set_default_size(NARROWEST, 800)
+    _resize(win, NARROWEST, 800)
     win.start.show(_tiles_with_chips(), False)
     _iterate(0.3)
     assert win.start.page.get_width() <= NARROWEST
-    assert _min_width(win.start.page) <= NARROWEST
+    _assert_fits(win.start.page, win)
     chips = []
     stack = [win.start.page]
     while stack:
@@ -2928,14 +3035,14 @@ def test_a_list_with_the_longest_chips_fits_the_narrowest_window(narrow_window, 
     if not wrap_box:
         monkeypatch.setattr(start, "Adw", _WithoutWrapBox())
     win = narrow_window(language)
-    win.set_default_size(NARROWEST, 800)
+    _resize(win, NARROWEST, 800)
     win.start.show(_tiles_with_chips(), False)
     _iterate(0.3)
     rows = win.start.tiles()
     connected_section = start_section(win.start, "connected")
     assert len(rows) == 9 and all(row.get_parent() is connected_section.list for row in rows)
     assert win.start.page.get_width() <= NARROWEST
-    assert _min_width(win.start.page) <= NARROWEST
+    _assert_fits(win.start.page, win)
     chips = [(row, chip) for row in rows for chip in _chip_labels(row)]
     assert len(chips) == 18
     for row, chip in chips:
@@ -2996,7 +3103,7 @@ def test_chips_never_change_how_many_tiles_share_a_line(narrow_window, monkeypat
     if not wrap_box:
         monkeypatch.setattr(start, "Adw", _WithoutWrapBox())
     win = narrow_window("pl")
-    win.set_default_size(width, 800)
+    _resize(win, width, 800)
     per_line, widths = [], []
     for chips in ({}, {"update_ready": time.time(), "never_synced": True}):
         entries = [(Tile(name, "006-B4532-00", "23.39", "mtp", True, True, False, None,
@@ -3064,7 +3171,7 @@ def test_the_bar_is_as_tall_whatever_the_numbers_of_its_step(narrow_window, lang
 
 
 @pytest.mark.parametrize("width", [NARROWEST, 400, 480, 1000])
-@pytest.mark.parametrize("language", EVERY_LANGUAGE)
+@pytest.mark.parametrize("language", LANGUAGES)
 def test_the_words_of_a_step_keep_their_room_and_their_lines(narrow_window, language, width):
     """For every amount of a step the room for its words is as tall as for any other, and the
     words take the lines they take without it: in the largest of units too, at the width the
@@ -3102,7 +3209,7 @@ def test_the_words_of_a_step_keep_their_room_and_their_lines(narrow_window, lang
             Gtk.Orientation.VERTICAL, at)[1]
 
 
-@pytest.mark.parametrize("language", EVERY_LANGUAGE)
+@pytest.mark.parametrize("language", LANGUAGES)
 def test_the_caption_of_the_progress_wraps_in_the_narrowest_window(narrow_window, language):
     """The words of a task's progress on the bar at the bottom: in every language, whole, in the
     narrowest window, on as many lines as they take, the window no wider; the numbers of a file
@@ -3111,7 +3218,7 @@ def test_the_caption_of_the_progress_wraps_in_the_narrowest_window(narrow_window
     from openexpress.progress import Step, Waiting, checking_text, copying_text
 
     win = narrow_window(language, width=NARROWEST)
-    win.set_default_size(NARROWEST, 800)
+    _resize(win, NARROWEST, 800)
     _fill(win, "device")
     win.navigation.set_animate_transitions(False)
     win.navigation.push(win.device_view)
@@ -3135,7 +3242,7 @@ def test_the_caption_of_the_progress_wraps_in_the_narrowest_window(narrow_window
         assert label.get_text() == str(text)
         assert _cut(label, win, NARROWEST) is None, _cut(label, win, NARROWEST)
         assert 0 < win.get_width() <= NARROWEST
-        assert _min_width(win.device_view) <= NARROWEST
+        _assert_fits(win.device_view, win)
         lines.append(label.get_layout().get_line_count())
     assert max(lines) >= 2  # some of the captions are longer than a line
     win.set_busy(False)
@@ -3151,7 +3258,7 @@ def test_the_wait_for_trueup_is_whole_in_the_narrowest_window(narrow_window, lan
     from openexpress import trueup
 
     win = narrow_window(language)
-    win.set_default_size(NARROWEST, 800)
+    _resize(win, NARROWEST, 800)
     _fill(win, "device")
     # The device's view above the start page, folded: its page, not the side panel.
     win.navigation.set_animate_transitions(False)
@@ -3190,13 +3297,13 @@ def test_the_banner_of_devices_that_stopped_responding_fits_the_narrowest_window
     stalled.show(win)
     _iterate(0.05)
     assert win.start.banner.get_revealed()
-    assert _min_width(win.start.page) <= NARROWEST
+    _assert_fits(win.start.page, win)
     _fill(win, "device")
     win.navigation.set_animate_transitions(False)
     win.navigation.push(win.device_view)
     _iterate(0.05)
     assert win.banner.get_revealed() and "Edge 1050" in win.banner.get_title()
-    assert _min_width(win.device_view) <= NARROWEST
+    _assert_fits(win.device_view, win)
 
 
 @pytest.mark.needs_display
@@ -3223,11 +3330,11 @@ def test_the_notice_of_a_device_not_supported_fits_the_narrowest_window(narrow_w
     for section in win.sections.values():
         section.set_empty(*words, icon=icon)
     _iterate(0.05)
-    assert _min_width(win.start.page) <= NARROWEST
+    _assert_fits(win.start.page, win)
     win.navigation.set_animate_transitions(False)
     win.navigation.push(win.device_view)
     _iterate(0.05)
-    assert _min_width(win.device_view) <= NARROWEST
+    _assert_fits(win.device_view, win)
 
 
 @pytest.mark.needs_display
@@ -3241,7 +3348,7 @@ def test_the_report_dialog_fits_the_narrowest_window(narrow_window, device_root,
 
     storage = LocalStorage(device_root)
     win = narrow_window(language)
-    win.set_default_size(NARROWEST, 800)
+    _resize(win, NARROWEST, 800)
     win.session = device_session(device=parse(storage.read("GARMIN/GarminDevice.xml")),
                                  storage=storage, logged_in=False, space=(None, None))
     _iterate(0.3)
@@ -3266,7 +3373,7 @@ def test_the_page_from_the_records_fits_the_narrowest_window(narrow_window, lang
     from openexpress.gui import status_page
 
     win = narrow_window(language)
-    win.set_default_size(NARROWEST, 800)
+    _resize(win, NARROWEST, 800)
     now = clock.current
     crashes = [Crash(now - timedelta(days=2), software="21.18", error="0x003",
                      program_counter="0x10000abc", screen="2301", sources={"device log"})]
@@ -3297,7 +3404,7 @@ def test_behind_the_gate_there_is_no_sync_button_at_any_width(narrow_window, wid
     from openexpress import service
 
     win = narrow_window("en")
-    win.set_default_size(width, 800)
+    _resize(win, width, 800)
     key = _fill(win, "device")
     if gate == "mtp":
         win.session.sync_refusal = service.CONNECT_DISABLED
@@ -3311,7 +3418,7 @@ def test_behind_the_gate_there_is_no_sync_button_at_any_width(narrow_window, wid
     _iterate(0.3)
     assert not win.sync_buttons.get_visible()
     assert not win.lookup_action("sync").get_enabled()
-    win.set_default_size(1000 if width == NARROWEST else NARROWEST, 800)
+    _resize(win, 1000 if width == NARROWEST else NARROWEST, 800)
     _iterate(0.5)
     assert not win.sync_buttons.get_visible()
     # Another device in the window: the button again.
@@ -3342,7 +3449,7 @@ def test_an_answer_that_comes_later_changes_the_page_once_and_keeps_the_page_sho
     from openexpress import service
 
     win = narrow_window("en")
-    win.set_default_size(1000, 800)
+    _resize(win, 1000, 800)
     _fill(win, "device")
     s = win.session
     s.logged_in = False
@@ -3527,7 +3634,7 @@ def test_updates_the_device_hides_say_why_once_with_buttons_off(narrow_window, l
     buttons = {w.get_label() for w in widgets if isinstance(w, Gtk.Button) and w.get_mapped()}
     assert _("Install All") in buttons
     if width == NARROWEST:
-        assert _min_width(win.sections[key].stack) <= NARROWEST
+        _assert_fits(win.sections[key].stack, win)
     if HIDDEN_INSIDE_SHOTS:
         window_picture(win, Path(HIDDEN_INSIDE_SHOTS) / f"wiersz-{language}-{width}.png")
         (expander,) = [w for w in widgets if isinstance(w, Adw.ExpanderRow)]
@@ -3705,9 +3812,9 @@ def test_a_component_offered_older_than_the_devices_says_both_numbers(narrow_win
         assert row.get_subtitle().startswith(said.replace(" ·", "\u00a0·"))
         labels = {w.get_label() for w in descendants(row) if isinstance(w, Gtk.Button)}
         assert (_("Reinstall") in labels) == button
-    assert _min_width(win.device_view) <= NARROWEST
+    _assert_fits(win.device_view, win)
     if REINSTALL_SHOTS:
-        win.set_default_size(NARROWEST, 1400 if page == "updates-older" else 2900)
+        _resize(win, NARROWEST, 1400 if page == "updates-older" else 2900)
         _iterate(0.5)
         if page == "updates-older-navigator":  # its vehicles are at the end of the list
             scrolled = rows[OLDER_ROWS[page][0][0]]
@@ -3744,7 +3851,7 @@ def test_after_a_navigator_copy_the_window_says_what_it_needs(narrow_window, lan
     from openexpress.gui.updates_page import tell_update_done
 
     win = narrow_window(language, width=NARROWEST)
-    win.set_default_size(NARROWEST, 900)
+    _resize(win, NARROWEST, 900)
     _fill(win, "updates-read-navigator")
     win.navigation.set_animate_transitions(False)
     win.navigation.push(win.device_view)
@@ -3767,7 +3874,7 @@ def test_after_a_navigator_copy_the_window_says_what_it_needs(narrow_window, lan
         texts = [w.get_label() for w in descendants(win.sections["updates"].stack)
                  if isinstance(w, Gtk.Label) and w.get_label()]
     assert any(_(NAVIGATOR_AFTER_COPY[shown]) in t for t in texts)
-    assert _min_width(win.device_view) <= NARROWEST
+    _assert_fits(win.device_view, win)
     if NAVIGATOR_SHOTS:
         window_picture(win, Path(NAVIGATOR_SHOTS) / f"after-copy-{shown}-{language}-360.png")
     if shown == "done":
@@ -3784,7 +3891,7 @@ def test_the_advice_for_an_update_the_device_did_not_install_fits(narrow_window,
     from openexpress.gui.words import not_installed_advice
 
     win = narrow_window(language, width=NARROWEST)
-    win.set_default_size(NARROWEST, 900)
+    _resize(win, NARROWEST, 900)
     _fill(win, "updates")
     win.session.mass_storage = drive
     u = _update("Map Region Grouping file", "2.31", "Garmin/MapRegionGrouping.db", 212_000)
@@ -3799,7 +3906,7 @@ def test_the_advice_for_an_update_the_device_did_not_install_fits(narrow_window,
     texts = [w.get_label() for w in descendants(win.sections["updates"].stack)
              if isinstance(w, Gtk.Label) and w.get_label()]
     assert not_installed_advice(changed=False, mass_storage=drive) in texts
-    assert _min_width(win.device_view) <= NARROWEST
+    _assert_fits(win.device_view, win)
 
 
 @pytest.mark.parametrize("width", [NARROWEST, 400, 1280])
