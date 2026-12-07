@@ -49,10 +49,7 @@ FONT = "Adwaita Sans 11"  # GNOME's: the widths are measured in it
 DECORATION = "appmenu:minimize,maximize,close"
 UNIT = 3000000001
 LANGUAGES = ["en", "pl", "de", "fr", "es", "cs"]  # also those with long words
-# Known not to fit, each in one language (strict: once it fits, the mark goes).
-ZONE_ROW_TOO_WIDE = pytest.mark.xfail(strict=True, reason=(
-    "in Spanish the row of a zone at the largest values (its name, bounds and time on one line) "
-    "is wider than the narrowest window"))
+# Known not to fit in one language (strict: once it fits, the mark goes).
 TILE_TOO_NARROW = pytest.mark.xfail(strict=True, reason=(
     "in German the state and day at the bottom of a tile need more than a third of a line of a "
     "window 1000 px wide: two tiles a line, not three"))
@@ -2174,7 +2171,7 @@ def test_tab_leaves_the_buttons_of_the_chart(narrow_window, monkeypatch, x_input
 
 @pytest.mark.parametrize("tiles", [False, True])  # the map before the yes, and after
 @pytest.mark.parametrize("sport", [HIKING, CYCLING])
-@pytest.mark.parametrize("language", _languages_but({"es": ZONE_ROW_TOO_WIDE}))
+@pytest.mark.parametrize("language", LANGUAGES)
 def test_the_page_of_an_activity_fits_the_narrowest_window(narrow_window, monkeypatch, language,
                                                            sport, tiles):
     """Its heading (the dot of its sport hidden), the damaged file said under it, the map with
@@ -2390,7 +2387,7 @@ def test_the_page_of_an_activity_from_the_journal_fits_the_narrowest_window(narr
         assert [w.get_layout().get_line_count() for w in beside] == [1, 1]
 
 
-@pytest.mark.parametrize("language", _languages_but({"es": ZONE_ROW_TOO_WIDE}))
+@pytest.mark.parametrize("language", LANGUAGES)
 def test_the_page_of_an_activity_in_miles_fits_the_narrowest_window(narrow_window, monkeypatch,
                                                                     language):
     """A device set to miles and feet, the longest numbers: its splits in miles, its details
@@ -2592,6 +2589,31 @@ def _open_long_hike(narrow_window, monkeypatch, language, width):
     activity_page.open_activity(win, read)
     _iterate(0.3)
     return win.navigation.get_visible_page()
+
+
+@pytest.mark.parametrize(("language", "width", "under"), [
+    ("es", NARROWEST, True), ("es", 1000, False), ("en", 1000, False)])
+def test_the_bounds_of_a_zone_go_under_its_name_only_where_they_do_not_fit_beside_it(
+        narrow_window, monkeypatch, language, width, under):
+    """The hike at its largest values: the bounds of the time below zone 1 beside its name, its
+    time and share at the end of their line; under the name where they do not fit beside it (in
+    Spanish in the narrowest window), the time still at the end of the first line."""
+    from gi.repository import Gtk
+
+    from openexpress.gui.activity_zones import ZoneRow
+    from openexpress.gui.words import zone_name
+
+    page = _open_long_hike(narrow_window, monkeypatch, language, width)
+    (row,) = [w for w in descendants(page) if isinstance(w, ZoneRow) and w.get_mapped()
+              and any(isinstance(d, Gtk.Label) and d.get_text() == zone_name(0)
+                      for d in descendants(w))]
+    name, bounds, share = [w for w in descendants(row) if isinstance(w, Gtk.Label)]
+    tops = [round(w.compute_bounds(row)[1].get_y()) for w in (name, bounds, share)]
+    below = tops[1] >= name.compute_bounds(row)[1].get_y() + name.get_height()
+    assert below == under, tops
+    ends = [w.compute_bounds(row)[1] for w in (name, share)]
+    assert ends[1].get_x() > ends[0].get_x() + ends[0].get_width()  # the time beside the name
+    _assert_fits(page, win=page.get_root())
 
 
 def _beside_or_under(section, title: str) -> str:

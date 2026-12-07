@@ -24,7 +24,7 @@ gi.require_version("Adw", "1")
 from gi.repository import Adw, Gdk, Gtk, Pango  # noqa: E402 - imports must follow gi.require_version
 
 from openexpress.gui.palette import BLUE, GREEN, GREY, rgba  # noqa: E402
-from openexpress.gui.window_tasks import PlainFlow  # noqa: E402
+from openexpress.gui.window_tasks import PlainFlow, wrapping_line  # noqa: E402
 from openexpress.gui.words import (  # noqa: E402
     all_below_zone_1_text,
     detail_name,
@@ -103,7 +103,8 @@ class ZoneBar(Gtk.DrawingArea):
 
 
 class ZoneRow(Gtk.Box):
-    """A zone: its name and bounds, its time and share, its bar under them."""
+    """A zone: its name and bounds, its time and share at the end of their line, its bar under
+    them; the bounds under the name where they do not fit beside it (wrapping_line)."""
 
     __gtype_name__ = "OpenExpressZoneRow"
 
@@ -113,12 +114,14 @@ class ZoneRow(Gtk.Box):
         total = sum(zones.times)
         bounds = zone_range(zones.bounds, number)
         line = Gtk.Box(spacing=10)
-        line.append(Gtk.Label(label=zone_name(number), xalign=0))
-        span = Gtk.Label(label=bounds, xalign=0, hexpand=True, wrap=True,
-                         attributes=_whole_words(bounds))
+        named = wrapping_line(10)
+        named.set_hexpand(True)
+        named.append(Gtk.Label(label=zone_name(number), xalign=0))
+        span = Gtk.Label(label=bounds, xalign=0, wrap=True, attributes=_whole_words(bounds))
         span.add_css_class("dim-label")
         span.add_css_class("caption")
-        line.append(span)
+        named.append(span)
+        line.append(named)
         share = Gtk.Label(label=zone_share(zones.times[number], total), xalign=1)
         share.add_css_class("numeric")
         line.append(share)
