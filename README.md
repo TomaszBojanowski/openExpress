@@ -147,6 +147,7 @@ permissions](#flatpak-permissions)).
 | Venu 3 | MTP | [#96](https://github.com/TomaszBojanowski/openExpress/issues/96) |
 | Forerunner 970 | MTP | [#72](https://github.com/TomaszBojanowski/openExpress/issues/72) |
 | Forerunner 955 | MTP | [#86](https://github.com/TomaszBojanowski/openExpress/issues/86) |
+| Forerunner 170 Music | MTP | [#103](https://github.com/TomaszBojanowski/openExpress/issues/103) |
 | vívoactive 5 | MTP | [#73](https://github.com/TomaszBojanowski/openExpress/issues/73) (another account: sync and Connect IQ apps not tried) |
 | inReach Mini 2 | USB drive | [#11](https://github.com/TomaszBojanowski/openExpress/issues/11) |
 | Forerunner 55 | USB drive | [#19](https://github.com/TomaszBojanowski/openExpress/issues/19) |
