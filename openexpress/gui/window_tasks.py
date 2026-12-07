@@ -719,13 +719,38 @@ def _log_shown(name: str, heading: str, body: str, private: bool) -> None:
     log.info("dialog %s shown: %s", name, f"{title} — {words}" if words else title)
 
 
+def _focus_once_shown(dialog: Adw.AlertDialog, response: str) -> None:
+    """The focus on the button of `response` once `dialog` is on screen, so that Enter right
+    after it opens gives that response. libadwaita gives the focus to the default response as it
+    shows the dialog, but in a window narrower than about 460 px moves it one button on in the
+    same frame (from Cancel to the answer after it); two frames after the dialog is mapped the
+    focus goes back to that button. Its button is found by its words, outside the extra child;
+    none or two such buttons: the focus is left as it is."""
+    frames = []
+
+    def tick(_widget, _clock) -> bool:
+        frames.append(None)
+        if len(frames) < 2:
+            return GLib.SOURCE_CONTINUE
+        words = dialog.get_response_label(response)
+        extra = dialog.get_extra_child()
+        found = [b for b in descendants(dialog) if isinstance(b, Gtk.Button)
+                 and b.get_label() == words and (extra is None or not b.is_ancestor(extra))]
+        if len(found) == 1:
+            found[0].grab_focus()
+        return GLib.SOURCE_REMOVE
+
+    dialog.connect("map", lambda d: d.add_tick_callback(tick))
+
+
 def confirm(parent, name: str, heading: str, body: str, *answers: Answer,
             cancel: str | None = None, default: str | None = None, extra=None,
             wide: bool = False, keep_as: str | None = None,
             private: bool = False) -> Adw.AlertDialog:
     """Shows a question over `parent` and returns it: Cancel (labelled `cancel`), then
     `answers`. Closed in any way (Escape) it is cancelled; a chosen answer runs its `run`
-    only while enabled. `default`: the answer of Enter; `extra`: a widget below the text;
+    only while enabled. `default`: the answer of Enter, whose button has the focus as the
+    question opens (without it, Cancel: _focus_once_shown); `extra`: a widget below the text;
     `keep_as`: see _keep. ValueError for a missing, repeated or "cancel" answer. Logs what it
     shows (_log_shown; `private`: only its name), then `name` and the answer's id, or
     "cancelled"."""
@@ -749,6 +774,7 @@ def confirm(parent, name: str, heading: str, body: str, *answers: Answer,
         d.set_default_response(default)
     if extra is not None:
         d.set_extra_child(extra)
+    _focus_once_shown(d, default if default is not None else "cancel")
     runs = {a.id: a.run for a in answers}
 
     def response(dialog, r):

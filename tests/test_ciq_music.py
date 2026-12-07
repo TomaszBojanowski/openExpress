@@ -1979,7 +1979,8 @@ def test_window_tells_the_removal_before_the_usb_connection(hidden_spot, monkeyp
             pass
 
         def connect(self, signal, handler):
-            handler(self, "ok")
+            if signal == "response":
+                handler(self, "ok")
 
         def get_response_enabled(self, response):
             return True
