@@ -1496,7 +1496,8 @@ class XInput:
     LEFT_BUTTON = 1
     KEYS = types.MappingProxyType({"Left": 0xff51, "Up": 0xff52, "Right": 0xff53, "Down": 0xff54,
                                    "Home": 0xff50, "Tab": 0xff09, "Alt": 0xffe9,
-                                   "Control": 0xffe3, "Shift": 0xffe1})
+                                   "Control": 0xffe3, "Shift": 0xffe1, "Return": 0xff0d,
+                                   "Escape": 0xff1b, "space": 0x20})
 
     def __init__(self):
         import ctypes
@@ -1532,15 +1533,15 @@ class XInput:
             self._done()
             iterate(0.1)
 
-    def key(self, name: str, *held: str) -> None:
-        """A key pressed and let go, with others held."""
+    def key(self, name: str, *held: str, wait: float = 0.3) -> None:
+        """A key pressed and let go, with others held; then the window's loop turned `wait`."""
         codes = [self._x.XKeysymToKeycode(self._display, self.KEYS[k]) for k in (*held, name)]
         for code in codes:
             self._xtest.XTestFakeKeyEvent(self._display, code, 1, 0)
         for code in reversed(codes):
             self._xtest.XTestFakeKeyEvent(self._display, code, 0, 0)
         self._done()
-        iterate(0.3)
+        iterate(wait)
 
     def close(self) -> None:
         """The pointer out of the way of the next windows (they open at the top left)."""

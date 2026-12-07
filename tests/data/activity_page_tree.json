@@ -607,17 +607,23 @@
              ],
              "children": [
               {
-               "type": "GtkLabel",
+               "type": "AdwWrapBox",
                "css": [],
-               "label": "Zone 5"
-              },
-              {
-               "type": "GtkLabel",
-               "css": [
-                "caption",
-                "dim-label"
-               ],
-               "label": "above 177 bpm"
+               "children": [
+                {
+                 "type": "GtkLabel",
+                 "css": [],
+                 "label": "Zone 5"
+                },
+                {
+                 "type": "GtkLabel",
+                 "css": [
+                  "caption",
+                  "dim-label"
+                 ],
+                 "label": "above 177 bpm"
+                }
+               ]
               },
               {
                "type": "GtkLabel",
@@ -653,17 +659,23 @@
              ],
              "children": [
               {
-               "type": "GtkLabel",
+               "type": "AdwWrapBox",
                "css": [],
-               "label": "Zone 4"
-              },
-              {
-               "type": "GtkLabel",
-               "css": [
-                "caption",
-                "dim-label"
-               ],
-               "label": "165–177 bpm"
+               "children": [
+                {
+                 "type": "GtkLabel",
+                 "css": [],
+                 "label": "Zone 4"
+                },
+                {
+                 "type": "GtkLabel",
+                 "css": [
+                  "caption",
+                  "dim-label"
+                 ],
+                 "label": "165–177 bpm"
+                }
+               ]
               },
               {
                "type": "GtkLabel",
@@ -699,17 +711,23 @@
              ],
              "children": [
               {
-               "type": "GtkLabel",
+               "type": "AdwWrapBox",
                "css": [],
-               "label": "Zone 3"
-              },
-              {
-               "type": "GtkLabel",
-               "css": [
-                "caption",
-                "dim-label"
-               ],
-               "label": "155–164 bpm"
+               "children": [
+                {
+                 "type": "GtkLabel",
+                 "css": [],
+                 "label": "Zone 3"
+                },
+                {
+                 "type": "GtkLabel",
+                 "css": [
+                  "caption",
+                  "dim-label"
+                 ],
+                 "label": "155–164 bpm"
+                }
+               ]
               },
               {
                "type": "GtkLabel",
@@ -745,17 +763,23 @@
              ],
              "children": [
               {
-               "type": "GtkLabel",
+               "type": "AdwWrapBox",
                "css": [],
-               "label": "Zone 2"
-              },
-              {
-               "type": "GtkLabel",
-               "css": [
-                "caption",
-                "dim-label"
-               ],
-               "label": "140–154 bpm"
+               "children": [
+                {
+                 "type": "GtkLabel",
+                 "css": [],
+                 "label": "Zone 2"
+                },
+                {
+                 "type": "GtkLabel",
+                 "css": [
+                  "caption",
+                  "dim-label"
+                 ],
+                 "label": "140–154 bpm"
+                }
+               ]
               },
               {
                "type": "GtkLabel",
@@ -791,17 +815,23 @@
              ],
              "children": [
               {
-               "type": "GtkLabel",
+               "type": "AdwWrapBox",
                "css": [],
-               "label": "Zone 1"
-              },
-              {
-               "type": "GtkLabel",
-               "css": [
-                "caption",
-                "dim-label"
-               ],
-               "label": "120–139 bpm"
+               "children": [
+                {
+                 "type": "GtkLabel",
+                 "css": [],
+                 "label": "Zone 1"
+                },
+                {
+                 "type": "GtkLabel",
+                 "css": [
+                  "caption",
+                  "dim-label"
+                 ],
+                 "label": "120–139 bpm"
+                }
+               ]
               },
               {
                "type": "GtkLabel",
@@ -837,17 +867,23 @@
              ],
              "children": [
               {
-               "type": "GtkLabel",
+               "type": "AdwWrapBox",
                "css": [],
-               "label": "Below Zone 1"
-              },
-              {
-               "type": "GtkLabel",
-               "css": [
-                "caption",
-                "dim-label"
-               ],
-               "label": "below 120 bpm"
+               "children": [
+                {
+                 "type": "GtkLabel",
+                 "css": [],
+                 "label": "Below Zone 1"
+                },
+                {
+                 "type": "GtkLabel",
+                 "css": [
+                  "caption",
+                  "dim-label"
+                 ],
+                 "label": "below 120 bpm"
+                }
+               ]
               },
               {
                "type": "GtkLabel",
@@ -2741,17 +2777,23 @@
              ],
              "children": [
               {
-               "type": "GtkLabel",
+               "type": "AdwWrapBox",
                "css": [],
-               "label": "Zone 5"
-              },
-              {
-               "type": "GtkLabel",
-               "css": [
-                "caption",
-                "dim-label"
-               ],
-               "label": "above 177 bpm"
+               "children": [
+                {
+                 "type": "GtkLabel",
+                 "css": [],
+                 "label": "Zone 5"
+                },
+                {
+                 "type": "GtkLabel",
+                 "css": [
+                  "caption",
+                  "dim-label"
+                 ],
+                 "label": "above 177 bpm"
+                }
+               ]
               },
               {
                "type": "GtkLabel",
@@ -2787,17 +2829,23 @@
              ],
              "children": [
               {
-               "type": "GtkLabel",
+               "type": "AdwWrapBox",
                "css": [],
-               "label": "Zone 4"
-              },
-              {
-               "type": "GtkLabel",
-               "css": [
-                "caption",
-                "dim-label"
-               ],
-               "label": "165–177 bpm"
+               "children": [
+                {
+                 "type": "GtkLabel",
+                 "css": [],
+                 "label": "Zone 4"
+                },
+                {
+                 "type": "GtkLabel",
+                 "css": [
+                  "caption",
+                  "dim-label"
+                 ],
+                 "label": "165–177 bpm"
+                }
+               ]
               },
               {
                "type": "GtkLabel",
@@ -2833,17 +2881,23 @@
              ],
              "children": [
               {
-               "type": "GtkLabel",
+               "type": "AdwWrapBox",
                "css": [],
-               "label": "Zone 3"
-              },
-              {
-               "type": "GtkLabel",
-               "css": [
-                "caption",
-                "dim-label"
-               ],
-               "label": "155–164 bpm"
+               "children": [
+                {
+                 "type": "GtkLabel",
+                 "css": [],
+                 "label": "Zone 3"
+                },
+                {
+                 "type": "GtkLabel",
+                 "css": [
+                  "caption",
+                  "dim-label"
+                 ],
+                 "label": "155–164 bpm"
+                }
+               ]
               },
               {
                "type": "GtkLabel",
@@ -2879,17 +2933,23 @@
              ],
              "children": [
               {
-               "type": "GtkLabel",
+               "type": "AdwWrapBox",
                "css": [],
-               "label": "Zone 2"
-              },
-              {
-               "type": "GtkLabel",
-               "css": [
-                "caption",
-                "dim-label"
-               ],
-               "label": "140–154 bpm"
+               "children": [
+                {
+                 "type": "GtkLabel",
+                 "css": [],
+                 "label": "Zone 2"
+                },
+                {
+                 "type": "GtkLabel",
+                 "css": [
+                  "caption",
+                  "dim-label"
+                 ],
+                 "label": "140–154 bpm"
+                }
+               ]
               },
               {
                "type": "GtkLabel",
@@ -2925,17 +2985,23 @@
              ],
              "children": [
               {
-               "type": "GtkLabel",
+               "type": "AdwWrapBox",
                "css": [],
-               "label": "Zone 1"
-              },
-              {
-               "type": "GtkLabel",
-               "css": [
-                "caption",
-                "dim-label"
-               ],
-               "label": "120–139 bpm"
+               "children": [
+                {
+                 "type": "GtkLabel",
+                 "css": [],
+                 "label": "Zone 1"
+                },
+                {
+                 "type": "GtkLabel",
+                 "css": [
+                  "caption",
+                  "dim-label"
+                 ],
+                 "label": "120–139 bpm"
+                }
+               ]
               },
               {
                "type": "GtkLabel",
@@ -2971,17 +3037,23 @@
              ],
              "children": [
               {
-               "type": "GtkLabel",
+               "type": "AdwWrapBox",
                "css": [],
-               "label": "Below Zone 1"
-              },
-              {
-               "type": "GtkLabel",
-               "css": [
-                "caption",
-                "dim-label"
-               ],
-               "label": "below 120 bpm"
+               "children": [
+                {
+                 "type": "GtkLabel",
+                 "css": [],
+                 "label": "Below Zone 1"
+                },
+                {
+                 "type": "GtkLabel",
+                 "css": [
+                  "caption",
+                  "dim-label"
+                 ],
+                 "label": "below 120 bpm"
+                }
+               ]
               },
               {
                "type": "GtkLabel",
@@ -6597,17 +6669,23 @@
              ],
              "children": [
               {
-               "type": "GtkLabel",
+               "type": "AdwWrapBox",
                "css": [],
-               "label": "Zone 5"
-              },
-              {
-               "type": "GtkLabel",
-               "css": [
-                "caption",
-                "dim-label"
-               ],
-               "label": "above 177 bpm"
+               "children": [
+                {
+                 "type": "GtkLabel",
+                 "css": [],
+                 "label": "Zone 5"
+                },
+                {
+                 "type": "GtkLabel",
+                 "css": [
+                  "caption",
+                  "dim-label"
+                 ],
+                 "label": "above 177 bpm"
+                }
+               ]
               },
               {
                "type": "GtkLabel",
@@ -6643,17 +6721,23 @@
              ],
              "children": [
               {
-               "type": "GtkLabel",
+               "type": "AdwWrapBox",
                "css": [],
-               "label": "Zone 4"
-              },
-              {
-               "type": "GtkLabel",
-               "css": [
-                "caption",
-                "dim-label"
-               ],
-               "label": "165–177 bpm"
+               "children": [
+                {
+                 "type": "GtkLabel",
+                 "css": [],
+                 "label": "Zone 4"
+                },
+                {
+                 "type": "GtkLabel",
+                 "css": [
+                  "caption",
+                  "dim-label"
+                 ],
+                 "label": "165–177 bpm"
+                }
+               ]
               },
               {
                "type": "GtkLabel",
@@ -6689,17 +6773,23 @@
              ],
              "children": [
               {
-               "type": "GtkLabel",
+               "type": "AdwWrapBox",
                "css": [],
-               "label": "Zone 3"
-              },
-              {
-               "type": "GtkLabel",
-               "css": [
-                "caption",
-                "dim-label"
-               ],
-               "label": "155–164 bpm"
+               "children": [
+                {
+                 "type": "GtkLabel",
+                 "css": [],
+                 "label": "Zone 3"
+                },
+                {
+                 "type": "GtkLabel",
+                 "css": [
+                  "caption",
+                  "dim-label"
+                 ],
+                 "label": "155–164 bpm"
+                }
+               ]
               },
               {
                "type": "GtkLabel",
@@ -6735,17 +6825,23 @@
              ],
              "children": [
               {
-               "type": "GtkLabel",
+               "type": "AdwWrapBox",
                "css": [],
-               "label": "Zone 2"
-              },
-              {
-               "type": "GtkLabel",
-               "css": [
-                "caption",
-                "dim-label"
-               ],
-               "label": "140–154 bpm"
+               "children": [
+                {
+                 "type": "GtkLabel",
+                 "css": [],
+                 "label": "Zone 2"
+                },
+                {
+                 "type": "GtkLabel",
+                 "css": [
+                  "caption",
+                  "dim-label"
+                 ],
+                 "label": "140–154 bpm"
+                }
+               ]
               },
               {
                "type": "GtkLabel",
@@ -6781,17 +6877,23 @@
              ],
              "children": [
               {
-               "type": "GtkLabel",
+               "type": "AdwWrapBox",
                "css": [],
-               "label": "Zone 1"
-              },
-              {
-               "type": "GtkLabel",
-               "css": [
-                "caption",
-                "dim-label"
-               ],
-               "label": "120–139 bpm"
+               "children": [
+                {
+                 "type": "GtkLabel",
+                 "css": [],
+                 "label": "Zone 1"
+                },
+                {
+                 "type": "GtkLabel",
+                 "css": [
+                  "caption",
+                  "dim-label"
+                 ],
+                 "label": "120–139 bpm"
+                }
+               ]
               },
               {
                "type": "GtkLabel",
@@ -6827,17 +6929,23 @@
              ],
              "children": [
               {
-               "type": "GtkLabel",
+               "type": "AdwWrapBox",
                "css": [],
-               "label": "Below Zone 1"
-              },
-              {
-               "type": "GtkLabel",
-               "css": [
-                "caption",
-                "dim-label"
-               ],
-               "label": "below 120 bpm"
+               "children": [
+                {
+                 "type": "GtkLabel",
+                 "css": [],
+                 "label": "Below Zone 1"
+                },
+                {
+                 "type": "GtkLabel",
+                 "css": [
+                  "caption",
+                  "dim-label"
+                 ],
+                 "label": "below 120 bpm"
+                }
+               ]
               },
               {
                "type": "GtkLabel",
@@ -8830,7 +8938,7 @@
              "css": []
             },
             {
-             "type": "GtkFlowBox",
+             "type": "OpenExpressPlainFlow",
              "css": [
               "horizontal",
               "oe-plain"
@@ -9147,7 +9255,7 @@
              "css": []
             },
             {
-             "type": "GtkFlowBox",
+             "type": "OpenExpressPlainFlow",
              "css": [
               "horizontal",
               "oe-plain"

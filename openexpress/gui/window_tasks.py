@@ -67,6 +67,45 @@ def still_in_window(buttons: list) -> list:
 WRAP_BOX = getattr(Adw, "WrapBox", None)
 
 
+class PlainFlow(Gtk.FlowBox):
+    """A FlowBox whose focus goes through the widgets in it as through a box: Tab leaves it after
+    the last of them (a FlowBox keeps the focus there when the child after it takes none)."""
+
+    __gtype_name__ = "OpenExpressPlainFlow"
+
+    def do_focus(self, direction):
+        return Gtk.Widget.do_focus(self, direction)
+
+
+class OneStopList(Gtk.ListBox):
+    """A list that is one stop of Tab: Tab into it gives the focus to the row chosen (the first
+    while none is), Tab again leaves it; the arrows go from row to row without choosing one, as
+    GTK moves them with Ctrl held. A row is chosen by Enter, Space or a click, not as the focus
+    comes to it (in BROWSE, and in SINGLE without Ctrl, GTK chooses each row the arrows stop
+    at)."""
+
+    __gtype_name__ = "OpenExpressOneStopList"
+
+    def __init__(self, **props):
+        super().__init__(selection_mode=Gtk.SelectionMode.SINGLE, **props)
+        self.connect("move-cursor", OneStopList._move_without_choosing)
+
+    @staticmethod
+    def _move_without_choosing(box, step, count, extend, modify) -> None:
+        if modify:
+            return
+        box.stop_emission_by_name("move-cursor")
+        box.emit("move-cursor", step, count, extend, True)
+
+    def do_focus(self, direction):
+        if direction not in (Gtk.DirectionType.TAB_FORWARD, Gtk.DirectionType.TAB_BACKWARD):
+            return Gtk.ListBox.do_focus(self, direction)
+        if self.get_focus_child() is not None:
+            return False
+        row = self.get_selected_row() or self.get_row_at_index(0)
+        return row is not None and row.grab_focus()
+
+
 def wrapping_row(widgets, spacing: int, **props) -> Gtk.Widget:
     """The widgets side by side and centred, `spacing` apart; those that do not fit the width
     of the window (MIN_WINDOW at the narrowest) go on to the next line, centred too, `spacing`
@@ -77,10 +116,9 @@ def wrapping_row(widgets, spacing: int, **props) -> Gtk.Widget:
         for widget in widgets:
             row.append(widget)
         return row
-    row = Gtk.FlowBox(selection_mode=Gtk.SelectionMode.NONE, homogeneous=False,
-                      column_spacing=spacing, row_spacing=spacing, min_children_per_line=1,
-                      max_children_per_line=max(1, len(widgets)), halign=Gtk.Align.CENTER,
-                      **props)
+    row = PlainFlow(selection_mode=Gtk.SelectionMode.NONE, homogeneous=False,
+                    column_spacing=spacing, row_spacing=spacing, min_children_per_line=1,
+                    max_children_per_line=max(1, len(widgets)), halign=Gtk.Align.CENTER, **props)
     row.add_css_class("oe-wrap")  # no room of its own around each widget (start.CSS)
     for widget in widgets:
         row.append(widget)
@@ -719,13 +757,38 @@ def _log_shown(name: str, heading: str, body: str, private: bool) -> None:
     log.info("dialog %s shown: %s", name, f"{title} — {words}" if words else title)
 
 
+def _focus_once_shown(dialog: Adw.AlertDialog, response: str) -> None:
+    """The focus on the button of `response` once `dialog` is on screen, so that Enter right
+    after it opens gives that response. libadwaita gives the focus to the default response as it
+    shows the dialog, but in a window narrower than about 460 px moves it one button on in the
+    same frame (from Cancel to the answer after it); two frames after the dialog is mapped the
+    focus goes back to that button. Its button is found by its words, outside the extra child;
+    none or two such buttons: the focus is left as it is."""
+    frames = []
+
+    def tick(_widget, _clock) -> bool:
+        frames.append(None)
+        if len(frames) < 2:
+            return GLib.SOURCE_CONTINUE
+        words = dialog.get_response_label(response)
+        extra = dialog.get_extra_child()
+        found = [b for b in descendants(dialog) if isinstance(b, Gtk.Button)
+                 and b.get_label() == words and (extra is None or not b.is_ancestor(extra))]
+        if len(found) == 1:
+            found[0].grab_focus()
+        return GLib.SOURCE_REMOVE
+
+    dialog.connect("map", lambda d: d.add_tick_callback(tick))
+
+
 def confirm(parent, name: str, heading: str, body: str, *answers: Answer,
             cancel: str | None = None, default: str | None = None, extra=None,
             wide: bool = False, keep_as: str | None = None,
             private: bool = False) -> Adw.AlertDialog:
     """Shows a question over `parent` and returns it: Cancel (labelled `cancel`), then
     `answers`. Closed in any way (Escape) it is cancelled; a chosen answer runs its `run`
-    only while enabled. `default`: the answer of Enter; `extra`: a widget below the text;
+    only while enabled. `default`: the answer of Enter, whose button has the focus as the
+    question opens (without it, Cancel: _focus_once_shown); `extra`: a widget below the text;
     `keep_as`: see _keep. ValueError for a missing, repeated or "cancel" answer. Logs what it
     shows (_log_shown; `private`: only its name), then `name` and the answer's id, or
     "cancelled"."""
@@ -749,6 +812,7 @@ def confirm(parent, name: str, heading: str, body: str, *answers: Answer,
         d.set_default_response(default)
     if extra is not None:
         d.set_extra_child(extra)
+    _focus_once_shown(d, default if default is not None else "cancel")
     runs = {a.id: a.run for a in answers}
 
     def response(dialog, r):

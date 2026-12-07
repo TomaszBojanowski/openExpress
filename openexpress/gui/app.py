@@ -57,6 +57,7 @@ from openexpress.gui.status_page import StatusPage, show_kept_status  # noqa: E4
 from openexpress.gui.status_page import on_folded as status_on_folded  # noqa: E402
 from openexpress.gui.updates_page import UpdatesPage  # noqa: E402
 from openexpress.gui.window_tasks import (  # noqa: E402
+    OneStopList,
     TaskRunner,
     bottom_bar,
     collect_garbage,
@@ -245,6 +246,7 @@ class MainWindow(TaskRunner, DeviceDetection, StartWindow, DevicePage, MapsPage,
         self.sections: dict = {}
         self.split = self.sidebar_header = self.nav = None
         self.nav_icons: dict = {}  # the icon of each section in the side panel, by its key
+        self._nav_chosen = 0  # the side panel's handler of a row chosen (_on_nav_selected)
         self.net_icon = self.net_label = self.net_button = None
         self.net_heading_dot = self.net_heading = self.net_retry = None
         self.net_none = self.net_retry_line = None
@@ -352,7 +354,9 @@ class MainWindow(TaskRunner, DeviceDetection, StartWindow, DevicePage, MapsPage,
         sidebar_header.pack_start(self.list_refresh_button)
         sidebar_view = Adw.ToolbarView()
         sidebar_view.add_top_bar(sidebar_header)
-        self.nav = Gtk.ListBox(selection_mode=Gtk.SelectionMode.BROWSE)
+        # One stop of Tab; a page opens (and is read) when its row is chosen, not as the focus
+        # goes by it.
+        self.nav = OneStopList()
         self.nav.add_css_class("navigation-sidebar")
         for sec in self.sections.values():
             box = Gtk.Box(spacing=12, margin_top=6, margin_bottom=6, margin_start=6,
@@ -363,7 +367,7 @@ class MainWindow(TaskRunner, DeviceDetection, StartWindow, DevicePage, MapsPage,
             row = Gtk.ListBoxRow(child=box)
             row.key = sec.key
             self.nav.append(row)
-        self.nav.connect("row-selected", self._on_nav_selected)
+        self._nav_chosen = self.nav.connect("row-selected", self._on_nav_selected)
         self.nav.connect("row-activated", lambda *_a: self._show_content())
         self.split.connect("notify::collapsed", self._on_folded)
         self.split.connect("notify::show-content", self._on_show_content)
@@ -532,8 +536,12 @@ class MainWindow(TaskRunner, DeviceDetection, StartWindow, DevicePage, MapsPage,
             button.set_tooltip_text(reason or usual)
         self.lookup_action("refresh").set_enabled(not self.busy)
 
-    def _on_nav_selected(self, _box, row) -> None:
+    def _on_nav_selected(self, box, row) -> None:
         if row is None:
+            # A click with Ctrl on the row chosen unchooses it: chosen again, the page shown
+            # left as it is.
+            with box.handler_block(self._nav_chosen):
+                _select_nav_row(self, self.pages.get_visible_child_name())
             return
         sec = self.sections[row.key]
         self.pages.set_visible_child_name(sec.key)

@@ -31,6 +31,7 @@ from gi.repository import Adw, Gdk, GObject, Gtk, Pango  # noqa: E402 - imports 
 from openexpress.gui.activity_zones import rounded_bar  # noqa: E402
 from openexpress.gui.gui_settings import load_gui_settings, update_gui_settings  # noqa: E402
 from openexpress.gui.palette import GREY, rgba  # noqa: E402
+from openexpress.gui.window_tasks import PlainFlow  # noqa: E402
 from openexpress.gui.words import (  # noqa: E402
     PACES,
     chart_series_name,
@@ -162,16 +163,6 @@ def _draw_scale(_area, cr, width: int, height: int) -> None:
     rounded_bar(cr, width, height)
     cr.set_source(gradient)
     cr.fill()
-
-
-class PlainFlow(Gtk.FlowBox):
-    """A FlowBox whose focus goes through the widgets in it as through a box: Tab leaves it after
-    the last of them (a FlowBox keeps the focus there when the child after it takes none)."""
-
-    __gtype_name__ = "OpenExpressPlainFlow"
-
-    def do_focus(self, direction):
-        return Gtk.Widget.do_focus(self, direction)
 
 
 def plain_flow(per_line: int = 2, **props) -> Gtk.FlowBox:

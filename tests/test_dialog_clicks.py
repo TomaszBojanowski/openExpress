@@ -570,7 +570,8 @@ def _playlist_add(ctx):
 def _music_remove(ctx):
     from openexpress.gui.app import MainWindow
 
-    MainWindow.confirm_remove_music(_escape_window(ctx), "Music/Someone/Song.mp3", 3_000_000)
+    MainWindow.confirm_remove_music(_escape_window(ctx, remove_music=_note(ctx, "remove_music")),
+                                    "Music/Someone/Song.mp3", 3_000_000)
 
 
 def _cache_clear(ctx):

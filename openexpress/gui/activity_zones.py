@@ -24,6 +24,7 @@ gi.require_version("Adw", "1")
 from gi.repository import Adw, Gdk, Gtk, Pango  # noqa: E402 - imports must follow gi.require_version
 
 from openexpress.gui.palette import BLUE, GREEN, GREY, rgba  # noqa: E402
+from openexpress.gui.window_tasks import PlainFlow, wrapping_line  # noqa: E402
 from openexpress.gui.words import (  # noqa: E402
     all_below_zone_1_text,
     detail_name,
@@ -102,7 +103,8 @@ class ZoneBar(Gtk.DrawingArea):
 
 
 class ZoneRow(Gtk.Box):
-    """A zone: its name and bounds, its time and share, its bar under them."""
+    """A zone: its name and bounds, its time and share at the end of their line, its bar under
+    them; the bounds under the name where they do not fit beside it (wrapping_line)."""
 
     __gtype_name__ = "OpenExpressZoneRow"
 
@@ -112,12 +114,14 @@ class ZoneRow(Gtk.Box):
         total = sum(zones.times)
         bounds = zone_range(zones.bounds, number)
         line = Gtk.Box(spacing=10)
-        line.append(Gtk.Label(label=zone_name(number), xalign=0))
-        span = Gtk.Label(label=bounds, xalign=0, hexpand=True, wrap=True,
-                         attributes=_whole_words(bounds))
+        named = wrapping_line(10)
+        named.set_hexpand(True)
+        named.append(Gtk.Label(label=zone_name(number), xalign=0))
+        span = Gtk.Label(label=bounds, xalign=0, wrap=True, attributes=_whole_words(bounds))
         span.add_css_class("dim-label")
         span.add_css_class("caption")
-        line.append(span)
+        named.append(span)
+        line.append(named)
         share = Gtk.Label(label=zone_share(zones.times[number], total), xalign=1)
         share.add_css_class("numeric")
         line.append(share)
@@ -185,11 +189,11 @@ class ZoneShares(Gtk.Box):
         self.legend = None
         if not legend:
             return
-        # Nothing selected and no background under the pointer (as activity_colours.plain_flow,
-        # which needs this module's colours).
-        flow = Gtk.FlowBox(selection_mode=Gtk.SelectionMode.NONE, min_children_per_line=1,
-                           max_children_per_line=6, column_spacing=16, row_spacing=4,
-                           halign=Gtk.Align.START)
+        # Nothing selected and no background under the pointer, Tab past it (as
+        # activity_colours.plain_flow, which needs this module's colours).
+        flow = PlainFlow(selection_mode=Gtk.SelectionMode.NONE, min_children_per_line=1,
+                         max_children_per_line=6, column_spacing=16, row_spacing=4,
+                         halign=Gtk.Align.START)
         flow.add_css_class("oe-plain")
         for number, share in zone_shares(times):
             item = Gtk.Box(spacing=6)
