@@ -24,6 +24,7 @@ gi.require_version("Adw", "1")
 from gi.repository import Adw, Gdk, Gtk, Pango  # noqa: E402 - imports must follow gi.require_version
 
 from openexpress.gui.palette import BLUE, GREEN, GREY, rgba  # noqa: E402
+from openexpress.gui.window_tasks import PlainFlow  # noqa: E402
 from openexpress.gui.words import (  # noqa: E402
     all_below_zone_1_text,
     detail_name,
@@ -185,11 +186,11 @@ class ZoneShares(Gtk.Box):
         self.legend = None
         if not legend:
             return
-        # Nothing selected and no background under the pointer (as activity_colours.plain_flow,
-        # which needs this module's colours).
-        flow = Gtk.FlowBox(selection_mode=Gtk.SelectionMode.NONE, min_children_per_line=1,
-                           max_children_per_line=6, column_spacing=16, row_spacing=4,
-                           halign=Gtk.Align.START)
+        # Nothing selected and no background under the pointer, Tab past it (as
+        # activity_colours.plain_flow, which needs this module's colours).
+        flow = PlainFlow(selection_mode=Gtk.SelectionMode.NONE, min_children_per_line=1,
+                         max_children_per_line=6, column_spacing=16, row_spacing=4,
+                         halign=Gtk.Align.START)
         flow.add_css_class("oe-plain")
         for number, share in zone_shares(times):
             item = Gtk.Box(spacing=6)

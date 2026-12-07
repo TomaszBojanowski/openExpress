@@ -67,6 +67,45 @@ def still_in_window(buttons: list) -> list:
 WRAP_BOX = getattr(Adw, "WrapBox", None)
 
 
+class PlainFlow(Gtk.FlowBox):
+    """A FlowBox whose focus goes through the widgets in it as through a box: Tab leaves it after
+    the last of them (a FlowBox keeps the focus there when the child after it takes none)."""
+
+    __gtype_name__ = "OpenExpressPlainFlow"
+
+    def do_focus(self, direction):
+        return Gtk.Widget.do_focus(self, direction)
+
+
+class OneStopList(Gtk.ListBox):
+    """A list that is one stop of Tab: Tab into it gives the focus to the row chosen (the first
+    while none is), Tab again leaves it; the arrows go from row to row without choosing one, as
+    GTK moves them with Ctrl held. A row is chosen by Enter, Space or a click, not as the focus
+    comes to it (in BROWSE, and in SINGLE without Ctrl, GTK chooses each row the arrows stop
+    at)."""
+
+    __gtype_name__ = "OpenExpressOneStopList"
+
+    def __init__(self, **props):
+        super().__init__(selection_mode=Gtk.SelectionMode.SINGLE, **props)
+        self.connect("move-cursor", OneStopList._move_without_choosing)
+
+    @staticmethod
+    def _move_without_choosing(box, step, count, extend, modify) -> None:
+        if modify:
+            return
+        box.stop_emission_by_name("move-cursor")
+        box.emit("move-cursor", step, count, extend, True)
+
+    def do_focus(self, direction):
+        if direction not in (Gtk.DirectionType.TAB_FORWARD, Gtk.DirectionType.TAB_BACKWARD):
+            return Gtk.ListBox.do_focus(self, direction)
+        if self.get_focus_child() is not None:
+            return False
+        row = self.get_selected_row() or self.get_row_at_index(0)
+        return row is not None and row.grab_focus()
+
+
 def wrapping_row(widgets, spacing: int, **props) -> Gtk.Widget:
     """The widgets side by side and centred, `spacing` apart; those that do not fit the width
     of the window (MIN_WINDOW at the narrowest) go on to the next line, centred too, `spacing`
@@ -77,10 +116,9 @@ def wrapping_row(widgets, spacing: int, **props) -> Gtk.Widget:
         for widget in widgets:
             row.append(widget)
         return row
-    row = Gtk.FlowBox(selection_mode=Gtk.SelectionMode.NONE, homogeneous=False,
-                      column_spacing=spacing, row_spacing=spacing, min_children_per_line=1,
-                      max_children_per_line=max(1, len(widgets)), halign=Gtk.Align.CENTER,
-                      **props)
+    row = PlainFlow(selection_mode=Gtk.SelectionMode.NONE, homogeneous=False,
+                    column_spacing=spacing, row_spacing=spacing, min_children_per_line=1,
+                    max_children_per_line=max(1, len(widgets)), halign=Gtk.Align.CENTER, **props)
     row.add_css_class("oe-wrap")  # no room of its own around each widget (start.CSS)
     for widget in widgets:
         row.append(widget)

@@ -8830,7 +8830,7 @@
              "css": []
             },
             {
-             "type": "GtkFlowBox",
+             "type": "OpenExpressPlainFlow",
              "css": [
               "horizontal",
               "oe-plain"
@@ -9147,7 +9147,7 @@
              "css": []
             },
             {
-             "type": "GtkFlowBox",
+             "type": "OpenExpressPlainFlow",
              "css": [
               "horizontal",
               "oe-plain"
