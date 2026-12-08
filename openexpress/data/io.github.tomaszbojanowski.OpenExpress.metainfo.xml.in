@@ -105,6 +105,24 @@
   </supports>
   <content_rating type="oars-1.1"/>
   <releases>
+    <release version="0.17.2" date="2026-12-08">
+      <description translate="no">
+        <p>In a window narrower than about 460 px, Enter pressed right after a question opened could choose the answer
+        next to Cancel (forget a device, remove a map, a course, music or an update file, delete the activity journal)
+        instead of the default. Enter now gives the default answer, or Cancel.</p>
+        <ul>
+          <li><em>Keyboard.</em> Tab goes on past the legend of the heart rate zones instead of stopping there; with
+          libadwaita older than 1.7, also through the Updates page.</li>
+          <li><em>Side panel.</em> Tab passes the side panel in one step instead of opening one page after another; the
+          arrow keys move along it, and Enter or a click opens a page.</li>
+          <li><em>Narrow window.</em> The row of a heart rate zone fits in the window: its bounds go under the zone's
+          name when they have no room beside it.</li>
+          <li><em>Czech.</em> Every text of the program is translated.</li>
+          <li><em>Forerunner 170 Music</em> added to the list of devices reported working by users.</li>
+        </ul>
+        <p>Thanks to trigun29 for the Forerunner 170 Music report (#103).</p>
+      </description>
+    </release>
     <release version="0.17.1" date="2026-12-06">
       <description translate="no">
         <p>A maintenance release with three fixes on the page of an activity.</p>
