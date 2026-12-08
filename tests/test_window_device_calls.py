@@ -78,6 +78,14 @@ def _map(*sizes):
 
 
 @pytest.fixture
+def steady_space(monkeypatch):
+    """A steady free space for the made-up device's folder: it lies on the computer's disk,
+    which other tests running at the same time fill and empty between a test's reading and
+    the window's."""
+    monkeypatch.setattr(LocalStorage, "free_space", lambda self: 12_345_000_000)
+
+
+@pytest.fixture
 def map_window(device_root, monkeypatch):
     from gi.repository import Adw
 
@@ -103,7 +111,8 @@ def map_window(device_root, monkeypatch):
     return win, m, storage
 
 
-def test_the_space_for_a_map_is_checked_off_the_window_thread(map_window, device_root):
+def test_the_space_for_a_map_is_checked_off_the_window_thread(map_window, device_root,
+                                                              steady_space):
     """After a short "Checking the Space…": the question with the download, space and files."""
     from openexpress import maps as mp
     from openexpress.gui import app
@@ -420,7 +429,7 @@ def _rows(group):
 
 
 @pytest.mark.needs_display
-def test_the_maps_page_reads_the_space_with_the_maps(server, device_root):
+def test_the_maps_page_reads_the_space_with_the_maps(server, device_root, steady_space):
     """The free space and the size of the device are read with the maps, in the task: the
     page shows them under "On the Device" and asks the device nothing as it is drawn."""
     from openexpress.i18n import human_size
@@ -440,7 +449,7 @@ def test_the_maps_page_reads_the_space_with_the_maps(server, device_root):
 # --- the Music page -----------------------------------------------------------------------------
 
 @pytest.mark.needs_display
-def test_the_music_page_reads_the_free_space_with_the_music(iq_device):
+def test_the_music_page_reads_the_free_space_with_the_music(iq_device, steady_space):
     """The free space is read with the music on the device, in the task; the page shows it as
     before and asks the device nothing as it is drawn."""
     from fakes import page_window
