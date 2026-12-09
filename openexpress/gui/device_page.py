@@ -1767,7 +1767,8 @@ class DevicePage:
                 # on the device
                 Answer("all", _("Upload Everything"), lambda: self.start_sync("all")),
                 # TRANSLATORS: button of the confirmation "First Sync": marks the files on the
-                # device as uploaded and uploads only new ones
+                # device as uploaded and uploads only new ones; keep it short: about 25 characters
+                # fit a question in the narrowest window
                 Answer("baseline", _("Upload New Data Only"), lambda: self.start_sync("baseline"),
                        look="suggested"),
                 default="baseline")

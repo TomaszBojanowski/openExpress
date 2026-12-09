@@ -6,7 +6,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: openexpress\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-09 17:50+0100\n"
+"POT-Creation-Date: 2026-12-09 21:33+0100\n"
 "PO-Revision-Date: 2026-10-11 02:36+0200\n"
 "Last-Translator: Tomasz Bojanowski\n"
 "Language-Team: none\n"
@@ -4382,18 +4382,20 @@ msgid "Unofficial Linux app for Garmin watches and bike computers."
 msgstr ""
 "Nieoficjalna aplikacja dla Linuksa do zegarków i liczników rowerowych Garmin."
 
-#. TRANSLATORS: CLI, at the end of "openexpress --help"; setup, login, logout and --apply
-#. are a command and an option, not to be translated
+#. TRANSLATORS: CLI, at the end of "openexpress --help"; setup, login, logout, gui, watch
+#. and --apply are commands and an option, not to be translated
 #: openexpress/cli.py
 #, python-brace-format
 msgid ""
 "Commands that change anything only say what they would do; add --apply to do "
-"it. Only setup, login and logout change openExpress's own settings and sign-"
-"in at once."
+"it. The exceptions: setup, login and logout change openExpress's own "
+"settings and sign-in at once, and the window (gui) and the background "
+"service (watch) act without --apply."
 msgstr ""
 "Polecenia, które cokolwiek zmieniają, tylko mówią, co by zrobiły; dodaj --"
-"apply, aby to zrobić. Tylko setup, login i logout zmieniają od razu własne "
-"ustawienia i logowanie openExpressu."
+"apply, aby to zrobić. Wyjątki: setup, login i logout zmieniają od razu "
+"własne ustawienia i logowanie openExpressu, a okno (gui) i usługa w tle "
+"(watch) działają bez --apply."
 
 #. TRANSLATORS: CLI help of -v/--verbose: print more details
 #: openexpress/cli.py
@@ -4407,15 +4409,17 @@ msgid "interface language, e.g. {examples}"
 msgstr "język interfejsu, np. {examples}"
 
 #. TRANSLATORS: help of `openexpress setup` in the list of commands: what it sets; "the copy
-#. of the device's diagnostic files" is its option --diagnostics-copy
+#. of the device's diagnostic files" is its option --diagnostics-copy, "the activity journal"
+#. its option --activity-journal
 #: openexpress/cli.py
 #, python-brace-format
 msgid ""
 "the application key from the Garmin Express installer, and the settings: "
-"Garmin's servers, the languages, the copy of the device's diagnostic files"
+"Garmin's servers, the languages, the copy of the device's diagnostic files, "
+"the activity journal"
 msgstr ""
 "klucz aplikacji z instalatora Garmin Express i ustawienia: serwery Garmina, "
-"języki, kopia plików diagnostycznych urządzenia"
+"języki, kopia plików diagnostycznych urządzenia, dziennik aktywności"
 
 #: openexpress/cli.py
 #, python-brace-format
@@ -7610,11 +7614,12 @@ msgid "Removed {name}"
 msgstr "Usunięto {name}"
 
 #. TRANSLATORS: answer: removes the app from the device and also from the account's
-#. list of apps
+#. list of apps; keep it short: about 25 characters fit a question in the narrowest
+#. window
 #: openexpress/gui/apps_page.py
 #, python-brace-format
-msgid "Remove From Device and Account"
-msgstr "Usuń z urządzenia i konta"
+msgid "Remove From Account Too"
+msgstr "Usuń też z konta"
 
 #. TRANSLATORS: button that removes an app, map or music file from the device; also
 #. the tooltip of a trash button
@@ -8428,7 +8433,8 @@ msgid "Upload Everything"
 msgstr "Wyślij wszystko"
 
 #. TRANSLATORS: button of the confirmation "First Sync": marks the files on the
-#. device as uploaded and uploads only new ones
+#. device as uploaded and uploads only new ones; keep it short: about 25 characters
+#. fit a question in the narrowest window
 #: openexpress/gui/device_page.py
 #, python-brace-format
 msgid "Upload New Data Only"
@@ -15427,11 +15433,21 @@ msgstr "Kopiowanie muzyki, podcastów i audiobooków, z listami odtwarzania"
 
 #: openexpress/data/io.github.tomaszbojanowski.OpenExpress.metainfo.xml.in
 msgid ""
-"See each activity on its own page: the track on a map, charts, laps, heart "
-"rate zones and training effect"
+"See each activity on its own page: its track coloured by heart rate, "
+"elevation, pace or speed, its elevation along the distance, charts, laps, "
+"heart rate zones and training effect"
 msgstr ""
-"Każda aktywność na osobnej stronie: trasa na mapie, wykresy, okrążenia, "
-"strefy tętna i efekt treningu"
+"Każda aktywność na osobnej stronie: trasa w kolorach tętna, wysokości, tempa "
+"albo prędkości, wysokość wzdłuż dystansu, wykresy, okrążenia, strefy tętna "
+"i efekt treningu"
+
+#: openexpress/data/io.github.tomaszbojanowski.OpenExpress.metainfo.xml.in
+msgid ""
+"See the year of a device in an activity journal kept on this computer: its "
+"numbers, a calendar and its records"
+msgstr ""
+"Rok urządzenia w dzienniku aktywności przechowywanym na tym komputerze: "
+"liczby, kalendarz i rekordy"
 
 #: openexpress/data/io.github.tomaszbojanowski.OpenExpress.metainfo.xml.in
 msgid ""
@@ -15488,10 +15504,8 @@ msgstr ""
 
 #: openexpress/data/io.github.tomaszbojanowski.OpenExpress.metainfo.xml.in
 msgid ""
-"The page of an activity: its track on a map coloured by elevation, and its "
-"elevation profile"
-msgstr ""
-"Strona aktywności: trasa na mapie w kolorach wysokości i profil wysokości"
+"The page of an activity: its numbers and its track coloured by heart rate"
+msgstr "Strona aktywności: jej liczby i trasa w kolorach tętna"
 
 #: openexpress/data/io.github.tomaszbojanowski.OpenExpress.metainfo.xml.in
 msgid ""
@@ -15530,11 +15544,8 @@ msgstr "Muzyka, podcasty i audiobooki"
 
 #: openexpress/data/io.github.tomaszbojanowski.OpenExpress.metainfo.xml.in
 msgid ""
-"Activities of the device and of its backups, with their sport, time, "
-"distance and ascent"
-msgstr ""
-"Aktywności urządzenia i jego kopii zapasowych, z dyscypliną, czasem, "
-"dystansem i przewyższeniem"
+"Activities: what is new since the last connection, and the year at a glance"
+msgstr "Aktywności: co nowego od ostatniego podłączenia i rok w skrócie"
 
 #: openexpress/data/io.github.tomaszbojanowski.OpenExpress.metainfo.xml.in
 msgid ""

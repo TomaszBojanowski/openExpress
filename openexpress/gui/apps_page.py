@@ -631,8 +631,9 @@ class AppsPage:
 
         confirm(self, "app-remove", _("Remove {name}?").format(name=app.name), body,
                 # TRANSLATORS: answer: removes the app from the device and also from the account's
-                # list of apps
-                Answer("forget", _("Remove From Device and Account"), lambda: remove(True)),
+                # list of apps; keep it short: about 25 characters fit a question in the narrowest
+                # window
+                Answer("forget", _("Remove From Account Too"), lambda: remove(True)),
                 # TRANSLATORS: button that removes an app, map or music file from the device; also
                 # the tooltip of a trash button
                 Answer("ok", _("Remove"), lambda: remove(False), look="destructive"))
