@@ -22,7 +22,7 @@ import re
 import threading
 import time
 from collections.abc import Callable
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from pathlib import Path
 
 import gi
@@ -740,10 +740,14 @@ def _keep(parent, attribute: str, dialog) -> None:
 @dataclass
 class Asked:
     """A question open over the window whose answers `tasks` start a task, or a file chooser
-    (`dialog` then a token, no answers): while one is open the window asks (asking)."""
+    (`dialog` then a token, no answers): while one is open the window asks (asking). `held`:
+    those of its answers not available while the window is busy (answers_follow_busy), and its
+    words as asked (`body`) while they say why."""
 
     dialog: object
     tasks: list[str]
+    held: list[str] = field(default_factory=list)
+    body: str | None = None
 
 
 def asking(win) -> bool:
@@ -767,10 +771,55 @@ def wait_for_the_question(win, key, then: Callable[[], object], what: str) -> bo
 
 
 def _asked(win, dialog, tasks: list[str]) -> None:
-    """`win` asks while `dialog` is open (let go in `_let_go`); not a window: nothing."""
+    """`win` asks while `dialog` is open (let go in `_let_go`); not a window: nothing. Opened
+    while the window is busy: its answers that start a task are not available yet."""
     questions = getattr(win, "_questions_open", None)
     if questions is not None:
-        questions.append(Asked(dialog, list(tasks)))
+        asked = Asked(dialog, list(tasks))
+        questions.append(asked)
+        if getattr(win, "busy", False):
+            _hold_answers(asked)
+
+
+def answers_follow_busy(win) -> None:
+    """The window became busy, or free (set_busy): the answers that start a task, of the
+    questions open, are not available while it is busy (their task would be refused) and are
+    again once it is free, the focus left where it is."""
+    for asked in getattr(win, "_questions_open", None) or []:
+        if getattr(win, "busy", False):
+            _hold_answers(asked)
+        else:
+            for response in asked.held:
+                asked.dialog.set_response_enabled(response, True)
+            asked.held.clear()
+            if asked.body is not None:
+                asked.dialog.set_body(asked.body)
+                asked.body = None
+
+
+def _hold_answers(asked: Asked) -> None:
+    """The answers of `asked` that start a task made unavailable; the focus, when it was on one
+    of them, on Cancel: Enter then cancels, never gives another answer."""
+    dialog = asked.dialog
+    if not isinstance(dialog, Adw.AlertDialog):
+        return  # a file chooser: nothing to answer in it
+    root = dialog.get_root()
+    focus = root.get_focus() if root is not None else None
+    held = [r for r in asked.tasks if r not in asked.held and dialog.get_response_enabled(r)]
+    buttons = [_answer_button(dialog, r) for r in held]
+    for response in held:
+        dialog.set_response_enabled(response, False)
+    asked.held += held
+    if held and asked.body is None:
+        # Why they are not available: the bar that says what runs may be under the question
+        # (the preferences cover the whole of a narrow window).
+        why = _("Another operation is in progress")
+        asked.body = dialog.get_body()
+        dialog.set_body(f"{asked.body}\n\n{why}")
+    if focus is not None and focus in buttons:
+        cancel = _answer_button(dialog, "cancel")
+        if cancel is not None:
+            cancel.grab_focus()
 
 
 def _let_go(win, shown) -> None:
@@ -822,22 +871,31 @@ def _focus_once_shown(dialog: Adw.AlertDialog, response: str) -> None:
     shows the dialog, but in a window narrower than about 460 px moves it one button on in the
     same frame (from Cancel to the answer after it); two frames after the dialog is mapped the
     focus goes back to that button. Its button is found by its words, outside the extra child;
-    none or two such buttons: the focus is left as it is."""
+    none or two such buttons: the focus is left as it is. A response not available then (it
+    waits for the task running: answers_follow_busy): Cancel instead."""
     frames = []
 
     def tick(_widget, _clock) -> bool:
         frames.append(None)
         if len(frames) < 2:
             return GLib.SOURCE_CONTINUE
-        words = dialog.get_response_label(response)
-        extra = dialog.get_extra_child()
-        found = [b for b in descendants(dialog) if isinstance(b, Gtk.Button)
-                 and b.get_label() == words and (extra is None or not b.is_ancestor(extra))]
-        if len(found) == 1:
-            found[0].grab_focus()
+        shown = response if dialog.get_response_enabled(response) else "cancel"
+        button = _answer_button(dialog, shown)
+        if button is not None:
+            button.grab_focus()
         return GLib.SOURCE_REMOVE
 
     dialog.connect("map", lambda d: d.add_tick_callback(tick))
+
+
+def _answer_button(dialog: Adw.AlertDialog, response: str) -> Gtk.Button | None:
+    """The button of `response` in `dialog`, found by its words outside the extra child; None
+    unless there is exactly one."""
+    words = dialog.get_response_label(response)
+    extra = dialog.get_extra_child()
+    found = [b for b in descendants(dialog) if isinstance(b, Gtk.Button)
+             and b.get_label() == words and (extra is None or not b.is_ancestor(extra))]
+    return found[0] if len(found) == 1 else None
 
 
 def confirm(parent, name: str, heading: str, body: str, *answers: Answer,
@@ -1003,6 +1061,7 @@ class TaskRunner:
             b.set_sensitive(not busy)
         self.banner.set_sensitive(not busy)
         self._update_actions()
+        answers_follow_busy(self)
 
     def progress(self, text: str) -> None:
         self._reporter(text)  # a step at most once a second (progress_reporter)

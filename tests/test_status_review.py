@@ -39,6 +39,7 @@ from fakes import (
     make_client,
     map_entry,
     offered_update,
+    on_screen,
     program_style,
     ptp_opened,
     show_remembered,
@@ -1403,15 +1404,20 @@ def _held(monkeypatch, module, name: str):
     return gate
 
 
-def _click_answer(dialog, response: str) -> None:
-    """The button of `response` in the question clicked, as by the user."""
+def _answer_button(dialog, response: str):
+    """The button of `response` in the question (by its words, not one below its text)."""
     from gi.repository import Gtk
 
     words = dialog.get_response_label(response)
     extra = dialog.get_extra_child()
     (button,) = [b for b in descendants(dialog) if isinstance(b, Gtk.Button)
                  and b.get_label() == words and (extra is None or not b.is_ancestor(extra))]
-    button.emit("clicked")
+    return button
+
+
+def _click_answer(dialog, response: str) -> None:
+    """The button of `response` in the question clicked, as by the user."""
+    _answer_button(dialog, response).emit("clicked")
 
 
 def _tasks(caplog) -> list[str]:
@@ -1606,3 +1612,115 @@ def test_an_unplug_while_a_question_is_open_closes_the_device_at_once(review, ca
     wait(lambda: any("dialog free-device-changed shown" in x.getMessage()
                      for x in caplog.records), "the message that nothing was removed")
     assert sorted(p.name for p in (r.root / "bike").rglob("*") if "dump" in p.name) == dumps
+
+
+# The answers of a question opened while the window is busy: those that start a task are not
+# available until the task ends (it would be refused), then they are, the focus left where it
+# was; Enter meanwhile gives Cancel. In every language of the window and English at 360 px, and
+# in a wide window.
+QUESTION_PLACES = [pytest.param(language, NARROWEST, id=f"{language}-360") for language in
+                   ["en", *(Path(__file__).resolve().parent.parent / "po" / "LINGUAS")
+                    .read_text(encoding="utf-8").split()]] + [pytest.param("en", WIDE,
+                                                                          id="en-wide")]
+
+
+@pytest.mark.parametrize(("language", "width"), QUESTION_PLACES)
+def test_clear_waits_for_the_task_running_while_the_preferences_are_open(review, monkeypatch,
+                                                                         x_input, caplog,
+                                                                         language, width):
+    """The preferences opened while a task runs (the device detected anew, held): the trash of
+    the maps in the cache asks; Clear is not available, Enter cancels and nothing is cleared.
+    Asked again, the task ends while the question is open: Clear becomes available, the focus
+    stays on Cancel, and Clear clears."""
+    import logging
+
+    from openexpress import paths
+    from openexpress.gui import detection
+    from openexpress.gui.app import MainWindow
+    from openexpress.i18n import _
+
+    caplog.set_level(logging.INFO, logger="openexpress")
+    r = review(language, width)
+    plug(r, "bike")
+    kept = paths.cache_dir() / "maps" / "made-up.img"
+    kept.parent.mkdir(parents=True, exist_ok=True)
+    kept.write_bytes(b"x" * 300_000)
+    detected = _held(monkeypatch, detection, "detect_devices")
+    r.win.activate_action("win.refresh", None)
+    assert turn_until(lambda: detected.entered.is_set() and r.win.busy, 30), "the task"
+    MainWindow.show_preferences(r.win)
+    wait(lambda: r.win._storage is not None and r.win._storage.usage is not None
+         and r.win._storage.parts["maps"][1].get_sensitive(), "the cache counted")
+    x_input.move(*on_screen(r.win, width / 2, 12))
+
+    def ask():
+        before = len(r.asked)
+        r.win._storage.parts["maps"][1].emit("clicked")
+        assert turn_until(lambda: len(r.asked) > before and r.asked[-1].get_mapped(), 30)
+        dialog = r.asked[-1]
+        cancel = _answer_button(dialog, "cancel")
+        assert turn_until(lambda: r.win.get_focus() is cancel, 30), "the focus on Cancel"
+        return dialog
+
+    dialog = ask()
+    assert not dialog.get_response_enabled("clear"), "Clear available while its task is refused"
+    assert dialog.get_body().endswith("\n\n" + _("Another operation is in progress"))
+    x_input.key("Return", wait=0.1)
+    assert turn_until(lambda: not dialog.get_mapped(), 30)
+    assert "dialog cache-clear: cancelled" in caplog.messages
+    assert kept.exists()
+    dialog = ask()
+    focus = r.win.get_focus()
+    detected.set()
+    assert turn_until(lambda: not r.win.busy and dialog.get_response_enabled("clear"), 30), (
+        "Clear not available once the task ended")
+    assert r.win.get_focus() is focus
+    assert _("Another operation is in progress") not in dialog.get_body()
+    _click_answer(dialog, "clear")
+    assert turn_until(lambda: not kept.exists() and not r.win.busy, 30), "the cache not cleared"
+
+
+@pytest.mark.parametrize(("language", "width"), QUESTION_PLACES)
+def test_a_question_opened_as_a_task_from_a_button_starts_waits_for_it(review, monkeypatch,
+                                                                      caplog, language, width):
+    """Copy of the memory dumps: its task holds the window at once, while the other buttons
+    still take clicks for half a second; Remove of the older dumps clicked then opens its
+    question as the copy runs (held). Its answer is not available; once the copy ends it is,
+    the focus where it was, and it removes them."""
+    import logging
+
+    from gi.repository import Adw, Gtk
+
+    from openexpress import diagnostics
+    from openexpress.i18n import _
+
+    caplog.set_level(logging.INFO, logger="openexpress")
+    r = review(language, width)
+    plug(r, "bike")
+    status_page(r)
+    sec = r.win.sections["status"]
+    copying = _held(monkeypatch, diagnostics, "copy_dumps")
+    (copy,) = [w for w in descendants(sec.stack) if isinstance(w, Gtk.Button)
+               and w.get_tooltip_text() == _("Copy Memory Dumps")]
+    row = next(w for w in descendants(sec.stack)
+               if isinstance(w, Adw.ActionRow) and w.get_title() == _("Older Memory Dumps"))
+    (remove,) = [w for w in descendants(row) if isinstance(w, Gtk.Button)]
+    copy.emit("clicked")
+    assert r.win.busy and remove.get_sensitive()  # the first half second of the copy
+    remove.emit("clicked")
+    dialog = r.asked[-1]
+    assert not dialog.get_response_enabled("ok"), "Remove available while its task is refused"
+    assert dialog.get_body().endswith("\n\n" + _("Another operation is in progress"))
+    cancel = _answer_button(dialog, "cancel")
+    assert turn_until(lambda: dialog.get_mapped() and r.win.get_focus() is cancel, 30)
+    copying.set()
+    assert turn_until(lambda: not r.win.busy and dialog.get_response_enabled("ok"), 30), (
+        "Remove not available once the copy ended")
+    assert r.win.get_focus() is cancel
+    assert _("Another operation is in progress") not in dialog.get_body()
+    dumps = r.win.status_facts.dumps_plan.older
+    _click_answer(dialog, "ok")
+    assert turn_until(lambda: not r.win.busy and r.win.status_facts.dumps_plan is not None
+                      and not r.win.status_facts.dumps_plan.older, 30), (
+        f"the dumps not removed: {_tasks(caplog)}")
+    assert dumps and not [t for t in _tasks(caplog) if t.startswith("refused")]

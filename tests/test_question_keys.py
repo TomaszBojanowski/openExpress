@@ -176,6 +176,36 @@ def test_enter_gives_the_default_escape_nothing_and_tab_reaches_what_removes(
             assert len(said) == 1 and said != ["cancelled"] and done
 
 
+# The questions whose default answer starts a task.
+TASK_DEFAULT = ("course-add", "eject-ask", "first-sync")
+
+
+@pytest.mark.parametrize(("name", "language", "width"),
+                         [c for c in CASES if c.values[0] in TASK_DEFAULT])
+def test_enter_over_a_busy_window_gives_cancel_never_an_answer_that_starts_a_task(
+        over, x_input, monkeypatch, in_the_window, caplog, name, language, width):
+    """The question opened while the window is busy (a task runs, which would refuse another):
+    its answers that start a task are not available, the focus is on Cancel, and Enter cancels,
+    whatever its default answer."""
+    from gi.repository import Gtk
+
+    window = clicks._window
+    monkeypatch.setattr(clicks, "_window", lambda **kw: window(**{**kw, "busy": True}))
+    win = over(language, width)
+    ctx = types.SimpleNamespace(effects=[], monkeypatch=monkeypatch, in_the_window=in_the_window)
+    with caplog.at_level(logging.INFO, logger="openexpress.gui"):
+        dialog = _open(over, ctx, name)
+        default = dialog.get_default_response()
+        assert default not in (None, "cancel") and not dialog.get_response_enabled(default)
+        assert turn_until(lambda: isinstance(win.get_focus(), Gtk.Button) and
+                          win.get_focus().get_label() == dialog.get_response_label("cancel"))
+        ctx.effects.clear()
+        caplog.clear()
+        x_input.key("Return", wait=0.1)
+        assert turn_until(lambda: not dialog.get_mapped())
+        assert (_said(caplog, name), ctx.effects) == (["cancelled"], [])
+
+
 def _key_on(win, x_input, button, key):
     """A key pressed while `button` has the focus, as Tab leaves it there."""
     button.grab_focus()
