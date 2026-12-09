@@ -429,7 +429,7 @@ What courses from GPX files cannot do:
   have to be moved, and puts the apps and widgets back in the order of the chosen one, for example
   after another program rearranged the widgets. It only reorders: the same apps, the same settings.
 - An app that already waits in Garmin's queue for the device is not requested a second time.
-- **Remove From Device and Account** in the window (`apps remove --forget`) also removes the app
+- **Remove From Account Too** in the window (`apps remove --forget`) also removes the app
   from your Garmin account's app list; **Remove** leaves it there.
 - A device that has no app list yet (`GARMIN/APPS/OUT.BIN`, before its first app) shows *No Connect
   IQ apps on the device*; its apps are only queued in Garmin Connect

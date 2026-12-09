@@ -73,7 +73,8 @@ Options before the command:
 
 All commands that change anything run in dry-run mode by default:
 they show the plan and do nothing without `--apply`. The exceptions are `setup`, `login` and
-`logout`, which change only openExpress's own configuration and login token, at once.
+`logout`, which change only openExpress's own configuration and login token, at once; the
+window (`gui`) and the background service (`watch`) act without `--apply`.
 
 A Garmin device needs a moment to start after it is plugged in. Commands wait for it
 (up to 45 seconds) and the window shows that the device is starting; `--no-wait` makes a
