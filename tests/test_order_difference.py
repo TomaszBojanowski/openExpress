@@ -152,10 +152,22 @@ def test_the_list_of_copies_opens_at_its_top_with_none_chosen(iq_device, device_
         app.MainWindow.choose_order(win)
         (dialog,) = shown
         assert _turn(dialog.get_mapped)
-        _turn(lambda: False, 0.5)
         scroller = dialog.get_extra_child()
         box = next(w for w in descendants(scroller) if isinstance(w, Gtk.ListBox))
         adjustment = scroller.get_vadjustment()
+        # Over a plain window the dialog is a window of its own: its list takes the focus as it
+        # is shown, and with it its first row, which the window gives up once it is idle after
+        # the first frames (order_list_at_its_top) - on a busy computer later than half a
+        # second. So the state is waited for, not a time, then two more frames drawn in it.
+        assert _turn(lambda: box.get_selected_row() is None, 30), "the first row stays chosen"
+        frames = []
+
+        def drawn(_widget, _clock) -> bool:
+            frames.append(None)
+            return len(frames) < 2
+
+        dialog.add_tick_callback(drawn)
+        assert _turn(lambda: len(frames) >= 2, 30), "the dialog draws no frame"
         assert adjustment.get_upper() > adjustment.get_page_size()  # it does scroll
         assert adjustment.get_value() == adjustment.get_lower()
         first = box.get_row_at_index(0)

@@ -33,6 +33,7 @@ from conftest import DEVICE_XML
 from fakes import (
     REGION_COMPONENT,
     descendants,
+    drawn_node,
     gtk_complaints,
     iterate,
     make_client,
@@ -41,6 +42,7 @@ from fakes import (
     program_style,
     ptp_opened,
     show_remembered,
+    turn_until,
     wait,
     window_picture,
     xml_with,
@@ -290,6 +292,11 @@ def answer(r, row_title: str) -> None:
     dialog = r.asked[-1]
     shot(r, "question")
     facts = r.win.status_facts
+    # The window's own work may start while the question is open (the reading of the
+    # satellite data of the opening waits for a free window), and an answer given meanwhile
+    # is refused (another operation in progress): the answer waits for the window to be
+    # free, with no turn of the loop between that and the answer.
+    assert turn_until(lambda: not r.win.busy, 30), "the window not free for the answer"
     dialog.emit("response", "ok")
     dialog.force_close()
     wait(lambda: r.win.status_facts is not facts and not r.win.busy and
@@ -427,11 +434,13 @@ def drawn_middle(widget) -> float | None:
     from gi.repository import Gdk, Graphene, Gtk
 
     w, h = widget.get_width(), widget.get_height()
-    snap = Gtk.Snapshot()
-    Gtk.WidgetPaintable.new(widget).snapshot(snap, w, h)
-    node = snap.to_node()
-    if node is None:
-        return None
+
+    def picture():
+        snap = Gtk.Snapshot()
+        Gtk.WidgetPaintable.new(widget).snapshot(snap, w, h)
+        return snap.to_node()
+
+    node = drawn_node(widget, picture, "a colour dot")
     texture = widget.get_native().get_renderer().render_texture(
         node, Graphene.Rect().init(0, 0, w, h))
     downloader = Gdk.TextureDownloader.new(texture)

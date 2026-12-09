@@ -788,24 +788,62 @@ def widget_tree(w, opaque: tuple = ()) -> dict:
 
 
 def window_picture(win, path) -> None:
-    """The window as it is drawn now, its dialogs and toasts too, at twice its size: a PNG
-    at `path` (its folder made)."""
+    """The window as it is drawn, its dialogs and toasts too, at twice its size: a PNG at
+    `path` (its folder made); once it is drawn (drawn_node)."""
     from pathlib import Path
 
     from gi.repository import Graphene, Gtk
 
+    def picture():
+        snap = Gtk.Snapshot()
+        snap.scale(2, 2)
+        _found, bounds = win.compute_bounds(win)
+        snap.save()
+        snap.translate(Graphene.Point().init(bounds.get_x(), bounds.get_y()))
+        Gtk.WidgetPaintable.new(win).snapshot(snap, bounds.get_width(), bounds.get_height())
+        snap.restore()
+        return snap.to_node()
+
+    node = drawn_node(win, picture, "the window")
     w, h = win.get_width(), win.get_height()
-    snap = Gtk.Snapshot()
-    snap.scale(2, 2)
-    _found, bounds = win.compute_bounds(win)
-    snap.save()
-    snap.translate(Graphene.Point().init(bounds.get_x(), bounds.get_y()))
-    Gtk.WidgetPaintable.new(win).snapshot(snap, bounds.get_width(), bounds.get_height())
-    snap.restore()
     texture = win.get_native().get_renderer().render_texture(
-        snap.to_node(), Graphene.Rect().init(0, 0, w * 2, h * 2))
+        node, Graphene.Rect().init(0, 0, w * 2, h * 2))
     Path(path).parent.mkdir(parents=True, exist_ok=True)
     texture.save_to_png(str(path))
+
+
+def drawn_node(widget, picture, what: str, seconds: float = 30.0):
+    """What `picture()` gives of `widget` (a render node through Gtk.WidgetPaintable), once
+    the widget is drawn: its paintable gives nothing while a draw is still to come (a change
+    since its last frame, the window not drawn yet), so each frame of its window is waited for
+    until it does. AssertionError naming `what` and how the widget was, when none does in
+    `seconds` (a window hidden, destroyed or never drawn)."""
+    import time
+
+    from gi.repository import GLib
+
+    end = time.monotonic() + seconds
+    frames = [0]
+    clock = widget.get_frame_clock()
+    painted = None if clock is None else clock.connect(
+        "after-paint", lambda _clock: frames.__setitem__(0, frames[0] + 1))
+    try:
+        while True:
+            node = picture()
+            if node is not None or time.monotonic() >= end:
+                break
+            seen = frames[0]
+            while frames[0] == seen and time.monotonic() < end:
+                GLib.MainContext.default().iteration(False)
+    finally:
+        if painted is not None:
+            clock.disconnect(painted)
+    if node is None:
+        raise AssertionError(
+            f"no picture of {what}: nothing drawn in {seconds:.0f} s (mapped "
+            f"{widget.get_mapped()}, {widget.get_width()} × {widget.get_height()} px, "
+            f"{frames[0]} frames)")
+    return node
 
 
 # A Drive 53 EX as one was seen on its screenshots and listing: 6.7 GB free of 14.8 GB, and City
