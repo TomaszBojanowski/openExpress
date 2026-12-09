@@ -105,6 +105,14 @@
   </supports>
   <content_rating type="oars-1.1"/>
   <releases>
+    <release version="0.17.3" date="2026-12-09">
+      <description translate="no">
+        <p>A maintenance release with one fix. Answering a question no longer fails with “Another operation is in
+        progress” when the window starts work of its own meanwhile, such as reading a device’s satellite data after it
+        opens: that work now waits until the question is answered, and an answer that has to wait for a running task
+        stays unavailable until the task ends.</p>
+      </description>
+    </release>
     <release version="0.17.2" date="2026-12-08">
       <description translate="no">
         <p>In a window narrower than about 460 px, Enter pressed right after a question opened could choose the answer
