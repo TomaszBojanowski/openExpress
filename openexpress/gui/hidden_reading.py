@@ -27,7 +27,7 @@ from gi.repository import GLib
 
 from openexpress import applog, hidden_folders, satellite
 from openexpress.device.storage import DeviceError, DeviceNotResponding, connection
-from openexpress.gui.window_tasks import count_again
+from openexpress.gui.window_tasks import asking, count_again, wait_for_the_question
 
 log = logging.getLogger(__name__)
 
@@ -209,6 +209,11 @@ def _start(win, s) -> None:
     wanted = getattr(s, "satellite_wanted", None)
     if not folders and not wanted:
         _release(win, s, complete=True)
+        return
+    if asking(win):
+        # Its answer goes first; then the reading, after the task of the answer if any.
+        wait_for_the_question(win, ("hidden folders", id(s)), lambda: _start(win, s),
+                              "hidden folders: the reading")
         return
     if win.busy:
         def retry() -> bool:

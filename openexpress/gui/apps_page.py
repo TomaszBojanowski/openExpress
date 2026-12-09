@@ -398,7 +398,7 @@ class AppsPage:
             confirm(self, "order-choose", _("Restore the Order From a Copy"),
                     _("Choose the copy of the app list to take the order from."),
                     # TRANSLATORS: button that leads to the summary of the change
-                    Answer("next", _("Next"), chosen, enabled=False),
+                    Answer("next", _("Next"), chosen, enabled=False, starts_task=False),
                     extra=scroller, keep_as="_order_dialog")
             GLib.idle_add(order_list_at_its_top, box)
 

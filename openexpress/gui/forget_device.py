@@ -88,7 +88,7 @@ class ForgetDevice:
                 _("Forget {name}?").format(name=name), body,
                 # TRANSLATORS: button that forgets a device (in the confirmation "Forget …?")
                 Answer("forget", _("Forget"), lambda: self._forget_answered(choice),
-                       look="destructive", enabled=not kept.pending),
+                       look="destructive", enabled=not kept.pending, starts_task=False),
                 default="cancel", extra=ticks if ticks.get_first_child() is not None else None,
                 keep_as="_forget_dialog")
 

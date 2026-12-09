@@ -69,6 +69,7 @@ from openexpress.gui.tasks import (  # noqa: E402
 from openexpress.gui.updates_page import update_check_failed  # noqa: E402
 from openexpress.gui.window_tasks import (  # noqa: E402
     Answer,
+    asking,
     chip,
     confirm,
     diagnostics_state,
@@ -79,6 +80,7 @@ from openexpress.gui.window_tasks import (  # noqa: E402
     row_label,
     still_in_window,
     switch_saved,
+    wait_for_the_question,
 )
 from openexpress.gui.words import (  # noqa: E402
     checked_text,
@@ -1059,6 +1061,13 @@ class DevicePage:
                     on_error(e)
             return True
 
+        if asking(self):
+            # The answer to the question open goes first; then the page, after its task if any.
+            wait_for_the_question(
+                self, ("page", key),
+                lambda: self._load(key, title, work, show, device, on_error, quiet)
+                if self.session is sess else None, f"{key}: the page")
+            return
         if self.busy:
             # Another task runs; try again shortly so the page does not stay empty.
             def retry():
