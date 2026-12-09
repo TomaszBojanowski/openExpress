@@ -3941,3 +3941,90 @@ def test_the_window_is_as_wide_as_asked(narrow_window, width):
     assert win.get_width() == width
     assert MIN_WINDOW[0] == NARROWEST
 
+
+
+# --- the answers of the questions ----------------------------------------------------------------
+
+def _answer_labels() -> set[tuple[str | None, str]]:
+    """Every label of an answer of a question in gui/, as (context, msgid): the second argument
+    of Answer(…) and the cancel= of confirm() and inform(), a literal or the literals of the
+    module's function that gives it; and the Cancel every question has."""
+    import ast
+    from pathlib import Path
+
+    gui = Path(__file__).resolve().parent.parent / "openexpress" / "gui"
+    found = {(None, "Cancel")}
+    for path in sorted(gui.glob("*.py")):
+        tree = ast.parse(path.read_text(encoding="utf-8"))
+        functions = {f.name: f for f in ast.walk(tree) if isinstance(f, ast.FunctionDef)}
+        for node in ast.walk(tree):
+            if not isinstance(node, ast.Call):
+                continue
+            name = node.func.id if isinstance(node.func, ast.Name) else getattr(node.func, "attr", "")
+            pieces = node.args[1:2] if name == "Answer" else []
+            if name in ("confirm", "inform"):
+                pieces = [k.value for k in node.keywords if k.arg == "cancel"]
+            for piece in pieces:
+                if isinstance(piece, ast.Call) and isinstance(piece.func, ast.Name) \
+                        and piece.func.id in functions:
+                    piece = functions[piece.func.id]
+                for call in ast.walk(piece):
+                    if not (isinstance(call, ast.Call) and isinstance(call.func, ast.Name)):
+                        continue
+                    if call.func.id == "_" and call.args and isinstance(call.args[0], ast.Constant):
+                        found.add((None, call.args[0].value))
+                    if call.func.id == "pgettext" and len(call.args) > 1 \
+                            and isinstance(call.args[1], ast.Constant):
+                        found.add((call.args[0].value, call.args[1].value))
+    return found
+
+
+def test_the_answers_of_the_questions_are_found():
+    """The labels the next test measures: those of the questions' code, also one given by a
+    function (the removal of older memory dumps)."""
+    labels = {msgid for _context, msgid in _answer_labels()}
+    assert {"Cancel", "Remove From Account Too", "Upload New Data Only", "Copy and Remove"} <= labels
+    assert len(labels) >= 20
+
+
+# The French answer of the first sync ("Upload New Data Only") is wider than a question in the
+# narrowest window until its translation is shortened; strict: once it fits, the mark goes.
+ANSWER_TOO_WIDE = {"fr": pytest.mark.xfail(strict=True, reason="the French label of the first "
+                                           "sync's answer is wider than a question at 360 px")}
+
+
+@pytest.mark.parametrize("language", _languages_but(ANSWER_TOO_WIDE))
+def test_every_answer_of_a_question_fits_the_narrowest_window_whole(narrow_window, language):
+    """A question's answer is a button that does not wrap: a label wider than the room of the
+    narrowest window gets an ellipsis. Each label in each language, measured in the font of a
+    question's button, is no wider than the room a label has there (a label far too wide, drawn,
+    shows it), and the widest of them, drawn in a question, has no ellipsis."""
+    from gi.repository import Gtk
+
+    from openexpress.gui.window_tasks import Answer, confirm
+
+    win = narrow_window(language, width=NARROWEST)
+    texts = {_(msgid) if context is None else pgettext(context, msgid)
+             for context, msgid in _answer_labels()}
+
+    def drawn(dialog, text):
+        def label():
+            return next((w for w in descendants(dialog) if isinstance(w, Gtk.Label)
+                         and w.get_mapped() and w.get_text() == text and w.get_width() > 0), None)
+        assert turn_until(lambda: label() is not None, 10), f"{text!r} is never drawn"
+        _iterate(0.2)  # the buttons settle side by side or one under another
+        return label()
+
+    far_too_wide = "W" * 80
+    dialog = confirm(win, "probe", "Probe", "Probe.", Answer("probe", far_too_wide, lambda: None))
+    shown = drawn(dialog, far_too_wide)
+    room = shown.get_width()
+    wide = {text: shown.create_pango_layout(text).get_pixel_size()[0] for text in texts}
+    dialog.force_close()
+    too_wide = {text: px for text, px in wide.items() if px > room}
+    assert not too_wide, f"{language}: wider than the {room} px of a question at 360 px: {too_wide}"
+    widest = max(wide, key=wide.get)
+    dialog = confirm(win, "probe", "Probe", "Probe.", Answer("probe", widest, lambda: None))
+    shown = drawn(dialog, widest)
+    assert not shown.get_layout().is_ellipsized(), f"{language}: {widest!r} has an ellipsis"
+    dialog.force_close()
