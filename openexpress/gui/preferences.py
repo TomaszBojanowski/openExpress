@@ -28,6 +28,7 @@ from openexpress.gui.gui_settings import update_gui_settings  # noqa: E402
 from openexpress.gui.navigation import Cause  # noqa: E402
 from openexpress.gui.window_tasks import (  # noqa: E402
     Answer,
+    asking_for_a_file,
     confirm,
     not_saved_text,
     switch_saved,
@@ -166,7 +167,8 @@ def ask_to_delete_the_journal(win) -> None:
                      "Activities the devices no longer keep cannot be read again.",
                      count).format(count=count),
             # TRANSLATORS: button of the question before the activity journal is deleted
-            Answer("delete", _("Delete"), delete, look="destructive"), default="cancel")
+            Answer("delete", _("Delete"), delete, look="destructive", starts_task=False),
+            default="cancel")
 
 
 def maps_group(win) -> Adw.PreferencesGroup:
@@ -619,7 +621,15 @@ class Preferences:
             # The installer of either layout, or Networking.dll itself: told by its bytes.
             return consumer_from_installer(path)
 
+        opened = asking_for_a_file(self)
+
         def chosen(dlg, res):
+            try:
+                taken(dlg, res)
+            finally:
+                opened()
+
+        def taken(dlg, res):
             try:
                 f = dlg.open_finish(res)
             except GLib.Error:
@@ -666,7 +676,7 @@ class Preferences:
                       "installer is only read, nothing is installed. No key needs to be "
                       "created in Garmin Connect."),
                     Answer("installer", _("Choose Installer…"), self.choose_dll,
-                           look="suggested"),
+                           look="suggested", starts_task=False),
                     default="installer")
             return
         settings = Settings.load()

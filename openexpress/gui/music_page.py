@@ -14,7 +14,12 @@ gi.require_version("Adw", "1")
 from gi.repository import Adw, GLib, Gtk  # noqa: E402 - imports must follow gi.require_version
 
 from openexpress.gui.tasks import read_again_after_failure, writes_to_device  # noqa: E402
-from openexpress.gui.window_tasks import Answer, choose_local_file, confirm  # noqa: E402
+from openexpress.gui.window_tasks import (  # noqa: E402
+    Answer,
+    asking_for_a_file,
+    choose_local_file,
+    confirm,
+)
 from openexpress.gui.words import space_text  # noqa: E402
 from openexpress.i18n import _, caption, human_size, ngettext, pgettext  # noqa: E402
 
@@ -103,18 +108,22 @@ class MusicPage:
 
     def choose_music(self, kind: str, folders: bool) -> None:
         dialog = Gtk.FileDialog(title=_("Choose Music to Copy to the Device"))
+        opened = asking_for_a_file(self)
 
         def chosen(dlg, res):
             try:
-                files = (dlg.select_multiple_folders_finish(res) if folders
-                         else dlg.open_multiple_finish(res))
-            except GLib.Error:
-                return
-            local = [files.get_item(i).get_path() for i in range(files.get_n_items())]
-            if not local or None in local:
-                self.toast(_("Choose files stored on this computer"))
-                return
-            self.add_music([Path(p) for p in local], kind)
+                try:
+                    files = (dlg.select_multiple_folders_finish(res) if folders
+                             else dlg.open_multiple_finish(res))
+                except GLib.Error:
+                    return
+                local = [files.get_item(i).get_path() for i in range(files.get_n_items())]
+                if not local or None in local:
+                    self.toast(_("Choose files stored on this computer"))
+                    return
+                self.add_music([Path(p) for p in local], kind)
+            finally:
+                opened()
 
         if folders:
             dialog.select_multiple_folders(self, None, chosen)

@@ -11,7 +11,8 @@ the log (log_unexpected), the questions and messages of the window, which close 
 Cancel (confirm, Answer, inform), one file of this computer chosen (choose_local_file), and
 a switch of a setting saved or put back with why (switch_saved, not_saved_text).
 
-Has: the task under way (busy, _waiting, _task_lets_close, _reporter) and the action buttons.
+Has: the task under way (busy, _waiting, _task_lets_close, _reporter), the action buttons, and
+the questions open that hold what the window starts by itself (_questions_open, _after_question).
 """
 from __future__ import annotations
 
@@ -708,13 +709,16 @@ def log_unexpected(what: str, exc_info) -> None:
 @dataclass(frozen=True)
 class Answer:
     """A button of a question (confirm): its response id, never "cancel"; what it runs once
-    chosen; its look ("suggested", "destructive" or None); whether it can be chosen yet."""
+    chosen; its look ("suggested", "destructive" or None); whether it can be chosen yet;
+    whether it starts a task (run_task), so that the question holds what the window starts by
+    itself (asking): False for one that opens another question or acts at once."""
 
     id: str
     label: str
     run: Callable[[], object]
     look: str | None = None
     enabled: bool = True
+    starts_task: bool = True
 
 
 LOOKS = {"suggested": Adw.ResponseAppearance.SUGGESTED,
@@ -731,6 +735,61 @@ def _keep(parent, attribute: str, dialog) -> None:
             setattr(parent, attribute, None)
 
     dialog.connect("closed", closed)
+
+
+@dataclass
+class Asked:
+    """A question open over the window whose answers `tasks` start a task, or a file chooser
+    (`dialog` then a token, no answers): while one is open the window asks (asking)."""
+
+    dialog: object
+    tasks: list[str]
+
+
+def asking(win) -> bool:
+    """A question whose answer starts a task, or a file chooser whose file a task takes, is
+    open over `win`: what the window starts by itself (a detection, a reading after an opening,
+    a page read again) waits until it is closed (wait_for_the_question), so that the answer goes
+    first. Not a window (a parent of a test): never."""
+    return bool(getattr(win, "_questions_open", None))
+
+
+def wait_for_the_question(win, key, then: Callable[[], object], what: str) -> bool:
+    """While `win` asks: `then` runs once the question is closed and the window is idle again,
+    so after the task of its answer started (which `then` finds running, as any task it waits
+    for); True. One `then` a `key`, the last given. False when nothing is open."""
+    if not asking(win):
+        return False
+    if key not in win._after_question:
+        log.info("%s: waits for the question open", what)
+    win._after_question[key] = then
+    return True
+
+
+def _asked(win, dialog, tasks: list[str]) -> None:
+    """`win` asks while `dialog` is open (let go in `_let_go`); not a window: nothing."""
+    questions = getattr(win, "_questions_open", None)
+    if questions is not None:
+        questions.append(Asked(dialog, list(tasks)))
+
+
+def _let_go(win, shown) -> None:
+    """The question `shown` closed: once none is open and the window is idle (after the answer,
+    which starts its task in the same turn), what waited for it runs."""
+    questions = getattr(win, "_questions_open", None)
+    if questions is None:
+        return
+    questions[:] = [q for q in questions if q.dialog is not shown]
+    if not questions:
+        GLib.idle_add(_after_the_question, win)
+
+
+def _after_the_question(win) -> bool:
+    if not asking(win):
+        waiting, win._after_question = win._after_question, {}
+        for then in waiting.values():
+            then()
+    return False
 
 
 def _one_line(text: str) -> str:
@@ -822,6 +881,15 @@ def confirm(parent, name: str, heading: str, body: str, *answers: Answer,
             run()
 
     d.connect("response", response)
+    tasks = [a.id for a in answers if a.starts_task]
+    if tasks:
+        # What the window starts by itself waits for the answer (asking); the handlers get the
+        # dialog as their argument and hold only the window. Clicked, it says "closed" before
+        # the answer (libadwaita 1.9); an answer lets it go too (a question answered is no
+        # longer open), after `response` above has started its task.
+        _asked(parent, d, tasks)
+        d.connect("closed", lambda shown: _let_go(parent, shown))
+        d.connect("response", lambda shown, _r: _let_go(parent, shown))
     if keep_as is not None:
         # libadwaita says "closed" before the answer (1.9), so an answer takes its data from
         # its own closure, never from this attribute.
@@ -856,7 +924,8 @@ def choose_local_file(win, title: str, filter_name: str, patterns: tuple[str, ..
                       not_local: str, then: Callable[[Path], object]) -> None:
     """One file chosen through the file chooser (the portal in the Flatpak: any folder), only
     those of `patterns` shown, under `filter_name`; `then` gets its path. Cancelled: nothing;
-    a file without a path on this computer: the toast `not_local`."""
+    a file without a path on this computer: the toast `not_local`. While it is open the window
+    asks (asking), until `then` has taken the file."""
     dialog = Gtk.FileDialog(title=title)
     only = Gtk.FileFilter(name=filter_name)
     for pattern in patterns:
@@ -864,18 +933,30 @@ def choose_local_file(win, title: str, filter_name: str, patterns: tuple[str, ..
     filters = Gio.ListStore.new(Gtk.FileFilter)
     filters.append(only)
     dialog.set_filters(filters)
+    opened = asking_for_a_file(win)
 
     def chosen(dlg, res):
         try:
-            path = dlg.open_finish(res).get_path()
-        except GLib.Error:
-            return  # cancelled
-        if path is None:
-            win.toast(not_local)
-            return
-        then(Path(path))
+            try:
+                path = dlg.open_finish(res).get_path()
+            except GLib.Error:
+                return  # cancelled
+            if path is None:
+                win.toast(not_local)
+                return
+            then(Path(path))
+        finally:
+            opened()
 
     dialog.open(win, None, chosen)
+
+
+def asking_for_a_file(win) -> Callable[[], None]:
+    """A file chooser opened over `win`: it asks (asking) until the function returned is
+    called, once the file chosen was taken (its task started) or the chooser cancelled."""
+    token = object()
+    _asked(win, token, [])
+    return lambda: _let_go(win, token)
 
 
 class TaskRunner:

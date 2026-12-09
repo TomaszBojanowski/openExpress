@@ -292,11 +292,6 @@ def answer(r, row_title: str) -> None:
     dialog = r.asked[-1]
     shot(r, "question")
     facts = r.win.status_facts
-    # The window's own work may start while the question is open (the reading of the
-    # satellite data of the opening waits for a free window), and an answer given meanwhile
-    # is refused (another operation in progress): the answer waits for the window to be
-    # free, with no turn of the loop between that and the answer.
-    assert turn_until(lambda: not r.win.busy, 30), "the window not free for the answer"
     dialog.emit("response", "ok")
     dialog.force_close()
     wait(lambda: r.win.status_facts is not facts and not r.win.busy and
@@ -1382,3 +1377,232 @@ def test_an_opening_sends_garmin_s_device_services_and_garmin_connect_a_session_
         assert device_services and garmin_connect and device_services != garmin_connect
         ids += [device_services, garmin_connect]
     assert len(set(ids)) == 4
+
+
+# --- a question open, and what the window starts by itself ---------------------------------------
+# What the window starts without a click (a reading after the opening, a detection, a page read
+# again) waits for a question whose answer starts a task: the answer goes first. The order of
+# each test is held by events, never by time.
+
+
+def _held(monkeypatch, module, name: str):
+    """`module.<name>` runs only once the event returned is set; `entered` (on the event) tells
+    that a call began to wait."""
+    import threading
+
+    gate = threading.Event()
+    gate.entered = threading.Event()
+    real = getattr(module, name)
+
+    def held(*args, **kwargs):
+        gate.entered.set()
+        assert gate.wait(60), f"{name} was never let go"
+        return real(*args, **kwargs)
+
+    monkeypatch.setattr(module, name, held)
+    return gate
+
+
+def _click_answer(dialog, response: str) -> None:
+    """The button of `response` in the question clicked, as by the user."""
+    from gi.repository import Gtk
+
+    words = dialog.get_response_label(response)
+    extra = dialog.get_extra_child()
+    (button,) = [b for b in descendants(dialog) if isinstance(b, Gtk.Button)
+                 and b.get_label() == words and (extra is None or not b.is_ancestor(extra))]
+    button.emit("clicked")
+
+
+def _tasks(caplog) -> list[str]:
+    """The tasks the window started and those it refused, in order, as its log says them."""
+    said = []
+    for record in caplog.records:
+        line = record.getMessage()
+        if line.startswith("task: ") and not line.startswith("task: waits"):
+            said.append(line[len("task: "):])
+        elif line.endswith("not started, another one is running"):
+            said.append("refused: " + line[len("task "):].split(":")[0])
+    return said
+
+
+def test_the_reading_of_the_opening_waits_for_the_question_open(review, monkeypatch, caplog):
+    """The reading of the satellite data of the opening waits for a free window; the window is
+    free while the question to remove the older memory dumps is open, and yet the reading does
+    not start under it. The answer goes first: the dumps are removed, then the reading runs."""
+    import logging
+
+    from gi.repository import Adw, Gtk
+
+    from openexpress import diagnostics, hidden_folders
+    from openexpress.gui import status_page as page
+    from openexpress.i18n import _
+
+    caplog.set_level(logging.INFO, logger="openexpress")
+    errors_read = _held(monkeypatch, diagnostics, "at_open")
+    page_read = _held(monkeypatch, page, "read_page")
+    reading = _held(monkeypatch, hidden_folders, "read")
+    r = review("en", WIDE)
+    s = plug(r, "bike")
+    sec = r.win.sections["status"]
+    r.win.select_section("status")
+    # The page waits for the error logs; once read, the page is read (held) and the reading of
+    # the opening comes while the window is busy with it: it waits.
+    errors_read.set()
+    wait(lambda: page_read.entered.is_set() and not s.satellite_deciding, "the page read")
+    assert s.satellite_wanted is not None and not s.hidden_reading
+    page_read.set()
+    assert turn_until(lambda: not r.win.busy and sec.loaded
+                      and sec.stack.get_visible_child_name() == "content", 30), "the page"
+    row = next(w for w in descendants(sec.stack)
+               if isinstance(w, Adw.ActionRow) and w.get_title() == _("Older Memory Dumps"))
+    (button,) = [w for w in descendants(row) if isinstance(w, Gtk.Button)]
+    asked = len(r.asked)
+    button.emit("clicked")  # before the window turns again: the question
+    assert len(r.asked) == asked + 1
+    dialog = r.asked[-1]
+    # The window turns while the question is open: the reading either starts (and is held) or
+    # says it waits for the question.
+    assert turn_until(lambda: s.hidden_reading or any(
+        "waits for the question" in x.getMessage() for x in caplog.records), 30)
+    assert not s.hidden_reading, "the reading of the opening started under the question"
+    _click_answer(dialog, "ok")
+    facts = r.win.status_facts
+    assert turn_until(lambda: r.win.status_facts is not facts and s.hidden_reading, 30), (
+        f"the dumps not removed, or the reading not started after them: {_tasks(caplog)}")
+    reading.set()
+    assert turn_until(lambda: not s.hidden_reading and not r.win.busy, 30)
+    tasks = _tasks(caplog)
+    assert tasks.index("_then_counted") < tasks.index("_start"), tasks
+    assert not [t for t in tasks if t.startswith("refused")], tasks
+
+
+@pytest.mark.parametrize("answer", ["ok", "cancel"])
+def test_a_detection_due_during_the_check_of_the_space_waits_for_the_question(review, monkeypatch,
+                                                                              caplog, answer):
+    """Install of a map: the space is checked in a task (held), a detection comes meanwhile and
+    waits for its end; the question after the check opens and the detection does not start
+    under it. Install goes first, then the detection; Cancel: the detection at once."""
+    import logging
+
+    from gi.repository import Adw, Gtk
+
+    from openexpress import maps
+    from openexpress.gui import detection
+
+    caplog.set_level(logging.INFO, logger="openexpress")
+    monkeypatch.setattr(maps, "check", lambda client, device, ask=None, country=None:
+                        maps.read_maps({"maps": [map_entry("Made-up Map",
+                                                           "Garmin/Maps/D0000002A.img",
+                                                           size=4_000)]}))
+    installed = []
+    monkeypatch.setattr(maps, "install", lambda m, *a, **kw: installed.append(m.name))
+    checked = _held(monkeypatch, maps, "space_plan")
+    r = review("en", WIDE)
+    s = plug(r, "watch")
+    s.client.consumer = types.SimpleNamespace(url_salt="made-up salt", key="ck", secret="cs")
+    sec = r.win.sections["maps"]
+    r.win.select_section("maps")
+    wait(lambda: sec.loaded and not r.win.busy and sec.stack.get_visible_child_name() == "content",
+         "the page Maps")
+    row = next(w for w in descendants(sec.stack)
+               if isinstance(w, Adw.ActionRow) and w.get_title() == "Made-up Map")
+    (install,) = [w for w in descendants(row) if isinstance(w, Gtk.Button)]
+    detected = _held(monkeypatch, detection, "detect_devices")
+    install.emit("clicked")
+    wait(lambda: checked.entered.is_set(), "the check of the space")
+    r.win.refresh_device()  # a device plugged in meanwhile: detected once the task ends
+    asked = len(r.asked)
+    checked.set()
+    assert turn_until(lambda: len(r.asked) > asked, 30), "the question"
+    dialog = r.asked[-1]
+    assert turn_until(lambda: r.win.busy or any(
+        "waits for the question" in x.getMessage() for x in caplog.records), 30)
+    assert not r.win.busy, f"a task started under the question: {_tasks(caplog)}"
+    before = len(_tasks(caplog))
+    _click_answer(dialog, answer)
+    assert turn_until(lambda: detected.entered.is_set(), 30), (
+        f"no detection after the answer: {_tasks(caplog)}")
+    detected.set()
+    assert turn_until(lambda: not r.win.busy, 30)
+    tasks = _tasks(caplog)
+    assert not [t for t in tasks if t.startswith("refused")], tasks
+    after = [t for t in tasks[before:] if t != "MainWindow.load_maps"]
+    if answer == "ok":
+        assert installed == ["Made-up Map"], tasks
+        assert after[:2] == ["MainWindow._ask_install_map", "MainWindow.refresh_device"], after
+    else:
+        assert installed == [], tasks
+        assert after[0] == "MainWindow.refresh_device", after  # at once
+
+
+def test_a_detection_due_during_a_sync_waits_for_the_question_to_eject(review, monkeypatch,
+                                                                       caplog):
+    """A drive synced (held), a detection comes meanwhile; the question to eject it after the
+    sync opens and the detection does not start under it. Eject goes first, then the
+    detection."""
+    import logging
+
+    from openexpress import service
+    from openexpress.gui import detection, updates_page
+
+    caplog.set_level(logging.INFO, logger="openexpress")
+    ejected = []
+    monkeypatch.setattr(updates_page, "eject", lambda storage, **kw: ejected.append(storage))
+    r = review("en", WIDE)
+    s = plug(r, "drive")
+    # The drive may sync (logged in, its account served): the sync itself made up, held.
+    monkeypatch.setattr(service, "not_synced", lambda s: False)
+    monkeypatch.setattr(service.DeviceSession, "logged_in", property(lambda self: True))
+    wrote = service.SyncSummary(downloaded=1)
+    monkeypatch.setattr(service, "run_sync", lambda s, **kw: wrote)
+    synced = _held(monkeypatch, service, "run_sync")
+    r.win._update_actions()
+    assert s.mass_storage and wrote.wrote_to_device
+    assert r.win.lookup_action("sync").get_enabled()
+    detected = _held(monkeypatch, detection, "detect_devices")
+    r.win.activate_action("win.sync", None)
+    wait(lambda: synced.entered.is_set(), "the sync")
+    r.win.refresh_device()  # a device plugged in meanwhile: detected once the task ends
+    asked = len(r.asked)
+    synced.set()
+    assert turn_until(lambda: len(r.asked) > asked, 30), "the question to eject"
+    dialog = r.asked[-1]
+    assert turn_until(lambda: r.win.busy or any(
+        "waits for the question" in x.getMessage() for x in caplog.records), 30)
+    assert not r.win.busy, f"a task started under the question: {_tasks(caplog)}"
+    _click_answer(dialog, "eject")
+    assert turn_until(lambda: ejected and detected.entered.is_set(), 30), (
+        f"not ejected, or no detection after it: {_tasks(caplog)}")
+    detected.set()
+    assert turn_until(lambda: not r.win.busy, 30)
+    tasks = _tasks(caplog)
+    assert not [t for t in tasks if t.startswith("refused")], tasks
+
+
+def test_an_unplug_while_a_question_is_open_closes_the_device_at_once(review, caplog):
+    """The device unplugged while the question to remove its dumps is open: it is closed at
+    once, as always (nothing waits for the question); the answer then removes nothing."""
+    import logging
+
+    from gi.repository import Adw, Gtk
+
+    from openexpress.i18n import _
+
+    caplog.set_level(logging.INFO, logger="openexpress")
+    r = review("en", WIDE)
+    plug(r, "bike")
+    status_page(r)
+    sec = r.win.sections["status"]
+    row = next(w for w in descendants(sec.stack)
+               if isinstance(w, Adw.ActionRow) and w.get_title() == _("Older Memory Dumps"))
+    (button,) = [w for w in descendants(row) if isinstance(w, Gtk.Button)]
+    button.emit("clicked")
+    dialog = r.asked[-1]
+    unplug(r)
+    assert r.win.session is None
+    dumps = sorted(p.name for p in (r.root / "bike").rglob("*") if "dump" in p.name)
+    _click_answer(dialog, "ok")
+    wait(lambda: any("dialog free-device-changed shown" in x.getMessage()
+                     for x in caplog.records), "the message that nothing was removed")
+    assert sorted(p.name for p in (r.root / "bike").rglob("*") if "dump" in p.name) == dumps

@@ -84,7 +84,7 @@ from openexpress.gui.navigation import (
 )
 from openexpress.gui.navigation import plan as detection_plan
 from openexpress.gui.tasks import forget_on_refresh
-from openexpress.gui.window_tasks import read_space
+from openexpress.gui.window_tasks import asking, read_space, wait_for_the_question
 from openexpress.i18n import N_, _
 
 log = logging.getLogger(__name__)
@@ -324,8 +324,11 @@ def detection_due(win) -> None:
     """The scheduled detection: decided now (navigation.plan), or after the running task
     (e.g. the detection at start, during which gvfs reports the mount that is being
     opened)."""
-    if win.busy:
+    if win.busy or asking(win):
+        # After the running task, or the answer to the question open (which goes first).
         win._detect_after_task = True
+        wait_for_the_question(win, "detection", lambda: win._run_pending_refresh(),
+                              "device detection")
         return
     win._detect_after_task = False
     reasons, win._detect_reasons = win._detect_reasons, []
@@ -426,6 +429,13 @@ class DeviceDetection:
     # --- the refresh that waited for a task ---------------------------------------
 
     def _run_pending_refresh(self) -> None:
+        """What waited for the running task: one detection or reading of the list; when a
+        question opened as the task ended (asking), after its answer instead."""
+        if asking(self):
+            if self._refresh_pending or self._detect_after_task or self._reread_pending:
+                wait_for_the_question(self, "detection", lambda: self._run_pending_refresh(),
+                                      "device detection")
+            return
         if self._refresh_pending and not self.busy:
             self._refresh_pending = False
             self.refresh_device()
@@ -686,9 +696,13 @@ class DeviceDetection:
         waited, or Refresh. `read_list`: then the list of devices connected is read again
         (another device came too). `reopen`: the address of a device whose session was
         dropped (a change of account)."""
-        if self.busy:
-            # E.g. the watch was replugged during a task: detect it once the task ends.
-            log.info("device detection: after the running task")
+        if self.busy or asking(self):
+            # E.g. the watch was replugged during a task: detect it once the task ends, or once
+            # the question open is answered (its answer goes first).
+            if self.busy:
+                log.info("device detection: after the running task")
+            wait_for_the_question(self, "detection", lambda: self._run_pending_refresh(),
+                                  "device detection")
             self._refresh_pending = True
             if cause is not None:
                 self._pending_cause = cause  # the last one asked, as it was asked
@@ -823,8 +837,10 @@ class DeviceDetection:
         nothing asked of the account), while one is open; the list is replaced whole and
         drawn once, the old tiles stay until then. Never opens a device view. After the
         running task, if one runs."""
-        if self.busy:
+        if self.busy or asking(self):
             self._reread_pending = True
+            wait_for_the_question(self, "detection", lambda: self._run_pending_refresh(),
+                                  "the list of devices")
             return
         s = self.session
 

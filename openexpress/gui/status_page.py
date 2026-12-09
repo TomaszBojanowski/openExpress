@@ -41,6 +41,7 @@ from openexpress.gui.tasks import read_again_after_failure, writes_to_device  # 
 from openexpress.gui.updates_page import ARROW  # noqa: E402
 from openexpress.gui.window_tasks import (  # noqa: E402
     Answer,
+    asking,
     confirm,
     diagnostics_state,
     inform,
@@ -48,6 +49,7 @@ from openexpress.gui.window_tasks import (  # noqa: E402
     refresh_space,
     render_space,
     row_label,
+    wait_for_the_question,
     wraps_when_folded,
 )
 from openexpress.i18n import (  # noqa: E402
@@ -226,7 +228,19 @@ class StatusPage:
 def _read_when_free(win, s) -> None:
     """The page read in full once the window's task ends (status_changed: at once while it is
     shown, else when it is chosen); nothing for a device no longer open."""
+    def answered():
+        # After the answer to the question open: at once, or once the task of its answer ends.
+        if win.session is s:
+            if win.busy:
+                _read_when_free(win, s)
+            else:
+                status_changed(win)
+
     def check():
+        if win.session is s and asking(win):
+            win._retry_sources.pop("status", None)
+            wait_for_the_question(win, "status", answered, "status: the page")
+            return False
         if win.session is s and win.busy:
             return True
         win._retry_sources.pop("status", None)
