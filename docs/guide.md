@@ -134,7 +134,7 @@ systemctl --user enable --now openexpress-watch.service
 
 <p align="center">
   <img src="screenshots/device.png" width="700"
-       alt="The device page of a fēnix 8: its software version with Update available, storage, the last sync and the updates, Satellite Data turned on">
+       alt="The device page of a fēnix 8: its software version, storage, the last sync and the updates, Satellite Data turned on">
 </p>
 
 ## Software updates
