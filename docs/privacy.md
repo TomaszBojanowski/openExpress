@@ -318,6 +318,8 @@ you can read), each answer for its own time:
   a device, a serial number, a date or anything of your profile.
 - **Refresh**, **Check Again**, an install, a change of the primary device and another login make
   the program ask again.
+- The device page, the Maps page and the Updates page say when the software and map offers they
+  show came, once they are more than two minutes old (*Checked 12 min ago*).
 - Uploads, the consents, the queue of Garmin Connect and every change to the account are always
   asked anew.
 - Signing out deletes what is kept of the account, on disk too.
