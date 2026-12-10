@@ -2295,13 +2295,24 @@ def cmd_updates(args) -> int:
     return 1 if refused else 0
 
 
+def _unit_info(client, dev) -> dict:
+    """What Garmin's update server says of the open device (unit-info); the name it gives the
+    model of a device whose GarminDevice.xml names it in capitals only is kept, as the window
+    keeps it (service.note_model_name)."""
+    from openexpress import service
+
+    info = client.unit_info(dev.unit_id, dev.part_number)
+    service.note_model_name(dev, info)
+    return info
+
+
 def _drive_synced(client, dev) -> bool:
     """Whether openExpress syncs this drive (service.drive_sync_refusal), from the answer of
     unit-info the data-loss check kept: no request of its own."""
     from openexpress import service
 
     try:
-        info = client.unit_info(dev.unit_id, dev.part_number)
+        info = _unit_info(client, dev)
     except ApiError:
         info = None
     return service.drive_sync_refusal(dev, info) is None
@@ -2321,7 +2332,7 @@ def _loses_data_on_update(client, dev) -> bool:
     if not dev.unit_id:
         return False
     try:
-        info = client.unit_info(dev.unit_id, dev.part_number)
+        info = _unit_info(client, dev)
     except ApiError as e:  # only for a warning; the text may quote the answer
         log.info("updates: unit-info failed (%s), no data-loss check", type(e).__name__)
         return False
@@ -2340,7 +2351,9 @@ def _load_maps(args, client, own: bool):
         mp.apply_restrictions(all_maps)  # no account for a folder: a restricted map is marked
     else:  # MapsNotSupported when Garmin serves the device's maps another way
         try:
-            all_maps, listed = mp.check(client, dev, country=lambda: _account_country(dev))
+            all_maps, listed = mp.check(
+                client, dev, ask=lambda: _unit_info(client, dev) if dev.unit_id else {},
+                country=lambda: _account_country(dev))
         except mp.MapsNotSupported:
             if not own:
                 raise
