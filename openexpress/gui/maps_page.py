@@ -16,7 +16,13 @@ from gi.repository import Adw, GLib, Gtk  # noqa: E402 - imports must follow gi.
 from openexpress import answers, service  # noqa: E402
 from openexpress.gui.hidden_reading import read_again  # noqa: E402
 from openexpress.gui.tasks import read_again_after_failure, writes_to_device  # noqa: E402
-from openexpress.gui.window_tasks import Answer, choose_local_file, confirm, show_aged  # noqa: E402
+from openexpress.gui.window_tasks import (  # noqa: E402
+    Answer,
+    choose_local_file,
+    confirm,
+    show_aged,
+    show_line,
+)
 from openexpress.gui.words import free_after_text, space_text  # noqa: E402
 from openexpress.i18n import _, caption, human_size  # noqa: E402
 
@@ -73,6 +79,28 @@ def _kind(m) -> str:
     maps")."""
     kind = m.map_type.strip()
     return kind if kind.casefold() != m.name.strip().casefold() else ""
+
+
+def _age_line(group):
+    """What shows `words` in a line of `group` under its heading, across its width, above its
+    list (the group's description would share the width of the heading with Check Again, which
+    would then wrap in a narrow window); the line is added only once there is something to say."""
+    held = []
+
+    def show(words: str) -> None:
+        if not held:
+            if not words:
+                return
+            line = Gtk.Label(xalign=0, wrap=True, visible=False, margin_bottom=12)
+            line.add_css_class("dim-label")
+            group.add(line)  # not a row: below the list
+            box = line.get_parent()
+            if isinstance(box, Gtk.Box):
+                box.reorder_child_after(line, None)  # above it
+            held.append(line)
+        show_line(held[0], words)
+
+    return show
 
 
 class MapsPage:
@@ -168,6 +196,8 @@ class MapsPage:
         # just been plugged in may not have named all its map files yet.
         g.set_header_suffix(self._button(
             _("Check Again"), lambda: check_maps_again(self)))
+        # When the server's answer the maps below come from came, if not of now.
+        show_aged(self, "maps", _age_line(g))
         if free is not None and total:
             # What their files take on the device, each file once; without a size when that of
             # a file is not known (a folder the device hides, not read), rather than one too small.
@@ -176,11 +206,7 @@ class MapsPage:
             if used_by_maps is not None:
                 # TRANSLATORS: subtitle under the free space of the device on the Maps page
                 # ({size}: the space the files of the maps take on the device)
-                used = _("Maps use {size}").format(size=human_size(used_by_maps))
-                # With when the server's answer came, if not of now: the maps listed below
-                # are what it said.
-                show_aged(self, "maps", lambda words, row=row: row.set_subtitle(
-                    GLib.markup_escape_text(words)), used)
+                row.set_subtitle(_("Maps use {size}").format(size=human_size(used_by_maps)))
             row.add_suffix(Gtk.LevelBar(min_value=0, max_value=1, value=1 - free / total,
                                         valign=Gtk.Align.CENTER, width_request=120))
             g.add(row)

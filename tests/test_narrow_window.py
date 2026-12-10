@@ -861,10 +861,11 @@ def test_every_page_of_the_device_view_fits_the_narrowest_window(narrow_window, 
 def test_the_age_of_an_answer_is_whole_in_the_narrowest_window(narrow_window, clock, language,
                                                                page):
     """An answer of Garmin's update server 59 minutes old (the longest age said: it is kept an
-    hour) said at the end of the state of the updates and of the maps on the device page, of the
-    space on the Maps page and of the heading of the Updates page: the page fits the window and
-    every label of it is seen whole, on a second line if need be. The Maps page: the one whose
-    files' sizes are read (Maps use …)."""
+    hour): at the end of the state of the updates and of the maps on the device page; a line of
+    its own, its first letter a capital, under the heading of the maps on the device (across the
+    width, above the list, Check Again still on one line) and under the state on the Updates
+    page. The page fits the window and every label of it is seen whole, on a second line if need
+    be. The Maps page: one with its maps listed (the group On the Device)."""
     from gi.repository import Gtk
 
     from openexpress.gui.words import checked_text
@@ -876,18 +877,38 @@ def test_the_age_of_an_answer_is_whole_in_the_narrowest_window(narrow_window, cl
     win.navigation.set_animate_transitions(False)
     win.navigation.push(win.device_view)
     win.select_section(key)
-    age = checked_text("", at, clock.current).lstrip(" · ")
+    after = checked_text("", at, clock.current).lstrip("\u00a0· ")  # the words after a state
+    line = after[:1].upper() + after[1:]  # those words as a line of their own
     stack = win.sections[key].stack
 
     def aged() -> list:
         return [w for w in descendants(stack) if isinstance(w, Gtk.Label) and w.get_mapped()
-                and w.get_width() > 0 and w.get_text().endswith(age)]
+                and w.get_width() > 0 and (w.get_text().endswith(after) or w.get_text() == line)]
 
     assert turn_until(lambda: win.pages.get_visible_child_name() == key
                       and win.split.get_show_content() and _in_place(win) and aged(), 10), (
-        f"{age!r} is never drawn on the page {page}")
-    # The device page: the rows of the updates and of the maps; elsewhere one line of the page.
-    assert len(aged()) == (2 if page == "device" else 1), [w.get_text() for w in aged()]
+        f"{line!r} is never drawn on the page {page}")
+    said = [w.get_text() for w in aged()]
+    if page == "device":  # the rows of the updates and of the maps, at the end of their state
+        assert len(said) == 2 and all(s.endswith("\u00a0· " + after) for s in said), said
+    else:  # a line of its own, never at the end of another line
+        assert said == [line], said
+        (shown,) = aged()
+    if page.startswith("maps"):
+        (group,) = [g for g in win.sections[key].groups if g.get_title() == _("On the Device")]
+        (listbox,) = [w for w in descendants(group) if isinstance(w, Gtk.ListBox)]
+        assert shown.get_parent() is listbox.get_parent() and not group.get_description()
+        above = shown.compute_bounds(group)[1]
+        assert above.get_y() < listbox.compute_bounds(group)[1].get_y(), "the line not above"
+        assert shown.get_width() == listbox.get_width(), (
+            f"the line {shown.get_width()} px wide, the list {listbox.get_width()} px")
+        (again,) = [w for w in descendants(group) if isinstance(w, Gtk.Label)
+                    and w.get_text() == _("Check Again")]
+        assert again.get_layout().get_line_count() == 1, f"{again.get_text()!r} wraps"
+    if page.startswith("updates"):
+        heading = shown.get_prev_sibling()
+        assert isinstance(heading, Gtk.Label) and heading.has_css_class("title-1"), (
+            "the line not under the state")
     _assert_drawn_whole(stack, win, NARROWEST)
     _assert_fits(win.device_view, win)
 

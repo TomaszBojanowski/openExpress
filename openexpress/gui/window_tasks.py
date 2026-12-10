@@ -11,7 +11,7 @@ the log (log_unexpected), the questions and messages of the window, which close 
 Cancel (confirm, Answer, inform), one file of this computer chosen (choose_local_file), a
 switch of a setting saved or put back with why (switch_saved, not_saved_text), and a line of a
 page told with the age of the answer of Garmin's update server it comes from (show_aged,
-aged_lines_again).
+aged_lines_again, show_line).
 
 Has: the task under way (busy, _waiting, _task_lets_close, _reporter), the action buttons, the
 questions open that hold what the window starts by itself (_questions_open, _after_question), and
@@ -41,7 +41,7 @@ from openexpress.errors import OrdinaryStop, UserFacingError  # noqa: E402
 from openexpress.gui import stalled  # noqa: E402
 from openexpress.gui.gui_settings import MIN_WINDOW  # noqa: E402
 from openexpress.gui.tasks import WindowClosed  # noqa: E402
-from openexpress.gui.words import answer_age_text, space_text  # noqa: E402
+from openexpress.gui.words import answer_age_line, answer_age_text, space_text  # noqa: E402
 from openexpress.i18n import _, ngettext  # noqa: E402
 from openexpress.progress import Reporter, Step, TimedWait, Waiting  # noqa: E402
 from openexpress.settings import SetupError  # noqa: E402
@@ -65,18 +65,30 @@ def answer_at(win, page: str) -> float | None:
     return win.map_answer_at if page == "maps" else win.update_answer_at
 
 
-def show_aged(win, page: str, set_line: Callable[[str], None], text: str) -> None:
-    """A line of the Maps or the Updates page (`page`) that tells what an answer of Garmin's
-    update server said: `text`, with when that answer came when it is not of now
-    (words.answer_age_text); told again once a minute (aged_lines_again)."""
+def show_aged(win, page: str, set_line: Callable[[str], None], text: str | None = None) -> None:
+    """A line of the Maps or the Updates page (`page`) that tells when the answer of Garmin's
+    update server it shows came, when it is not of now: `text` (what that answer says) with it
+    at the end (words.answer_age_text), or None: that alone, a line of its own ("" for an
+    answer of now; words.answer_age_line); told again once a minute (aged_lines_again)."""
     win.aged_lines[page] = (set_line, text)
-    set_line(answer_age_text(text, answer_at(win, page)))
+    set_line(_aged(win, page, text))
+
+
+def _aged(win, page: str, text: str | None) -> str:
+    at = answer_at(win, page)
+    return answer_age_line(at) if text is None else answer_age_text(text, at)
+
+
+def show_line(line: Gtk.Label, words: str) -> None:
+    """`line` says `words`; shown only when they say something."""
+    line.set_label(words)
+    line.set_visible(bool(words))
 
 
 def aged_lines_again(win) -> None:
     """Once a minute: the lines of show_aged told against now."""
     for page, (set_line, text) in win.aged_lines.items():
-        set_line(answer_age_text(text, answer_at(win, page)))
+        set_line(_aged(win, page, text))
 
 
 def still_in_window(buttons: list) -> list:

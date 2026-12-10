@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: openexpress 0.17.3\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-10 11:07+0100\n"
+"POT-Creation-Date: 2026-12-10 19:20+0100\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -10225,7 +10225,9 @@ msgstr[0] ""
 msgstr[1] ""
 
 #. TRANSLATORS: after the state of the updates or of the maps of a device: when the check
-#. that said it was (e.g. "checked 3 days ago", "checked 12 min ago")
+#. that said it was (e.g. "checked 3 days ago", "checked 12 min ago"); also a line of its
+#. own, with its first letter made a capital ("Checked 12 min ago"), under the heading of
+#. the maps on the device and of the Updates page
 #: openexpress/gui/words.py
 #, python-brace-format
 msgid "checked {when}"

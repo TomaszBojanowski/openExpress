@@ -39,6 +39,7 @@ from openexpress.gui.window_tasks import (  # noqa: E402
     confirm,
     inform,
     show_aged,
+    show_line,
     still_in_window,
     wrapping_row,
 )
@@ -373,6 +374,24 @@ def _label(text: str, styles, **props) -> Gtk.Label:
     return widget
 
 
+def _line_under(box, heading):
+    """What shows `words` in a line of `box` right under `heading` (the state at the top of the
+    Updates page); the line is added only once there is something to say."""
+    held = []
+
+    def show(words: str) -> None:
+        if not held:
+            if not words:
+                return
+            line = _label("", ["dim-label"], wrap=True, justify=Gtk.Justification.CENTER,
+                          max_width_chars=50, visible=False)
+            box.insert_child_after(line, heading)
+            held.append(line)
+        show_line(held[0], words)
+
+    return show
+
+
 def _status_line(text, styles) -> Gtk.Widget | None:
     """A line of the top of the Updates page in the style classes `styles`: `text`, or the
     tuple of a beta version (its versions, "Beta", the rest), whose "Beta" stands out. None
@@ -622,10 +641,10 @@ class UpdatesPage:
         if system is None and not ready and not count and not untaken:
             image.add_css_class("success")  # up to date only
         box.append(image)
-        # The state, with when the server's answer it comes from came, if not of now.
         heading = _status_line(title, ["title-1"])
         box.append(heading)
-        show_aged(self, "updates", heading.set_label, title)
+        # Under the state: when the server's answer it comes from came, if not of now.
+        show_aged(self, "updates", _line_under(box, heading))
         # TRANSLATORS: a line under the heading of the Updates page, without a full stop (the
         # command line has the same sentence with one)
         beta_line = _("Garmin offers beta software for this device") if beta else None
