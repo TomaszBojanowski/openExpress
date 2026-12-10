@@ -3833,11 +3833,12 @@ def build_parser() -> argparse.ArgumentParser:
     p = argparse.ArgumentParser(
         prog="openexpress",
         description=_("Unofficial Linux app for Garmin watches and bike computers."),
-        # TRANSLATORS: CLI, at the end of "openexpress --help"; setup, login, logout and --apply
-        # are a command and an option, not to be translated
+        # TRANSLATORS: CLI, at the end of "openexpress --help"; setup, login, logout, gui, watch
+        # and --apply are commands and an option, not to be translated
         epilog=_("Commands that change anything only say what they would do; add --apply to do "
-                 "it. Only setup, login and logout change openExpress's own settings and "
-                 "sign-in at once."),
+                 "it. The exceptions: setup, login and logout change openExpress's own settings "
+                 "and sign-in at once, and the window (gui) and the background service (watch) "
+                 "act without --apply."),
     )
     p.add_argument("--version", action="version", version=f"%(prog)s {__version__}")
     # TRANSLATORS: CLI help of -v/--verbose: print more details
@@ -3852,10 +3853,12 @@ def build_parser() -> argparse.ArgumentParser:
     p.set_defaults(func=cmd_gui, cmd="gui")
 
     # TRANSLATORS: help of `openexpress setup` in the list of commands: what it sets; "the copy
-    # of the device's diagnostic files" is its option --diagnostics-copy
+    # of the device's diagnostic files" is its option --diagnostics-copy, "the activity journal"
+    # its option --activity-journal
     s = sub.add_parser("setup", help=_("the application key from the Garmin Express installer, "
                                        "and the settings: Garmin's servers, the languages, the "
-                                       "copy of the device's diagnostic files"))
+                                       "copy of the device's diagnostic files, the activity "
+                                       "journal"))
     s.add_argument("--from-installer", metavar="GarminExpress.exe",
                    help=_("read the needed data from the Garmin Express installer for Windows "
                           "(GarminExpress.exe from garmin.com); it is only read, nothing is "

@@ -92,7 +92,7 @@ APP = types.SimpleNamespace(name="Face It", app_id=uuid.UUID(int=7), has_files=T
 
 
 @pytest.mark.parametrize(("words", "done"), [
-    ("Remove", ["remove"]), ("Remove From Device and Account", ["owner", "remove", "forget"]),
+    ("Remove", ["remove"]), ("Remove From Account Too", ["owner", "remove", "forget"]),
     ("Cancel", []), (ESCAPE, [])])
 def test_removing_an_app(click, app_calls, words, done):
     from openexpress.gui.app import MainWindow
