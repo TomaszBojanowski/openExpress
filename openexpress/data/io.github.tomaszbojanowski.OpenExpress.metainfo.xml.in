@@ -106,6 +106,23 @@
   </supports>
   <content_rating type="oars-1.1"/>
   <releases>
+    <release version="0.17.4" date="2026-12-11">
+      <description translate="no">
+        <p>A maintenance release with clearer texts, the age of Garmin's answers and one fix on the command line.</p>
+        <ul>
+          <li><em>Texts.</em> The screenshot captions and two lines of the description now match the window, the
+          command line's help says what --apply and setup do, and the answer that removes an app from the device and
+          the account is shorter (“Remove From Account Too”), so it fits a narrow window; in Czech, German, French and
+          Spanish too.</li>
+          <li><em>Age of the answers.</em> The device page, the Maps page and the Updates page now say when Garmin's
+          answer they show came, once it is more than two minutes old (“checked 12 min ago”): openExpress keeps the
+          answers of Garmin's update server for up to an hour, also between openings of the window.</li>
+          <li><em>Command line.</em> openexpress maps and openexpress updates now keep the model name that Garmin's
+          update server gives a device, as the window does, so a device whose own files name it in capitals only shows
+          its full name on its tile even before the window has opened it.</li>
+        </ul>
+      </description>
+    </release>
     <release version="0.17.3" date="2026-12-09">
       <description translate="no">
         <p>A maintenance release with one fix. Answering a question no longer fails with “Another operation is in

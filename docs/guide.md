@@ -146,6 +146,10 @@ connected device; no login is needed.
   beside it), the name of the only update, how many updates there are, an update copied already
   that waits for the device, an update the device has not installed, or that the software is up to
   date.
+- Garmin's answer is kept for up to an hour, also between openings of the window: when the one
+  shown is more than two minutes old, a line under the top of the page says when it came
+  (*Checked 12 min ago*), and the row **Device Software** of the device page ends the same way.
+  **Check Again** asks anew.
 - Each row names the update, its version (or both versions) and its size, and its importance
   when Garmin gives one (*Critical*, *Recommended*, *Optional*). Where its file goes on the device
   is in the row's tooltip, in the confirmation dialog, in `openexpress -v updates` and in the log;
@@ -279,6 +283,10 @@ maps use counted once; while a folder of them cannot be read, the size is left o
 update names the version offered and what the update downloads. A map that is newer on the device
 than the version Garmin offers says so, and `openexpress maps install` does not replace it with the
 older one.
+
+When the maps listed come from an answer of Garmin's more than two minutes old, a line under
+**On the Device** says when it came (*Checked 12 min ago*), and the row **Maps** of the device page
+ends the same way. **Check Again** asks anew.
 
 A map only partly on the device shows as *incomplete on the device*, without the version and the
 size the server lists, with **Install**. Before a map is installed, a question gives its *Map
