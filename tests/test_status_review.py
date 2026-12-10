@@ -1753,7 +1753,7 @@ def _plugged_with_its_answers(r, monkeypatch):
         "unit-info/": response(body={"mapUpdateType": "Universal"}),
         # Installed and up to date: the server offers it again to reinstall.
         "maps/universal/update": response(body={"maps": [map_entry(
-            AGED_MAP, AGED_MAP_FILE, state=3, reinstall=True)]}),
+            AGED_MAP, AGED_MAP_FILE, state=1, reinstall=True)]}),
         "device-software/v1/updates": response(body={"updates": []}),
     })
     r.plugged["now"] = s
@@ -1766,6 +1766,27 @@ def _plugged_with_its_answers(r, monkeypatch):
 def _rows(r) -> tuple[str, str]:
     """The subtitles of Device Software and Maps on the device page."""
     return r.win.update_row.get_subtitle(), r.win.map_row.get_subtitle()
+
+
+def _device_page_at_its_updates(r) -> None:
+    """The device page chosen and scrolled down to its rows Device Software and Maps, as the
+    user scrolls to them, for its picture."""
+    from gi.repository import Gtk
+
+    sec = r.win.sections["watch"]
+    r.win.select_section("watch")
+    wait(lambda: sec.loaded and not r.win.busy
+         and (r.win.split.get_show_content() or not r.win.split.get_collapsed()),
+         "the device page shown")
+    row = r.win.map_row
+    row.get_ancestor(Gtk.Viewport).scroll_to(row, None)
+
+    def in_view() -> bool:
+        placed, box = row.compute_bounds(r.win)
+        return (placed and box.get_y() >= 0
+                and box.get_y() + box.get_height() <= r.win.get_height())
+
+    wait(in_view, "the row Maps in the window")
 
 
 def _page_lines(r) -> tuple[str, str]:
@@ -1841,6 +1862,7 @@ def test_an_answer_kept_from_half_an_hour_ago_says_when_it_was_checked(review, c
         assert _rows(r) == (checked_text(software, asked, now), checked_text(maps, asked, now))
         if language == "en":
             assert _rows(r)[1] == "All installed maps are up to date\u00a0· checked 30 min ago"
+        _device_page_at_its_updates(r)
         shot(r, "device-page")
         assert _page_lines(r) == (checked_text(_maps_use(), asked, now),
                                   checked_text(software, asked, now))
