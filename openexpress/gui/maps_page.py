@@ -16,7 +16,13 @@ from gi.repository import Adw, GLib, Gtk  # noqa: E402 - imports must follow gi.
 from openexpress import answers, service  # noqa: E402
 from openexpress.gui.hidden_reading import read_again  # noqa: E402
 from openexpress.gui.tasks import read_again_after_failure, writes_to_device  # noqa: E402
-from openexpress.gui.window_tasks import Answer, choose_local_file, confirm  # noqa: E402
+from openexpress.gui.window_tasks import (  # noqa: E402
+    Answer,
+    choose_local_file,
+    confirm,
+    show_aged,
+    show_line,
+)
 from openexpress.gui.words import free_after_text, space_text  # noqa: E402
 from openexpress.i18n import _, caption, human_size  # noqa: E402
 
@@ -75,6 +81,28 @@ def _kind(m) -> str:
     return kind if kind.casefold() != m.name.strip().casefold() else ""
 
 
+def _age_line(group):
+    """What shows `words` in a line of `group` under its heading, across its width, above its
+    list (the group's description would share the width of the heading with Check Again, which
+    would then wrap in a narrow window); the line is added only once there is something to say."""
+    held = []
+
+    def show(words: str) -> None:
+        if not held:
+            if not words:
+                return
+            line = Gtk.Label(xalign=0, wrap=True, visible=False, margin_bottom=12)
+            line.add_css_class("dim-label")
+            group.add(line)  # not a row: below the list
+            box = line.get_parent()
+            if isinstance(box, Gtk.Box):
+                box.reorder_child_after(line, None)  # above it
+            held.append(line)
+        show_line(held[0], words)
+
+    return show
+
+
 class MapsPage:
     """The Maps page and its tasks, for Garmin's maps and maps of your own."""
 
@@ -83,13 +111,16 @@ class MapsPage:
         from openexpress import ownmaps
 
         s = self.session
+        came = {}
 
         def work():
             # Garmin's server, then the map folder of the device for the maps that are not
             # Garmin's (the folder and the first bytes of each such file).
             try:
-                result = mp.check(s.client, s.device, ask=lambda: service.unit_info(s),
-                                  country=lambda: service.account_country(s))
+                with answers.answered(answers.UNIVERSAL_MAPS) as at:
+                    result = mp.check(s.client, s.device, ask=lambda: service.unit_info(s),
+                                      country=lambda: service.account_country(s))
+                came["at"] = min(at, default=None)
             except mp.MapsNotSupported as e:
                 # No check of Garmin's maps, which the page says (with the map update type
                 # Garmin gives), or a device without maps; the maps of your own do not depend
@@ -113,6 +144,7 @@ class MapsPage:
 
         def done(r):
             self.map_cleanup = r[4]  # for the questions before a map is installed or removed
+            self.map_answer_at = came.get("at")
             self.show_maps(r[0], r[1], space=r[2], map_update_type=r[3], no_maps=r[5])
             # A device without maps: the page of information show_maps drew, not the content
             # (show_loaded shows what this names).
@@ -131,6 +163,7 @@ class MapsPage:
         if self.session is None:
             return
         sec = self.sections["maps"]
+        self.aged_lines.pop("maps", None)  # the page drawn anew
         if result is None:  # map updates for this device are not supported (maps.check)
             self.maps_cache = []
             self._set_map_state(None, no_maps=no_maps)  # the "Maps" row of the device page
@@ -163,6 +196,8 @@ class MapsPage:
         # just been plugged in may not have named all its map files yet.
         g.set_header_suffix(self._button(
             _("Check Again"), lambda: check_maps_again(self)))
+        # When the server's answer the maps below come from came, if not of now.
+        show_aged(self, "maps", _age_line(g))
         if free is not None and total:
             # What their files take on the device, each file once; without a size when that of
             # a file is not known (a folder the device hides, not read), rather than one too small.

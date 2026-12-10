@@ -44,7 +44,7 @@ from openexpress.gui.pictures import (  # noqa: E402
 )
 from openexpress.gui.preferences import account_client, resolve_account  # noqa: E402
 from openexpress.gui.start import kind_icon  # noqa: E402
-from openexpress.gui.window_tasks import descendants  # noqa: E402
+from openexpress.gui.window_tasks import aged_lines_again, descendants  # noqa: E402
 from openexpress.gui.words import (  # noqa: E402
     last_seen_text,
     last_seen_tooltip,
@@ -335,6 +335,8 @@ class StartWindow:
         self.map_cleanup, self.maps_noted = [], []
         self.update_state = self.map_state = None
         self.update_checked_at = self._update_record_at = None
+        self.update_answer_at = self.map_answer_at = None
+        self.aged_lines = {}
         self.apps_count = self.music_count = None
         for sec in self.sections.values():
             sec.loaded = False
@@ -600,8 +602,9 @@ class StartWindow:
     def _refresh_relative_texts(self) -> bool:
         """Once a minute: the texts told against now drawn again where they changed: the
         tiles of the start page (all of them, once), the row of the last sync (its words),
-        "Device Software" when it says when its check was; the view of a device not
-        connected (_refresh_remembered_texts)."""
+        "Device Software" and "Maps" when they say when their check was, and the lines of the
+        Maps and Updates pages that do; the view of a device not connected
+        (_refresh_remembered_texts)."""
         visible = self.navigation.get_visible_page()
         if visible is self.start.page:
             if any(tile_subtitle(source) != text
@@ -609,8 +612,11 @@ class StartWindow:
                 self._render_start()
         elif visible is self.device_view:
             refresh_last_sync_subtitle(self)
-            if self.update_checked_at is not None:
+            if self.update_checked_at is not None or self.update_answer_at is not None:
                 self._render_update_state()
+            if self.map_answer_at is not None:
+                self._render_map_state()
+            aged_lines_again(self)
         elif visible is self.remembered.page:
             self._refresh_remembered_texts()
         return True

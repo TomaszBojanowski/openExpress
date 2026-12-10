@@ -195,13 +195,49 @@ def more_available(count: int) -> str:
         count=count)
 
 
+# An answer of Garmin's update server older than this is shown with when it came (answer_age_text):
+# a younger one is of the opening the user sees.
+ANSWER_AGE_SAID_S = 120
+
+
+def _checked(at: float, now: datetime | None) -> str:
+    # TRANSLATORS: after the state of the updates or of the maps of a device: when the check
+    # that said it was (e.g. "checked 3 days ago", "checked 12 min ago"); also a line of its
+    # own, with its first letter made a capital ("Checked 12 min ago"), under the heading of
+    # the maps on the device and of the Updates page
+    return _("checked {when}").format(
+        when=relative_time(datetime.fromtimestamp(at), now or datetime.now()))
+
+
 def checked_text(text: str, at: float, now: datetime | None = None) -> str:
-    """What a check of updates said, when it is not of now: when that check was, told against
-    now ("Software is up to date · checked 3 days ago")."""
-    # TRANSLATORS: after the state of the updates of a device: when the check that said it
-    # was (e.g. "checked 3 days ago")
-    return caption(text, _("checked {when}").format(
-        when=relative_time(datetime.fromtimestamp(at), now or datetime.now())))
+    """What a check of updates or maps said, when it is not of now: when that check was, told
+    against now ("Software is up to date · checked 3 days ago")."""
+    return caption(text, _checked(at, now))
+
+
+def answer_age(at: float | None, now: datetime | None = None) -> str:
+    """When an answer of Garmin's update server came (`at`; None: not known), told against now
+    ("checked 12 min ago"), when it is older than ANSWER_AGE_SAID_S: it was kept from an
+    opening before (answers.LIFETIMES, up to an hour); "" otherwise."""
+    now = now or datetime.now()
+    if at is None or now.timestamp() - at <= ANSWER_AGE_SAID_S:
+        return ""
+    return _checked(at, now)
+
+
+def answer_age_line(at: float | None, now: datetime | None = None) -> str:
+    """answer_age as a line of its own: its first letter a capital ("Checked 12 min ago"), the
+    rest as after a state. A language whose words for it do not begin with a word that takes a
+    capital needs a look (tests/test_answer_age.py checks every language of po/LINGUAS)."""
+    age = answer_age(at, now)
+    return age[:1].upper() + age[1:]
+
+
+def answer_age_text(text: str, at: float | None, now: datetime | None = None) -> str:
+    """`text`, what an answer of Garmin's update server says (the state of the updates or of
+    the maps), with when that answer came after it (answer_age), if anything is to be said."""
+    age = answer_age(at, now)
+    return caption(text, age) if text and age else text
 
 
 def not_checked_since(at: float) -> str:

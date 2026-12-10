@@ -85,6 +85,35 @@ def test_an_hour_later_it_is_asked_anew(server, monkeypatch, clock):
     assert len(server.sent) == 2
 
 
+def test_a_check_knows_when_the_answer_it_shows_came(server, clock, tmp_path):
+    """The window says how old the state of the maps and of the updates is by the time their
+    answer came (answers.answered): an answer asked now, now; one kept, in memory or on disk
+    (the window opened again), when it was asked; the answers of another kind asked inside are
+    not counted."""
+    from openexpress.answers import Disk
+
+    answers.ANSWERS.disk = Disk(tmp_path / "answers")
+    client = _client(server)
+    first = clock.current.timestamp()
+    with answers.answered(answers.UNIVERSAL_MAPS) as times:
+        client.software_updates(XML)  # another kind
+        client.universal_maps(XML)
+    assert times == [first]
+    clock.current += timedelta(minutes=30)
+    with answers.answered(answers.UNIVERSAL_MAPS) as times:
+        client.universal_maps(XML)
+    assert times == [first]
+    answers.ANSWERS.clear()  # a new process: the answer is on disk only
+    with answers.answered(answers.SOFTWARE_UPDATES) as times:
+        client.software_updates(XML)
+    assert times == [first]
+    answers.ANSWERS.forget(answers.UNIVERSAL_MAPS)
+    with answers.answered(answers.UNIVERSAL_MAPS) as times:
+        client.universal_maps(XML)
+    assert times == [clock.current.timestamp()]
+    assert _paths(server) == ["v1/updates", "universal/update", "universal/update"]
+
+
 # --- what forgets them ------------------------------------------------------------------------
 
 

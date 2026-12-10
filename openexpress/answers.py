@@ -198,6 +198,28 @@ def _tell(source: str) -> None:
         sources.append(source)
 
 
+@contextmanager
+def answered(kind: str) -> Iterator[list[float]]:
+    """When each answer of `kind` asked inside, on this thread, came from the server (by the
+    clock of ANSWERS): now for one asked now or shared, the time it was asked for one kept, in
+    memory or on disk; for the words that say how old what the window shows is."""
+    listening = getattr(_listening, "answered", None)
+    if listening is None:
+        listening = _listening.answered = []
+    times: list[float] = []
+    listening.append((kind, times))
+    try:
+        yield times
+    finally:
+        listening[:] = [entry for entry in listening if entry[1] is not times]
+
+
+def _came(kind: str, at: float) -> None:
+    for wanted, times in getattr(_listening, "answered", ()):
+        if wanted == kind:
+            times.append(at)
+
+
 _MISSING = object()  # nothing kept: an answer itself may be None (no country, an empty body)
 
 
@@ -208,6 +230,7 @@ class _Flight:
     def __init__(self, generation: int, tags: frozenset[str]):
         self.done = threading.Event()
         self.value: Any = None
+        self.at = 0.0  # when its answer came
         self.error: BaseException | None = None
         self.generation = generation
         self.tags = tags
@@ -253,6 +276,7 @@ class Answers:
             if flight.error is not None:
                 raise flight.error
             _tell("shared with a request under way")
+            _came(kind, flight.at)
             return copy.deepcopy(flight.value)
         try:
             _tell("asked now")
@@ -264,11 +288,13 @@ class Answers:
             raise
         else:
             flight.value = value
+            flight.at = at = self.clock()
+            _came(kind, at)
             with self._lock:
                 if flight.generation == self._generations.get(full, 0):
-                    self._kept[full] = (self.clock(), value, tags)
+                    self._kept[full] = (at, value, tags)
                     if self.disk is not None:
-                        self.disk.put(kind, full, value, tags, self.clock())
+                        self.disk.put(kind, full, value, tags, at)
         finally:
             with self._lock:
                 if self._flying.get(full) is flight:
@@ -290,6 +316,7 @@ class Answers:
         if kept is not None and now - kept[0] < LIFETIMES[kind]:
             log.debug("answers: %s from memory, %.0f s old", kind, now - kept[0])
             _tell(f"from memory, {now - kept[0]:.0f} s old")
+            _came(kind, kept[0])
             return kept[1]
         if self.disk is not None:
             found = self.disk.get(kind, full, now)
@@ -298,6 +325,7 @@ class Answers:
                 self._kept[full] = (at, value, tags)
                 log.debug("answers: %s from disk, %.0f s old", kind, now - at)
                 _tell(f"from disk, {now - at:.0f} s old")
+                _came(kind, at)
                 return value
         return _MISSING
 

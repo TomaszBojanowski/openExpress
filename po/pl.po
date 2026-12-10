@@ -6,7 +6,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: openexpress\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-09 21:33+0100\n"
+"POT-Creation-Date: 2026-12-10 19:20+0100\n"
 "PO-Revision-Date: 2026-10-11 02:36+0200\n"
 "Last-Translator: Tomasz Bojanowski\n"
 "Language-Team: none\n"
@@ -11204,8 +11204,10 @@ msgstr[0] "jeszcze {count} dostępna"
 msgstr[1] "jeszcze {count} dostępne"
 msgstr[2] "jeszcze {count} dostępnych"
 
-#. TRANSLATORS: after the state of the updates of a device: when the check that said it
-#. was (e.g. "checked 3 days ago")
+#. TRANSLATORS: after the state of the updates or of the maps of a device: when the check
+#. that said it was (e.g. "checked 3 days ago", "checked 12 min ago"); also a line of its
+#. own, with its first letter made a capital ("Checked 12 min ago"), under the heading of
+#. the maps on the device and of the Updates page
 #: openexpress/gui/words.py
 #, python-brace-format
 msgid "checked {when}"

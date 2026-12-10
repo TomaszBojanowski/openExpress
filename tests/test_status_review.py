@@ -42,6 +42,7 @@ from fakes import (
     on_screen,
     program_style,
     ptp_opened,
+    response,
     show_remembered,
     turn_until,
     wait,
@@ -271,30 +272,40 @@ def plug(r, shape_name: str):
 
 
 def status_page(r) -> None:
-    """Device Status chosen, read as the window reads it."""
+    """Device Status chosen, read as the window reads it: once read with the device free (read
+    while the window's own work ran, it says another task runs and is read again after it)."""
     sec = r.win.sections["status"]
     r.win.select_section("status")
     wait(lambda: sec.loaded and not r.win.busy and sec.stack.get_visible_child_name() in
-         ("content", "info"), "the page Device Status")
+         ("content", "info") and not getattr(r.win.status_facts, "device_busy", False),
+         "the page Device Status")
 
 
 def answer(r, row_title: str) -> None:
-    """The button of the row clicked, its question answered "ok" (the destructive answer),
-    the task run and the page read again."""
+    """The button of the row clicked once the user can click it, its question answered "ok"
+    (the destructive answer) once the user can give it, the task run and the page read again.
+    While the window's own work runs (a reading it starts by itself, after the opening or after
+    a question) the button is not available and an answer that starts a task neither."""
     from gi.repository import Adw, Gtk
 
     sec = r.win.sections["status"]
-    row = next(w for w in descendants(sec.stack)
-               if isinstance(w, Adw.ActionRow) and w.get_title() == row_title)
-    (button,) = [w for w in descendants(row) if isinstance(w, Gtk.Button)]
+
+    def button():
+        row = next((w for w in descendants(sec.stack)
+                    if isinstance(w, Adw.ActionRow) and w.get_title() == row_title), None)
+        found = [w for w in descendants(row) if isinstance(w, Gtk.Button)] if row else []
+        return found[0] if len(found) == 1 and found[0].get_sensitive() else None
+
     before = len(r.asked)
-    button.emit("clicked")
+    assert turn_until(lambda: button() is not None, 30), f"{row_title}: its button not available"
+    button().emit("clicked")  # no turn of the loop since it was found available
     wait(lambda: len(r.asked) > before, "the question")
     dialog = r.asked[-1]
     shot(r, "question")
     facts = r.win.status_facts
-    dialog.emit("response", "ok")
-    dialog.force_close()
+    assert turn_until(lambda: dialog.get_mapped() and dialog.get_response_enabled("ok"), 30), (
+        "the answer not available")
+    _click_answer(dialog, "ok")
     wait(lambda: r.win.status_facts is not facts and not r.win.busy and
          sec.stack.get_visible_child_name() == "content", "the page read again after it")
 
@@ -321,9 +332,11 @@ def show_all(r, kept: bool = False) -> None:
 
 def copy_crash_logs(r, monkeypatch, s) -> None:
     """Copy Crash Logs, its boot log holding a crash the error logs do not (made up)."""
+    from gi.repository import Gtk
+
     from openexpress import diagnostics
     from openexpress.diagnostics import Copied
-    from openexpress.gui import status_page
+    from openexpress.i18n import _
 
     def copied(device, storage, progress=None):
         where = diagnostics.folder(device.unit_id)
@@ -339,8 +352,16 @@ def copy_crash_logs(r, monkeypatch, s) -> None:
 
     monkeypatch.setattr(diagnostics, "copy_crash_logs", copied)
     facts = r.win.status_facts
-    status_page.copy_crash_logs(r.win)
     sec = r.win.sections["status"]
+    name = _("Copy Crash Logs")
+
+    def button():
+        # Its button, once the user can click it: not while the window's own work runs.
+        return next((w for w in descendants(sec.stack) if isinstance(w, Gtk.Button)
+                     and w.get_tooltip_text() == name and w.get_sensitive()), None)
+
+    assert turn_until(lambda: button() is not None, 30), "Copy Crash Logs not available"
+    button().emit("clicked")  # no turn of the loop since it was found available
     wait(lambda: r.win.status_facts is not facts and not r.win.busy
          and sec.stack.get_visible_child_name() == "content", "the page after Copy Crash Logs")
     assert len(r.win.status_facts.crashes) == len(facts.crashes) + 1, (
@@ -359,6 +380,9 @@ def write_another_file(r, s) -> None:
         where.parent.mkdir(parents=True, exist_ok=True)
         where.write_bytes(b"w" * 3_000)
 
+    # Started as the user starts a task (its button not available while the window's own work
+    # runs): once the window is free, with no turn of the loop between.
+    assert turn_until(lambda: not r.win.busy, 30), "the window not free for another write"
     r.win.run_task("Writing", writes_to_device(write), lambda _result: None)
     sec = r.win.sections["status"]
     wait(lambda: r.win.status_facts is not facts and not r.win.busy
@@ -375,7 +399,8 @@ def refresh_on_the_page(r, shape_name: str):
     r.win.refresh_device()
     sec = r.win.sections["status"]
     wait(lambda: r.win.session is s and not r.win.busy and sec.loaded
-         and sec.stack.get_visible_child_name() in ("content", "info"), "the page refreshed")
+         and sec.stack.get_visible_child_name() in ("content", "info")
+         and not getattr(r.win.status_facts, "device_busy", False), "the page refreshed")
     return s
 
 
@@ -386,15 +411,17 @@ def unplug(r) -> None:
     wait(lambda: r.win.navigation.get_visible_page() is r.win.start.page, "the start page")
 
 
-def remembered(r, unit: int) -> None:
-    """Its tile on the start page chosen: the view of the device not connected."""
+def remembered(r, unit: int, records: bool | None = None) -> None:
+    """Its tile on the start page chosen: the view of the device not connected. `records` True
+    (the device's page was read here): once its row Device Status shows them, read in the
+    background after the view is drawn; False: none shown; None: whichever."""
     from openexpress import known_devices
 
     show_remembered(r.win, known_devices.load()[unit])
-    wait(lambda: r.win.navigation.get_visible_page() is r.win.remembered.page and
-         r.win.remembered.status_row.get_visible() == (r.win.kept_status is not None),
+    wait(lambda: r.win.navigation.get_visible_page() is r.win.remembered.page
+         and r.win.remembered.status_row.get_visible() == (r.win.kept_status is not None)
+         and (records is None or r.win.remembered.status_row.get_visible() == records),
          "the remembered view")
-    iterate(0.3)
 
 
 def kept_page(r) -> None:
@@ -651,7 +678,7 @@ def test_the_page_device_status_through_its_states(review, shape, width, languag
         unplug(r)
         check(r, said, "start-page")
         if not SHAPES[shape].drive:  # a test drive's records are its own, not the device's
-            remembered(r, SHAPES[shape].unit)
+            remembered(r, SHAPES[shape].unit, records=True)
             assert r.win.remembered.status_row.get_visible()
             check(r, said, "remembered-view")
             kept_page(r)
@@ -681,7 +708,7 @@ def test_the_page_device_status_through_its_states(review, shape, width, languag
             check(r, said, "plugged-in-while-shown", r.win.status_facts)
             unplug(r)
         known_devices.remember(3000000199, "Made-up Old Watch", "006-B0000-00", "1.00", "mtp")
-        remembered(r, 3000000199)
+        remembered(r, 3000000199, records=False)
         assert not r.win.remembered.status_row.get_visible()
         check(r, said, "no-records")
         r.win.navigation.pop_to_page(r.win.start.page)
@@ -1724,3 +1751,239 @@ def test_a_question_opened_as_a_task_from_a_button_starts_waits_for_it(review, m
                       and not r.win.status_facts.dumps_plan.older, 30), (
         f"the dumps not removed: {_tasks(caplog)}")
     assert dumps and not [t for t in _tasks(caplog) if t.startswith("refused")]
+
+
+# --- the age of an answer of Garmin's servers ------------------------------------------------
+
+AGED_MAP = "Made-up Topo Europe"
+AGED_MAP_FILE = "Garmin/Made-up_topo_europe.img"
+AGED_MAP_ON_DEVICE = 2_143_000_000  # its files of the version on the device (a sparse file)
+AGED_MAP_OFFERED = 2_287_000_000  # the version Garmin offers
+SOFTWARE_OFFERED = 48_300_000
+
+
+def _plugged_with_its_answers(r, monkeypatch):
+    """The made-up watch plugged in and opened, with the program's own checks of the device page
+    and its client asking a made-up update server, which offers an update of the watch's
+    software and of its one map. A new session each time, as a device plugged in again; what
+    the server answered is kept as the program keeps it (answers)."""
+    from openexpress.gui.app import MainWindow
+    from openexpress.gui.device_page import DevicePage
+
+    monkeypatch.setattr(MainWindow, "_check_updates_quietly", DevicePage._check_updates_quietly)
+    monkeypatch.setattr(MainWindow, "_check_maps_quietly", DevicePage._check_maps_quietly)
+    monkeypatch.setitem(globals(), "CAPACITY", 32_000_000_000)  # room for a map of gigabytes
+    shape = SHAPES["watch"]
+    root = r.root / "age"
+    if not root.exists():
+        make_device(root, shape)
+        with (root / AGED_MAP_FILE).open("wb") as f:
+            f.truncate(AGED_MAP_ON_DEVICE)
+    s = session_of(root, shape)
+    software = offered_update("006-B0000-10", SOFTWARE_NAME, "Garmin", "GUPDATE.GCD", SOFTWARE,
+                              version="23.48", primary=True)
+    software["deliverable"]["sizeInBytes"] = SOFTWARE_OFFERED
+    s.client.http.routes.update({
+        "unit-info/": response(body={"mapUpdateType": "Universal"}),
+        "maps/universal/update": response(body={"maps": [map_entry(
+            AGED_MAP, AGED_MAP_FILE, state=1, size=AGED_MAP_OFFERED)]}),
+        "device-software/v1/updates": response(body={"updates": [software]}),
+    })
+    r.plugged["now"] = s
+    r.win.refresh_device()
+    wait(lambda: r.win.session is s and not r.win.busy and r.win.update_state == "available"
+         and r.win.map_state == "available", "the watch opened and both its checks answered")
+    return s
+
+
+def _states(r) -> tuple[str, str]:
+    """The words of the state of the updates and of the maps, without when."""
+    from openexpress.gui.words import update_state_text
+    from openexpress.i18n import ngettext
+
+    return (update_state_text("available", 1, r.win.update_only),
+            ngettext("{count} update available", "{count} updates available", 1).format(count=1))
+
+
+def _rows(r) -> tuple[str, str]:
+    """The subtitles of Device Software and Maps on the device page."""
+    return r.win.update_row.get_subtitle(), r.win.map_row.get_subtitle()
+
+
+def _device_page_at_its_updates(r) -> None:
+    """The device page chosen and scrolled down to its rows Device Software and Maps, as the
+    user scrolls to them, for its picture."""
+    from gi.repository import Gtk
+
+    sec = r.win.sections["watch"]
+    r.win.select_section("watch")
+    wait(lambda: sec.loaded and not r.win.busy
+         and (r.win.split.get_show_content() or not r.win.split.get_collapsed()),
+         "the device page shown")
+    row = r.win.map_row
+    row.get_ancestor(Gtk.Viewport).scroll_to(row, None)
+
+    def in_view() -> bool:
+        placed, box = row.compute_bounds(r.win)
+        return (placed and box.get_y() >= 0
+                and box.get_y() + box.get_height() <= r.win.get_height())
+
+    wait(in_view, "the row Maps in the window")
+
+
+def _age(asked: float, now) -> str:
+    """When an answer asked at `asked` came, told at `now` as a line of its own: the words after
+    a state ("checked 30 min ago"), their first letter a capital."""
+    from openexpress.gui.words import checked_text
+
+    after = checked_text("", asked, now).lstrip("\u00a0· ")
+    return after[:1].upper() + after[1:]
+
+
+def _line_above_the_list(group) -> str:
+    """What the visible labels of `group` between its heading and its list say."""
+    from gi.repository import Gtk
+
+    (listbox,) = [w for w in descendants(group) if isinstance(w, Gtk.ListBox)]
+    said, child = [], listbox.get_parent().get_first_child()
+    while child is not None and child is not listbox:
+        if isinstance(child, Gtk.Label) and child.get_visible():
+            said.append(child.get_label())
+        child = child.get_next_sibling()
+    return " ".join(said)
+
+
+def _maps_use() -> str:
+    from openexpress.i18n import _, human_size
+
+    return _("Maps use {size}").format(size=human_size(AGED_MAP_ON_DEVICE))
+
+
+def _maps_page(r, shoot: str | None = None) -> tuple[str, str, str]:
+    """The Maps page chosen as the user chooses it: what its group On the Device says in a line
+    of its own under its heading and above its list, what the row of the space says under it,
+    and the description beside the heading (Check Again beside it, the line not there)."""
+    from gi.repository import Adw
+
+    from openexpress.i18n import _
+
+    sec = r.win.sections["maps"]
+    r.win.select_section("maps")
+    wait(lambda: sec.loaded and not r.win.busy
+         and sec.stack.get_visible_child_name() == "content", "the page Maps")
+    (group,) = [g for g in sec.groups if g.get_title() == _("On the Device")]
+    (row,) = [w for w in descendants(group) if isinstance(w, Adw.ActionRow)
+              and (w.get_subtitle() or "").startswith(_maps_use())]
+    if shoot:
+        shot(r, f"maps-page-{shoot}")
+    return _line_above_the_list(group), row.get_subtitle(), group.get_description() or ""
+
+
+def _updates_heading(r, shoot: str | None = None) -> tuple[str, str]:
+    """The heading of the Updates page, chosen as the user chooses it, and its line under it
+    when it shows one ("")."""
+    from gi.repository import Gtk
+
+    sec = r.win.sections["updates"]
+    r.win.select_section("updates")
+    wait(lambda: sec.loaded and not r.win.busy
+         and sec.stack.get_visible_child_name() == "content", "the page Updates")
+    (heading,) = [w for w in descendants(sec.stack) if isinstance(w, Gtk.Label)
+                  and w.has_css_class("title-1")]
+    if shoot:
+        shot(r, f"updates-page-{shoot}")
+    under = heading.get_next_sibling()
+    shown = under.get_label() if isinstance(under, Gtk.Label) and under.get_visible() else ""
+    return heading.get_label(), shown
+
+
+@pytest.mark.parametrize(("language", "width"), [("en", NARROWEST), ("pl", NARROWEST),
+                                                 ("pl", WIDE)], ids=["en-360", "pl-360", "pl-wide"])
+def test_an_answer_of_this_opening_says_no_age(review, clock, monkeypatch, language, width):
+    """The first opening: the answers asked now, the states as they are, nothing added; the
+    group of the maps on the device without a line under its heading. Pictures: shape "age" in
+    the review ("fresh")."""
+    with gtk_complaints(("Adwaita", "Gtk", "GLib", "GLib-GObject")) as said:
+        r = review(language, width)
+        r.shape = "age"
+        _plugged_with_its_answers(r, monkeypatch)
+        assert _rows(r) == _states(r)
+        if language == "en":
+            assert _rows(r) == ("Version 23.48 available", "1 update available")
+        assert _maps_page(r, "fresh") == ("", _maps_use(), "")
+        heading, under = _updates_heading(r, "fresh")
+        old_age = _age(clock.current.timestamp() - 1800, clock.current)
+        assert heading == _states(r)[0] and not under.startswith(old_age.split()[0]), under
+        assert said == [], said
+
+
+@pytest.mark.parametrize("language", ["en", "pl", "de"])
+@pytest.mark.parametrize("width", [NARROWEST, WIDE], ids=["360", "wide"])
+def test_an_answer_kept_from_half_an_hour_ago_says_when_it_was_checked(review, clock, width,
+                                                                        language, monkeypatch):
+    """Plugged in again half an hour after the first opening, the answers of Garmin's update
+    server kept since then (an hour) say when they came, by what they are about: at the end of
+    the state of the updates and of the maps on the device page; a line of its own (its first
+    letter a capital) under the heading of the maps on the device on the Maps page, across the
+    width, above the list, and under the state on the Updates page – never at the end of the
+    row of the space, nor in the heading. A minute later each says a minute more. Pictures:
+    shape "age" in the review."""
+    from gi.repository import Gtk
+
+    from openexpress.gui.words import checked_text
+
+    with gtk_complaints(("Adwaita", "Gtk", "GLib", "GLib-GObject")) as said:
+        r = review(language, width)
+        r.shape = "age"
+        asked = clock.current.timestamp()
+        _plugged_with_its_answers(r, monkeypatch)
+        unplug(r)
+        clock.current += timedelta(minutes=30)
+        _plugged_with_its_answers(r, monkeypatch)
+        now = clock.current
+        software, maps = _states(r)
+        assert _rows(r) == (checked_text(software, asked, now), checked_text(maps, asked, now))
+        if language == "en":
+            assert _rows(r)[1] == "1 update available\u00a0· checked 30 min ago"
+        _device_page_at_its_updates(r)
+        shot(r, "device-page")
+        assert _maps_page(r, "older") == (_age(asked, now), _maps_use(), "")
+        if language == "en":
+            assert _maps_page(r) == ("Checked 30 min ago", "Maps use 2.1\u00a0GB", "")
+        assert _updates_heading(r, "older") == (software, _age(asked, now))
+        clock.current += timedelta(minutes=1)
+        r.win._refresh_relative_texts()  # the window's timer, once a minute
+        now = clock.current
+        assert _rows(r) == (checked_text(software, asked, now), checked_text(maps, asked, now))
+        assert _updates_heading(r) == (software, _age(asked, now))
+        assert _maps_page(r) == (_age(asked, now), _maps_use(), "")
+        assert said == [], said
+        if r.width == NARROWEST:
+            narrowest = r.win.get_content().measure(Gtk.Orientation.HORIZONTAL, -1)[0]
+            assert narrowest <= NARROWEST, f"the window needs {narrowest} px"
+
+
+def test_check_again_takes_the_age_away(review, clock, monkeypatch):
+    """Check Again on the Maps page asks the server anew: the maps say no age, on the page and
+    in the row of the device page; the updates, not asked anew, still say theirs."""
+    from gi.repository import Gtk
+
+    from openexpress.gui.words import checked_text
+
+    r = review("en", NARROWEST)
+    asked = clock.current.timestamp()
+    _plugged_with_its_answers(r, monkeypatch)
+    unplug(r)
+    clock.current += timedelta(minutes=30)
+    _plugged_with_its_answers(r, monkeypatch)
+    assert _maps_page(r)[0] == _age(asked, clock.current)
+    sec = r.win.sections["maps"]
+    (again,) = [w for w in descendants(sec.stack)
+                if isinstance(w, Gtk.Button) and w.get_label() == "Check Again"]
+    before = r.win.maps_cache
+    again.emit("clicked")
+    wait(lambda: r.win.maps_cache is not before and not r.win.busy
+         and sec.stack.get_visible_child_name() == "content", "the maps checked again")
+    software, maps = _states(r)
+    assert _rows(r) == (checked_text(software, asked, clock.current), maps)
+    assert _maps_page(r) == ("", _maps_use(), "")

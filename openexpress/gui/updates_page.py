@@ -38,6 +38,8 @@ from openexpress.gui.window_tasks import (  # noqa: E402
     Answer,
     confirm,
     inform,
+    show_aged,
+    show_line,
     still_in_window,
     wrapping_row,
 )
@@ -372,6 +374,24 @@ def _label(text: str, styles, **props) -> Gtk.Label:
     return widget
 
 
+def _line_under(box, heading):
+    """What shows `words` in a line of `box` right under `heading` (the state at the top of the
+    Updates page); the line is added only once there is something to say."""
+    held = []
+
+    def show(words: str) -> None:
+        if not held:
+            if not words:
+                return
+            line = _label("", ["dim-label"], wrap=True, justify=Gtk.Justification.CENTER,
+                          max_width_chars=50, visible=False)
+            box.insert_child_after(line, heading)
+            held.append(line)
+        show_line(held[0], words)
+
+    return show
+
+
 def _status_line(text, styles) -> Gtk.Widget | None:
     """A line of the top of the Updates page in the style classes `styles`: `text`, or the
     tuple of a beta version (its versions, "Beta", the rest), whose "Beta" stands out. None
@@ -429,10 +449,13 @@ class UpdatesPage:
         from openexpress import updates as upd
 
         s = self.session
+        came = {}
 
         def work():
             # Asks Garmin's server, then compares the offered files with those on the device.
-            answer = s.client.software_updates(s.device.raw, include_reinstalls=True)
+            with answers.answered(answers.SOFTWARE_UPDATES) as at:
+                answer = s.client.software_updates(s.device.raw, include_reinstalls=True)
+            came["at"] = min(at, default=None)
             items = upd.offered(s.storage, answer, s.device, progress=self.progress)
             # The kind of device, for the question before an update (it asks no server):
             # usually known already from opening the device.
@@ -449,8 +472,11 @@ class UpdatesPage:
                 self._update_check_session = None
             update_check_failed(self)
 
-        self._load("updates", _("Checking for Updates…"), work,
-                   lambda result: first_result(self, *result), on_error=failed)
+        def done(result):
+            self.update_answer_at = came.get("at")
+            return first_result(self, *result)
+
+        self._load("updates", _("Checking for Updates…"), work, done, on_error=failed)
 
     def show_updates(self, items, beta: bool = False) -> None:
         if self.session is None:
@@ -615,10 +641,14 @@ class UpdatesPage:
         if system is None and not ready and not count and not untaken:
             image.add_css_class("success")  # up to date only
         box.append(image)
+        heading = _status_line(title, ["title-1"])
+        box.append(heading)
+        # Under the state: when the server's answer it comes from came, if not of now.
+        show_aged(self, "updates", _line_under(box, heading))
         # TRANSLATORS: a line under the heading of the Updates page, without a full stop (the
         # command line has the same sentence with one)
         beta_line = _("Garmin offers beta software for this device") if beta else None
-        for text, styles in ((title, ["title-1"]), (todo, []), (subtitle, ["dim-label"]),
+        for text, styles in ((todo, []), (subtitle, ["dim-label"]),
                              (detail, ["caption", "dim-label"]),
                              (note, ["caption", "dim-label"]),
                              (advice, ["caption", "dim-label"]),
@@ -797,6 +827,7 @@ class UpdatesPage:
         for u in chosen:
             u.on_device = True
             u.copied_at = now  # as the next check finds it (mark_copied)
+        self.update_answer_at = None  # what the page says now is what was just done
         sec = self.sections["updates"]
         sec.clear()
         self._action_buttons = still_in_window(self._action_buttons)
