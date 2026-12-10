@@ -7,8 +7,8 @@ msgid ""
 msgstr ""
 "Project-Id-Version: openexpress 0.14.0\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-07 17:55+0100\n"
-"PO-Revision-Date: 2026-12-04 16:57+0000\n"
+"POT-Creation-Date: 2026-12-09 21:33+0100\n"
+"PO-Revision-Date: 2026-12-09 21:35+0000\n"
 "Last-Translator: Sagi Mihaly <einschwerd@users.noreply.hosted.weblate.org>\n"
 "Language-Team: Hungarian <https://hosted.weblate.org/projects/openexpress/"
 "openexpress/hu/>\n"
@@ -17,7 +17,7 @@ msgstr ""
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
 "Plural-Forms: nplurals=2; plural=n != 1;\n"
-"X-Generator: Weblate 2026.12.1.dev0\n"
+"X-Generator: Weblate 2026.12.2.dev0\n"
 
 #: openexpress/activities.py
 #, python-brace-format
@@ -773,17 +773,17 @@ msgstr "{name} {version} a következő jogosultságokat követeli:"
 #: openexpress/ciq.py
 #, python-brace-format
 msgid "no free app slots on the device"
-msgstr ""
+msgstr "nincs szabad hely új alkalmazások számára az eszközön"
 
 #: openexpress/ciq.py
 #, python-brace-format
 msgid "not enough Connect IQ space on the device"
-msgstr ""
+msgstr "nincs szabad Connect IQ hely az eszközön"
 
 #: openexpress/ciq.py
 #, python-brace-format
 msgid "the device does not accept {datatype}"
-msgstr ""
+msgstr "az eszköz nem tud {datatype} adatot fogadni"
 
 #: openexpress/ciq.py
 #, python-brace-format
@@ -791,6 +791,8 @@ msgid ""
 "The Flatpak has no access to USB devices, so it cannot update apps on this "
 "device."
 msgstr ""
+"A Flatpak-nek nincs USB eszközökhöz hozzáférése, az eszközön nem tud "
+"applikációt frissíteni."
 
 #: openexpress/ciq.py
 #, python-brace-format
@@ -798,6 +800,8 @@ msgid ""
 "The update waits in the queue in Garmin Connect and will be installed by the "
 "phone or Garmin Express."
 msgstr ""
+"A frissítés Garmin Connect sorban telepítésre vár a telefonon vagy Garmin "
+"Express-en."
 
 #: openexpress/ciq.py
 #, python-brace-format
@@ -805,6 +809,8 @@ msgid ""
 "The update will be queued in Garmin Connect and installed by the phone or "
 "Garmin Express."
 msgstr ""
+"A frissítés Garmin Connect sorban vár telepítésre a telefonon vagy Garmin "
+"Express-en."
 
 #: openexpress/ciq.py
 #, python-brace-format
@@ -812,6 +818,8 @@ msgid ""
 "The Flatpak has no access to USB devices, so it cannot install apps on this "
 "device."
 msgstr ""
+"A Flatpak-nek nincs USB eszközökhöz hozzáférése, az eszközön nem tud "
+"applikációt telepíteni."
 
 #: openexpress/ciq.py
 #, python-brace-format
@@ -819,6 +827,8 @@ msgid ""
 "The app waits in the queue in Garmin Connect and will be installed by the "
 "phone or Garmin Express."
 msgstr ""
+"A frissítés Garmin Connect sorban vár telepítésre a telefonon vagy Garmin "
+"Express-en."
 
 #: openexpress/ciq.py
 #, python-brace-format
@@ -826,6 +836,8 @@ msgid ""
 "The app will be queued in Garmin Connect and installed by the phone or "
 "Garmin Express."
 msgstr ""
+"A frissítés Garmin Connect sorban vár telepítésre a telefonon vagy Garmin "
+"Express-en."
 
 #: openexpress/ciq.py
 #, python-brace-format
@@ -833,45 +845,47 @@ msgid ""
 "The Flatpak has no access to USB devices, so it cannot remove apps from this "
 "device."
 msgstr ""
+"A Flatpak-nek nincs USB eszközökhöz hozzáférése, az eszközön nem tud "
+"applikációt törölni."
 
 #: openexpress/ciq.py
 #, python-brace-format
 msgid "Remove it on the phone, in the Connect IQ or Garmin Connect app."
-msgstr ""
+msgstr "Törölje a telefonon, Connect IQ vagy Garmin Connect applikációban."
 
 #: openexpress/ciq.py
 #, python-brace-format
 msgid "Cannot register the apps on the device: {error}"
-msgstr ""
+msgstr "Az applikációt nem sikerült az eszközön regisztrálni: {error}"
 
 #: openexpress/ciq.py
 #, python-brace-format
 msgid "not enough free space on the device"
-msgstr ""
+msgstr "nincs elég szabad hely az eszközön"
 
 #: openexpress/ciq.py
 #, python-brace-format
 msgid "the app list folder was not found"
-msgstr ""
+msgstr "az applikáció mappa nem található"
 
 #. TRANSLATORS: shown in place of an app's name in the list of what failed in an install
 #. ("USB connection: …")
 #: openexpress/ciq.py
 #, python-brace-format
 msgid "USB connection"
-msgstr ""
+msgstr "USB csatlakozás"
 
 #: openexpress/ciq.py
 #, python-brace-format
 msgid "the GARMIN folder was not found on the device"
-msgstr ""
+msgstr "a Garmin folder nem található az eszközön"
 
 #: openexpress/ciq.py
 #, python-brace-format
 msgid "An unfinished file may have been left on the device: {paths}."
 msgid_plural "Unfinished files may have been left on the device: {paths}."
-msgstr[0] ""
-msgstr[1] ""
+msgstr[0] "Fejezetlen fájl található az eszközön: {paths}."
+msgstr[1] "Fejezetlen fájlok találhatók az eszközön: {paths}."
 
 #: openexpress/ciq.py
 #, python-brace-format
@@ -917,7 +931,7 @@ msgstr ""
 #: openexpress/ciq.py
 #, python-brace-format
 msgid "App not found on the device"
-msgstr ""
+msgstr "Applikáció nem található az eszközön"
 
 #: openexpress/ciq.py
 #, python-brace-format
@@ -949,7 +963,7 @@ msgstr ""
 #: openexpress/ciq.py
 #, python-brace-format
 msgid "the app folder was not found on the device"
-msgstr ""
+msgstr "az aplikáció mappa nem található az eszközön"
 
 #: openexpress/ciq.py
 #, python-brace-format
@@ -966,7 +980,7 @@ msgstr ""
 #: openexpress/ciq.py
 #, python-brace-format
 msgid "the device did not delete {path}"
-msgstr ""
+msgstr "az eszköz nem távolította el a {path}"
 
 #: openexpress/ciq.py
 #, python-brace-format
@@ -978,12 +992,12 @@ msgstr ""
 #: openexpress/ciq.py
 #, python-brace-format
 msgid "No OUT.BIN in {name}"
-msgstr ""
+msgstr "OUT.BIN nem található a {name}"
 
 #: openexpress/ciq.py
 #, python-brace-format
 msgid "Cannot read the copy of the app list {name}: {error}"
-msgstr ""
+msgstr "Az applikáció lista másolata nem olvasható {name}: {error}"
 
 #: openexpress/ciq.py
 #, python-brace-format
@@ -1023,39 +1037,39 @@ msgstr ""
 #, python-brace-format
 msgid "{count} app moved"
 msgid_plural "{count} apps moved"
-msgstr[0] ""
-msgstr[1] ""
+msgstr[0] "{count} applikáció áthelyezve"
+msgstr[1] "{count} applikációk áthelyezve"
 
 #. TRANSLATORS: after "{count} apps moved": apps of the copy that the device has not
 #: openexpress/ciq.py
 #, python-brace-format
 msgid "{count} not on the device"
-msgstr ""
+msgstr "{count} nem található az eszközön"
 
 #. TRANSLATORS: after "{count} apps moved": apps of the device that the copy has not
 #: openexpress/ciq.py
 #, python-brace-format
 msgid "{count} not in the copy"
-msgstr ""
+msgstr "{count} nem található a másolatban"
 
 #: openexpress/ciq.py
 #, python-brace-format
 msgid "{count} position would change ({kinds}):"
 msgid_plural "{count} positions would change ({kinds}):"
-msgstr[0] ""
-msgstr[1] ""
+msgstr[0] "{count} pozíció megváltozna ({kinds}):"
+msgstr[1] "{count} pozíciók megváltoznának ({kinds}):"
 
 #: openexpress/ciq.py
 #, python-brace-format
 msgid "{position}: {new} (now: {old})"
-msgstr ""
+msgstr "{position}: {new} (most: {old})"
 
 #: openexpress/ciq.py openexpress/cli.py openexpress/gui/music_page.py
 #, python-brace-format
 msgid "… and {count} more"
 msgid_plural "… and {count} more"
-msgstr[0] ""
-msgstr[1] ""
+msgstr[0] "… és még {count}"
+msgstr[1] "… és még {count}"
 
 #: openexpress/ciq.py
 #, python-brace-format
@@ -1126,19 +1140,19 @@ msgstr ""
 #: openexpress/cli.py
 #, python-brace-format
 msgid "system language"
-msgstr ""
+msgstr "rendszer nyelv"
 
 #. TRANSLATORS: `openexpress setup --activity-journal on|off`: the answer saved
 #: openexpress/cli.py
 #, python-brace-format
 msgid "Activity journal: on"
-msgstr ""
+msgstr "Tevékenységnapló: be"
 
 #. TRANSLATORS: `openexpress setup --activity-journal on|off`: the answer saved
 #: openexpress/cli.py
 #, python-brace-format
 msgid "Activity journal: off"
-msgstr ""
+msgstr "Tevékenységnapló: ki"
 
 #: openexpress/cli.py
 #, python-brace-format
@@ -1177,7 +1191,7 @@ msgstr ""
 #: openexpress/cli.py
 #, python-brace-format
 msgid "no entries"
-msgstr ""
+msgstr "nincs bejegyzés"
 
 #. TRANSLATORS: `openexpress diagnostics` when the device's folder of memory dumps
 #. could not be listed
@@ -1205,7 +1219,7 @@ msgstr ""
 #: openexpress/cli.py
 #, python-brace-format
 msgid "none found"
-msgstr ""
+msgstr "nem található"
 
 #. TRANSLATORS: `diagnostics`, under the crashes, for a watch that hides its crash logs
 #. while they were not copied to this computer; --crash-logs --apply copies them
@@ -1295,7 +1309,7 @@ msgstr ""
 #: openexpress/cli.py
 #, python-brace-format
 msgid "Space to free on the device:"
-msgstr ""
+msgstr "Felszabadítható tárhely az eszközön:"
 
 #. TRANSLATORS: under "Space to free on the device:" when the device's folder of memory
 #. dumps could not be listed
@@ -1356,18 +1370,18 @@ msgstr ""
 #: openexpress/cli.py
 #, python-brace-format
 msgid "nothing to remove"
-msgstr ""
+msgstr "semmi se vár eltávolításra"
 
 #: openexpress/cli.py
 #, python-brace-format
 msgid "in all: {size}"
-msgstr ""
+msgstr "összesen: {size}"
 
 #. TRANSLATORS: why an update file stays on the device after --free-space
 #: openexpress/cli.py
 #, python-brace-format
 msgid "it changed since it was listed"
-msgstr ""
+msgstr "megváltozott listázás óta"
 
 #. TRANSLATORS: `diagnostics --free-space --apply`; {copied}: how many of the
 #. memory dumps removed were copied to this computer before
@@ -1447,43 +1461,43 @@ msgstr ""
 #, python-brace-format
 msgctxt "storage"
 msgid "maps"
-msgstr ""
+msgstr "térképek"
 
 #: openexpress/cli.py
 #, python-brace-format
 msgctxt "storage"
 msgid "activities"
-msgstr ""
+msgstr "tevékenységek"
 
 #: openexpress/cli.py
 #, python-brace-format
 msgctxt "storage"
 msgid "music and audio"
-msgstr ""
+msgstr "zene és hang"
 
 #: openexpress/cli.py
 #, python-brace-format
 msgctxt "storage"
 msgid "apps"
-msgstr ""
+msgstr "applikációk"
 
 #: openexpress/cli.py
 #, python-brace-format
 msgctxt "storage"
 msgid "courses and locations"
-msgstr ""
+msgstr "kurzusok és helyszínek"
 
 #: openexpress/cli.py
 #, python-brace-format
 msgctxt "storage"
 msgid "updates and satellite data"
-msgstr ""
+msgstr "frissítések és műholdadatok"
 
 #: openexpress/cli.py
 #, python-brace-format
 msgctxt "storage"
 msgid "logs and memory dumps"
-msgstr ""
+msgstr "naplók és memóriadumpok"
 
 #. TRANSLATORS: the rest of the used space: the device's own files and what its file
 #. system keeps
@@ -1491,7 +1505,7 @@ msgstr ""
 #, python-brace-format
 msgctxt "storage"
 msgid "system"
-msgstr ""
+msgstr "rendszer"
 
 #: openexpress/cli.py
 #, python-brace-format
@@ -1531,120 +1545,120 @@ msgstr[1] ""
 #: openexpress/cli.py openexpress/gui/status_page.py
 #, python-brace-format
 msgid "software {version}"
-msgstr ""
+msgstr "applikáció {version}"
 
 #. TRANSLATORS: in a line of the connection log (`diagnostics`): its free space then
 #: openexpress/cli.py
 #, python-brace-format
 msgid "{free} of {total} free"
-msgstr ""
+msgstr "{free} szabad a {total}-ból"
 
 #. TRANSLATORS: in a line of the connection log (`diagnostics`): it could not be read
 #: openexpress/cli.py
 #, python-brace-format
 msgid "free space not known"
-msgstr ""
+msgstr "szabad hely ismeretlen"
 
 #. TRANSLATORS: in a line of the connection log (`diagnostics`): they could not be listed
 #: openexpress/cli.py
 #, python-brace-format
 msgid "memory dumps not known"
-msgstr ""
+msgstr "memóriadump ismeretlen"
 
 #: openexpress/cli.py
 #, python-brace-format
 msgid "{count} memory dump ({size})"
 msgid_plural "{count} memory dumps ({size})"
-msgstr[0] ""
-msgstr[1] ""
+msgstr[0] "{count} memóriadump ({size})"
+msgstr[1] "{count} memóriadumpok ({size})"
 
 #. TRANSLATORS: in a line of the connection log (`diagnostics`)
 #: openexpress/cli.py
 #, python-brace-format
 msgid "no memory dumps"
-msgstr ""
+msgstr "nincs memóriadump"
 
 #. TRANSLATORS: in a line of the connection log (`diagnostics`): its error logs could not
 #. be read
 #: openexpress/cli.py
 #, python-brace-format
 msgid "crashes not known"
-msgstr ""
+msgstr "összeomlások nem ismertek"
 
 #. TRANSLATORS: in a line of the connection log (`diagnostics`)
 #: openexpress/cli.py
 #, python-brace-format
 msgid "no crash in the error logs"
-msgstr ""
+msgstr "nincs összeomlás a naplóban"
 
 #. TRANSLATORS: in a line of the connection log (`diagnostics`); {crash} is in English, as
 #. the device logs it ("RTL Trap at 2026-10-20 22:24:06, error 0x003, …")
 #: openexpress/cli.py
 #, python-brace-format
 msgid "last crash: {crash}"
-msgstr ""
+msgstr "utolsó összeomlás: {crash}"
 
 #. TRANSLATORS: a device connected as a USB drive; {name} is the label of its volume
 #: openexpress/cli.py
 #, python-brace-format
 msgid "USB drive ({name})"
-msgstr ""
+msgstr "USB meghajtó ({name})"
 
 #: openexpress/cli.py
 #, python-brace-format
 msgid "USB drive"
-msgstr ""
+msgstr "USB meghajtó"
 
 #: openexpress/cli.py
 #, python-brace-format
 msgid "Device:"
-msgstr ""
+msgstr "Eszköz:"
 
 #. TRANSLATORS: label in `openexpress info`, followed by Garmin's part number of the model
 #. ("006-B1234-00")
 #: openexpress/cli.py
 #, python-brace-format
 msgid "Part number:"
-msgstr ""
+msgstr "Cikkszám:"
 
 #. TRANSLATORS: label in `openexpress info`, followed by the version of the device's software
 #: openexpress/cli.py
 #, python-brace-format
 msgid "Software:"
-msgstr ""
+msgstr "Szoftver:"
 
 #. TRANSLATORS: label in `openexpress info`, followed by Garmin's number of this one device
 #. (its unit ID)
 #: openexpress/cli.py
 #, python-brace-format
 msgid "Unit ID:"
-msgstr ""
+msgstr "Egységazonosító:"
 
 #. TRANSLATORS: label in `openexpress info`, followed by where the files are: the MTP
 #. storage's name or "USB drive (…)"
 #: openexpress/cli.py
 #, python-brace-format
 msgid "Storage:"
-msgstr ""
+msgstr "Tárhely:"
 
 #: openexpress/cli.py
 #, python-brace-format
 msgid "Free space:"
-msgstr ""
+msgstr "Szabad hely:"
 
 #. TRANSLATORS: label in `openexpress info`, followed by "{datatypes}, components:
 #. {components}"
 #: openexpress/cli.py
 #, python-brace-format
 msgid "Data types:"
-msgstr ""
+msgstr "Adattípusok:"
 
 #. TRANSLATORS: `openexpress info`, after "Data types:": {datatypes} how many data
 #. types, {components} how many software components
 #: openexpress/cli.py
 #, python-brace-format
 msgid "{datatypes}, components: {components}"
-msgstr ""
+msgstr "{datatypes}, komponensek: {components}"
 
 #: openexpress/cli.py
 #, python-brace-format
@@ -3975,14 +3989,15 @@ msgstr ""
 msgid "Unofficial Linux app for Garmin watches and bike computers."
 msgstr ""
 
-#. TRANSLATORS: CLI, at the end of "openexpress --help"; setup, login, logout and --apply
-#. are a command and an option, not to be translated
+#. TRANSLATORS: CLI, at the end of "openexpress --help"; setup, login, logout, gui, watch
+#. and --apply are commands and an option, not to be translated
 #: openexpress/cli.py
 #, python-brace-format
 msgid ""
 "Commands that change anything only say what they would do; add --apply to do "
-"it. Only setup, login and logout change openExpress's own settings and sign-"
-"in at once."
+"it. The exceptions: setup, login and logout change openExpress's own "
+"settings and sign-in at once, and the window (gui) and the background "
+"service (watch) act without --apply."
 msgstr ""
 
 #. TRANSLATORS: CLI help of -v/--verbose: print more details
@@ -3997,12 +4012,14 @@ msgid "interface language, e.g. {examples}"
 msgstr ""
 
 #. TRANSLATORS: help of `openexpress setup` in the list of commands: what it sets; "the copy
-#. of the device's diagnostic files" is its option --diagnostics-copy
+#. of the device's diagnostic files" is its option --diagnostics-copy, "the activity journal"
+#. its option --activity-journal
 #: openexpress/cli.py
 #, python-brace-format
 msgid ""
 "the application key from the Garmin Express installer, and the settings: "
-"Garmin's servers, the languages, the copy of the device's diagnostic files"
+"Garmin's servers, the languages, the copy of the device's diagnostic files, "
+"the activity journal"
 msgstr ""
 
 #: openexpress/cli.py
@@ -6928,10 +6945,11 @@ msgid "Removed {name}"
 msgstr ""
 
 #. TRANSLATORS: answer: removes the app from the device and also from the account's
-#. list of apps
+#. list of apps; keep it short: about 25 characters fit a question in the narrowest
+#. window
 #: openexpress/gui/apps_page.py
 #, python-brace-format
-msgid "Remove From Device and Account"
+msgid "Remove From Account Too"
 msgstr ""
 
 #. TRANSLATORS: button that removes an app, map or music file from the device; also
@@ -7704,7 +7722,8 @@ msgid "Upload Everything"
 msgstr ""
 
 #. TRANSLATORS: button of the confirmation "First Sync": marks the files on the
-#. device as uploaded and uploads only new ones
+#. device as uploaded and uploads only new ones; keep it short: about 25 characters
+#. fit a question in the narrowest window
 #: openexpress/gui/device_page.py
 #, python-brace-format
 msgid "Upload New Data Only"
@@ -14148,8 +14167,15 @@ msgstr ""
 
 #: openexpress/data/io.github.tomaszbojanowski.OpenExpress.metainfo.xml.in
 msgid ""
-"See each activity on its own page: the track on a map, charts, laps, heart "
-"rate zones and training effect"
+"See each activity on its own page: its track coloured by heart rate, "
+"elevation, pace or speed, its elevation along the distance, charts, laps, "
+"heart rate zones and training effect"
+msgstr ""
+
+#: openexpress/data/io.github.tomaszbojanowski.OpenExpress.metainfo.xml.in
+msgid ""
+"See the year of a device in an activity journal kept on this computer: its "
+"numbers, a calendar and its records"
 msgstr ""
 
 #: openexpress/data/io.github.tomaszbojanowski.OpenExpress.metainfo.xml.in
@@ -14195,8 +14221,7 @@ msgstr ""
 
 #: openexpress/data/io.github.tomaszbojanowski.OpenExpress.metainfo.xml.in
 msgid ""
-"The page of an activity: its track on a map coloured by elevation, and its "
-"elevation profile"
+"The page of an activity: its numbers and its track coloured by heart rate"
 msgstr ""
 
 #: openexpress/data/io.github.tomaszbojanowski.OpenExpress.metainfo.xml.in
@@ -14230,8 +14255,7 @@ msgstr ""
 
 #: openexpress/data/io.github.tomaszbojanowski.OpenExpress.metainfo.xml.in
 msgid ""
-"Activities of the device and of its backups, with their sport, time, "
-"distance and ascent"
+"Activities: what is new since the last connection, and the year at a glance"
 msgstr ""
 
 #: openexpress/data/io.github.tomaszbojanowski.OpenExpress.metainfo.xml.in
