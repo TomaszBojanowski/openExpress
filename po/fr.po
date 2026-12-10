@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: openexpress 0.10.4\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-09 21:33+0100\n"
+"POT-Creation-Date: 2026-12-10 19:20+0100\n"
 "PO-Revision-Date: 2026-12-10 07:34+0000\n"
 "Last-Translator: Tomasz Bojanowski "
 "<tbojanowski@users.noreply.hosted.weblate.org>\n"
@@ -4385,9 +4385,9 @@ msgid ""
 "Garmin's servers, the languages, the copy of the device's diagnostic files, "
 "the activity journal"
 msgstr ""
-"la clé d’application depuis l’installateur Garmin Express, et les paramètres "
-": serveurs Garmin, langues, copie des fichiers de diagnostic de l’appareil, "
-"journal d’activités"
+"la clé d’application depuis l’installateur Garmin Express, et les "
+"paramètres : serveurs Garmin, langues, copie des fichiers de diagnostic de "
+"l’appareil, journal d’activités"
 
 #: openexpress/cli.py
 #, python-brace-format
@@ -11190,8 +11190,10 @@ msgid_plural "{count} more available"
 msgstr[0] "{count} autre disponible"
 msgstr[1] "{count} autres disponibles"
 
-#. TRANSLATORS: after the state of the updates of a device: when the check that said it
-#. was (e.g. "checked 3 days ago")
+#. TRANSLATORS: after the state of the updates or of the maps of a device: when the check
+#. that said it was (e.g. "checked 3 days ago", "checked 12 min ago"); also a line of its
+#. own, with its first letter made a capital ("Checked 12 min ago"), under the heading of
+#. the maps on the device and of the Updates page
 #: openexpress/gui/words.py
 #, python-brace-format
 msgid "checked {when}"
