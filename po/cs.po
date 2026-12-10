@@ -8,7 +8,7 @@ msgstr ""
 "Project-Id-Version: openexpress 0.9.1\n"
 "Report-Msgid-Bugs-To: \n"
 "POT-Creation-Date: 2026-12-09 21:33+0100\n"
-"PO-Revision-Date: 2026-12-07 14:59+0000\n"
+"PO-Revision-Date: 2026-12-10 18:37+0000\n"
 "Last-Translator: prajzner <prajzner@users.noreply.hosted.weblate.org>\n"
 "Language-Team: Czech <https://hosted.weblate.org/projects/openexpress/"
 "openexpress/cs/>\n"
@@ -4383,21 +4383,18 @@ msgstr "Neoficiální linuxová aplikace pro hodinky a cyklopočítače Garmin."
 #. TRANSLATORS: CLI, at the end of "openexpress --help"; setup, login, logout, gui, watch
 #. and --apply are commands and an option, not to be translated
 #: openexpress/cli.py
-#, fuzzy, python-brace-format
-#| msgid ""
-#| "Commands that change anything only say what they would do; add --apply to "
-#| "do it. Only setup, login and logout change openExpress's own settings and "
-#| "sign-in at once."
+#, python-brace-format
 msgid ""
 "Commands that change anything only say what they would do; add --apply to do "
 "it. The exceptions: setup, login and logout change openExpress's own "
 "settings and sign-in at once, and the window (gui) and the background "
 "service (watch) act without --apply."
 msgstr ""
-"Příkazy, které provádějí změny, pouze zobrazí, co by provedly. Pro skutečné "
-"provedení změn přidejte parametr --apply. Výjimkou jsou příkazy setup, login "
-"a logout, které okamžitě mění nastavení aplikace openExpress a stav "
-"přihlášení."
+"Příkazy, které provádějí změny, ve výchozím nastavení pouze zobrazí, co by "
+"provedly. Pro skutečné provedení změn přidejte parametr --apply. Výjimkou "
+"jsou příkazy setup, login a logout, které okamžitě mění nastavení aplikace "
+"openExpress a stav přihlášení. Grafické rozhraní (gui) a služba na pozadí "
+"(watch) fungují bez parametru --apply."
 
 #. TRANSLATORS: CLI help of -v/--verbose: print more details
 #: openexpress/cli.py
@@ -4414,17 +4411,15 @@ msgstr "jazyk rozhraní, např. {examples}"
 #. of the device's diagnostic files" is its option --diagnostics-copy, "the activity journal"
 #. its option --activity-journal
 #: openexpress/cli.py
-#, fuzzy, python-brace-format
-#| msgid ""
-#| "the application key from the Garmin Express installer, and the settings: "
-#| "Garmin's servers, the languages, the copy of the device's diagnostic files"
+#, python-brace-format
 msgid ""
 "the application key from the Garmin Express installer, and the settings: "
 "Garmin's servers, the languages, the copy of the device's diagnostic files, "
 "the activity journal"
 msgstr ""
-"aplikační klíč z instalátoru Garmin Express a nastavení: servery Garmin, "
-"jazyky a kopírování diagnostických souborů ze zařízení"
+"aplikační klíč z instalačního souboru Garmin Express a nastavení: servery "
+"Garmin, jazyky, kopírování diagnostických souborů ze zařízení a uchovávání "
+"záznamů aktivit"
 
 #: openexpress/cli.py
 #, python-brace-format
@@ -7624,10 +7619,9 @@ msgstr "Odebráno: {name}"
 #. list of apps; keep it short: about 25 characters fit a question in the narrowest
 #. window
 #: openexpress/gui/apps_page.py
-#, fuzzy, python-brace-format
-#| msgid "Remove From Account"
+#, python-brace-format
 msgid "Remove From Account Too"
-msgstr "Odebrat z účtu"
+msgstr "Odebrat také z účtu"
 
 #. TRANSLATORS: button that removes an app, map or music file from the device; also
 #. the tooltip of a trash button
@@ -15453,23 +15447,22 @@ msgid "Copy music, podcasts and audiobooks, with playlists"
 msgstr "Kopírujte hudbu, podcasty a audioknihy včetně seznamů skladeb"
 
 #: openexpress/data/io.github.tomaszbojanowski.OpenExpress.metainfo.xml.in
-#, fuzzy
-#| msgid ""
-#| "See each activity on its own page: the track on a map, charts, laps, "
-#| "heart rate zones and training effect"
 msgid ""
 "See each activity on its own page: its track coloured by heart rate, "
 "elevation, pace or speed, its elevation along the distance, charts, laps, "
 "heart rate zones and training effect"
 msgstr ""
-"Prohlížejte jednotlivé aktivity: trasu na mapě, grafy, kola, zóny tepové "
-"frekvence a tréninkový efekt"
+"Prohlížejte každou aktivitu na samostatné stránce: trasu barevně odlišenou "
+"podle tepové frekvence, nadmořské výšky, tempa nebo rychlosti, výškový "
+"profil trasy, grafy, úseky, zóny tepové frekvence a tréninkový efekt"
 
 #: openexpress/data/io.github.tomaszbojanowski.OpenExpress.metainfo.xml.in
 msgid ""
 "See the year of a device in an activity journal kept on this computer: its "
 "numbers, a calendar and its records"
 msgstr ""
+"Prohlížejte si roční přehled aktivit zařízení ze záznamů uchovávaných v "
+"tomto počítači: statistiky, kalendář a rekordy"
 
 #: openexpress/data/io.github.tomaszbojanowski.OpenExpress.metainfo.xml.in
 msgid ""
@@ -15525,15 +15518,10 @@ msgstr ""
 "známky společnosti Garmin Ltd. nebo jejích dceřiných společností."
 
 #: openexpress/data/io.github.tomaszbojanowski.OpenExpress.metainfo.xml.in
-#, fuzzy
-#| msgid ""
-#| "The page of an activity: its track on a map coloured by elevation, and "
-#| "its elevation profile"
 msgid ""
 "The page of an activity: its numbers and its track coloured by heart rate"
 msgstr ""
-"Stránka aktivity: trasa na mapě obarvená podle nadmořské výšky a výškový "
-"profil"
+"Stránka aktivity: statistiky a trasa barevně odlišená podle tepové frekvence"
 
 #: openexpress/data/io.github.tomaszbojanowski.OpenExpress.metainfo.xml.in
 msgid ""
@@ -15571,11 +15559,9 @@ msgid "Music, podcasts and audiobooks"
 msgstr "Hudba, podcasty a audioknihy"
 
 #: openexpress/data/io.github.tomaszbojanowski.OpenExpress.metainfo.xml.in
-#, fuzzy
-#| msgid "An activity journal shows what is new since the last connection"
 msgid ""
 "Activities: what is new since the last connection, and the year at a glance"
-msgstr "Záznamy aktivit zobrazují, co je nového od posledního připojení"
+msgstr "Aktivity: novinky od posledního připojení a přehled celého roku"
 
 #: openexpress/data/io.github.tomaszbojanowski.OpenExpress.metainfo.xml.in
 msgid ""
