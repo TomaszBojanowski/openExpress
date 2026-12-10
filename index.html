@@ -193,6 +193,7 @@ flatpak install --user bojanowski io.github.tomaszbojanowski.OpenExpress</code><
           </picture>
           <span class="more" aria-hidden="true">+2</span>
         </a>
+        <span class="gallery-note" id="note-screenshots" hidden>Opens a gallery of 3 screenshots; the arrow keys show the others.</span>
         <figcaption>The devices connected, and those remembered</figcaption>
       </figure>
     </div>
@@ -219,6 +220,7 @@ flatpak install --user bojanowski io.github.tomaszbojanowski.OpenExpress</code><
           </picture>
           <span class="more" aria-hidden="true">+4</span>
         </a>
+        <span class="gallery-note" id="note-activities" hidden>Opens a gallery of 5 screenshots; the arrow keys show the others.</span>
         <figcaption>What is new since the last connection</figcaption>
       </figure>
     </div>
@@ -250,6 +252,7 @@ flatpak install --user bojanowski io.github.tomaszbojanowski.OpenExpress</code><
           </picture>
           <span class="more" aria-hidden="true">+2</span>
         </a>
+        <span class="gallery-note" id="note-updates" hidden>Opens a gallery of 3 screenshots; the arrow keys show the others.</span>
         <figcaption>The updates Garmin offers: their versions and their sizes</figcaption>
       </figure>
     </div>
@@ -295,6 +298,7 @@ flatpak install --user bojanowski io.github.tomaszbojanowski.OpenExpress</code><
           </picture>
           <span class="more" aria-hidden="true">+2</span>
         </a>
+        <span class="gallery-note" id="note-device-status" hidden>Opens a gallery of 3 screenshots; the arrow keys show the others.</span>
         <figcaption>Crashes in the last 30 days and the storage by kind of file</figcaption>
       </figure>
     </div>
@@ -320,6 +324,7 @@ flatpak install --user bojanowski io.github.tomaszbojanowski.OpenExpress</code><
           </picture>
           <span class="more" aria-hidden="true">+1</span>
         </a>
+        <span class="gallery-note" id="note-courses" hidden>Opens a gallery of 2 screenshots; the arrow keys show the others.</span>
         <figcaption>The courses on the watch, and a file waiting for it</figcaption>
       </figure>
     </div>
@@ -455,6 +460,11 @@ flatpak install --user bojanowski io.github.tomaszbojanowski.OpenExpress</code><
   (() => {
     if (typeof HTMLDialogElement !== "function"
         || typeof HTMLDialogElement.prototype.showModal !== "function") return;
+    // The picture a section shows with a gallery: the note under it, read by a screen reader after its name,
+    // here only, where the gallery opens (without the script the picture opens alone).
+    document.querySelectorAll("figure .gallery-note").forEach((note) => {
+      note.closest("figure").querySelector("a.zoom").setAttribute("aria-describedby", note.id);
+    });
     const dark = window.matchMedia("(prefers-color-scheme: dark)");
     let dialog = null;
     let image, shown, previous, next;
