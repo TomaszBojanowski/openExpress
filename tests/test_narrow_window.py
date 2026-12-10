@@ -3987,13 +3987,7 @@ def test_the_answers_of_the_questions_are_found():
     assert len(labels) >= 20
 
 
-# The French answer of the first sync ("Upload New Data Only") is wider than a question in the
-# narrowest window until its translation is shortened; strict: once it fits, the mark goes.
-ANSWER_TOO_WIDE = {"fr": pytest.mark.xfail(strict=True, reason="the French label of the first "
-                                           "sync's answer is wider than a question at 360 px")}
-
-
-@pytest.mark.parametrize("language", _languages_but(ANSWER_TOO_WIDE))
+@pytest.mark.parametrize("language", LANGUAGES)
 def test_every_answer_of_a_question_fits_the_narrowest_window_whole(narrow_window, language):
     """A question's answer is a button that does not wrap: a label wider than the room of the
     narrowest window gets an ellipsis. Each label in each language, measured in the font of a
