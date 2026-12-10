@@ -87,3 +87,59 @@ def test_the_device_page_shows_it_once_unit_info_has_it():
     assert labels == [SHOWN]
     session.unit_info_answer = None  # a new opening: as remembered
     assert device_name(session) == SHOWN
+
+
+# --- the command line: where it asks unit-info, it keeps the name as the window does ----------
+
+def _named_in_capitals(root):
+    """The made-up device of `root` (conftest.device_root) as its GarminDevice.xml names it in
+    capitals only."""
+    xml = root / "GARMIN" / "GarminDevice.xml"
+    xml.write_text(xml.read_text().replace("<Description>Test watch</Description>",
+                                           "<Description>EPIX</Description>"))
+    return root
+
+
+def test_openexpress_maps_keeps_the_name_of_a_device_named_in_capitals(device_root, monkeypatch,
+                                                                     capsys):
+    from openexpress import cli
+    from openexpress.device.storage import LocalStorage
+    from openexpress.device.xmldevice import parse
+
+    st = LocalStorage(_named_in_capitals(device_root))
+    dev = parse(st.read("GARMIN/GarminDevice.xml"))
+    # Opening a device found now remembers it, as the window's does.
+    known_devices.remember(dev.unit_id, dev.description, dev.part_number, dev.software_version,
+                           "mtp", now=1.0)
+    monkeypatch.setattr(cli, "open_device", lambda args: (st, dev))
+    asked = []
+    client = types.SimpleNamespace(
+        unit_info=lambda unit_id, part: asked.append(part) or {"devicemodel": EPIX,
+                                                                "mapupdatetype": "Universal"},
+        universal_maps=lambda raw: {"maps": []})  # no maps for it: nothing to list
+    monkeypatch.setattr(cli, "GarminClient", lambda settings: client)
+
+    assert cli.main(["maps"]) == 0
+    assert asked == [dev.part_number]
+    entry = known_devices.load()[dev.unit_id]
+    assert entry.model_name == SHOWN and entry.shown_name == SHOWN
+
+
+def test_openexpress_updates_keeps_the_name_when_an_install_asks_unit_info(offered, monkeypatch,
+                                                                         capsys):
+    from openexpress import cli
+    from openexpress.connect import GarminClient
+    from openexpress.device.xmldevice import parse
+
+    root, _answer = offered
+    dev = parse((_named_in_capitals(root) / "GARMIN" / "GarminDevice.xml").read_bytes())
+    known_devices.remember(dev.unit_id, dev.description, dev.part_number, dev.software_version,
+                           "mtp", now=1.0)  # seen at an earlier connection
+    asked = []
+    monkeypatch.setattr(GarminClient, "unit_info", lambda self, unit_id, part_number: (
+        asked.append(part_number) or {"devicemodel": EPIX}))
+
+    # A dry run of an install: the warning before it asks what kind of device it is.
+    assert cli.main(["--path", str(root), "updates", "--install", "006-DA003-00"]) == 0
+    assert asked and set(asked) == {dev.part_number}
+    assert known_devices.load()[dev.unit_id].shown_name == SHOWN
