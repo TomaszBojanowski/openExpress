@@ -509,9 +509,39 @@ footer p { margin: 0 0 12px; }
 /* A screenshot opened large: its link opens the picture itself without a script; with one, a
    dialog over the whole page, its picture as large as the screen lets it be. */
 a.zoom {
+  position: relative;
   display: block;
   cursor: zoom-in;
   border-radius: 12px;
+}
+
+/* On the one picture a section shows, how many more its gallery opens with the arrows: on the
+   window's lower right corner, partly outside it on the right, so that it covers only that corner
+   and the empty margin beside it, and never the caption under the picture; in the colours of the
+   page's text and background turned round, ringed with the page's background, so that it stands
+   out on a light and on a dark window. Not read by a screen reader: the picture's own text names
+   it. */
+.more {
+  position: absolute;
+  right: -8px;
+  bottom: 0;
+  padding: 0 6px;
+  border-radius: 999px;
+  background: var(--fg);
+  color: var(--bg);
+  box-shadow: 0 0 0 2px var(--bg);
+  font-size: 0.72rem;
+  font-weight: 700;
+  line-height: 1.5;
+}
+
+/* Without a script, the pictures of a section's gallery as links to their files. */
+.gallery-links {
+  margin: 10px 0 0;
+  padding: 0;
+  list-style: none;
+  text-align: center;
+  font-size: 0.9rem;
 }
 
 html.lightbox-open { overflow: hidden; }
