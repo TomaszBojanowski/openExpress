@@ -22,6 +22,7 @@ gi.require_version("Adw", "1")
 from gi.repository import Adw, Gio, GLib, Graphene, Gsk, Gtk, Pango  # noqa: E402 - imports must follow gi.require_version
 
 from openexpress import (  # noqa: E402
+    answers,
     devicelist,
     diagnostics,
     history,
@@ -83,6 +84,7 @@ from openexpress.gui.window_tasks import (  # noqa: E402
     wait_for_the_question,
 )
 from openexpress.gui.words import (  # noqa: E402
+    answer_age_text,
     checked_text,
     last_sync_subtitle,
     never_synced_tooltip,
@@ -904,6 +906,8 @@ class DevicePage:
         self.map_cleanup, self.maps_noted = [], []
         self.update_state = None
         self.update_checked_at = self._update_record_at = None
+        self.update_answer_at = self.map_answer_at = None
+        self.aged_lines = {}
         self.apps_count = self.music_count = None  # read again by their pages
         self.activities = self.activities_list = self.activities_more = None
         self.activities_note = self.activities_sheet = self.activities_progress = None
@@ -1420,6 +1424,8 @@ class DevicePage:
         checked_at = self.update_checked_at
         if checked_at is not None:
             text = checked_text(text, checked_at, datetime.now())  # not a check of now
+        elif state not in (None, "failed"):
+            text = answer_age_text(text, self.update_answer_at, datetime.now())
         self.update_row.set_subtitle(GLib.markup_escape_text(text))
         # Its chip says it; the row what to do.
         self.software_label.set_label(software_text(self.session.device.software_version_str))
@@ -1470,10 +1476,14 @@ class DevicePage:
             return  # no watch, or a check for this watch is already running
         self._update_check_session = s
 
+        came = {}
+
         def work():
             # Asked as the page Updates asks (reinstalls too): one answer for both (answers);
             # the row counts only what pending and staged leave.
-            answer = s.client.software_updates(s.device.raw, include_reinstalls=True)
+            with answers.answered(answers.SOFTWARE_UPDATES) as at:
+                answer = s.client.software_updates(s.device.raw, include_reinstalls=True)
+            came["at"] = min(at, default=None)
             return upd.offered(s.storage, answer, s.device)
 
         def done(items):
@@ -1481,6 +1491,7 @@ class DevicePage:
                 self._update_check_session = None
             if self.session is not s:
                 return
+            self.update_answer_at = came.get("at")
             # What goes to a folder of the top level ordinary MTP does not show, and the files
             # the file manager does not show on a device that hides something: read once; the
             # first check's result waits for that reading, so that the row says one result.
@@ -1534,6 +1545,9 @@ class DevicePage:
             text = _("Could not check for updates")
         else:
             text = _("Checking…")
+        if self.map_state in ("available", "onboard", "current", "empty", "none"):
+            # What the server's answer says; with when it came, if not of now.
+            text = answer_age_text(text, self.map_answer_at, datetime.now())
         lines = [text] if text else []
         if self.map_state in ("available", "noted"):
             lines += [caption(m.name, m.status) for m in self.maps_noted]
@@ -1588,10 +1602,13 @@ class DevicePage:
             return  # no device, or a check for this device is already running
         self._map_check_session = s
 
+        came = {}
+
         def done(result):
             if self._map_check_session is not s:
                 return  # another device, or the Maps page has a newer answer
             if self.session is s:
+                self.map_answer_at = came.get("at")
                 if result is NO_MAPS:
                     self._set_map_state(None, no_maps=True)
                 else:
@@ -1612,12 +1629,14 @@ class DevicePage:
 
         def work():
             try:
-                result = mp.check(s.client, s.device, ask=lambda: service.unit_info(s),
-                                  country=lambda: service.account_country(s))
+                with answers.answered(answers.UNIVERSAL_MAPS) as at:
+                    result = mp.check(s.client, s.device, ask=lambda: service.unit_info(s),
+                                      country=lambda: service.account_country(s))
             except mp.DeviceHasNoMaps:
                 return NO_MAPS  # the row says so
             except mp.MapsNotSupported:
                 return None  # the row says so; nothing to read on the device
+            came["at"] = min(at, default=None)
             mp.mark_waiting(s.storage, result[0], s.device)
             return result
 

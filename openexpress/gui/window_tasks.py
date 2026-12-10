@@ -8,11 +8,14 @@ row_label), the free space of the device read again after a task that writes to 
 (bottom_bar, page_column), the name of a task in the log (task_name), the
 collection of reference cycles after it (collect_garbage), an error nobody expected, in
 the log (log_unexpected), the questions and messages of the window, which close as
-Cancel (confirm, Answer, inform), one file of this computer chosen (choose_local_file), and
-a switch of a setting saved or put back with why (switch_saved, not_saved_text).
+Cancel (confirm, Answer, inform), one file of this computer chosen (choose_local_file), a
+switch of a setting saved or put back with why (switch_saved, not_saved_text), and a line of a
+page told with the age of the answer of Garmin's update server it comes from (show_aged,
+aged_lines_again).
 
-Has: the task under way (busy, _waiting, _task_lets_close, _reporter), the action buttons, and
-the questions open that hold what the window starts by itself (_questions_open, _after_question).
+Has: the task under way (busy, _waiting, _task_lets_close, _reporter), the action buttons, the
+questions open that hold what the window starts by itself (_questions_open, _after_question), and
+the lines told with the age of their answer (aged_lines).
 """
 from __future__ import annotations
 
@@ -38,7 +41,7 @@ from openexpress.errors import OrdinaryStop, UserFacingError  # noqa: E402
 from openexpress.gui import stalled  # noqa: E402
 from openexpress.gui.gui_settings import MIN_WINDOW  # noqa: E402
 from openexpress.gui.tasks import WindowClosed  # noqa: E402
-from openexpress.gui.words import space_text  # noqa: E402
+from openexpress.gui.words import answer_age_text, space_text  # noqa: E402
 from openexpress.i18n import _, ngettext  # noqa: E402
 from openexpress.progress import Reporter, Step, TimedWait, Waiting  # noqa: E402
 from openexpress.settings import SetupError  # noqa: E402
@@ -55,6 +58,25 @@ DIALOG_MARGINS = 108
 # applog.redact leaves when nothing registered it (from 16 digits on, it is redact's).
 _SHORT_HEX = re.compile(r"(^|[^0-9A-Za-z])[0-9A-Fa-f]{8,15}([^0-9A-Za-z]|$)")
 LONG_WAIT_S = 20  # after this, the label says that the wait can take a while
+
+
+def answer_at(win, page: str) -> float | None:
+    """When the answer of Garmin's update server that `page` ("maps", "updates") shows came."""
+    return win.map_answer_at if page == "maps" else win.update_answer_at
+
+
+def show_aged(win, page: str, set_line: Callable[[str], None], text: str) -> None:
+    """A line of the Maps or the Updates page (`page`) that tells what an answer of Garmin's
+    update server said: `text`, with when that answer came when it is not of now
+    (words.answer_age_text); told again once a minute (aged_lines_again)."""
+    win.aged_lines[page] = (set_line, text)
+    set_line(answer_age_text(text, answer_at(win, page)))
+
+
+def aged_lines_again(win) -> None:
+    """Once a minute: the lines of show_aged told against now."""
+    for page, (set_line, text) in win.aged_lines.items():
+        set_line(answer_age_text(text, answer_at(win, page)))
 
 
 def still_in_window(buttons: list) -> list:

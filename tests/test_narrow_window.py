@@ -856,6 +856,42 @@ def test_every_page_of_the_device_view_fits_the_narrowest_window(narrow_window, 
     _assert_fits(win.device_view, win)
 
 
+@pytest.mark.parametrize("language", LANGUAGES)
+@pytest.mark.parametrize("page", ["device", "maps-read-navigator", "updates-beta"])
+def test_the_age_of_an_answer_is_whole_in_the_narrowest_window(narrow_window, clock, language,
+                                                               page):
+    """An answer of Garmin's update server 59 minutes old (the longest age said: it is kept an
+    hour) said at the end of the state of the updates and of the maps on the device page, of the
+    space on the Maps page and of the heading of the Updates page: the page fits the window and
+    every label of it is seen whole, on a second line if need be. The Maps page: the one whose
+    files' sizes are read (Maps use …)."""
+    from gi.repository import Gtk
+
+    from openexpress.gui.words import checked_text
+
+    win = narrow_window(language, width=NARROWEST)
+    at = (clock.current - timedelta(minutes=59)).timestamp()
+    win.update_answer_at = win.map_answer_at = at
+    key = _fill(win, page)
+    win.navigation.set_animate_transitions(False)
+    win.navigation.push(win.device_view)
+    win.select_section(key)
+    age = checked_text("", at, clock.current).lstrip(" · ")
+    stack = win.sections[key].stack
+
+    def aged() -> list:
+        return [w for w in descendants(stack) if isinstance(w, Gtk.Label) and w.get_mapped()
+                and w.get_width() > 0 and w.get_text().endswith(age)]
+
+    assert turn_until(lambda: win.pages.get_visible_child_name() == key
+                      and win.split.get_show_content() and _in_place(win) and aged(), 10), (
+        f"{age!r} is never drawn on the page {page}")
+    # The device page: the rows of the updates and of the maps; elsewhere one line of the page.
+    assert len(aged()) == (2 if page == "device" else 1), [w.get_text() for w in aged()]
+    _assert_drawn_whole(stack, win, NARROWEST)
+    _assert_fits(win.device_view, win)
+
+
 # The window's buttons in its title bar: three (as on Fedora's GNOME, DECORATION) or "close" alone
 # (GNOME's own default).
 CLOSE_ONLY = "appmenu:close"

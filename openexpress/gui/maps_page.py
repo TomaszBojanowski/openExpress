@@ -16,7 +16,7 @@ from gi.repository import Adw, GLib, Gtk  # noqa: E402 - imports must follow gi.
 from openexpress import answers, service  # noqa: E402
 from openexpress.gui.hidden_reading import read_again  # noqa: E402
 from openexpress.gui.tasks import read_again_after_failure, writes_to_device  # noqa: E402
-from openexpress.gui.window_tasks import Answer, choose_local_file, confirm  # noqa: E402
+from openexpress.gui.window_tasks import Answer, choose_local_file, confirm, show_aged  # noqa: E402
 from openexpress.gui.words import free_after_text, space_text  # noqa: E402
 from openexpress.i18n import _, caption, human_size  # noqa: E402
 
@@ -83,13 +83,16 @@ class MapsPage:
         from openexpress import ownmaps
 
         s = self.session
+        came = {}
 
         def work():
             # Garmin's server, then the map folder of the device for the maps that are not
             # Garmin's (the folder and the first bytes of each such file).
             try:
-                result = mp.check(s.client, s.device, ask=lambda: service.unit_info(s),
-                                  country=lambda: service.account_country(s))
+                with answers.answered(answers.UNIVERSAL_MAPS) as at:
+                    result = mp.check(s.client, s.device, ask=lambda: service.unit_info(s),
+                                      country=lambda: service.account_country(s))
+                came["at"] = min(at, default=None)
             except mp.MapsNotSupported as e:
                 # No check of Garmin's maps, which the page says (with the map update type
                 # Garmin gives), or a device without maps; the maps of your own do not depend
@@ -113,6 +116,7 @@ class MapsPage:
 
         def done(r):
             self.map_cleanup = r[4]  # for the questions before a map is installed or removed
+            self.map_answer_at = came.get("at")
             self.show_maps(r[0], r[1], space=r[2], map_update_type=r[3], no_maps=r[5])
             # A device without maps: the page of information show_maps drew, not the content
             # (show_loaded shows what this names).
@@ -131,6 +135,7 @@ class MapsPage:
         if self.session is None:
             return
         sec = self.sections["maps"]
+        self.aged_lines.pop("maps", None)  # the page drawn anew
         if result is None:  # map updates for this device are not supported (maps.check)
             self.maps_cache = []
             self._set_map_state(None, no_maps=no_maps)  # the "Maps" row of the device page
@@ -171,7 +176,11 @@ class MapsPage:
             if used_by_maps is not None:
                 # TRANSLATORS: subtitle under the free space of the device on the Maps page
                 # ({size}: the space the files of the maps take on the device)
-                row.set_subtitle(_("Maps use {size}").format(size=human_size(used_by_maps)))
+                used = _("Maps use {size}").format(size=human_size(used_by_maps))
+                # With when the server's answer came, if not of now: the maps listed below
+                # are what it said.
+                show_aged(self, "maps", lambda words, row=row: row.set_subtitle(
+                    GLib.markup_escape_text(words)), used)
             row.add_suffix(Gtk.LevelBar(min_value=0, max_value=1, value=1 - free / total,
                                         valign=Gtk.Align.CENTER, width_request=120))
             g.add(row)

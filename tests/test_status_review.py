@@ -42,6 +42,7 @@ from fakes import (
     on_screen,
     program_style,
     ptp_opened,
+    response,
     show_remembered,
     turn_until,
     wait,
@@ -1724,3 +1725,161 @@ def test_a_question_opened_as_a_task_from_a_button_starts_waits_for_it(review, m
                       and not r.win.status_facts.dumps_plan.older, 30), (
         f"the dumps not removed: {_tasks(caplog)}")
     assert dumps and not [t for t in _tasks(caplog) if t.startswith("refused")]
+
+
+# --- the age of an answer of Garmin's servers ------------------------------------------------
+
+AGED_MAP = "Made-up Topo"
+AGED_MAP_FILE = "Garmin/Made-up_topo.img"
+
+
+def _plugged_with_its_answers(r, monkeypatch):
+    """The made-up watch plugged in and opened, with the program's own checks of the device page
+    and its client asking a made-up update server: the software up to date, one map on the
+    device and up to date. A new session each time, as a device plugged in again; what the
+    server answered is kept as the program keeps it (answers)."""
+    from openexpress.gui.app import MainWindow
+    from openexpress.gui.device_page import DevicePage
+
+    monkeypatch.setattr(MainWindow, "_check_updates_quietly", DevicePage._check_updates_quietly)
+    monkeypatch.setattr(MainWindow, "_check_maps_quietly", DevicePage._check_maps_quietly)
+    shape = SHAPES["watch"]
+    root = r.root / "age"
+    if not root.exists():
+        make_device(root, shape)
+        (root / AGED_MAP_FILE).write_bytes(b"topo")
+    s = session_of(root, shape)
+    s.client.http.routes.update({
+        "unit-info/": response(body={"mapUpdateType": "Universal"}),
+        # Installed and up to date: the server offers it again to reinstall.
+        "maps/universal/update": response(body={"maps": [map_entry(
+            AGED_MAP, AGED_MAP_FILE, state=3, reinstall=True)]}),
+        "device-software/v1/updates": response(body={"updates": []}),
+    })
+    r.plugged["now"] = s
+    r.win.refresh_device()
+    wait(lambda: r.win.session is s and not r.win.busy and r.win.update_state == "current"
+         and r.win.map_state == "current", "the watch opened and both its checks answered")
+    return s
+
+
+def _rows(r) -> tuple[str, str]:
+    """The subtitles of Device Software and Maps on the device page."""
+    return r.win.update_row.get_subtitle(), r.win.map_row.get_subtitle()
+
+
+def _page_lines(r) -> tuple[str, str]:
+    """What the Maps page says under the space (Maps use …) and the heading of the Updates
+    page, each page chosen and read as the user chooses it."""
+    from gi.repository import Adw, Gtk
+
+    shown = []
+    for key in ("maps", "updates"):
+        sec = r.win.sections[key]
+        r.win.select_section(key)
+        wait(lambda sec=sec: sec.loaded and not r.win.busy
+             and sec.stack.get_visible_child_name() == "content", f"the page {key}")
+        if key == "maps":
+            (row,) = [w for w in descendants(sec.stack) if isinstance(w, Adw.ActionRow)
+                      and (w.get_subtitle() or "").startswith(_maps_use())]
+            shown.append(row.get_subtitle())
+        else:
+            (heading,) = [w for w in descendants(sec.stack) if isinstance(w, Gtk.Label)
+                          and w.has_css_class("title-1")]
+            shown.append(heading.get_label())
+        shot(r, f"{key}-page")
+    return tuple(shown)
+
+
+def _maps_use() -> str:
+    from openexpress.i18n import _, human_size
+
+    return _("Maps use {size}").format(size=human_size(4))
+
+
+def _states() -> tuple[str, str]:
+    """The words of the state of the updates and of the maps, without when."""
+    from openexpress.gui.words import update_state_text
+    from openexpress.i18n import _
+
+    return update_state_text("current"), _("All installed maps are up to date")
+
+
+def test_an_answer_of_this_opening_says_no_age(review, clock, monkeypatch):
+    """The first opening: the answers asked now, the states as they are, nothing added."""
+    with gtk_complaints(("Adwaita", "Gtk", "GLib", "GLib-GObject")) as said:
+        r = review("en", NARROWEST)
+        _plugged_with_its_answers(r, monkeypatch)
+        assert _rows(r) == ("Software is up to date", "All installed maps are up to date")
+        assert _page_lines(r) == ("Maps use 4\u00a0B", "Software is up to date")
+        assert said == [], said
+
+
+@pytest.mark.parametrize("language", ["en", "pl", "de"])
+@pytest.mark.parametrize("width", [NARROWEST, WIDE], ids=["360", "wide"])
+def test_an_answer_kept_from_half_an_hour_ago_says_when_it_was_checked(review, clock, width,
+                                                                        language, monkeypatch):
+    """Plugged in again half an hour after the first opening, the answers of Garmin's update
+    server kept since then (an hour) are shown with when they came: at the end of the state of
+    the updates and of the maps on the device page, of the space on the Maps page and of the
+    heading of the Updates page. A minute later each says a minute more. Pictures: shape "age"
+    in the review."""
+    from gi.repository import Gtk
+
+    from openexpress.gui.words import checked_text
+
+    with gtk_complaints(("Adwaita", "Gtk", "GLib", "GLib-GObject")) as said:
+        r = review(language, width)
+        r.shape = "age"
+        asked = clock.current.timestamp()
+        _plugged_with_its_answers(r, monkeypatch)
+        unplug(r)
+        clock.current += timedelta(minutes=30)
+        _plugged_with_its_answers(r, monkeypatch)
+        now = clock.current
+        software, maps = _states()
+        assert _rows(r) == (checked_text(software, asked, now), checked_text(maps, asked, now))
+        if language == "en":
+            assert _rows(r)[1] == "All installed maps are up to date\u00a0· checked 30 min ago"
+        shot(r, "device-page")
+        assert _page_lines(r) == (checked_text(_maps_use(), asked, now),
+                                  checked_text(software, asked, now))
+        clock.current += timedelta(minutes=1)
+        r.win._refresh_relative_texts()  # the window's timer, once a minute
+        now = clock.current
+        assert _rows(r) == (checked_text(software, asked, now), checked_text(maps, asked, now))
+        assert [w.get_label() for w in descendants(r.win.sections["updates"].stack)
+                if isinstance(w, Gtk.Label) and w.has_css_class("title-1")] == [
+            checked_text(software, asked, now)]
+        assert said == [], said
+        if r.width == NARROWEST:
+            narrowest = r.win.get_content().measure(Gtk.Orientation.HORIZONTAL, -1)[0]
+            assert narrowest <= NARROWEST, f"the window needs {narrowest} px"
+
+
+def test_check_again_takes_the_age_away(review, clock, monkeypatch):
+    """Check Again on the Maps page asks the server anew: the maps say no age, on the page and
+    in the row of the device page; the updates, not asked anew, still say theirs."""
+    from gi.repository import Gtk
+
+    from openexpress.gui.words import checked_text
+
+    r = review("en", NARROWEST)
+    asked = clock.current.timestamp()
+    _plugged_with_its_answers(r, monkeypatch)
+    unplug(r)
+    clock.current += timedelta(minutes=30)
+    _plugged_with_its_answers(r, monkeypatch)
+    _page_lines(r)
+    sec = r.win.sections["maps"]
+    r.win.select_section("maps")
+    wait(lambda: sec.stack.get_visible_child_name() == "content", "the page Maps")
+    (again,) = [w for w in descendants(sec.stack)
+                if isinstance(w, Gtk.Button) and w.get_label() == "Check Again"]
+    before = r.win.maps_cache
+    again.emit("clicked")
+    wait(lambda: r.win.maps_cache is not before and not r.win.busy
+         and sec.stack.get_visible_child_name() == "content", "the maps checked again")
+    software, maps = _states()
+    assert _rows(r) == (checked_text(software, asked, clock.current), maps)
+    assert _page_lines(r)[0] == _maps_use()

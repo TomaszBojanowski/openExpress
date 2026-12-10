@@ -165,6 +165,9 @@ class MainWindow(TaskRunner, DeviceDetection, StartWindow, DevicePage, MapsPage,
         # now (a record, its check failed); None: an answer of now, or checking.
         self.update_checked_at: float | None = None
         self._update_record_at: float | None = None  # the time of the record shown
+        # When the answer of Garmin's update server that the state of the updates comes from
+        # came (answers.answered); None: not known.
+        self.update_answer_at: float | None = None
         self._update_check_session = None
         # None = unknown, "none" (no maps for the device), "empty" (none installed),
         # "current", "available", "noted" (no update, a map not up to date), "unsupported" (map
@@ -176,6 +179,11 @@ class MainWindow(TaskRunner, DeviceDetection, StartWindow, DevicePage, MapsPage,
         # of its files not read, or waiting for the device to be unplugged.
         self.maps_noted: list = []
         self._map_check_session = None
+        self.map_answer_at: float | None = None  # as update_answer_at, for the maps
+        # The lines of the Maps and Updates pages that end with the age of the answer they come
+        # from (device_page.show_aged): {page: (what sets the line, its words without the
+        # age)}, told again once a minute.
+        self.aged_lines: dict = {}
         # The old files Garmin's cleanup rules would take, from the maps read for the device
         # open (maps_page.load_maps); only shown in the questions before a map changes.
         self.map_cleanup: list = []

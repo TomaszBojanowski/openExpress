@@ -195,13 +195,28 @@ def more_available(count: int) -> str:
         count=count)
 
 
+# An answer of Garmin's update server older than this is shown with when it came (answer_age_text):
+# a younger one is of the opening the user sees.
+ANSWER_AGE_SAID_S = 120
+
+
 def checked_text(text: str, at: float, now: datetime | None = None) -> str:
-    """What a check of updates said, when it is not of now: when that check was, told against
-    now ("Software is up to date · checked 3 days ago")."""
-    # TRANSLATORS: after the state of the updates of a device: when the check that said it
-    # was (e.g. "checked 3 days ago")
+    """What a check of updates or maps said, when it is not of now: when that check was, told
+    against now ("Software is up to date · checked 3 days ago")."""
+    # TRANSLATORS: after the state of the updates or of the maps of a device: when the check
+    # that said it was (e.g. "checked 3 days ago", "checked 12 min ago")
     return caption(text, _("checked {when}").format(
         when=relative_time(datetime.fromtimestamp(at), now or datetime.now())))
+
+
+def answer_age_text(text: str, at: float | None, now: datetime | None = None) -> str:
+    """`text`, what an answer of Garmin's update server says (the state of the updates or of
+    the maps), with when that answer came (`at`; None: not known) when it is older than
+    ANSWER_AGE_SAID_S: it was kept from an opening before (answers.LIFETIMES, up to an hour)."""
+    now = now or datetime.now()
+    if at is None or not text or now.timestamp() - at <= ANSWER_AGE_SAID_S:
+        return text
+    return checked_text(text, at, now)
 
 
 def not_checked_since(at: float) -> str:
