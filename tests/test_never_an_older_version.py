@@ -29,9 +29,6 @@ NEWER = b"a newer map support file, " * 400
 OLDER = b"an older one " * 300
 FIRMWARE = b"made-up watch software " * 200
 
-NOT_YET = pytest.mark.xfail(strict=True, reason="an offer the device does not list lower is "
-                                                "still taken for an update")
-
 
 def _entry(data: bytes, version: str, reinstall: bool = False, part: str = PART,
            folder: str = FOLDER, filename: str = FILE, primary: bool = False) -> dict:
@@ -115,7 +112,6 @@ def watch(tmp_path, monkeypatch):
 
 # --- the file on the device, its component not listed ---------------------------------------------
 
-@NOT_YET
 def test_install_all_leaves_a_file_of_a_version_not_known(watch, capsys):
     """The watch leaves the component out of its list, its file is there in another size, and
     the server offers an older version (its MD5 right): "all" does not write it."""
@@ -126,7 +122,6 @@ def test_install_all_leaves_a_file_of_a_version_not_known(watch, capsys):
     assert sid.read_bytes() == NEWER
 
 
-@NOT_YET
 def test_a_file_of_a_version_not_known_is_not_listed_as_an_update(watch, capsys):
     watch(None, NEWER, [_entry(OLDER, "2.70")])
     assert main(["updates"]) == 0
@@ -135,7 +130,6 @@ def test_a_file_of_a_version_not_known_is_not_listed_as_an_update(watch, capsys)
     assert not any(line.startswith("Available updates:") for line in out), out
 
 
-@NOT_YET
 def test_the_log_says_the_components_listed_and_why_an_offer_is_passed_over(watch, capsys,
                                                                            caplog):
     watch(None, NEWER, [_entry(OLDER, "2.70")])
@@ -156,7 +150,6 @@ def test_a_file_of_a_version_not_known_chosen_by_itself_is_written(watch, capsys
     assert sid.read_bytes() == OLDER
 
 
-@NOT_YET
 def test_in_a_folder_read_through_its_own_session_the_size_alone_decides(watch, monkeypatch):
     """A folder the device hides, read by name and size: another size there, a part number
     not listed - the same rule."""
@@ -176,7 +169,6 @@ def test_in_a_folder_read_through_its_own_session_the_size_alone_decides(watch, 
 
 # --- an offer not higher than the version the device lists --------------------------------------------
 
-@NOT_YET
 @pytest.mark.parametrize("offered", ["2.70", "2.80"], ids=["lower", "the-same"])
 def test_an_offer_not_higher_than_the_component_the_device_lists_is_no_update(watch, capsys,
                                                                               offered):
@@ -188,7 +180,6 @@ def test_an_offer_not_higher_than_the_component_the_device_lists_is_no_update(wa
     assert sid.read_bytes() == NEWER
 
 
-@NOT_YET
 def test_an_offer_lower_than_the_device_s_own_software_is_no_update(watch, capsys):
     """The device's own software: its SoftwareVersion decides; its file is not on the device."""
     sid = watch(None, None, [_software("24.10")])

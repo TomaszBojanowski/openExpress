@@ -2436,11 +2436,7 @@ def test_the_files_written_each_count_in_its_own_words(server, device_root, xdg,
 
 # --- a map the server does not see on the device, its files there in another size --------------
 
-NOT_YET = pytest.mark.xfail(strict=True, reason="a map whose files are on the device in another "
-                                              "size is still offered as a new one")
 
-
-@NOT_YET
 def test_maps_leaves_out_a_map_whose_files_are_on_the_device_in_another_size(
         server, device_root, xdg, monkeypatch, capsys, caplog):
     """Japan, which the server does not see on the device (installationstate 0: its

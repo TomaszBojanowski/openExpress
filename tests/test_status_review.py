@@ -853,7 +853,7 @@ def test_the_maps_page_says_why_a_map_into_a_folder_hidden_inside_is_refused(rev
 # The watch's voice prompts in Garmin/Prompts, a folder its GarminDevice.xml names and the file
 # manager does not show: only its own USB session sees them.
 PROMPT_COMPONENT = """  <UpdateFile><PartNumber>006-D0001-00</PartNumber><Version><Major>2</Major>
-   <Minor>18</Minor></Version><Path>Garmin/Prompts</Path><FileName>prompt_bundle.hvm</FileName>
+   <Minor>12</Minor></Version><Path>Garmin/Prompts</Path><FileName>prompt_bundle.hvm</FileName>
   </UpdateFile>
 """
 PROMPTS = b"made-up voice prompts " * 400
@@ -932,8 +932,6 @@ def test_the_updates_page_lists_a_hidden_file_on_the_device_with_the_components(
 
 SID_ON_DEVICE = b"a newer map support file, " * 400
 SID_OFFERED = b"an older one " * 300
-NOT_YET = pytest.mark.xfail(strict=True, reason="an offer the device does not list lower is "
-                                                "still taken for an update")
 
 
 def _labels_of_rows(widget) -> list[str]:
@@ -943,7 +941,6 @@ def _labels_of_rows(widget) -> list[str]:
     return [w.get_title() for w in descendants(widget) if isinstance(w, Adw.PreferencesRow)]
 
 
-@NOT_YET
 @pytest.mark.parametrize(("language", "width"), [("en", WIDE), ("pl", NARROWEST)])
 def test_an_older_offer_for_a_file_the_device_does_not_list_is_no_update(review, monkeypatch,
                                                                          language, width):
@@ -1023,7 +1020,6 @@ def _maps_offered(r, monkeypatch, on_device: bytes | None) -> dict[str, list[str
             for row in descendants(sec.stack) if isinstance(row, Adw.ActionRow)}
 
 
-@NOT_YET
 def test_the_maps_page_does_not_offer_a_map_whose_file_is_on_the_device_in_another_size(
         review, monkeypatch):
     """Another version of it, not known which: not offered, so not installed with one click."""

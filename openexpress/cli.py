@@ -2126,9 +2126,9 @@ def cmd_updates(args) -> int:
     # Offered to add to the device (a voice, a vehicle): not updates, not installed yet.
     extra = [] if args.reinstalls else upd.add_ons(items)
     if not args.install:
-        listed = items if args.reinstalls else [u for u in items if not u.on_device
-                                                and not any(u is n for n in untaken)
-                                                and not u.is_add_on]
+        # Never an offer that is no update (passed_over), with the reinstalls too.
+        listed = [u for u in items if u.passed_over is None and (args.reinstalls or (
+            not u.on_device and not any(u is n for n in untaken) and not u.is_add_on))]
         if not listed:
             if staged:
                 _print_staged(staged, st)  # not up to date: the update waits for the device
@@ -2482,7 +2482,8 @@ def cmd_maps(args) -> int:
         return 0
     if args.maps_cmd is None:
         on_device = [m for m in all_maps if m.listed or m.waiting]
-        shown = all_maps if args.all else on_device
+        offered = [m for m in all_maps if not m.passed_over]  # never one passed over
+        shown = offered if args.all else on_device
         print((_("Maps for {device} (all):") if args.all
                else _("Maps for {device} (installed):")).format(device=dev.description))
         for m in sorted(shown, key=lambda m: (m not in on_device, m.map_type, m.name)):
@@ -2503,7 +2504,7 @@ def cmd_maps(args) -> int:
             if m.hidden_folder is not None and not m.unseen:
                 print("    " + mp.read_only_text(m.hidden_folder))
         if not args.all:
-            n = len(all_maps) - len(on_device)
+            n = len(offered) - len(on_device)
             print("\n" + ngettext("{count} more map is available (openexpress maps --all).",
                                   "{count} more maps are available (openexpress maps --all).",
                                   n).format(count=n))

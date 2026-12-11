@@ -254,7 +254,8 @@ class MapsPage:
 
         if own is not None:
             self.show_own_maps(own)  # right under the installed maps, before those to download
-        available = sorted((m for m in all_maps if not m.listed and not m.waiting),
+        available = sorted((m for m in all_maps if not m.listed and not m.waiting
+                            and not m.passed_over),
                            key=lambda m: (m.region, m.name))
         if not available:
             return
