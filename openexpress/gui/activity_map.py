@@ -336,7 +336,7 @@ def _download_later(url: str, etag: str | None, cancellable, done) -> None:
     global _waiting
     if _waiting is None:
         _waiting = queue.Queue()
-        for _ in range(DOWNLOADS):
+        for _thread in range(DOWNLOADS):
             threading.Thread(target=_downloading, args=(_waiting,), daemon=True,
                              name="tiles").start()
     _waiting.put((url, etag, cancellable, done))
