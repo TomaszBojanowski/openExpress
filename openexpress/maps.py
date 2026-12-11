@@ -134,6 +134,11 @@ class UniversalMap:
     # A map in a folder the device hides that was being written and stopped (mark_waiting): some
     # of its old files gone or some of its new ones there, not all of them: incomplete.
     partly_written: bool = False
+    # A map the server does not see on the device (state 0: its GarminDevice.xml does not list
+    # it): how many of its files are on the device in another size than the one offered
+    # (mark_waiting), the files of the maps the server sees there left out. Any: another version
+    # of it, not known which, so it is not offered (passed_over).
+    other_sizes: int = 0
 
     # The states of the server ("installationState"): 0 not installed, 1 installed, 2 partly
     # on the device, 3 a newer version on the device.
@@ -175,6 +180,14 @@ class UniversalMap:
         not of the files on the device."""
         return (self.state == 3 and self.waiting is None and not self.unseen
                 and not self.partly_written)
+
+    @property
+    def passed_over(self) -> bool:
+        """Not offered (the Maps page, `openexpress maps`): a map the device does not list, of
+        which a file is on the device in another size, may be a newer version than Garmin's
+        (a watch leaves things out of its list for a while after it is plugged in). Named by
+        itself, it is the user's own choice."""
+        return self.other_sizes > 0
 
     @property
     def occupies(self) -> bool:
@@ -694,6 +707,7 @@ def mark_waiting(storage: Storage, maps: list[UniversalMap], device=None) -> Non
         m.unseen = False
         m.device_sizes = None
         m.partly_written = False
+        m.other_sizes = 0
     wanted = {p for m in maps for p in m.all_paths}
     present: dict[str, int] = {}  # casefolded path -> size, one listing per folder
     unseen: set[str] = set()  # casefolded folders the listing does not show
@@ -746,6 +760,11 @@ def mark_waiting(storage: Storage, maps: list[UniversalMap], device=None) -> Non
             m.waiting = WAIT_INSTALL
     for m in maps:
         m.partly_written = _partly_written(m, maps, present)
+    for m in maps:
+        if not m.listed and m.waiting is None:
+            shared = protected_files(maps, m)
+            m.other_sizes = sum(1 for f in m.files if f.device_path.casefold() not in shared
+                                and present.get(f.device_path.casefold(), f.size) != f.size)
     removed = []  # decided on the same state for every map, then marked
     for m in maps:
         if not m.listed or m.waiting or m.partly_written:
@@ -983,9 +1002,14 @@ def log_states(storage: Storage, maps: list[UniversalMap]) -> None:
     line when this connection logged the same before."""
     shown = [m for m in maps if m.listed or m.waiting]
     states = "; ".join(f"{m.name} {_state_words(m)}" for m in shown) or "no map on the device"
-    if applog.unchanged("maps", connection(storage), states):
+    passed = [f"maps: not offered: {m.name} {m.version} (GarminDevice.xml does not list it, and "
+              f"{m.other_sizes} of its files {'is' if m.other_sizes == 1 else 'are'} on the "
+              f"device in another size)" for m in maps if m.passed_over]
+    if applog.unchanged("maps", connection(storage), (states, passed)):
         log.info("maps: the same states as before")
     else:
+        for line in passed:
+            log.info(line)
         log.info("maps: states: %s", states)
 
 

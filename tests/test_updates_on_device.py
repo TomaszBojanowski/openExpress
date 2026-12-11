@@ -28,8 +28,8 @@ def test_file_with_the_same_size_and_md5_is_not_an_update(offered):
         ("006-DA002-00", False),   # same size, other content
         ("006-DA003-00", False),   # not on the device
         ("006-B0000-00", False)]
-    assert [u.part_number for u in upd.pending(items)] == [
-        "006-DA002-00", "006-DA003-00", "006-B0000-00"]
+    # Of another content, its version not listed by the device: no update.
+    assert [u.part_number for u in upd.pending(items)] == ["006-DA003-00", "006-B0000-00"]
     # Only read: nothing on the device changed.
     assert sorted((p.name, p.read_bytes()) for p in (root / "GARMIN/SID").iterdir()) == before
 
@@ -111,13 +111,14 @@ def test_cli_updates_counts_only_real_updates(offered, capsys):
     root, _answer_ = offered
     assert main(["--path", str(root), "updates"]) == 0
     out = capsys.readouterr().out.splitlines()
-    assert out[1] == "Available updates: 3"
-    assert out[2:5] == [
+    assert out[1] == "Available updates: 2"
+    assert out[2:4] == [
         # GUPDATE.GCD: a system update, although the server sets neither flag.
-        "  006-B0000-00          2.70  Critical           2 B  Test watch Device Software [PRIMARY]",
-        "  006-DA002-00          2.70  Recommended        9 B  Map support file (DA00200.sid)",
+        "  006-B0000-00         23.40  Critical           2 B  Test watch Device Software [PRIMARY]",
         "  006-DA003-00          2.70  Recommended        7 B  Map support file (DA00300.sid)"]
     assert "Already on the device: 1" in out and not any("DA00100" in line for line in out)
+    # Of another content, its version not listed by the device: not shown.
+    assert not any("DA00200" in line for line in out)
 
     assert main(["--path", str(root), "-v", "updates"]) == 0
     out = capsys.readouterr().out.splitlines()
@@ -179,12 +180,13 @@ def test_all_leaves_out_the_files_already_on_the_device(offered):
     root, answer = offered
     items = _marked(root, _with_metadata(answer, "006-DA001-00", "006-DA002-00"))
     chosen = [u.part_number for u in upd.select(items, ["all"])]
-    assert chosen == ["006-DA002-00", "006-DA003-00", "006-B0000-00", "006-DA002-00-META"]
+    # Nor the file of another content whose version the device does not list, with its entry.
+    assert chosen == ["006-DA003-00", "006-B0000-00"]
     # Neither the file nor the entry that only describes it.
     assert [u.part_number for u in upd.present_with_metadata(items)] == [
         "006-DA001-00", "006-DA001-00-META"]
-    # With the reinstalls, nothing is left out.
-    assert len(upd.select(items, ["all"], keep_present=True)) == len(items) == 6
+    # With the reinstalls, only that file and its entry are left out.
+    assert len(upd.select(items, ["all"], keep_present=True)) == len(items) - 2 == 4
 
 
 def test_part_number_given_by_name_is_always_taken(offered):
@@ -203,9 +205,9 @@ def test_cli_install_all_says_what_it_skips(offered, capsys):
     out = capsys.readouterr().out.splitlines()
     assert out[1] == "Skipped 1 file that is already on the device."
     assert out[2] == "To install:"
-    listed = [line.split()[0] for line in out[3:6]]
-    assert sorted(listed) == ["006-B0000-00", "006-DA002-00", "006-DA003-00"]
-    assert not any("DA00100" in line for line in out)
+    listed = [line.split()[0] for line in out[3:5]]
+    assert sorted(listed) == ["006-B0000-00", "006-DA003-00"]
+    assert not any("DA00100" in line or "DA00200" in line for line in out)
 
     assert main(["--path", str(root), "-v", "updates", "--install", "all"]) == 0
     out = capsys.readouterr().out.splitlines()

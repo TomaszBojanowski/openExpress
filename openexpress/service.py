@@ -296,6 +296,9 @@ def read_device(storage: Storage, found_now: bool, refuse=None) -> GarminDevice:
         known_devices.seen(device.unit_id, device.description, device.part_number,
                            device.software_version_str, "ums" if storage.mass_storage else "mtp",
                            **drive_keys(drive))
+        from openexpress import updates
+
+        updates.log_components(device)
     return device
 
 

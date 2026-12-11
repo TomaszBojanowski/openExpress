@@ -892,8 +892,9 @@ def fake_client(monkeypatch):
 
 @pytest.fixture
 def offered(device_root, monkeypatch):
-    """The server offers three map support files and a real update. The device has the first
-    file as offered, the second with other content of the same size, and not the third."""
+    """The server offers three map support files and a real update (of the device's software,
+    higher than the 23.39 it lists). The device has the first file as offered, the second with
+    other content of the same size, and not the third."""
     from fakes import OFFERED_BYTES, update_answer
 
     from openexpress.connect import GarminClient
@@ -907,6 +908,7 @@ def offered(device_root, monkeypatch):
         ("006-DA003-00", "Etyp", "Etyp", "DA00300.sid", OFFERED_BYTES["DA00300.sid"], "Recommended"),
         ("006-B0000-00", "Test watch Device Software", "Firmware", "GUPDATE.GCD",
          OFFERED_BYTES["GUPDATE.GCD"], "Critical"))
+    answer["updates"][3]["version"] = "23.40"
     monkeypatch.setattr(GarminClient, "software_updates",
                         lambda self, raw, include_reinstalls=False: answer)
     # An install asks the kind of device (the data-loss warning): an ordinary one.

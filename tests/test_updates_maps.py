@@ -2432,3 +2432,25 @@ def test_the_files_written_each_count_in_its_own_words(server, device_root, xdg,
     out = capsys.readouterr().out.splitlines()
     assert code == 0
     assert out[-3:-1] == said
+
+
+# --- a map the server does not see on the device, its files there in another size --------------
+
+
+def test_maps_leaves_out_a_map_whose_files_are_on_the_device_in_another_size(
+        server, device_root, xdg, monkeypatch, capsys, caplog):
+    """Japan, which the server does not see on the device (installationstate 0: its
+    GarminDevice.xml does not list it), while its file is there with other contents of another
+    size: another version, not known which. Not listed, not counted, and said in the log."""
+    from openexpress.cli import main
+
+    put(device_root, **{"J.img": TOPO + b" of another version"})
+    answer_with(monkeypatch, body=json.dumps(maps_response(server)).encode())
+    with caplog.at_level(logging.INFO, logger="openexpress"):
+        assert main(["--path", str(device_root), "maps", "--all"]) == 0
+    out = capsys.readouterr().out
+    assert "(all):" in out and "TopoActive West" in out and "TopoActive Japan" not in out
+    assert ("maps: not offered: TopoActive Japan 2026.11 (GarminDevice.xml does not list it, "
+            "and 1 of its files is on the device in another size)") in caplog.messages
+    assert main(["--path", str(device_root), "maps"]) == 0
+    assert "1 more map is available" not in capsys.readouterr().out
