@@ -56,6 +56,8 @@ filterwarnings = [
 openexpress = ["locale/*/LC_MESSAGES/*.mo", "data/*.svg"]
 
 [tool.ruff]
+# The one version of ruff every check uses, so that its findings are the same every time.
+required-version = "==0.17.7"
 target-version = "py311"
 line-length = 100
 extend-exclude = ["_extracted", "docs/analiza", "testdata"]
