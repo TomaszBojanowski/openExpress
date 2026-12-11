@@ -853,7 +853,7 @@ def test_the_maps_page_says_why_a_map_into_a_folder_hidden_inside_is_refused(rev
 # The watch's voice prompts in Garmin/Prompts, a folder its GarminDevice.xml names and the file
 # manager does not show: only its own USB session sees them.
 PROMPT_COMPONENT = """  <UpdateFile><PartNumber>006-D0001-00</PartNumber><Version><Major>2</Major>
-   <Minor>18</Minor></Version><Path>Garmin/Prompts</Path><FileName>prompt_bundle.hvm</FileName>
+   <Minor>12</Minor></Version><Path>Garmin/Prompts</Path><FileName>prompt_bundle.hvm</FileName>
   </UpdateFile>
 """
 PROMPTS = b"made-up voice prompts " * 400
@@ -926,6 +926,112 @@ def test_the_updates_page_lists_a_hidden_file_on_the_device_with_the_components(
             assert narrowest <= NARROWEST, f"the window needs {narrowest} px"
         shot(r, "hidden-file-on-device")
         assert said == [], said
+
+
+# --- an offer whose file is on the device while the device does not list its component --------
+
+SID_ON_DEVICE = b"a newer map support file, " * 400
+SID_OFFERED = b"an older one " * 300
+
+
+def _labels_of_rows(widget) -> list[str]:
+    """The titles of the rows under `widget`."""
+    from gi.repository import Adw
+
+    return [w.get_title() for w in descendants(widget) if isinstance(w, Adw.PreferencesRow)]
+
+
+@pytest.mark.parametrize(("language", "width"), [("en", WIDE), ("pl", NARROWEST)])
+def test_an_older_offer_for_a_file_the_device_does_not_list_is_no_update(review, monkeypatch,
+                                                                         language, width):
+    """The watch leaves a component out of its GarminDevice.xml for a while (its map support
+    files, while it checks its maps); its file is on the device in another size, and the server
+    offers an older version as if the watch had none. Opened as the user plugs the watch in:
+    the row Device Software, the page Updates and, once unplugged, the tile say no update, and
+    the file stays."""
+    from gi.repository import Gtk
+
+    from openexpress.gui.app import MainWindow
+    from openexpress.gui.device_page import DevicePage
+    from openexpress.gui.start import update_available
+    from openexpress.gui.words import update_state_text
+
+    monkeypatch.setattr(MainWindow, "_check_updates_quietly", DevicePage._check_updates_quietly)
+    r = review(language, width)
+    shape = SHAPES["watch"]
+    root = r.root / "older"
+    make_device(root, shape)
+    sid = root / "Garmin" / "SID" / "DA69900.sid"
+    sid.parent.mkdir(parents=True, exist_ok=True)
+    sid.write_bytes(SID_ON_DEVICE)
+    s = session_of(root, shape)
+    s.client.http.routes.update({
+        "unit-info/": response(body={}),
+        "device-software/v1/updates": response(body={"updates": [offered_update(
+            "006-DA699-00", "Map support file", "Garmin/SID", "DA69900.sid", SID_OFFERED,
+            version="2.70")]}),
+    })
+    r.plugged["now"] = s
+    r.win.refresh_device()
+    wait(lambda: r.win.session is s and not r.win.busy and r.win.update_state is not None,
+         "the watch opened and its check answered")
+    assert r.win.update_state == "current", r.win.update_row.get_subtitle()
+    assert not r.win.update_chip.get_visible()
+    heading, _under = _updates_heading(r)
+    assert heading == update_state_text("current")
+    assert "Map support file" not in _labels_of_rows(r.win.sections["updates"].stack)
+    unplug(r)
+    wait(lambda: shape.name in [w.get_label() for w in descendants(r.win.start.page)
+                                if isinstance(w, Gtk.Label)], "the watch's tile")
+    chips = [w.get_label() for w in descendants(r.win.start.page) if isinstance(w, Gtk.Label)
+             and w.has_css_class("oe-chip")]
+    assert update_available() not in chips, chips
+    assert sid.read_bytes() == SID_ON_DEVICE
+
+
+# --- a map the server does not see on the device, its file there in another size ---------------
+
+def _maps_offered(r, monkeypatch, on_device: bytes | None) -> dict[str, list[str]]:
+    """The made-up watch plugged in with a new map (installationstate 0: its GarminDevice.xml
+    does not list it), its file on the device as `on_device` (None: not there), and the page
+    Maps chosen as the user chooses it: the rows of the page, each with its buttons."""
+    from gi.repository import Adw, Gtk
+
+    shape = SHAPES["watch"]
+    root = r.root / "new-map"
+    make_device(root, shape)
+    if on_device is not None:
+        (root / "Garmin" / "Japan.img").write_bytes(on_device)
+    s = session_of(root, shape)
+    s.client.http.routes.update({
+        "unit-info/": response(body={"mapUpdateType": "Universal"}),
+        "maps/universal/update": response(body={"maps": [map_entry(
+            "Made-up Japan", "Garmin/Japan.img", state=0, size=4)]}),
+    })
+    r.plugged["now"] = s
+    r.win.refresh_device()
+    wait(lambda: r.win.session is s and not r.win.busy, "the watch opened")
+    sec = r.win.sections["maps"]
+    r.win.select_section("maps")
+    wait(lambda: sec.loaded and not r.win.busy
+         and sec.stack.get_visible_child_name() == "content", "the page Maps")
+    return {row.get_title(): [b.get_label() for b in descendants(row)
+                              if isinstance(b, Gtk.Button) and b.get_label()]
+            for row in descendants(sec.stack) if isinstance(row, Adw.ActionRow)}
+
+
+def test_the_maps_page_does_not_offer_a_map_whose_file_is_on_the_device_in_another_size(
+        review, monkeypatch):
+    """Another version of it, not known which: not offered, so not installed with one click."""
+    r = review("en", WIDE)
+    assert "Made-up Japan" not in _maps_offered(r, monkeypatch, b"another version")
+
+
+def test_the_maps_page_offers_a_new_map_whose_file_is_not_on_the_device(review, monkeypatch):
+    from openexpress.i18n import _
+
+    r = review("en", WIDE)
+    assert _("Install") in _maps_offered(r, monkeypatch, None)["Made-up Japan"]
 
 
 # --- the page Updates: one result once the folder the file manager does not show is read ------

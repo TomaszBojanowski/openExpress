@@ -2076,8 +2076,14 @@ class _OverMtp(LocalStorage):
 
 def _offered_from_nowhere(tmp_path, monkeypatch):
     """The bundle (a system update, Garmin/GUPDATE.GSP) and the font of server_answer(), each
-    downloaded with its own content."""
-    bundle, font = sorted(updates.parse_updates(lower_keys(server_answer())),
+    downloaded with its own content, offered to the made-up watch (its software lower than the
+    bundle's)."""
+    from conftest import DEVICE_XML
+
+    from openexpress.device.xmldevice import parse
+
+    bundle, font = sorted(updates.parse_updates(lower_keys(server_answer()),
+                                                parse(DEVICE_XML.encode())),
                           key=lambda u: not u.is_system)
     files = {bundle.filename: BUNDLE, font.filename: FONT}
 

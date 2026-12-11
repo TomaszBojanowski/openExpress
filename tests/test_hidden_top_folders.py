@@ -45,9 +45,9 @@ SYSTEM = b"made-up navigator software"
 NEW_PART = b"made-up new part"
 
 
-def _entry(part, name, path, filename, data, **changes):
-    """One offered item, the keys as the server sends them, at the version 9.00."""
-    return offered_update(part, name, path, filename, data, version="9.00", **changes)
+def _entry(part, name, path, filename, data, version="9.00", **changes):
+    """One offered item, the keys as the server sends them, at the version 9.00 unless said."""
+    return offered_update(part, name, path, filename, data, version=version, **changes)
 
 
 def server_answer():
@@ -64,12 +64,33 @@ def server_answer():
     ]}
 
 
+# The time zone map as a navigator's GarminDevice.xml lists it (a car navigator lists the
+# components of its .System, each with its version): lower than the 9.00 offered.
+TIME_ZONE_COMPONENT = """  <UpdateFile><PartNumber>006-D9001-00</PartNumber><Version><Major>8</Major>
+   <Minor>00</Minor></Version><Path>.System</Path><FileName>gmaptz.img</FileName></UpdateFile>
+"""
+
+
 @pytest.fixture
 def navigator(device_root):
-    """The made-up device with the visible folders of a navigator."""
+    """The made-up device with the visible folders of a navigator, its software 8.50 (lower than
+    the 9.00 offered)."""
     (device_root / "Voice").mkdir()
     (device_root / "Vehicle").mkdir()
+    xml = device_root / "GARMIN" / "GarminDevice.xml"
+    text = xml.read_text()
+    assert text.count("<SoftwareVersion>2339</SoftwareVersion>") == 1
+    xml.write_text(text.replace("<SoftwareVersion>2339</SoftwareVersion>",
+                                "<SoftwareVersion>850</SoftwareVersion>"))
     return device_root
+
+
+def _lists_its_time_zones(root) -> None:
+    """The navigator's GarminDevice.xml lists its time zone map too (TIME_ZONE_COMPONENT)."""
+    xml = root / "GARMIN" / "GarminDevice.xml"
+    text = xml.read_text()
+    assert text.count("</MassStorageMode>") == 1
+    xml.write_text(text.replace("</MassStorageMode>", TIME_ZONE_COMPONENT + "</MassStorageMode>"))
 
 
 def _offered(root):
@@ -574,9 +595,11 @@ WATCHES = {"fēnix 8": ("Otd/", "bk_obj.csv"), "Edge 1050": ("JOURNAL/", "autoru
 
 
 def watch_answer():
-    """Updates of a made-up watch: its software and a part, both in its visible GARMIN folder."""
+    """Updates of a made-up watch: its software (higher than the 23.39 it lists) and a part, both
+    in its visible GARMIN folder."""
     return {"updates": [
-        _entry("006-B0000-00", "Made-up Watch", "GARMIN", "GUPDATE.GCD", SYSTEM, primary=True),
+        _entry("006-B0000-00", "Made-up Watch", "GARMIN", "GUPDATE.GCD", SYSTEM, version="23.40",
+               primary=True),
         _entry("006-D9005-00", "Made-up Part", "GARMIN\\RemoteSW", "part.gcd", b"part")]}
 
 
@@ -1736,6 +1759,7 @@ def test_the_command_line_writes_into_the_folder_read_without_a_flag(offered_to,
 def test_the_updates_page_offers_install_for_the_folder_read(navigator):
     from openexpress.gui import updates_page
 
+    _lists_its_time_zones(navigator)
     storage = OverUsb(navigator, navigator_session())
     offered = list(_drive_offered(storage).values())
     status, available, *_rest = _updates_page(offered)
@@ -1791,6 +1815,7 @@ def _copy_in_the_window(navigator, parts, in_the_window):
     (["006-D9001-00", "006-B0000-00"], None), (["006-B0000-00"], "Still available: 1 update")])
 def test_done_after_a_copy_into_the_folder_read_counts_only_what_is_left(
         navigator, drive_downloads, in_the_window, parts, still):
+    _lists_its_time_zones(navigator)
     _win, said, fake = _copy_in_the_window(navigator, parts, in_the_window)
     ((name, heading, body),) = said
     assert (name, heading) == ("update-done", "Done")
@@ -1806,6 +1831,7 @@ def test_after_a_copy_into_the_folder_read_the_page_shows_it_waiting_for_the_dev
 
     from openexpress.gui.window_tasks import descendants
 
+    _lists_its_time_zones(navigator)
     win, _said, _fake = _copy_in_the_window(navigator, ["006-B0000-00"], in_the_window)
     status, available, *_rest = win.sections["updates"].groups
     top = _texts(status.rows[0])
@@ -2956,7 +2982,7 @@ def fenix_answer():
     keeps it."""
     return {"updates": [
         _entry(WATCH_PART, "Made-up Watch", "GARMIN\\RemoteSW", "GUPDATE.GCD", WATCH_SYSTEM,
-               primary=True),
+               version="23.40", primary=True),
         _entry(PROMPT_PART, "Made-up Voice Prompts", "GARMIN\\Prompts", "prompt_bundle.hvm",
                PROMPT),
         _entry(REGIONS_PART, "Map Region Grouping file", "GARMIN\\SQL", "MapRegionGrouping.db",

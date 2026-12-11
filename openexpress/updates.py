@@ -223,6 +223,10 @@ class SoftwareUpdate:
     # (offers_older): whether its file is the offered one (mark_present) - OLDER_SAME_FILE,
     # OLDER_SAME_SIZE, OLDER_DIFFERS or OLDER_NOT_COMPARED; None for every other update.
     older_offer: str | None = None
+    # Why this offer is no update by the rule of what an offer is (why_no_update), in words for
+    # the log; None: an update, or no offer. Neither shown nor installed with "all"; chosen by
+    # its part number, it is the user's own choice.
+    passed_over: str | None = None
     # What the file manager showed of the file of an offer in a folder it shows, at the check
     # (mark_present): a check completed after a reading (completed) compares the rest anew
     # without asking the device again.
@@ -565,6 +569,17 @@ def _where(u: SoftwareUpdate, found: Presence) -> str:
     return u.device_path
 
 
+def log_components(device) -> None:
+    """At each opening of a device found now: how many components its GarminDevice.xml lists,
+    with a short hash of the list (part numbers and versions), so that a list the device gives
+    in part for a while (a watch checking its maps) can be told in the log; six characters,
+    which the log's filter leaves as they are."""
+    listed = sorted(f"{f.part_number} {f.version}"
+                    for f in getattr(device, "update_files", None) or [])
+    log.info("updates: GarminDevice.xml lists %d components (list %s)", len(listed),
+             hashlib.sha256("\n".join(listed).encode()).hexdigest()[:6])
+
+
 def component_count(device) -> int | None:
     """How many components the device's GarminDevice.xml lists; None when that is not known.
     Only for the log, so it never fails."""
@@ -594,6 +609,25 @@ def offers_older(u: SoftwareUpdate) -> bool:
     on_device, offered = version_number(u.installed_version), version_number(u.version)
     return (u.is_reinstall and on_device is not None and offered is not None
             and on_device > offered)
+
+
+def why_no_update(u: SoftwareUpdate, found: Presence) -> str | None:
+    """Why the offer `u`, whose very file the device does not have (on_device), is no update,
+    in words for the log; None when it is one. An offer is an update only when GarminDevice.xml
+    lists its component (the device's own software: its SoftwareVersion) at a lower version
+    than the one offered, or, when it lists no version of it, when its file is not on the
+    device (`found`: what was found at its place). A watch leaves components out of its list
+    for a while after it is plugged in (while it checks its maps), and Garmin's server may
+    offer them from an older list: a file of a version not known may be newer than the one
+    offered."""
+    listed, offered = version_number(u.installed_version), version_number(u.version)
+    if listed is not None and offered is not None:
+        if listed < offered:
+            return None
+        return f"GarminDevice.xml lists {u.installed_version}, the offer is lower or the same"
+    if found.real is None:
+        return None
+    return "its file is on the device, and GarminDevice.xml lists no version of it"
 
 
 def reinstall_refused(u: SoftwareUpdate) -> bool:
@@ -722,6 +756,7 @@ def _compare_with_reading(storage: Storage, updates: list[SoftwareUpdate],
         u.hidden_session = (listing.state_of(posixpath.dirname(u.device_path))
                             if u.hidden_folder is not None and listing is not None else None)
         u.file_unseen = u.file_hidden = False  # compared anew below
+        u.passed_over = None  # decided anew below
         u.hidden_size_same = None  # compared anew below, from what this connection read
         if u.hidden_read and not u.is_offer:
             # A reinstall's file there, by name and size: the question names what it replaces.
@@ -742,6 +777,13 @@ def _compare_with_reading(storage: Storage, updates: list[SoftwareUpdate],
         u.on_device = found[-1].why == MATCHES or (found[-1].why == SAME_SIZE
                                                    and not u.is_system)
         u.changed_on_device = found[-1].why == MD5_DIFFERS
+    # One file for the updates of several parts (GUPDATE.GCD of a device's parts): the very file
+    # of one offer there is not the file of the others.
+    taken = {_place_key(u) for u in offered if u.on_device}
+    for u, f in zip(offered, found, strict=True):
+        if not u.on_device and not u.is_add_on:
+            u.passed_over = why_no_update(u, Presence(NOT_ON_THE_DEVICE)
+                                          if _place_key(u) in taken else f)
     _log_offered(storage, updates, offered, found, components, writable)
     return updates
 
@@ -760,6 +802,10 @@ def _in_session(listing: hidden_folders.Listing | None, u: SoftwareUpdate,
         return gvfs
     u.file_hidden = True
     return presence_by_size(listing, u)
+
+
+def _place_key(u: SoftwareUpdate) -> str:
+    return u.device_path.replace("\\", "/").strip("/").casefold()
 
 
 def known_by_size(u: SoftwareUpdate) -> bool:
@@ -796,6 +842,8 @@ def _log_offered(storage: Storage, updates: list[SoftwareUpdate], offered: list[
     said.append(("updates: %d offered%s, %d of them already on the device%s", len(offered),
                  f" ({named})" if named else "", present,
                  f"; {components} components listed" if components is not None else ""))
+    said += [("updates: not an update: %s %s (%s)", u.part_number, u.version, u.passed_over)
+             for u in offered if u.passed_over is not None]
     hidden = sorted({u.hidden_folder for u in offered if u.hidden_folder})
     extra = [u for u in offered if u.is_add_on]
     if hidden or extra:
@@ -1016,10 +1064,11 @@ def staged(updates: list[SoftwareUpdate]) -> list[SoftwareUpdate]:
 
 
 def pending(updates: list[SoftwareUpdate]) -> list[SoftwareUpdate]:
-    """The real updates: not reinstalls, not metadata, not on the device already, and not
-    copied before and not installed by the device (not_installed)."""
+    """The real updates: not reinstalls, not metadata, not on the device already, not copied
+    before and not installed by the device (not_installed), and not passed over by the rule of
+    what an offer is (passed_over)."""
     return [u for u in updates if u.is_offer and not u.on_device and not _not_installed(u)
-            and not u.is_add_on]
+            and not u.is_add_on and u.passed_over is None]
 
 
 def not_installed(updates: list[SoftwareUpdate]) -> list[SoftwareUpdate]:
@@ -1235,9 +1284,13 @@ def select(updates: list[SoftwareUpdate], wanted: list[str],
 
     'all' leaves out the files the device already has (`present_with_metadata`), unless
     `keep_present`: writing the same file again is a reinstall, and that is asked for by
-    its part number or together with the reinstalls."""
+    its part number or together with the reinstalls; and always the offers that are no
+    updates (passed_over)."""
     if wanted == ["all"]:
         skipped = [] if keep_present else present_with_metadata(updates)
+        # Nor an offer that is no update (passed_over), with its entry.
+        parts = {u.part_number.upper() for u in updates if u.passed_over is not None}
+        skipped += [u for u in updates if u.part_key in parts]
         return [u for u in updates if not any(u is s for s in skipped)]
     keys = {w.upper() for w in wanted}
     chosen = [u for u in updates if u.part_number.upper() in keys

@@ -29,7 +29,7 @@ PROMPTS_COMPONENT = """  <UpdateFile><PartNumber>006-D0001-00</PartNumber><Versi
 def server_answer():
     return {"updates": [
         offered_update("006-B0000-00", "Made-up Watch", "Garmin", "GUPDATE.GSP", SOFTWARE,
-                       primary=True),
+                       version="23.40", primary=True),
         offered_update("006-D0002-00", "Made-up Prompt Bundle", "GARMIN\\PROMPTS",
                        "prompt_bundle.hvm", PROMPTS),
         offered_update("006-D0003-00", "Map support file", "Garmin\\SID", "D0000300.sid", SID),
@@ -173,7 +173,7 @@ def test_nothing_written_is_the_first_error_and_the_log_names_each(watch, downlo
     assert str(refused.value) == "made-up refusal one"
     said = [r.getMessage() for r in caplog.records if "the others go on" in r.getMessage()]
     assert [line.split(" not installed")[0] for line in said] == [
-        "software update: 006-D0003-00 2.18", "software update: 006-B0000-00 2.18"]
+        "software update: 006-D0003-00 2.18", "software update: 006-B0000-00 23.40"]
 
 
 # --- the command line ----------------------------------------------------------------------------
