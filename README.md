@@ -155,6 +155,7 @@ permissions](#flatpak-permissions)).
 | Instinct 2S Solar | USB drive | [#24](https://github.com/TomaszBojanowski/openExpress/issues/24) |
 | Forerunner 45 | USB drive | [#36](https://github.com/TomaszBojanowski/openExpress/issues/36), [#30](https://github.com/TomaszBojanowski/openExpress/issues/30) |
 | Edge 820 | USB drive | [#23](https://github.com/TomaszBojanowski/openExpress/issues/23) |
+| Forerunner 735XT | USB drive | [#108](https://github.com/TomaszBojanowski/openExpress/issues/108) |
 | zūmo 595LM | – | [#15](https://github.com/TomaszBojanowski/openExpress/issues/15) |
 | Other Garmin watches and bike computers over USB (MTP) | MTP | expected to work, untested |
 
