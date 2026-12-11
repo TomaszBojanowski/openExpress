@@ -106,6 +106,13 @@
   </supports>
   <content_rating type="oars-1.1"/>
   <releases>
+    <release version="0.17.5" date="2026-12-11">
+      <description translate="no">
+        <p>openExpress no longer replaces a file on the device with an older version. An offer now counts as an update
+        only when the device reports a lower version of that component, or does not have the file at all. The same
+        applies to device software and maps.</p>
+      </description>
+    </release>
     <release version="0.17.4" date="2026-12-11">
       <description translate="no">
         <p>A maintenance release with clearer texts, the age of Garmin's answers and one fix on the command line.</p>
