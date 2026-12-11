@@ -677,20 +677,94 @@ def last_sync_details(record, language="en"):
 def gtk_complaints(domains=("Adwaita", "Gtk")):
     """What Adwaita and GTK (or `domains`) say as CRITICAL or WARNING inside the block, as
     (domain, message) pairs: a row removed from a group it is not in, a widget given to a second
-    parent, a window narrower than its content… They go to the terminal only and the window
-    carries on, so a test asks for them."""
+    parent, a window narrower than its content, a title that fails as markup… They go to the
+    terminal only and the window carries on, so a test asks for them. Two ways: what goes
+    through GLib's log handlers, and what GTK writes by structured logging straight to the
+    terminal (standard error, read while the block runs and written back to it after)."""
+    import os
+    import re
+    import sys
+    import tempfile
+
     from gi.repository import GLib
 
-    said = []
+    said = _Complaints()
     levels = GLib.LogLevelFlags.LEVEL_CRITICAL | GLib.LogLevelFlags.LEVEL_WARNING
     handlers = [(domain, GLib.log_set_handler(
         domain, levels, lambda domain, _level, message, _data: said.append((domain, message)),
         None)) for domain in domains]
-    try:
-        yield said
-    finally:
-        for domain, handler in handlers:
-            GLib.log_remove_handler(domain, handler)
+    sys.stderr.flush()
+    saved = os.dup(2)
+    with tempfile.TemporaryFile() as caught:
+        os.dup2(caught.fileno(), 2)
+        said.reads(caught, re.compile(
+            r"^\(.*?\): (" + "|".join(re.escape(d) for d in domains)
+            + r")-(?:WARNING|CRITICAL) \*\*: [0-9:.]+: (.*)$"))
+        try:
+            yield said
+        finally:
+            sys.stderr.flush()
+            os.dup2(saved, 2)
+            os.close(saved)
+            said.read_now()
+            caught.seek(0)
+            os.write(2, caught.read())  # nothing said is lost from the terminal
+            said.reads(None, None)
+            for domain, handler in handlers:
+                GLib.log_remove_handler(domain, handler)
+
+
+class _Complaints(list):
+    """The list gtk_complaints gives: the warnings written to standard error are added to it
+    whenever it is read, so that a check inside the block sees them."""
+
+    def reads(self, file, pattern) -> None:
+        self._file, self._pattern, self._at = file, pattern, 0
+
+    def read_now(self) -> None:
+        file = getattr(self, "_file", None)
+        if file is None:
+            return
+        file.seek(self._at)
+        text = file.read()
+        self._at += len(text)
+        file.seek(0, 2)
+        for line in text.decode("utf-8", "replace").splitlines():
+            found = self._pattern.match(line)
+            if found:
+                list.append(self, (found.group(1), found.group(2)))
+
+    def __eq__(self, other):
+        self.read_now()
+        return list.__eq__(self, other)
+
+    def __ne__(self, other):
+        return not self.__eq__(other)
+
+    def __iter__(self):
+        self.read_now()
+        return list.__iter__(self)
+
+    def __len__(self):
+        self.read_now()
+        return list.__len__(self)
+
+    def __bool__(self):
+        return len(self) > 0
+
+    def __getitem__(self, index):
+        self.read_now()
+        return list.__getitem__(self, index)
+
+    def __contains__(self, item):
+        self.read_now()
+        return list.__contains__(self, item)
+
+    def __repr__(self):
+        self.read_now()
+        return list.__repr__(self)
+
+    __hash__ = None
 
 
 # What a device that stopped responding says after the step it stopped at.
