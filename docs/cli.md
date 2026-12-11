@@ -199,13 +199,19 @@ Garmin Connect has queued to the device.
 
 ### updates
 
-`openexpress updates [--reinstalls]` lists the software updates Garmin's update server offers
-the connected device; `--install PART…|all [--apply]` downloads them, checks each by its MD5 and
-copies it to the device. After it is unplugged, the device may ask whether to install the update
-now or later, then restarts.
+`openexpress updates [--reinstalls]` lists the software updates for the connected device among
+what Garmin's update server offers it; `--install PART…|all [--apply]` downloads them, checks
+each by its MD5 and copies it to the device. After it is unplugged, the device may ask whether to
+install the update now or later, then restarts.
 
 - A file the device already has with the same size and MD5 is not counted as an update, only
   listed as "already on the device".
+- An offer is an update only when the device lists that component at a lower version than the
+  one offered, or, when it lists no version of it, when its file is not on the device. Any other
+  offer is left out of the list and of `--install all`, and a line under the list says how many
+  of them the device has at the same or a newer version; given by its part number, it is still
+  installed. `openexpress maps --all` leaves out the same way a map the device does not list
+  whose files are on it in another size; `maps install NAME` still installs it.
 - `--reinstalls` also lists what can be installed again. A component offered at a lower version
   than the device lists is installed again only when its file is the one offered, and the list
   says so.
