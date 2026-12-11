@@ -26,19 +26,29 @@ from openexpress.i18n import (
 )
 
 
-def updates_available(count: int, only=None) -> str:
+def updates_available(count: int, only=None, system: bool | None = None) -> str:
     """Updates to install, `count` of them: of one (`only`), the version of a system update
-    or the name and version of another, as the Updates page lists it; of several (or one not
-    known), how many."""
+    or the name and version of an update of a component, as the Updates page lists it; of
+    several (or one not known), how many, and that they are of components when none of them
+    is of the device's software (`system` False; None: not known, as in a record of a check
+    that does not say it)."""
     if count == 1 and only is not None and only.is_system:
         # TRANSLATORS: the one update to install is of the device's system software (the row
         # "Device Software" and the top of the Updates page)
         return _("Version {version} available").format(version=only.version)
     if count == 1 and only is not None:
-        # TRANSLATORS: the one update to install, of another part of the device (its name and
-        # version, as the server gives them)
-        return _("Update available: {name} {version}").format(name=only.title,
-                                                               version=only.version)
+        # TRANSLATORS: the one update to install is of a component of the device (a map
+        # support file, a sensor's firmware), not of its software: its name and version, as the
+        # server gives them (the row "Device Software", the top of the Updates page and
+        # `openexpress status`)
+        return _("Component update: {name} {version}").format(name=only.title,
+                                                              version=only.version)
+    if system is False:
+        # TRANSLATORS: the updates to install are of components of the device (map support
+        # files, a sensor's firmware), none of its software (the row "Device Software", the top
+        # of the Updates page and `openexpress status`)
+        return ngettext("{count} component update available",
+                        "{count} component updates available", count).format(count=count)
     return ngettext("{count} update available", "{count} updates available",
                     count).format(count=count)
 
@@ -131,15 +141,17 @@ def not_installed_advice_for(untaken, mass_storage: bool = False) -> str:
 
 
 def update_state_text(state: str | None, count: int = 0, only=None,
-                      mass_storage: bool = False, waiting: int = 1) -> str:
+                      mass_storage: bool = False, waiting: int = 1,
+                      system: bool | None = None) -> str:
     """The state of the device's updates in one text, for the row "Device Software" and the
     top of the Updates page: "available" (updates_available), "ready" (`waiting` copied,
     waiting for the device to be disconnected, or ejected: `mass_storage`; it wins over the
     `count` still to install, told after it), "not-installed" (copied, not installed by the
     device although it was unplugged since: updates.not_installed), "current", "failed", or
-    None (not known yet)."""
+    None (not known yet). `system`: whether any update to install is of the device's software
+    (updates_available)."""
     if state == "available":
-        return updates_available(count, only)
+        return updates_available(count, only, system)
     if state == "ready":
         ready = (ngettext("Update ready: eject the device to install it",
                           "Updates ready: eject the device to install them", waiting)
@@ -264,8 +276,8 @@ def remembered_update_text(entry, now: datetime | None = None) -> str:
             return connect
         recorded = replace(recorded, state="available", at=entry.update_found)
     if recorded is not None:
-        return checked_text(update_state_text(recorded.state, recorded.count, recorded.only),
-                            recorded.at, now)
+        return checked_text(update_state_text(recorded.state, recorded.count, recorded.only,
+                                              system=recorded.system), recorded.at, now)
     last = known_devices.last_update_check(entry)
     return not_checked_since(last) if last is not None else connect
 

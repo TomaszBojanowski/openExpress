@@ -58,9 +58,35 @@ def test_status_says_what_is_known_without_asking_a_server(monkeypatch, capsys, 
         "Connected: 2 devices",
         "fēnix 8 - 47mm, Solar · MTP · on your account",
         "  Last sync: just now · 2 new files, 2 uploaded · 1 received",
-        "  Device software: Update available: Map Region Grouping file 2.31 · checked just now",
+        "  Device software: Component update: Map Region Grouping file 2.31 · checked just now",
         "Varia RTL515 · USB drive",
         "  Device software: up to date · checked just now"]
+
+
+SENSOR = types.SimpleNamespace(title="Sensor firmware", version="3.10", is_system=False)
+
+
+@pytest.mark.parametrize("kept_before", [False, True], ids=["now", "kept-before"])
+def test_status_says_updates_of_components_alone_as_such(monkeypatch, capsys, clock,
+                                                        kept_before):
+    """Two updates of components, none of the device's software; kept without whether one of
+    its updates is of the software: how many updates."""
+    from openexpress import known_devices
+
+    login()
+    fenix = _fenix()
+    _connected(monkeypatch, [fenix])
+    noted([fenix], account=[{"unitid": FENIX}])
+    _checked(FENIX, "23.39", [MAP_GROUPING, SENSOR])
+    if kept_before:
+        entry = known_devices.load()[FENIX]
+        known_devices.set_update_found(
+            FENIX, True, now=entry.update_found, software_version="23.39",
+            summary=known_devices.UpdateSummary(2, "23.39"))
+    assert main(["status"]) == 0
+    said = ("2 updates available" if kept_before else "2 component updates available")
+    assert capsys.readouterr().out.splitlines()[-1] == (
+        f"  Device software: {said} · checked just now")
 
 
 COPIED = object()  # an update copied already: only that there is one counts here
@@ -69,7 +95,7 @@ COPIED = object()  # an update copied already: only that there is one counts her
 # installed by the device) | the window's state and count from it | the line of `status`.
 RECORDS = {
     "to install": (dict(updates=[MAP_GROUPING]), ("available", 1),
-                   "Update available: Map Region Grouping file 2.31 · checked just now"),
+                   "Component update: Map Region Grouping file 2.31 · checked just now"),
     "copied and one more": (dict(updates=[MAP_GROUPING], staged=[COPIED]), ("ready", 1),
                             ("an update is ready: unplug the device to install it · 1 more "
                              "available · checked just now")),
@@ -220,7 +246,7 @@ def test_status_online_asks_the_account_and_the_update_server(monkeypatch, capsy
     assert capsys.readouterr().out.splitlines()[2:] == [
         "fēnix 8 - 47mm, Solar · MTP · not on your account",
         "  Last sync: Never synced",
-        "  Device software: Update available: Map Region Grouping file 2.31"]
+        "  Device software: Component update: Map Region Grouping file 2.31"]
     assert (kept.read_bytes() if kept.exists() else None) == before  # nothing of it kept
 
 

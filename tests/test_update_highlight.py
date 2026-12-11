@@ -1,7 +1,8 @@
 """An update to install stands out on the device page: the tile's chip ("Update available",
-warning), and the row "Device Software" in the warning colour, naming the update as the Updates
-page does, or how many; copied already, "Update ready" (test_update_states). With none, or a
-failed check: as the other rows. All devices and updates are made up."""
+of components alone "Component update", warning), and the row "Device Software" in the warning
+colour, naming the update as the Updates page does, or how many; copied already, "Update ready"
+(test_update_states). With none, or a failed check: as the other rows. All devices and updates
+are made up."""
 
 import time
 import types
@@ -139,7 +140,7 @@ def test_the_row_device_software_says_which_update_in_the_warning_colour_without
         assert "warning" in _subtitle(row).get_css_classes()
         ((kind, icon, classes),) = _suffixes(row)  # no dot
         assert (kind, icon) == ("icon", "go-next-symbolic") and "warning" not in classes
-    assert said == ["Version 23.40 available", "Update available: Test Font 23.40",
+    assert said == ["Version 23.40 available", "Component update: Test Font 23.40",
                     "2 updates available"]
 
 
@@ -178,11 +179,18 @@ def test_in_polish():
         win, section = _device_page()
         font, bundle = updates.pending(_offered())
         said = []
-        for offered in ([bundle], [font], [font] * 2, [font] * 5):
+        for offered in ([bundle], [font], [font] * 2, [font] * 5, [font, bundle],
+                        [font] * 4 + [bundle]):
             win._set_update_state(offered, [])
             said.append(win.update_row.get_subtitle())
+            if offered == [font] * 5:
+                (chip,) = _chips(section.page)
+                components = chip.get_label()
         (chip,) = _chips(section.page)
         words = chip.get_label(), win.software_label.get_label(), _tile_chip()[0]
-    assert said == ["Dostępna wersja 23.40", "Dostępna aktualizacja: Test Font 23.40",
-                    "Dostępne są 2 aktualizacje", "Dostępnych jest 5 aktualizacji"]
+    assert said == ["Dostępna wersja 23.40", "Aktualizacja komponentu: Test Font 23.40",
+                    "Dostępne są 2 aktualizacje komponentów",
+                    "Dostępnych jest 5 aktualizacji komponentów", "Dostępne są 2 aktualizacje",
+                    "Dostępnych jest 5 aktualizacji"]
+    assert components == "Aktualizacja komponentu"
     assert words == ("Dostępna aktualizacja", "Wersja oprogramowania 23.39", "Dostępna aktualizacja")

@@ -101,9 +101,11 @@ class Tile:
     # The facts its chips say, as tile_facts.read gives them (TileFacts.tile_fields), with
     # on_account and primary: when the window's check last found an update for it; a
     # connected device only: when it found an update copied to it already, waiting for the
-    # device to install it once unplugged.
+    # device to install it once unplugged; with update_found, whether the check kept that
+    # the updates are of its components alone (none of its software).
     update_found: float | None = None
     update_ready: float | None = None
+    update_components: bool = False
     # Whether what the account says of it is known: only then does on_account=False say
     # that it is off the account.
     account_known: bool = False

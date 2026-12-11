@@ -518,8 +518,10 @@ def _fill(win, page: str) -> str:
         win.account_picture_offer = win.session
     win.update_state = "ready" if page == "device-update-copied" else "available"
     win.update_count = 1
-    # The one update to install: the longest name of a component ("Device Software").
+    # The one update to install: the longest name of a component ("Device Software"), and so
+    # none of the device's software.
     win.update_only = _updates(copied=False)[2]
+    win.update_system = False
     win.map_state, win.map_update_count = "available", 1
     if page == "device-maps-noted":
         # The longest state a map is named with in the row "Maps", under the count of updates.
@@ -1911,8 +1913,9 @@ def test_an_update_to_install_on_the_device_page_fits_the_narrowest_window(narro
     win.select_section("watch")
     _iterate(0.3)
     assert win.update_chip.get_visible()
-    assert "Wi-Fi, Bluetooth and ANT+ connectivity firmware 11.20" in (
-        win.update_row.get_subtitle())
+    assert win.update_chip.get_label() == pgettext("chip", "Component update")
+    assert win.update_row.get_subtitle().startswith(_("Component update: {name} {version}").format(
+        name="Wi-Fi, Bluetooth and ANT+ connectivity firmware", version="11.20"))
     assert win.device_view.get_width() <= NARROWEST
     _assert_fits(win.device_view, win)
     natural = win.update_chip.measure(Gtk.Orientation.HORIZONTAL, -1)[1]
@@ -3052,22 +3055,26 @@ def test_the_preferences_with_the_storage_group_fit_the_narrowest_window(narrow_
 
 def _tiles_with_chips():
     """Tiles with the longest pairs of chips: an update with a device off the account, with a
-    drive, with activities to sync, with a device never synced, with the primary device and
+    drive, with activities to sync, with a device never synced (also of components alone), with
+    the primary device and
     with a device synced; the primary device with a device synced; an update copied with a
     device never synced, and with a drive."""
     from openexpress.devicelist import Tile
 
     found = time.time()
 
-    def tile(name, kind, on_account=True, primary=False, update=True, ready=False, **sync):
+    def tile(name, kind, on_account=True, primary=False, update=True, ready=False,
+             components=False, **sync):
         return Tile(name, "006-B4440-00", "33.13", kind, True, on_account, primary, None,
                     "006-B4440-00", None, None, update_found=found if update else None,
-                    update_ready=found if ready else None, account_known=True, **sync)
+                    update_ready=found if ready else None, update_components=components,
+                    account_known=True, **sync)
 
     return [(tile("Edge 1050", "mtp", on_account=False), "Software 33.13"),
             (tile("Varia RTL515", "ums"), "Software 3.80"),
             (tile("Edge 1050", "mtp", to_sync=12, synced_at=found), "Software 33.13"),
             (tile("Edge 1050", "mtp", never_synced=True), "Software 33.13"),
+            (tile("Edge 1050", "mtp", components=True, never_synced=True), "Software 33.13"),
             (tile("fēnix 8 - 47mm, Solar", "mtp", primary=True), "Software 23.39"),
             (tile("Edge 1050", "mtp", to_sync=0, synced_at=found), "Software 33.13"),
             (tile("fēnix 8 - 47mm, Solar", "mtp", primary=True, update=False, to_sync=0,
@@ -3098,7 +3105,7 @@ def test_the_longest_chips_fit_the_narrowest_window_whole(narrow_window, languag
         while child is not None:
             stack.append(child)
             child = child.get_next_sibling()
-    assert len(chips) == 18
+    assert len(chips) == 20
     assert [c.get_label() for c in chips if c.get_layout().is_ellipsized()] == []
 
 
@@ -3106,7 +3113,7 @@ def test_the_longest_chips_fit_the_narrowest_window_whole(narrow_window, languag
 @pytest.mark.parametrize("language", LANGUAGES)
 def test_a_list_with_the_longest_chips_fits_the_narrowest_window(narrow_window, monkeypatch,
                                                                  language, wrap_box):
-    """Nine devices connected (a list) with the longest pairs of chips: the page fits the
+    """Ten devices connected (a list) with the longest pairs of chips: the page fits the
     narrowest window and every chip stays inside its row; with Adw.WrapBox (libadwaita 1.7)
     no chip is cut short, before it they may get shorter."""
     from openexpress.gui import start
@@ -3119,11 +3126,11 @@ def test_a_list_with_the_longest_chips_fits_the_narrowest_window(narrow_window, 
     _iterate(0.3)
     rows = win.start.tiles()
     connected_section = start_section(win.start, "connected")
-    assert len(rows) == 9 and all(row.get_parent() is connected_section.list for row in rows)
+    assert len(rows) == 10 and all(row.get_parent() is connected_section.list for row in rows)
     assert win.start.page.get_width() <= NARROWEST
     _assert_fits(win.start.page, win)
     chips = [(row, chip) for row in rows for chip in _chip_labels(row)]
-    assert len(chips) == 18
+    assert len(chips) == 20
     for row, chip in chips:
         ok, bounds = chip.compute_bounds(row)
         assert ok and bounds.get_x() >= 0 and bounds.get_y() >= 0

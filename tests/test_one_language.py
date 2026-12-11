@@ -43,8 +43,8 @@ OTHER = _entry("006-D0002-00", "Test Map Data", "Etyp", "Garmin\\SID", "DA00200.
 @pytest.mark.parametrize("entries, words", [
     ([BUNDLE_ENTRY], "Version 23.40 available"),
     ([FONT_ENTRY, BUNDLE_ENTRY], "2 updates available"),
-    ([FONT_ENTRY], "Update available: Test Font 23.40"),
-    ([FONT_ENTRY, OTHER], "2 updates available"),
+    ([FONT_ENTRY], "Component update: Test Font 23.40"),
+    ([FONT_ENTRY, OTHER], "2 component updates available"),
     ([], "Software is up to date"),
 ])
 def test_the_updates_page_says_the_state_in_the_words_of_the_device_row(entries, words):

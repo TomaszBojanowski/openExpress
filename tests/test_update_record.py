@@ -177,11 +177,11 @@ def _check(win, fails=None):
 
 @pytest.mark.needs_display
 def test_the_page_shows_what_the_last_check_found_from_its_first_frame(device_root):
-    """Before the server answers: the chip and "Update available: …", in the warning colour;
+    """Before the server answers: the chip and "Component update: …", in the warning colour;
     the check runs all the same."""
     _record()
     win, _section = _page(device_root, _answer(_component()))
-    assert _shown(win) == (True, "Update available: Map Region Grouping file 2.31", True)
+    assert _shown(win) == (True, "Component update: Map Region Grouping file 2.31", True)
     assert len(win.later) == 1 and win.asked == []  # the check is under way
 
 
@@ -192,10 +192,11 @@ def test_the_same_answer_moves_nothing_and_keeps_the_record(device_root):
     before, chip = _heights(win), win.update_chip
     _check(win)
     assert win.asked == [b"<Device/>"]
-    assert _shown(win) == (True, "Update available: Map Region Grouping file 2.31", True)
+    assert _shown(win) == (True, "Component update: Map Region Grouping file 2.31", True)
     assert _heights(win) == before and win.update_chip is chip
     entry = known_devices.load()[UNIT]
-    assert entry.update_summary == _summary() and entry.update_found > NOW - DAY
+    # Kept now: that it is of a component (none of the device's software).
+    assert entry.update_summary == _summary(system=False) and entry.update_found > NOW - DAY
 
 
 @pytest.mark.needs_display
@@ -230,7 +231,7 @@ def test_a_failed_check_keeps_what_the_record_says(device_root):
     _check(win, fails=ApiError("Software update check: HTTP 500", 500))
     chip, subtitle, warning = _shown(win)
     assert (chip, warning) == (True, True)
-    assert subtitle.startswith("Update available: Map Region Grouping file 2.31\u00a0· checked ")
+    assert subtitle.startswith("Component update: Map Region Grouping file 2.31\u00a0· checked ")
 
 
 @pytest.mark.needs_display
@@ -244,7 +245,7 @@ def test_without_a_summary_the_page_says_checking_and_the_tile_keeps_its_chip(de
     win, _section = _page(device_root, _answer(_component()))
     assert _shown(win) == (False, "Checking…", False)
     _check(win)
-    assert _shown(win) == (True, "Update available: Map Region Grouping file 2.31", True)
+    assert _shown(win) == (True, "Component update: Map Region Grouping file 2.31", True)
     found = known_devices.load()[UNIT].update_found
     assert [words for words, _s, _t in start.chips(_tile(update_found=found))] == [
         "Update available"]
@@ -290,7 +291,7 @@ def test_after_an_install_the_next_opening_shows_the_copy_waiting_until_the_chec
                  "_update_row", "_button"):
         setattr(win, name, types.MethodType(getattr(MainWindow, name), win))
     win.show_updates(items)
-    assert known_devices.load()[UNIT].update_summary == _summary()
+    assert known_devices.load()[UNIT].update_summary == _summary(system=False)
     win._show_installed(win.session, [items[0]])  # what the install's end does
     entry = known_devices.load()[UNIT]
     assert entry.update_found is None and entry.update_summary is None

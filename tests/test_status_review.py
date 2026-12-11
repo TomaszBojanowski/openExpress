@@ -989,6 +989,149 @@ def test_an_older_offer_for_a_file_the_device_does_not_list_is_no_update(review,
     assert sid.read_bytes() == SID_ON_DEVICE
 
 
+# --- an update of components alone, not of the device's software ---------------------------------
+
+MAP_SUPPORT = b"a made-up map support file, " * 300
+SENSOR_FIRMWARE = b"made-up sensor firmware " * 200
+# The words of one update of a component, of two, and their chip.
+COMPONENT_WORDS = {
+    "en": ("Component update: Map support file 2.70", "2 component updates available",
+           "Component update"),
+    "pl": ("Aktualizacja komponentu: Map support file 2.70",
+           "Dostępne są 2 aktualizacje komponentów", "Aktualizacja komponentu"),
+}
+
+
+def _map_support() -> dict:
+    return offered_update("006-DA699-00", "Map support file", "Garmin/SID", "DA69900.sid",
+                          MAP_SUPPORT, version="2.70")
+
+
+def _sensor() -> dict:
+    return offered_update("006-D3443-00", "Sensor firmware", "Garmin/RemoteSW", "SENSOR.GCD",
+                          SENSOR_FIRMWARE, version="3.10")
+
+
+def _offered_to_the_watch(r, monkeypatch, offers: list[dict]):
+    """The made-up watch plugged in, Garmin's server offering it `offers` (their files not on the
+    device, their components new to it): opened as the user plugs it in, until its check of
+    updates has answered."""
+    from openexpress.gui.app import MainWindow
+    from openexpress.gui.device_page import DevicePage
+
+    monkeypatch.setattr(MainWindow, "_check_updates_quietly", DevicePage._check_updates_quietly)
+    shape = SHAPES["watch"]
+    root = r.root / "components"
+    make_device(root, shape)
+    for folder in ("SID", "RemoteSW"):
+        (root / "Garmin" / folder).mkdir(exist_ok=True)
+    s = session_of(root, shape)
+    s.client.http.routes.update({
+        "unit-info/": response(body={}),
+        "device-software/v1/updates": response(body={"updates": offers}),
+    })
+    r.plugged["now"] = s
+    r.win.refresh_device()
+    wait(lambda: r.win.session is s and not r.win.busy and r.win.update_state is not None,
+         "the watch opened and its check answered")
+    return shape
+
+
+def _device_page_said(r) -> tuple[str, str | None]:
+    """The row Device Software and the chip under the version (None: no chip)."""
+    chip = r.win.update_chip
+    return r.win.update_row.get_subtitle(), chip.get_label() if chip.get_visible() else None
+
+
+def _unplugged_tile_chips(r, shape) -> list[str]:
+    """The watch unplugged: the chips of its tile on the start page."""
+    from gi.repository import Gtk
+
+    unplug(r)
+    wait(lambda: shape.name in [w.get_label() for w in descendants(r.win.start.page)
+                                if isinstance(w, Gtk.Label)], "the watch's tile")
+    return [w.get_label() for w in descendants(r.win.start.page) if isinstance(w, Gtk.Label)
+            and w.has_css_class("oe-chip") and w.get_label()]
+
+
+def _remembered_row(r, shape) -> str:
+    """Its tile chosen: the row Device Software of the view of the device not connected."""
+    remembered(r, shape.unit)
+    return r.win.remembered.update_row.get_subtitle()
+
+
+def _as_kept_before(unit: int) -> None:
+    """devices.json as it was kept before the check of updates said whether one of the updates
+    it found is of the device's software: what it found, without that."""
+    from openexpress import known_devices
+
+    kept = known_devices.path()
+    data = json.loads(kept.read_text())
+
+    def without(value):
+        if isinstance(value, dict):
+            return {k: without(v) for k, v in value.items()
+                    if not (k == "system" and "count" in value)}
+        if isinstance(value, list):
+            return [without(v) for v in value]
+        return value
+
+    kept.write_text(json.dumps(without(data)))
+    assert known_devices.load()[unit].update_summary.system is None
+
+
+@pytest.mark.parametrize(("language", "width"), [("en", WIDE), ("pl", NARROWEST)])
+@pytest.mark.parametrize("offered", ["one", "two"])
+def test_an_update_of_components_alone_is_said_to_be_of_components(review, monkeypatch,
+                                                                    language, width, offered):
+    """Garmin's server offers the watch updates of its components, none of its software: the
+    row Device Software, the heading of the page Updates, the chip under the version and, once
+    unplugged, the tile's chip and the view of the device not connected say so; the page fits
+    the narrowest window."""
+    one, two, chip = COMPONENT_WORDS[language]
+    words = one if offered == "one" else two
+    r = review(language, width)
+    shape = _offered_to_the_watch(r, monkeypatch, [_map_support()] if offered == "one"
+                                  else [_map_support(), _sensor()])
+    assert _device_page_said(r) == (words, chip)
+    if width == NARROWEST:
+        from gi.repository import Gtk
+
+        r.win.select_section("watch")  # folded, the side panel is in front at first
+        wait(lambda: r.win.update_row.get_mapped(), "the device page")
+        narrowest = r.win.get_content().measure(Gtk.Orientation.HORIZONTAL, -1)[0]
+        assert narrowest <= NARROWEST, f"the window needs {narrowest} px"
+    assert _updates_heading(r)[0] == words
+    assert _unplugged_tile_chips(r, shape) == [chip]
+    assert _remembered_row(r, shape).startswith(words + " · ")
+
+
+@pytest.mark.parametrize("offered", ["one", "two"])
+def test_kept_before_without_saying_whether_of_the_software_the_tile_and_the_view_say_an_update(
+        review, monkeypatch, offered):
+    """What a check kept before it said whether one of its updates is of the device's software:
+    the tile's chip and the view of the device not connected say an update, as they did; one
+    update is named as the Updates page names it."""
+    r = review("en", WIDE)
+    shape = _offered_to_the_watch(r, monkeypatch, [_map_support()] if offered == "one"
+                                  else [_map_support(), _sensor()])
+    _as_kept_before(shape.unit)
+    assert _unplugged_tile_chips(r, shape) == ["Update available"]
+    words = (COMPONENT_WORDS["en"][0] if offered == "one" else "2 updates available")
+    assert _remembered_row(r, shape).startswith(words + " · ")
+
+
+def test_an_update_of_the_software_with_one_of_a_component_is_an_update(review, monkeypatch):
+    r = review("en", WIDE)
+    shape = _offered_to_the_watch(r, monkeypatch, [
+        offered_update("006-B0000-10", SOFTWARE_NAME, "Garmin", "GUPDATE.GCD", SOFTWARE,
+                       version="28.08", primary=True), _map_support()])
+    assert _device_page_said(r) == ("2 updates available", "Update available")
+    assert _updates_heading(r)[0] == "2 updates available"
+    assert _unplugged_tile_chips(r, shape) == ["Update available"]
+    assert _remembered_row(r, shape).startswith("2 updates available · ")
+
+
 # --- a map the server does not see on the device, its file there in another size ---------------
 
 def _maps_offered(r, monkeypatch, on_device: bytes | None) -> dict[str, list[str]]:

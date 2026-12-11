@@ -658,6 +658,7 @@ def show_update_record(win) -> bool:
         return False
     win.update_state, win.update_count = recorded.state, recorded.count
     win.update_only = recorded.only if recorded.state == "available" else None
+    win.update_system = recorded.system
     if recorded.state == "ready":
         # How many wait the record does not say: one, until the check now running answers.
         win.update_waiting = 1
@@ -1412,7 +1413,9 @@ class DevicePage:
         if self.session is None or self.update_row is None:
             return
         state = self.update_state
-        self._highlight_update(start.update_available() if state == "available"
+        available = (start.component_update() if self.update_system is False
+                     else start.update_available())
+        self._highlight_update(available if state == "available"
                                else start.update_ready() if state == "ready" else None)
         # The words of the top of the Updates page (update_state_text); how many (and which)
         # for updates to install, and those still to install besides one copied already.
@@ -1420,7 +1423,7 @@ class DevicePage:
             state, self.update_count if state in ("available", "ready") else 0,
             self.update_only if state == "available" else None,
             mass_storage=self.session.mass_storage,
-            waiting=self.update_waiting)
+            waiting=self.update_waiting, system=self.update_system)
         checked_at = self.update_checked_at
         if checked_at is not None:
             text = checked_text(text, checked_at, datetime.now())  # not a check of now
@@ -1459,6 +1462,7 @@ class DevicePage:
         self.update_checked_at = self._update_record_at = None  # an answer of now
         self.update_count = len(new_updates)
         self.update_only = new_updates[0] if len(new_updates) == 1 else None
+        self.update_system = tile_facts.update_system(new_updates)
         self.update_waiting = len(staged)
         self.update_state = upd.state(new_updates, staged, not_installed)
         # For the tile of the device on the start page, also when it is not open: an update

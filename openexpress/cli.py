@@ -1405,9 +1405,11 @@ def _satellite_result(result) -> str | None:
     return _("Satellite data not updated: {reason}").format(reason=reason)
 
 
-def _update_words(state: str, count: int = 0, only=None, drive: bool = False) -> str:
+def _update_words(state: str, count: int = 0, only=None, drive: bool = False,
+                  system: bool | None = None) -> str:
     """The words of `openexpress status` for the state of a device's updates (updates.state,
-    known_devices.recorded_state); `count`: the updates to install, `only`: the one of them;
+    known_devices.recorded_state); `count`: the updates to install, `only`: the one of them,
+    `system`: whether any of them is of the device's software (None: not known);
     `drive`: a device in mass storage mode, which installs an update once it is ejected."""
     from openexpress.gui import words
 
@@ -1420,7 +1422,7 @@ def _update_words(state: str, count: int = 0, only=None, drive: bool = False) ->
             ready = _("an update is ready: unplug the device to install it")
         return caption(ready, words.more_available(count))
     if state == "available":
-        return words.updates_available(count, only)
+        return words.updates_available(count, only, system)
     if state == "not-installed":
         # TRANSLATORS: after "Device software:" in openexpress status: an update openExpress
         # copied is on the device, which was unplugged since and has not installed it
@@ -1438,7 +1440,8 @@ def _status_updates(entry, software: str, now, drive: bool) -> str:
         recorded = known_devices.recorded_state(entry, software, now.timestamp())
         if recorded is not None:
             return words.checked_text(
-                _update_words(recorded.state, recorded.count, recorded.only, drive),
+                _update_words(recorded.state, recorded.count, recorded.only, drive,
+                              recorded.system),
                 recorded.at, now)
         last = known_devices.last_update_check(entry)
         if last is not None:
@@ -1449,6 +1452,7 @@ def _status_updates(entry, software: str, now, drive: bool) -> str:
 def _status_updates_online(client, s, drive: bool) -> str:
     """The updates of the device as Garmin's update server offers them now; `drive`: a device
     in mass storage mode."""
+    from openexpress import tile_facts
     from openexpress import updates as upd
     from openexpress.device import gio_storage
 
@@ -1469,7 +1473,8 @@ def _status_updates_online(client, s, drive: bool) -> str:
         return _("could not be checked: {error}").format(error=e)
     new = upd.pending(items)
     return _update_words(upd.state(new, upd.staged(items), upd.not_installed(items)), len(new),
-                         new[0] if len(new) == 1 else None, drive)
+                         new[0] if len(new) == 1 else None, drive,
+                         tile_facts.update_system(new))
 
 
 def cmd_cache(args) -> int:
@@ -2077,6 +2082,15 @@ def _print_present(present, verbose: bool) -> None:
             print(f"      -> {u.device_path}")
 
 
+def _print_left_out(items) -> None:
+    """How many offers are left out for their version (updates.left_out_for_version), if any."""
+    from openexpress import updates as upd
+
+    left_out = upd.left_out_for_version(items)
+    if left_out:
+        print(upd.left_out_text(len(left_out)))
+
+
 def _print_hidden(updates_shown, add_ons, lines: bool = False) -> None:
     """Under the updates: the add-ons not offered, and, when the device's own software goes to a
     folder of its top level the listing does not show and openExpress's own session did not
@@ -2138,6 +2152,8 @@ def cmd_updates(args) -> int:
             _print_not_installed(untaken, getattr(st, "mass_storage", False))
             _print_present(present, args.verbose)
             _print_hidden(listed, extra)
+            if not args.reinstalls:
+                _print_left_out(items)
             return 0
         visible = [u for u in listed if not u.is_metadata or args.verbose]
         # TRANSLATORS: `openexpress updates --reinstalls`: how many items the server offers to
@@ -2165,6 +2181,8 @@ def cmd_updates(args) -> int:
             _print_staged(staged, st)
             _print_not_installed(untaken, getattr(st, "mass_storage", False))
         _print_hidden(visible, extra)
+        if not args.reinstalls:
+            _print_left_out(items)
         # TRANSLATORS: `openexpress updates`, under the list: {command} is the command that installs
         # an update (not translated)
         print("\n" + _("Install: {command}").format(
@@ -2214,8 +2232,9 @@ def cmd_updates(args) -> int:
     refused += older
     if refused and not chosen:
         return 1
+    every = args.install == ["all"]
     skipped = [u for u in upd.present_with_metadata(items) if not u.is_metadata
-               and not any(u is c for c in chosen)] if args.install == ["all"] else []
+               and not any(u is c for c in chosen)] if every else []
     if skipped:
         print(ngettext("Skipped {count} file that is already on the device.",
                        "Skipped {count} files that are already on the device.",
@@ -2224,7 +2243,10 @@ def cmd_updates(args) -> int:
             for u in skipped:
                 print("  " + _update_line(u))
         if not chosen:
-            print(_("Nothing to install: every offered file is already on the device."))
+            # Not with an offer passed over (passed_over): its very file is not on the device.
+            if not any(u.passed_over is not None for u in items):
+                print(_("Nothing to install: every offered file is already on the device."))
+            _print_left_out(items)
             waiting = [u for u in skipped if any(u is s for s in staged)]
             if waiting:
                 print(_to_install_staged(st, len(waiting)))  # what is left to do
@@ -2233,7 +2255,11 @@ def cmd_updates(args) -> int:
         # "all" with nothing offered (a part number that is not offered is an error in select).
         print(_("Software is up to date.") if not args.reinstalls
               else _("The server returned no items."))
+        if every:
+            _print_left_out(items)
         return 0
+    if every:
+        _print_left_out(items)
     # One update for each file, and none for the file of one copied already that waits.
     chosen, put_off = upd.one_per_file(chosen, staged)
     for u, other in put_off:
