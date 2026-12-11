@@ -198,3 +198,22 @@ def test_a_name_held_as_another_object_somewhere_fails():
         finally:
             replacing.undo()
             setting.undo()
+
+
+# --- gtk_complaints -------------------------------------------------------------------------------
+
+@pytest.mark.needs_display
+def test_gtk_complaints_hears_what_gtk_writes_by_structured_logging():
+    """GTK writes some of its warnings by structured logging, straight to the terminal: a title
+    with "<" that Adwaita reads as markup leaves the label empty and says "Failed to set text …
+    from markup". The helper hears them too, while the block runs."""
+    import gi
+
+    gi.require_version("Adw", "1")
+    from fakes import gtk_complaints
+    from gi.repository import Adw
+
+    with gtk_complaints() as said:
+        row = Adw.ActionRow(title="a < b")
+        assert row is not None
+        assert any("markup" in message for _domain, message in said), said
