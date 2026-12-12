@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: openexpress 0.9.1\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-11 16:54+0100\n"
+"POT-Creation-Date: 2026-12-11 18:33+0100\n"
 "PO-Revision-Date: 2026-12-10 18:37+0000\n"
 "Last-Translator: prajzner <prajzner@users.noreply.hosted.weblate.org>\n"
 "Language-Team: Czech <https://hosted.weblate.org/projects/openexpress/"
@@ -9630,6 +9630,17 @@ msgstr "Český překlad: Václav Prajzner"
 msgid "Update available"
 msgstr "Dostupná aktualizace"
 
+#. TRANSLATORS: a chip on the tile of a device on the start page (its tooltip says when
+#. the check found it), and under the software version on the device page: Garmin offers
+#. an update of a component of the device (a map support file, a sensor's firmware), not
+#. of its software
+#: openexpress/gui/start.py
+#, fuzzy, python-brace-format
+#| msgid "Connect IQ updates"
+msgctxt "chip"
+msgid "Component update"
+msgstr "Aktualizace Connect IQ"
+
 #. TRANSLATORS: a chip under the software version on the device page: an update is copied
 #. to the device, which installs it once disconnected
 #: openexpress/gui/start.py
@@ -11017,12 +11028,28 @@ msgstr[2] "Odstraněno {count} souborů"
 msgid "Version {version} available"
 msgstr "K dispozici je verze {version}"
 
-#. TRANSLATORS: the one update to install, of another part of the device (its name and
-#. version, as the server gives them)
+#. TRANSLATORS: the one update to install is of a component of the device (a map
+#. support file, a sensor's firmware), not of its software: its name and version, as the
+#. server gives them (the row "Device Software", the top of the Updates page and
+#. `openexpress status`)
 #: openexpress/gui/words.py
-#, python-brace-format
-msgid "Update available: {name} {version}"
+#, fuzzy, python-brace-format
+#| msgid "Update available: {name} {version}"
+msgid "Component update: {name} {version}"
 msgstr "Dostupná aktualizace: {name} {version}"
+
+#. TRANSLATORS: the updates to install are of components of the device (map support
+#. files, a sensor's firmware), none of its software (the row "Device Software", the top
+#. of the Updates page and `openexpress status`)
+#: openexpress/gui/words.py
+#, fuzzy, python-brace-format
+#| msgid "{count} update available"
+#| msgid_plural "{count} updates available"
+msgid "{count} component update available"
+msgid_plural "{count} component updates available"
+msgstr[0] "K dispozici je {count} aktualizace"
+msgstr[1] "K dispozici jsou {count} aktualizace"
+msgstr[2] "K dispozici je {count} aktualizací"
 
 #. TRANSLATORS: below an update copied to the device before that Garmin's server offers
 #. again, whose file on the device has other bytes since
@@ -15311,6 +15338,18 @@ msgstr[1] ""
 msgstr[2] ""
 "{count} doplňků, které nejsou v zařízení nainstalovány, se nezobrazuje v "
 "seznamu. openExpress zatím nepodporuje instalaci doplňků."
+
+#. TRANSLATORS: `openexpress updates`: offers of Garmin's update server that are no updates,
+#. because the device has the version offered or a newer one; they are neither listed nor
+#. installed with --install all
+#: openexpress/updates.py
+#, python-brace-format
+msgid "Left out {count} offer: the device has the same or a newer version."
+msgid_plural ""
+"Left out {count} offers: the device has the same or a newer version."
+msgstr[0] ""
+msgstr[1] ""
+msgstr[2] ""
 
 #: openexpress/updates.py
 #, python-brace-format
