@@ -505,7 +505,7 @@ def test_opened_again_the_first_frame_says_what_the_last_one_said(four):
         title="Map Region Grouping file", version="2.31", is_system=False)])
     win._render_start()  # back from the fēnix's page, which checked its updates
     last = _said(win)
-    assert dict(last) == {"fēnix 8": ["Update available", "Primary"],
+    assert dict(last) == {"fēnix 8": ["Component update", "Primary"],
                           "Edge 1050": ["Synced"], "Venu 2": ["Not on your account"],
                           "Varia RTL515": ["USB drive"]}
     assert first != last

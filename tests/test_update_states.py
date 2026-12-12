@@ -137,10 +137,10 @@ def test_the_page_of_a_remembered_device_says_what_the_last_check_found_and_when
     day = (now - timedelta(days=1)).timestamp()
     found = _entry_with(found=day, check=known_devices.UpdateCheck(day, "23.39"))
     assert remembered_update_text(found, now) == (
-        f"Update available: Map Region Grouping file 2.31{NB}· checked yesterday, 12:00")
+        f"Component update: Map Region Grouping file 2.31{NB}· checked yesterday, 12:00")
     # An entry of an older version: what was found, without a record of the check.
     assert remembered_update_text(_entry_with(found=day), now) == (
-        f"Update available: Map Region Grouping file 2.31{NB}· checked yesterday, 12:00")
+        f"Component update: Map Region Grouping file 2.31{NB}· checked yesterday, 12:00")
     three = (now - timedelta(days=3)).timestamp()
     current = _entry_with(check=known_devices.UpdateCheck(three, "23.39"))
     assert remembered_update_text(current, now) == (
@@ -232,8 +232,8 @@ def test_ready_wins_over_updates_still_to_install(device_root):
     win._set_update_state([], [])
     assert _shown(win) == (False, "Software is up to date", False)
     win._set_update_state(updates.pending(items), [])
-    assert _shown(win) == (True, "Update available: Map Region Grouping file 2.31", True)
-    assert win.update_chip.get_label() == "Update available"
+    assert _shown(win) == (True, "Component update: Map Region Grouping file 2.31", True)
+    assert win.update_chip.get_label() == "Component update"
 
 
 @pytest.mark.needs_display
@@ -282,10 +282,10 @@ def test_a_failed_check_says_when_what_the_page_shows_was_found(device_root, clo
     hour = _found_yesterday(clock)
     win, _section = _page(device_root, {"updates": [_component()]})
     # While the check runs: as the record says, with no date (nothing moves if it agrees).
-    assert _shown(win) == (True, "Update available: Map Region Grouping file 2.31", True)
+    assert _shown(win) == (True, "Component update: Map Region Grouping file 2.31", True)
     _check(win, fails=ApiError("Software update check: HTTP 500", 500))
     assert _shown(win) == (
-        True, f"Update available: Map Region Grouping file 2.31{NB}· checked yesterday, {hour}",
+        True, f"Component update: Map Region Grouping file 2.31{NB}· checked yesterday, {hour}",
         True)
 
 
@@ -304,7 +304,7 @@ def test_the_date_of_a_failed_check_is_told_against_now_once_a_minute(device_roo
     clock.current += timedelta(days=2)
     assert MainWindow._refresh_relative_texts(win) is True
     assert win.update_row.get_subtitle() == (
-        f"Update available: Map Region Grouping file 2.31{NB}· checked 3 days ago")
+        f"Component update: Map Region Grouping file 2.31{NB}· checked 3 days ago")
 
 
 # --- the Updates page ---------------------------------------------------------------------------
@@ -400,7 +400,7 @@ def test_the_page_of_a_remembered_device_shows_the_last_check(clock):
     win = _window()
     show_remembered(win, known_devices.load()[UNIT])
     assert win.remembered.update_row.get_subtitle() == (
-        f"Update available: Map Region Grouping file 2.31{NB}· checked 3 days ago")
+        f"Component update: Map Region Grouping file 2.31{NB}· checked 3 days ago")
     assert win.remembered.map_row.get_subtitle() == "Connect the device to check"
 
 

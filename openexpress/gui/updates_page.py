@@ -17,7 +17,7 @@ gi.require_version("Adw", "1")
 
 from gi.repository import Adw, GLib, Gtk  # noqa: E402 - imports must follow gi.require_version
 
-from openexpress import answers, known_devices, service  # noqa: E402
+from openexpress import answers, known_devices, service, tile_facts  # noqa: E402
 from openexpress.applog import error_text  # noqa: E402
 from openexpress.connect import ApiError  # noqa: E402
 from openexpress.device.gio_storage import (  # noqa: E402
@@ -498,6 +498,7 @@ class UpdatesPage:
         waiting = {w.device_path.casefold(): w for w in staged}
         self._updates_status(sec, system, len(new), beta, ready=staged,
                              only=new[0] if len(new) == 1 else None,
+                             of_software=tile_facts.update_system(new),
                              installable=[u for u in upd.installable(new)
                                           if u.device_path.casefold() not in waiting],
                              untaken=untaken)
@@ -551,7 +552,8 @@ class UpdatesPage:
                                  with_file=u.title.casefold() in twins)
 
     def _updates_status(self, sec, system, count: int, beta: bool = False, ready=(),
-                        only=None, installable=(), untaken=()) -> None:
+                        only=None, installable=(), untaken=(),
+                        of_software: bool | None = None) -> None:
         """Builds the top of the Updates page in `sec`: the state of the updates as the row
         "Device Software" says it (update_state_text; copied ones that wait: a short heading
         and what to do under it), under it the `system` update or the device's version. The
@@ -561,7 +563,8 @@ class UpdatesPage:
         unplugged since (`untaken`), without Eject or Install; else up to date. `beta`:
         Garmin offers the device beta versions. More than one update `installable`: Install
         All, one question and one copy (a drive is ejected once after all of them; each
-        Install ejects it after its own)."""
+        Install ejects it after its own). `of_software`: whether any update to install is of
+        the device's software (tile_facts.update_system), as the row says it."""
         d = self.session.device
         mass_storage = self.session.mass_storage
         installed = software_text(d.software_version_str)
@@ -569,7 +572,8 @@ class UpdatesPage:
         buttons = []
         if system is not None:
             icon = "software-update-available-symbolic"
-            title = (update_state_text("available", count, only) if installable
+            title = (update_state_text("available", count, only,
+                                       system=of_software) if installable
                      else nothing_installable_title(count))
             versions = versions_text(system)
             size = human_size(system.size)
@@ -609,7 +613,8 @@ class UpdatesPage:
             subtitle, detail = _copied_lines(ready, lead, installed)
         elif count:
             icon, subtitle = "software-update-available-symbolic", installed
-            title = (update_state_text("available", count, only) if installable
+            title = (update_state_text("available", count, only,
+                                       system=of_software) if installable
                      else nothing_installable_title(count))
         elif untaken:
             icon = "dialog-information-symbolic"

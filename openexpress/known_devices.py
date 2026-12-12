@@ -75,19 +75,23 @@ def _number(value, kind=int | float) -> bool:
 class UpdateSummary:
     """What the window's check of updates found, for the device page to show until its own
     check ends: how many updates, of one its name (as the server gives it), version and
-    whether it is of the system, and the software the device had then. Only shown: nothing is
-    ever downloaded or installed from it."""
+    whether it is of the system, whether any of them is of the device's software (`system`;
+    None: not kept, a record that does not say it), and the software the device had then.
+    Only shown: nothing is ever downloaded or installed from it."""
 
     count: int
     software_version: str
     title: str | None = None
     version: str | None = None
     is_system: bool | None = None
+    system: bool | None = None
 
     def to_json(self) -> dict:
         kept = {"count": self.count}
         if self.title is not None:
             kept.update(title=self.title, version=self.version, is_system=self.is_system)
+        if self.system is not None:
+            kept["system"] = self.system
         kept["software_version"] = self.software_version
         return kept
 
@@ -99,14 +103,17 @@ class UpdateSummary:
         count, software = value.get("count"), value.get("software_version")
         if not _number(count, int) or count < 1 or not isinstance(software, str):
             return None
+        system = value.get("system")
+        if system is not None and not isinstance(system, bool):
+            return None
         one = [value.get(key) for key in ("title", "version", "is_system")]
         if one == [None, None, None]:
-            return cls(count, software)
+            return cls(count, software, system=system)
         title, version, is_system = one
         if (count != 1 or not isinstance(title, str) or not isinstance(version, str)
                 or not isinstance(is_system, bool)):
             return None
-        return cls(count, software, title, version, is_system)
+        return cls(count, software, title, version, is_system, system)
 
 
 @dataclass(frozen=True)
@@ -609,6 +616,11 @@ class RecordedState:
         found = self.found
         return found if found is not None and found.count == 1 and found.title is not None \
             else None
+
+    @property
+    def system(self) -> bool | None:
+        """Whether any update found is of the device's software; None: not kept."""
+        return self.found.system if self.found is not None else None
 
 
 def last_update_check(entry: KnownDevice) -> float | None:

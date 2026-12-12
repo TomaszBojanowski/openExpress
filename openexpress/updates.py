@@ -1071,6 +1071,26 @@ def pending(updates: list[SoftwareUpdate]) -> list[SoftwareUpdate]:
             and not u.is_add_on and u.passed_over is None]
 
 
+def left_out_for_version(updates: list[SoftwareUpdate]) -> list[SoftwareUpdate]:
+    """The offers passed over because GarminDevice.xml lists their component (the device's own
+    software: its SoftwareVersion) at the version offered or a newer one (why_no_update), not
+    because a file of a version not listed is at their place."""
+    return [u for u in updates if u.passed_over is not None
+            and version_number(u.installed_version) is not None
+            and version_number(u.version) is not None]
+
+
+def left_out_text(count: int) -> str:
+    """What `openexpress updates` says of the offers left out for their version
+    (left_out_for_version)."""
+    # TRANSLATORS: `openexpress updates`: offers of Garmin's update server that are no updates,
+    # because the device has the version offered or a newer one; they are neither listed nor
+    # installed with --install all
+    return ngettext("Left out {count} offer: the device has the same or a newer version.",
+                    "Left out {count} offers: the device has the same or a newer version.",
+                    count).format(count=count)
+
+
 def not_installed(updates: list[SoftwareUpdate]) -> list[SoftwareUpdate]:
     """Updates openExpress copied that the device has not installed although it was unplugged
     since (seen: unplugged_since_copy): the server still offers them, not as reinstalls, and

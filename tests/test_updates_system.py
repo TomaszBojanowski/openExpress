@@ -220,7 +220,7 @@ def test_the_one_update_of_a_part_is_told_by_its_name():
     (gps,) = updates.parse_updates(lower_keys({"updates": [GPS_ENTRY]}), _device_with_parts())
     assert (gps.is_system, gps.installs_when_disconnected) == (False, True)
     assert gps.installed_version == "6.10"
-    assert words.updates_available(1, gps) == "Update available: Test GPS Software 6.70"
+    assert words.updates_available(1, gps) == "Component update: Test GPS Software 6.70"
 
 
 def test_cli_lists_the_software_of_a_part_by_its_name(device_root, monkeypatch, no_download,
@@ -244,7 +244,7 @@ def test_the_software_of_a_part_is_shown_with_its_own_versions():
     texts = ([text for text, _styles in status["texts"]]
              + [r.get_subtitle() for g in groups for r in g.rows])
     assert not any("23.39\u00a0→" in text for text in texts)  # never the device's software
-    assert status["texts"][:2] == [("Update available: Test GPS Software 6.70", ["title-1"]),
+    assert status["texts"][:2] == [("Component update: Test GPS Software 6.70", ["title-1"]),
                                    ("Software 23.39", ["dim-label"])]
     (available,) = groups
     assert [(r.get_title(), r.get_subtitle()) for r in available.rows] == [
@@ -1035,7 +1035,7 @@ def test_status_with_plain_updates_only():
     _win, status, groups, _buttons = _updates_page(_items(FONT_ENTRY, other))
     assert status == {
         "icon": ("software-update-available-symbolic", 96, False),
-        "texts": [("2 updates available", ["title-1"]),
+        "texts": [("2 component updates available", ["title-1"]),
                   ("Software 23.39", ["dim-label"])],
         "buttons": [("Install All", True), ("Check Again", False)]}
     (available,) = groups
@@ -1070,7 +1070,7 @@ def test_the_status_in_polish():
     assert system["buttons"] == [("Zainstaluj", True), ("Zainstaluj wszystkie", False),
                                  ("Sprawdź ponownie", False)]
     assert groups[0].title == "Dostępne aktualizacje"
-    assert plain["texts"][0][0] == "Dostępna aktualizacja: Test Font 23.40"  # as on the row
+    assert plain["texts"][0][0] == "Aktualizacja komponentu: Test Font 23.40"  # as on the row
     assert listed.rows[0].get_title() == "Oprogramowanie urządzenia"
 
 

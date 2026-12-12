@@ -216,6 +216,63 @@ def test_an_update_of_the_device_s_own_software_is_still_installed(watch, capsys
 
 # --- the background service ---------------------------------------------------------------------------
 
+
+# --- what the command line says of the offers left out for their version ------------------------
+
+LEFT_OUT = "Left out 1 offer: the device has the same or a newer version."
+
+
+def test_install_all_says_the_offer_left_out_and_never_that_every_file_is_there(watch, capsys):
+    """The device has the component's very file, and Garmin's server offers its own software at
+    a lower version than the one it has, whose file is not there: "all" writes nothing, says so
+    of the file on the device and of the offer left out, and never that every file offered is
+    on the device."""
+    sid = watch("2.80", NEWER, [_entry(NEWER, "2.80"), _software("24.10")], offered=NEWER)
+    assert main(["updates", "--install", "all", "--apply"]) == 0
+    out = capsys.readouterr().out.splitlines()
+    assert "Skipped 1 file that is already on the device." in out, out
+    assert LEFT_OUT in out, out
+    assert not any(line.startswith("Nothing to install") for line in out), out
+    assert sid.read_bytes() == NEWER and not (sid.parents[1] / "GUPDATE.GCD").exists()
+
+
+@pytest.mark.parametrize("command", [["updates"], ["updates", "--install", "all"]],
+                         ids=["list", "install-all"])
+def test_an_offer_left_out_for_its_version_is_counted_under_up_to_date(watch, capsys, command):
+    watch(None, None, [_software("24.10")])
+    assert main(command) == 0
+    out = capsys.readouterr().out.splitlines()
+    assert out[-2:] == ["Software is up to date.", LEFT_OUT], out
+
+
+def test_an_offer_whose_component_has_no_version_listed_is_not_counted(watch, capsys):
+    """Left out because its file is on the device while GarminDevice.xml lists no version of
+    it: the line counts only the offers left out for their version."""
+    watch(None, NEWER, [_entry(OLDER, "2.70")])
+    assert main(["updates"]) == 0
+    assert not any(line.startswith("Left out") for line in capsys.readouterr().out.splitlines())
+
+
+def test_every_file_offered_on_the_device_is_said_so_without_a_line_left_out(watch, capsys):
+    watch("2.80", NEWER, [_entry(NEWER, "2.80")], offered=NEWER)
+    assert main(["updates", "--install", "all"]) == 0
+    out = capsys.readouterr().out.splitlines()
+    assert "Nothing to install: every offered file is already on the device." in out, out
+    assert not any(line.startswith("Left out") for line in out), out
+
+
+def test_the_line_left_out_in_polish(watch, capsys):
+    """Two offers left out: the software at a lower version, the component at a lower version
+    than the one the device lists."""
+    from fakes import in_language
+
+    watch("2.80", NEWER, [_software("24.10"), _entry(OLDER, "2.70")])
+    with in_language("en"):  # English again after it
+        assert main(["--lang", "pl", "updates"]) == 0
+    out = capsys.readouterr().out.splitlines()
+    assert out[-1] == "Pominięto 2 oferty: urządzenie ma tę samą lub nowszą wersję.", out
+
+
 BACKGROUND = ("watch.py", "service.py", "sync.py", "satellite.py")
 
 

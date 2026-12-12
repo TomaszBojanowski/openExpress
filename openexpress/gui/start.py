@@ -389,6 +389,16 @@ def update_available() -> str:
     return _("Update available")
 
 
+def component_update() -> str:
+    """The words of the chip of updates to install that are of the device's components alone,
+    none of its software: on the tile and on the device page."""
+    # TRANSLATORS: a chip on the tile of a device on the start page (its tooltip says when
+    # the check found it), and under the software version on the device page: Garmin offers
+    # an update of a component of the device (a map support file, a sensor's firmware), not
+    # of its software
+    return pgettext("chip", "Component update")
+
+
 def update_ready() -> str:
     """The words of the chip of an update copied already, under the software version on the
     device page (the row "Device Software" says what to do)."""
@@ -419,7 +429,8 @@ def chips(tile, now: float | None = None) -> list[tuple[str, str, str | None]]:
         # {when}: a date and an hour
         said.append((words, "warning", _("Checked {when}").format(when=when)))
     elif found is not None:
-        said.append((update_available(), "warning",
+        said.append((component_update() if tile.update_components else update_available(),
+                     "warning",
                      _("Checked {when}").format(when=full_time(datetime.fromtimestamp(found)))))
     if tile.to_sync:
         count = tile.to_sync

@@ -9,7 +9,7 @@ import pytest
 from fakes import turn_until
 from test_tile_facts import ACCOUNT, FENIX, _run, _said, _window, four  # noqa: F401 - four: a fixture
 
-LAST = {"fēnix 8": ["Update available", "Primary"], "Edge 1050": ["Synced"],
+LAST = {"fēnix 8": ["Component update", "Primary"], "Edge 1050": ["Synced"],
         "Venu 2": ["Not on your account"], "Varia RTL515": ["USB drive"]}
 
 

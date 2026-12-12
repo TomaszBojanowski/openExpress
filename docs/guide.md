@@ -52,6 +52,7 @@ Up to two labels on a tile say what is waiting and what the device is:
 | Label | Meaning |
 |---|---|
 | **Update available** | Garmin offers an update for the device. |
+| **Component update** | Garmin offers updates only for components of the device (a map support file, a sensor's firmware), none for its software. |
 | **Unplug to install** (**Eject to install** for a USB drive) | An update was copied to the connected device, which installs it once unplugged. |
 | **To sync** | Activities on the device are not uploaded yet. |
 | **Never synced** | This installation has not synced the device yet ([each installation keeps its own records](install.md#the-flatpak-and-the-version-from-source)). |
@@ -207,6 +208,12 @@ connected device; no login is needed.
   version in Settings → System → About; for a car navigator, to power it from its car cable or a USB
   charger until it has installed the update. `openexpress updates` says the same. openExpress keeps
   only the part number, the version and the time, until the server offers it no more.
+- An offer counts as an update only when the device lists that component at a lower version
+  than the one offered, or, when it lists no version of it, when its file is not on the device;
+  any other offer is not shown. Updates of the device's components alone, none of its software,
+  are named so: the row **Device Software**, the top of the Updates page and `openexpress
+  status` say *Component update: Map Region Grouping file 2.31* (of several, *2 component updates
+  available*), and the chip says **Component update**.
 - Garmin sometimes offers a component for **Reinstall Components** at a lower version than the
   device lists for it. openExpress then decides by the file, not by the numbers: when the file on
   the device is the one Garmin offers (the same size and checksum; in a folder the device hides,
@@ -273,7 +280,8 @@ hidden from the file manager).
 ## Maps
 
 The Maps page and `openexpress maps` install and update the free maps Garmin offers for the device
-(TopoActive, CourseView, Ski…), checked by MD5 before they are written. A map Garmin does not offer
+(TopoActive, CourseView, Ski…), checked by MD5 before they are written; a map the device does not
+list whose files are on it in another size is not offered. A map Garmin does not offer
 in the country of your Garmin account is not installed or updated, and the window and `openexpress
 maps` say why. The country is read from the account's profile; without it (not signed in, a device
 of another account) such a map is only marked.

@@ -39,8 +39,8 @@ ACCOUNT_KEPT_S = 7 * 86400
 
 # The fields of a tile (devicelist.Tile) that come from read(), and what the chips of a tile
 # may read of the device itself besides: nothing else (tests/test_tile_facts.py).
-TILE_FIELDS = ("update_found", "update_ready", "to_sync", "never_synced", "synced_at",
-               "primary", "on_account", "account_known")
+TILE_FIELDS = ("update_found", "update_components", "update_ready", "to_sync", "never_synced",
+               "synced_at", "primary", "on_account", "account_known")
 DEVICE_FIELDS = ("connected", "kind")
 
 
@@ -50,6 +50,9 @@ class TileFacts:
     the primary wearable)."""
 
     update_found: float | None = None  # when the check found an update to install
+    # With update_found: the check kept that none of the updates it found is of the device's
+    # software, only of its components.
+    update_components: bool = False
     update_ready: float | None = None  # when it found one copied already (connected only)
     to_sync: int | None = None  # activities to upload (connected, not a drive)
     never_synced: bool = False
@@ -59,7 +62,9 @@ class TileFacts:
 
     def tile_fields(self) -> dict:
         """As the fields of devicelist.Tile (TILE_FIELDS)."""
-        return {"update_found": self.update_found, "update_ready": self.update_ready,
+        return {"update_found": self.update_found,
+                "update_components": self.update_components,
+                "update_ready": self.update_ready,
                 "to_sync": self.to_sync, "never_synced": self.never_synced,
                 "synced_at": self.synced_at, "primary": self.primary,
                 "on_account": self.on_account is True,
@@ -81,8 +86,11 @@ def read(entry: KnownDevice | None, *, connected: bool, kind: str | None,
     now = time.time() if now is None else now
     login = store.stamp()
     account = _account(entry, login, now)
+    found = _update_found(entry, software_version, now)
     facts = TileFacts(
-        update_found=_update_found(entry, software_version, now),
+        update_found=found,
+        update_components=(found is not None and entry.update_summary is not None
+                           and entry.update_summary.system is False),
         update_ready=_update_ready(entry, software_version, now) if connected else None,
         primary=bool(account is not None and account.on_account and account.primary),
         on_account=account.on_account if account is not None else None,
@@ -186,19 +194,27 @@ def note_update_check(device, new_updates: list, staged: list = (),
 
 def update_summary(device, new_updates: list) -> known_devices.UpdateSummary | None:
     """What is kept of the updates found: how many; of one, its name, version and whether
-    it is of the system; and the device's software now. Nothing else (no path,
-    no sum, no address). None without updates, or when the device's software is not known."""
+    it is of the system; whether any of them is of the device's software; and the device's
+    software now. Nothing else (no path, no sum, no address). None without updates, or when
+    the device's software is not known."""
     software = getattr(device, "software_version_str", None)
     if not new_updates or not isinstance(software, str):
         return None
+    system = update_system(new_updates)
     if len(new_updates) == 1:
         u = new_updates[0]
         title, version = getattr(u, "title", None), getattr(u, "version", None)
-        is_system = getattr(u, "is_system", None)
         if (isinstance(title, str) and isinstance(version, str)
-                and isinstance(is_system, bool)):
-            return known_devices.UpdateSummary(1, software, title, version, is_system)
-    return known_devices.UpdateSummary(len(new_updates), software)
+                and isinstance(system, bool)):
+            return known_devices.UpdateSummary(1, software, title, version, system, system)
+    return known_devices.UpdateSummary(len(new_updates), software, system=system)
+
+
+def update_system(new_updates: list) -> bool | None:
+    """Whether any of the updates found is of the device's software; None when that is not
+    known of each."""
+    of_system = [getattr(u, "is_system", None) for u in new_updates]
+    return any(of_system) if all(isinstance(s, bool) for s in of_system) else None
 
 
 def note_count(counted) -> None:
