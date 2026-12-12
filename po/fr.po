@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: openexpress 0.10.4\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-11 18:33+0100\n"
+"POT-Creation-Date: 2026-12-12 00:06+0100\n"
 "PO-Revision-Date: 2026-12-12 05:33+0000\n"
 "Last-Translator: Tomasz Bojanowski "
 "<tbojanowski@users.noreply.hosted.weblate.org>\n"
@@ -1142,7 +1142,7 @@ msgstr[1] "{count} positions changeraient ({kinds}) :"
 msgid "{position}: {new} (now: {old})"
 msgstr "{position} : {new} (maintenant : {old})"
 
-#: openexpress/ciq.py openexpress/cli.py openexpress/gui/music_page.py
+#: openexpress/ciq.py openexpress/cli.py openexpress/music.py
 #, python-brace-format
 msgid "… and {count} more"
 msgid_plural "… and {count} more"
@@ -4215,6 +4215,14 @@ msgid "Playlist “{name}”: {count} track, {to_copy} to copy ({size})"
 msgid_plural "Playlist “{name}”: {count} tracks, {to_copy} to copy ({size})"
 msgstr[0] "Playlist « {name} » : {count} piste, {to_copy} à copier ({size})"
 msgstr[1] "Playlist « {name} » : {count} pistes, {to_copy} à copier ({size})"
+
+#: openexpress/cli.py openexpress/gui/music_page.py
+#, python-brace-format
+msgid ""
+"A playlist with this name is already on the device and will be replaced."
+msgstr ""
+"Une playlist portant ce nom est déjà présente sur l’appareil et sera "
+"remplacée."
 
 #: openexpress/cli.py
 #, python-brace-format
@@ -8971,30 +8979,6 @@ msgid_plural "{count} files to copy ({size})"
 msgstr[0] "{count} fichier à copier ({size})"
 msgstr[1] "{count} fichiers à copier ({size})"
 
-#: openexpress/gui/music_page.py
-#, python-brace-format
-msgid ""
-"A playlist with this name is already on the device and will be replaced."
-msgstr ""
-"Une playlist portant ce nom est déjà présente sur l’appareil et sera "
-"remplacée."
-
-#: openexpress/gui/music_page.py
-#, python-brace-format
-msgid "{count} track cannot be added:"
-msgid_plural "{count} tracks cannot be added:"
-msgstr[0] "{count} piste ne peut pas être ajoutée :"
-msgstr[1] "{count} pistes ne peuvent pas être ajoutées :"
-
-#: openexpress/gui/music_page.py
-#, python-brace-format
-msgid ""
-"openExpress installed as a Flatpak can read music only from the Music and "
-"Downloads folders."
-msgstr ""
-"openExpress installé en tant que Flatpak ne peut lire la musique que depuis "
-"les dossiers Musique et Téléchargements."
-
 #. TRANSLATORS: toast after a playlist was added to the device
 #: openexpress/gui/music_page.py
 #, python-brace-format
@@ -13665,6 +13649,22 @@ msgstr "fichier introuvable"
 #, python-brace-format
 msgid "format not supported by the device"
 msgstr "format non pris en charge par l’appareil"
+
+#: openexpress/music.py
+#, python-brace-format
+msgid "{count} track cannot be added:"
+msgid_plural "{count} tracks cannot be added:"
+msgstr[0] "{count} piste ne peut pas être ajoutée :"
+msgstr[1] "{count} pistes ne peuvent pas être ajoutées :"
+
+#: openexpress/music.py
+#, python-brace-format
+msgid ""
+"openExpress installed as a Flatpak can read music only from the Music and "
+"Downloads folders."
+msgstr ""
+"openExpress installé en tant que Flatpak ne peut lire la musique que depuis "
+"les dossiers Musique et Téléchargements."
 
 #. TRANSLATORS: state of Garmin's servers, at the bottom of the side panel
 #: openexpress/netstatus.py
