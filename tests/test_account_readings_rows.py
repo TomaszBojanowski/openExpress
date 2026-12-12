@@ -163,6 +163,13 @@ def test_the_sensors_low_ones_first_and_in_the_warning_colour(clock):
 
 
 @pytest.mark.needs_display
+def test_a_sensor_without_a_name_is_named_by_its_type(clock):
+    win, _section, _asked = _page(sensors=[{"devicename": "", "sensortype": "BIKE_POWER",
+                                            "batterylevel": 80}])
+    assert sensors_of(win)[4] == [("Bike power", "Battery 80%", False)]
+
+
+@pytest.mark.needs_display
 def test_five_sensors_closed_also_with_a_critical_battery(clock):
     five = [*SENSORS, {"devicename": "Made-up Power", "batterystatus": "CRITICAL"},
             {"devicename": "Made-up Radar", "batterylevel": 40}]
