@@ -189,6 +189,8 @@ class MusicPage:
     @staticmethod
     def _playlist_summary(plan, in_flatpak: bool = False) -> str:
         """Text of the confirmation: what is copied, what is already there, what is left out."""
+        from openexpress import music
+
         tracks = len(plan.device_paths)
         # TRANSLATORS: first line of the confirmation before a playlist is added: how many songs it
         # has (music tracks, not GPS tracks)
@@ -205,25 +207,12 @@ class MusicPage:
             lines.append(ngettext("{count} file to copy ({size})", "{count} files to copy ({size})",
                                   n).format(count=n, size=human_size(plan.copy.size)))
         if plan.copy.replaced:
-            from openexpress import music
-
             lines.append(music.replaced_text(plan.copy))
         if plan.replaces:
             lines.append(_("A playlist with this name is already on the device and "
                            "will be replaced."))
         if plan.skipped:
-            lines.append("")
-            lines.append(ngettext("{count} track cannot be added:",
-                                  "{count} tracks cannot be added:",
-                                  len(plan.skipped)).format(count=len(plan.skipped)))
-            lines += [f"• {name} ({reason})" for name, reason in plan.skipped[:10]]
-            if len(plan.skipped) > 10:
-                more = len(plan.skipped) - 10
-                lines.append(ngettext("… and {count} more", "… and {count} more",
-                                      more).format(count=more))
-            if in_flatpak:
-                lines.append(_("openExpress installed as a Flatpak can read music only from "
-                               "the Music and Downloads folders."))
+            lines += ["", *music.skipped_lines(plan, in_flatpak)]
         return "\n".join(lines)
 
     def add_playlist(self, path) -> None:

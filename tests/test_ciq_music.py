@@ -3794,11 +3794,40 @@ def test_music_playlist_dry_run_counts_the_replaced_files(iq_device, device_root
     st, _dev = iq_device
     on_device(st, ONE, 7)
     on_device(st, TWO, 7)
-    m3u = songs[0].parent / "Both.m3u8"  # only entries that exist: this command stops at others
+    m3u = songs[0].parent / "Both.m3u8"
     m3u.write_text("one.mp3\nsub/two.mp3\n", encoding="utf-8")
     assert main(["--path", str(device_root), "music", "playlist", str(m3u)]) == 0
     out = capsys.readouterr().out.splitlines()
     assert out[-2:] == ["2 files on the device will be replaced.", "Dry run: nothing was changed. Add --apply."]
+
+
+def test_music_playlist_copies_what_it_can_and_says_what_it_left_out(iq_device, device_root,
+                                                                    library, capsys):
+    """As the window: entries that are missing or in a format the device does not play are named
+    and left out, a track listed twice is one file on the device, and the playlist written keeps
+    the order of the local one, also with a track that was there before."""
+    from openexpress.cli import main
+
+    st, dev = iq_device
+    on_device(st, ONE, 103)  # the first track: already there
+    command = ["--path", str(device_root), "music", "playlist", str(library), "--name", "Run"]
+    left_out = ["2 tracks cannot be added:", "• lossless.flac (format not supported by the device)",
+                "• gone.mp3 (file not found)"]
+    assert main(command) == 0
+    assert capsys.readouterr().out.splitlines() == [
+        "Playlist “Run”: 3 tracks, 1 to copy (203 B)", *left_out,
+        "Dry run: nothing was changed. Add --apply."]
+    assert music.list_playlists(dev, st) == []
+
+    assert main([*command, "--apply"]) == 0
+    out = capsys.readouterr().out.splitlines()
+    assert out[1:4] == left_out and out[-1] == "Playlist: Music/Run.m3u8"
+    assert sorted(i.path for i in music.list_device(dev, st)) == [ONE, TWO]
+    assert st.read("Music/Run.m3u8").decode().splitlines() == [ONE, TWO, ONE]
+
+    assert main(command) == 0  # the playlist is there now
+    assert ("A playlist with this name is already on the device and will be replaced."
+            in capsys.readouterr().out.splitlines())
 
 
 def test_window_says_before_copying_that_files_are_replaced(iq_device, songs, library):

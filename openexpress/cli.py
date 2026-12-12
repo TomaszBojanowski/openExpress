@@ -3714,22 +3714,25 @@ def cmd_music(args) -> int:
         return 0
 
     if cmd == "playlist":
-        tracks = music.scan(music.read_m3u(Path(args.m3u)), dev)
-        plan = music.plan_copy(tracks, dev, st)
-        name = args.name or Path(args.m3u).stem
+        plan = music.plan_playlist(Path(args.m3u), dev, st, args.name)
+        count = len(plan.device_paths)
         print(ngettext("Playlist “{name}”: {count} track, {to_copy} to copy ({size})",
                        "Playlist “{name}”: {count} tracks, {to_copy} to copy ({size})",
-                       len(tracks)).format(name=name, count=len(tracks),
-                                           to_copy=len(plan.to_copy), size=human_size(plan.size)))
-        if plan.replaced:
-            print(music.replaced_text(plan))
+                       count).format(name=plan.name, count=count, to_copy=len(plan.copy.to_copy),
+                                     size=human_size(plan.copy.size)))
+        if plan.copy.replaced:
+            print(music.replaced_text(plan.copy))
+        if plan.replaces:
+            print(_("A playlist with this name is already on the device and "
+                    "will be replaced."))
+        for line in music.skipped_lines(plan, paths.in_flatpak()):
+            print(line)
         if not args.apply:
             print(_("Dry run: nothing was changed. Add --apply."))
             return 0
         with _progress() as progress:
-            music.copy(plan, st, progress=progress)
-        dests = [d for _t, d in plan.to_copy + plan.already]
-        print(_("Playlist: {path}").format(path=music.write_playlist(dev, st, name, dests)))
+            path = music.add_playlist(plan, dev, st, progress=progress)
+        print(_("Playlist: {path}").format(path=path))
         return 0
 
     # remove
