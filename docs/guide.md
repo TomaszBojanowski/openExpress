@@ -68,7 +68,8 @@ the account's list could not be read (the tiles then keep what was known before)
 
 The device page of a connected device:
 
-- shows **Update available** or **Update ready** under the software version too;
+- shows **Update available**, **Component update** or **Update ready** under the software version
+  too;
 - shows, under the account's **Primary Training Device**, its **Primary Wearable** (only for a
   device that can be one); **Set as Primary** makes it this device, after the confirmation
   dialog;
