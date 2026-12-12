@@ -52,7 +52,6 @@ from openexpress.gui.hidden_reading import note_needed, wait_for_reading  # noqa
 from openexpress.gui.music_page import note_music_count  # noqa: E402
 from openexpress.gui.navigation import Cause  # noqa: E402
 from openexpress.gui.pictures import (  # noqa: E402
-    cached_download,
     cached_texture,
     device_picture_path,
     download_picture,
@@ -1373,7 +1372,7 @@ class DevicePage:
                     log.info("device picture: the account failed (%s)", type(e).__name__)
                     url = None
                 remember_picture_address(s.device, url)
-                path = cached_download(s.client.http, url, name) if url else None
+                path = download_picture(s.client.http, url, name)[0] if url else None
                 if path:
                     return path, "the account"
             url = picture_from_unit_info(s.device, lambda: service.unit_info(s))

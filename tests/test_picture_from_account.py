@@ -209,7 +209,7 @@ def test_account_is_the_first_source_and_unit_info_the_fallback(pictures, monkey
                                                                 in_the_window):
     xdg, log_file, monkeypatch = pictures
 
-    in_the_window("cached_download", lambda http, url, name: _save(xdg, name))
+    in_the_window("download_picture", lambda http, url, name: (_save(xdg, name), ""))
     client = PictureClient(account_url="https://connect.example/picture.png",
                            unit_info=_unit_info())
     win = _picture_window(client, logged_in=True, monkeypatch=monkeypatch)
@@ -225,6 +225,30 @@ def test_account_is_the_first_source_and_unit_info_the_fallback(pictures, monkey
         win.show()
         _finish(win)
         assert client.asked == ["account", "unit-info"] and win.shown == [("texture", PNG)]
+
+
+def test_a_bad_file_from_the_account_is_not_kept_and_unit_info_gives_the_picture(pictures):
+    """The device page opened, the account's address answering with a web page: nothing of it
+    stays in the cache and the picture comes from the other source."""
+    xdg, _log, monkeypatch = pictures
+    account_url = "https://res.garmin.com/en/products/account.png"
+    page = PictureResponse(kind="text/html", body=b"<html>not a picture</html>")
+    page.ok, page.content = True, page.body  # read whole, it would pass for a picture
+
+    class Http(PictureHttp):
+        def get(self, url, **kw):
+            self.calls.append((url, kw))
+            return page if url == account_url else self.response
+
+    client = PictureClient(account_url=account_url, unit_info=_unit_info(), http=Http())
+    win = _picture_window(client, logged_in=True, monkeypatch=monkeypatch)
+    win.show()
+    _finish(win)
+    assert win.shown == [("texture", PNG)]
+    assert client.asked == ["account", "unit-info"]
+    assert [url for url, _kw in client.http.calls] == [account_url, PICTURE_URL]
+    cached = xdg / "cache" / "openexpress" / "images" / "device-006-B0000-00.png"
+    assert cached.read_bytes() == PNG and _cache(xdg) == [cached.name]
 
 
 def _save(xdg, name):
@@ -354,14 +378,7 @@ def test_the_address_of_a_picture_is_kept_with_the_device(pictures, logged_in, a
     before = "https://res.garmin.com/en/products/before.png"
     known_devices.set_image_url(SECRET_UNIT, before)
 
-    class Http(PictureHttp):
-        def get(self, url, **kw):  # the account's picture comes through cached_download
-            self.calls.append((url, kw))
-            return (types.SimpleNamespace(ok=True, content=PNG) if "account" in url
-                    else self.response)
-
-    client = PictureClient(account_url=account_url, unit_info=_unit_info(unit_info_url),
-                           http=Http())
+    client = PictureClient(account_url=account_url, unit_info=_unit_info(unit_info_url))
     win = _picture_window(client, logged_in=logged_in, monkeypatch=monkeypatch)
     win.show()
     _finish(win)
