@@ -224,7 +224,7 @@ def test_low_batteries_first_then_the_newest_connection(clock):
 
 
 def test_a_sensor_without_a_name_is_named_by_its_type():
-    assert readings.sensor_name({"devicename": " ", "sensortype": "BIKE_POWER"}) == "BIKE_POWER"
+    assert readings.sensor_name({"devicename": " ", "sensortype": "BIKE_POWER"}) == "Bike power"
     assert readings.sensor_name({}) == "?"
 
 
@@ -274,6 +274,13 @@ def test_openexpress_sensors_without_any(signed_in, clock, capsys):
     signed_in.routes[SENSORS_PATH] = response(body=[])
     assert main(["sensors"]) == 0
     assert capsys.readouterr().out == "No sensors on this Garmin account.\n"
+
+
+def test_openexpress_sensors_names_one_without_a_name_by_its_type(signed_in, clock, capsys):
+    signed_in.routes[SENSORS_PATH] = response(body=[
+        {"deviceName": "", "sensorType": "BIKE_POWER", "batteryLevel": 80}])
+    assert main(["sensors"]) == 0
+    assert capsys.readouterr().out.splitlines()[1:] == ["  Bike power: Battery 80%"]
 
 
 def test_openexpress_sensors_logs_one_line_and_no_sensor(signed_in, clock, caplog, capsys):

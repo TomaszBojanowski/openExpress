@@ -62,11 +62,13 @@ def in_order(sensors: list[dict]) -> list[dict]:
 
 
 def sensor_name(sensor: dict) -> str:
-    """A sensor as the account names it; its type when it has no name."""
+    """A sensor as the account names it; its type when it has no name (BIKE_POWER as "Bike
+    power")."""
     for field in ("devicename", "sensortype"):
         value = sensor.get(field)
         if isinstance(value, str) and value.strip():
-            return value.strip()
+            name = value.strip()
+            return name if field == "devicename" else name.replace("_", " ").capitalize()
     return "?"
 
 
