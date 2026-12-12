@@ -353,14 +353,16 @@ class PlaylistPlan:
     device_paths: list[str] = field(default_factory=list)
 
 
-def plan_playlist(m3u: Path, device: GarminDevice, storage: Storage) -> PlaylistPlan:
+def plan_playlist(m3u: Path, device: GarminDevice, storage: Storage,
+                  name: str | None = None) -> PlaylistPlan:
     """Plan adding a local .m3u/.m3u8 playlist: which tracks to copy, which cannot be added.
+    `name`: the playlist's on the device; none: the file's, without its extension.
 
     Entries that are missing or in a format the device does not play are skipped with a
     reason instead of stopping the whole playlist. Nothing is written.
     """
     m3u = Path(m3u)
-    name = m3u.stem
+    name = name or m3u.stem
     target = _playlist_path(device, name)  # before the playlist is read
     tracks: dict[Path, Track] = {}  # one copy per local file, however often it is listed
     order: list[Path] = []
@@ -383,6 +385,23 @@ def plan_playlist(m3u: Path, device: GarminDevice, storage: Storage) -> Playlist
     dest = {t.local.resolve(): d for t, d in copy_plan.to_copy + copy_plan.already}
     return PlaylistPlan(name, storage.resolve(target) is not None, copy_plan, skipped,
                         [dest[key] for key in order])
+
+
+def skipped_lines(plan: PlaylistPlan, in_flatpak: bool = False) -> list[str]:
+    """The tracks of the playlist that are left out, each with its reason; [] when none."""
+    if not plan.skipped:
+        return []
+    lines = [ngettext("{count} track cannot be added:", "{count} tracks cannot be added:",
+                      len(plan.skipped)).format(count=len(plan.skipped))]
+    lines += [f"• {name} ({reason})" for name, reason in plan.skipped[:10]]
+    if len(plan.skipped) > 10:
+        more = len(plan.skipped) - 10
+        lines.append(ngettext("… and {count} more", "… and {count} more",
+                              more).format(count=more))
+    if in_flatpak:
+        lines.append(_("openExpress installed as a Flatpak can read music only from "
+                       "the Music and Downloads folders."))
+    return lines
 
 
 def add_playlist(plan: PlaylistPlan, device: GarminDevice, storage: Storage,
