@@ -3830,6 +3830,23 @@ def test_music_playlist_copies_what_it_can_and_says_what_it_left_out(iq_device, 
             in capsys.readouterr().out.splitlines())
 
 
+@pytest.mark.parametrize("apply", [[], ["--apply"]], ids=["dry-run", "apply"])
+def test_music_playlist_without_a_track_to_add_is_an_error(iq_device, device_root, library,
+                                                           capsys, apply):
+    """Also the dry run: it names the tracks left out and never says to add --apply."""
+    from openexpress.cli import main
+
+    st, dev = iq_device
+    library.write_text("gone.mp3\nlossless.flac\n", encoding="utf-8")
+    assert main(["--path", str(device_root), "music", "playlist", str(library), *apply]) == 1
+    said = capsys.readouterr()
+    assert said.out.splitlines() == [
+        "Playlist “Morning run”: 0 tracks, 0 to copy (0 B)", "2 tracks cannot be added:",
+        "• gone.mp3 (file not found)", "• lossless.flac (format not supported by the device)"]
+    assert "The playlist has no tracks that can be added." in said.err
+    assert music.list_playlists(dev, st) == []
+
+
 def test_window_says_before_copying_that_files_are_replaced(iq_device, songs, library):
     from openexpress.gui.app import MainWindow
 

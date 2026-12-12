@@ -3727,6 +3727,8 @@ def cmd_music(args) -> int:
                     "will be replaced."))
         for line in music.skipped_lines(plan, paths.in_flatpak()):
             print(line)
+        if not plan.device_paths:
+            raise music.MusicError(_("The playlist has no tracks that can be added."))
         if not args.apply:
             print(_("Dry run: nothing was changed. Add --apply."))
             return 0
