@@ -31,7 +31,7 @@
     <h1>openExpress</h1>
     <p class="summary">Manage your Garmin device on Linux</p>
     <p class="lead">An unofficial app for Garmin watches and bike computers: sync with Garmin Connect, software updates, maps, Connect IQ apps and music, over USB.</p>
-    <p class="new"><a href="#activities">New in 0.17.0: the elevation of an activity along the distance</a></p>
+    <p class="new"><a href="#features">New in 0.18.0: old map files, shown and removed when you ask</a></p>
     <p class="unofficial">Unofficial and independent: not affiliated with, endorsed by or supported by Garmin.</p>
     <p class="actions">
       <a class="button install" href="https://flatpak.bojanowski.me/io.github.tomaszbojanowski.OpenExpress.flatpakref">Install</a>
@@ -79,7 +79,7 @@
         <span class="chip"><svg viewBox="0 0 16 16" width="20" height="20" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M8 2v8"/><path d="M4.8 7 8 10.2 11.2 7"/><path d="M2.5 11.5V13a1 1 0 0 0 1 1h9a1 1 0 0 0 1-1v-1.5"/></svg></span>
         <div>
           <h3>Software updates and maps</h3>
-          <p>Software updates of the device, and free maps such as TopoActive, CourseView and Ski, checked by MD5 before they are written; maps of your own too.</p>
+          <p>Software updates of the device, and free maps such as TopoActive, CourseView and Ski, checked by MD5 before they are written; maps of your own too. Files left over from older maps are shown, and removed when you ask.</p>
         </div>
       </li>
       <li class="card">
@@ -180,7 +180,7 @@ flatpak install --user bojanowski io.github.tomaszbojanowski.OpenExpress</code><
         </div>
       </li>
     </ol>
-    <p class="note">Step by step: <a href="https://github.com/TomaszBojanowski/openExpress/blob/main/docs/guide.md#setup">Usage</a>. Current version: <a href="https://github.com/TomaszBojanowski/openExpress/releases/tag/v0.17.6">0.17.6</a>. Without the repository, download the <code>.flatpak</code> bundle from <a href="https://github.com/TomaszBojanowski/openExpress/releases">Releases</a>; a bundle does not update itself. <a href="https://github.com/TomaszBojanowski/openExpress/blob/main/docs/install.md">Other ways to install</a>.</p>
+    <p class="note">Step by step: <a href="https://github.com/TomaszBojanowski/openExpress/blob/main/docs/guide.md#setup">Usage</a>. Current version: <a href="https://github.com/TomaszBojanowski/openExpress/releases/tag/v0.18.0">0.18.0</a>. Without the repository, download the <code>.flatpak</code> bundle from <a href="https://github.com/TomaszBojanowski/openExpress/releases">Releases</a>; a bundle does not update itself. <a href="https://github.com/TomaszBojanowski/openExpress/blob/main/docs/install.md">Other ways to install</a>.</p>
   </section>
 
   <section class="shots more-shots" id="screenshots" aria-label="Screenshots">
@@ -373,16 +373,16 @@ flatpak install --user bojanowski io.github.tomaszbojanowski.OpenExpress</code><
     <h2 id="whats-new-title">What’s new</h2>
     <ul class="releases">
       <li>
+        <p class="release"><a href="https://github.com/TomaszBojanowski/openExpress/releases/tag/v0.18.0">0.18.0</a> · <time datetime="2026-12-14">14 December 2026</time></p>
+        <p>The Maps page now shows files left over from older maps and removes them when you ask.</p>
+      </li>
+      <li>
         <p class="release"><a href="https://github.com/TomaszBojanowski/openExpress/releases/tag/v0.17.6">0.17.6</a> · <time datetime="2026-12-13">13 December 2026</time></p>
         <p>A maintenance release with a steadier list of maps, clearer words for updates of components and one fix on the command line.</p>
       </li>
       <li>
         <p class="release"><a href="https://github.com/TomaszBojanowski/openExpress/releases/tag/v0.17.5">0.17.5</a> · <time datetime="2026-12-11">11 December 2026</time></p>
         <p>openExpress no longer replaces a file on the device with an older version.</p>
-      </li>
-      <li>
-        <p class="release"><a href="https://github.com/TomaszBojanowski/openExpress/releases/tag/v0.17.4">0.17.4</a> · <time datetime="2026-12-11">11 December 2026</time></p>
-        <p>A maintenance release with clearer texts, the age of Garmin’s answers and one fix on the command line.</p>
       </li>
     </ul>
     <p class="note"><a href="https://github.com/TomaszBojanowski/openExpress/releases">All releases</a></p>
