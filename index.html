@@ -355,7 +355,7 @@ flatpak install --user bojanowski io.github.tomaszbojanowski.OpenExpress</code><
 
   <section class="updates" id="satellite-data" aria-labelledby="satellite-title">
     <h2 id="satellite-title">Satellite data (experimental)</h2>
-    <p>Satellite data helps a device get its first GPS fix sooner after a break; usually the phone app keeps it current. With Satellite Data turned on, openExpress keeps it current when the device syncs, without the phone: it only refreshes the files the device already keeps, downloaded from Garmin's server without your account or any detail of the device. Off by default; tried on a Forerunner&nbsp;45, a fēnix&nbsp;8 and an Edge&nbsp;1050 bike computer. The row says how old the data on the device is, read when the device page is opened. On a watch that hides these files, such as the fēnix&nbsp;8, openExpress looks for them then too, so the row appears without a first sync. A button in the row updates the data at once, without a sync and without signing in.</p>
+    <p>Satellite data helps a device get its first GPS fix sooner after a break; usually the phone app keeps it current. With Satellite Data turned on, openExpress keeps it current when the device syncs, without the phone: it only refreshes the files the device already keeps, downloaded from Garmin's server without your account or any detail of the device. Off by default; tried on a Forerunner&nbsp;45, a fēnix&nbsp;8 and an Edge&nbsp;1050 bike computer. The row says how old the data on the device is, read when the device page is opened. On a watch that hides these files, such as the fēnix&nbsp;8, openExpress looks for them then too, so the row appears without a first sync. A button in the row updates the data at once, without a sync and without signing in, and uploads nothing.</p>
     <div class="shot-row single">
       <figure class="shot">
         <a class="zoom" href="screenshots/full/light-device.webp" data-dark="screenshots/full/dark-device.webp">
@@ -393,7 +393,7 @@ flatpak install --user bojanowski io.github.tomaszbojanowski.OpenExpress</code><
     <ul class="points">
       <li>No telemetry.</li>
       <li>Your password is typed only on Garmin's page.</li>
-      <li>Sync never deletes your files from the device (with Satellite Data on, it replaces the satellite data files with Garmin’s newer ones), and every file written to it is checked.</li>
+      <li>Sync never deletes your files from the device (with Satellite Data on, a sync and the button “Update Satellite Data Now” replace the satellite data files with Garmin’s newer ones), and every file written to it is checked.</li>
       <li>The map of an activity asks OpenStreetMap for its streets only after you turn them on.</li>
     </ul>
     <p class="note">More: <a href="https://github.com/TomaszBojanowski/openExpress/blob/main/docs/privacy.md">Privacy and security</a>.</p>
@@ -403,7 +403,7 @@ flatpak install --user bojanowski io.github.tomaszbojanowski.OpenExpress</code><
     <h2 id="faq-title">Questions</h2>
     <details>
       <summary>Is it safe for my device?</summary>
-      <p>Sync never deletes your files from the device (with Satellite Data on, it replaces the satellite data files with Garmin’s newer ones), and every file written to it is checked. Software updates are installed only when you choose to, never as part of a sync, and on the command line a command that changes the device or your account only shows its plan until you add <code>--apply</code>. openExpress is unofficial software in beta, and Garmin may change its services at any time: use it at your own risk.</p>
+      <p>Sync never deletes your files from the device (with Satellite Data on, a sync and the button “Update Satellite Data Now” replace the satellite data files with Garmin’s newer ones), and every file written to it is checked. Software updates are installed only when you choose to, never as part of a sync, and on the command line a command that changes the device or your account only shows its plan until you add <code>--apply</code>. openExpress is unofficial software in beta, and Garmin may change its services at any time: use it at your own risk.</p>
     </details>
     <details>
       <summary>Do I need Windows?</summary>
