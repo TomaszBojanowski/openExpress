@@ -2364,7 +2364,7 @@ def _load_maps(args, client, own: bool):
 
     st, dev = open_device(args)
     if args.path:  # a folder (maybe a copy): the universal map service
-        all_maps, listed = mp.read_maps(client.universal_maps(dev.raw))
+        all_maps, listed = mp.read_maps(client.universal_maps(dev.raw), dev)
         mp.apply_restrictions(all_maps)  # no account for a folder: a restricted map is marked
     else:  # MapsNotSupported when Garmin serves the device's maps another way
         try:
