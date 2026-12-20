@@ -120,6 +120,10 @@ The bar at the bottom of the window says what openExpress is doing and, while it
 **Do not unplug the device**. Right after a device is connected it may say *Reading the Error Logs…*
 for a moment.
 
+While openExpress only reads the device, the window closes at once. While it writes to the device,
+or reads it over a direct USB connection (for example to copy the crash logs), closing the window
+says **Operation in Progress** and asks you to wait until it finishes.
+
 ## Application window and background sync
 
 In both versions, turn on **Background Sync** in Preferences or on the device page (from source
