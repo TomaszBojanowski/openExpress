@@ -3,31 +3,14 @@
 import types
 
 import pytest
+from fakes import PageStandIn, window_methods
 from fakes import window as stand_in
-from fakes import window_methods
-
-
-class _Sec:
-    def __init__(self):
-        self.shown, self.errors, self.loaded = [], [], False
-
-    def show(self, name):
-        self.shown.append(name)
-
-    def show_not_read(self):
-        self.show("loading")
-
-    def show_error(self, text):
-        self.errors.append(text)
-
-    def clear(self):
-        pass
 
 
 def _fake_window(session):
 
-    win = stand_in(session=session, busy=False, sections={"maps": _Sec()},
-                   _page_queue={}, tasks=[])
+    win = stand_in(session=session, busy=False, sections={"maps": PageStandIn()},
+                   tasks=[])
     win.run_task = (lambda title, work, done, failed, device=True, in_page=False:
                     win.tasks.append((done, failed)))
     window_methods(win, ["_load"])
@@ -42,7 +25,7 @@ def test_section_load_ignores_results_for_a_disconnected_watch():
     win.session = None  # unplugged during the load
     done(["map"])
     assert shown == [] and not win.sections["maps"].loaded
-    assert failed(RuntimeError("x")) is True and win.sections["maps"].errors == []
+    assert failed(RuntimeError("x")) is True and win.sections["maps"].error is None
     win.session = "watch-2"  # replugged: a result for the old watch is still ignored
     done(["map"])
     assert shown == []

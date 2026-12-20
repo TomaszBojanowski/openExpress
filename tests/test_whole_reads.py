@@ -553,30 +553,14 @@ def test_a_copy_under_way_stops_once_the_window_is_closed(request, where):
 def test_the_list_of_updates_is_shown_only_after_the_files_are_checked(monkeypatch, mtp):
     """While a file on the device is copied for its checksum the page shows its check under
     way ("Checking for Updates…"), so no item of it can be installed yet."""
-    from fakes import RunNow, window, window_methods
+    from fakes import PageStandIn, RunNow, window, window_methods
 
     files, st, data = mtp()
-    shown, during = [], []
-
-    class Section:
-        loaded = False
-
-        def show(self, what):
-            shown.append(what)
-
-        def show_not_read(self):
-            self.show("loading")
-
-        def clear(self):
-            shown.append("cleared")
-
-        def show_error(self, text):
-            shown.append(f"error: {text}")
-
+    page, during = PageStandIn(), []
     real_whole_file = whole_reads.whole_file
 
     def checking(*args, **kwargs):
-        during.append(list(shown))
+        during.append(list(page.shown))
         return real_whole_file(*args, **kwargs)
 
     monkeypatch.setattr(whole_reads, "whole_file", checking)
@@ -591,11 +575,11 @@ def test_the_list_of_updates_is_shown_only_after_the_files_are_checked(monkeypat
         unit_info_answer={"segmenttype": "Wellness"},
         client=types.SimpleNamespace(software_updates=lambda raw, include_reinstalls=False: {},
                                      unit_info=lambda unit_id, part_number: {}))
-    win = window(session=session, sections={"updates": Section()}, run_task=RunNow(),
+    win = window(session=session, sections={"updates": page}, run_task=RunNow(),
                  progress=lambda *a: None)
     window_methods(win, ["_load", "load_updates"])
-    win.show_updates = lambda items, beta=False: shown.append(("list", items[0].why))
+    win.show_updates = lambda items, beta=False: page.shown.append(("list", items[0].why))
     win.load_updates()
     assert during == [["loading"]]
-    assert shown == ["loading", "cleared", ("list", updates.MATCHES), "content"]
+    assert page.shown == ["loading", "cleared", ("list", updates.MATCHES), "content"]
     assert files.calls.count("copy") == 1

@@ -7,7 +7,15 @@ import threading
 
 import pytest
 import requests
-from fakes import RunNow, descendants, device_session, in_language, maps_window, on_the_device
+from fakes import (
+    PageStandIn,
+    RunNow,
+    descendants,
+    device_session,
+    in_language,
+    maps_window,
+    on_the_device,
+)
 from fakes import children as _children
 from fakes import window as stand_in
 
@@ -1149,21 +1157,6 @@ def _refresh_window(page, device_root, maps_answers=(), updates_answers=()):
             raise answer
         return answer
 
-    class Section:
-        loaded, state, error = False, None, None
-
-        def clear(self):
-            pass
-
-        def show_not_read(self):
-            self.show("loading")
-
-        def show(self, state):
-            self.state = state
-
-        def show_error(self, text):
-            self.state, self.error = "error", text
-
     def run(work, done, failed):
         try:
             result = work()
@@ -1202,10 +1195,10 @@ def _refresh_window(page, device_root, maps_answers=(), updates_answers=()):
                                      targets=lambda datatype: []),
         storage=LocalStorage(device_root), ownership_error=None)
     win = stand_in(
-        session=session, sections={k: Section() for k in ("watch", "updates", "maps", "apps",
-                                                           "music")},
+        session=session, sections={k: PageStandIn() for k in ("watch", "updates", "maps", "apps",
+                                                               "music")},
         pages=types.SimpleNamespace(get_visible_child_name=lambda: page),
-        busy=False, _action_buttons=[], _page_queue={}, shown=[],
+        busy=False, _action_buttons=[], shown=[],
         map_state=None, map_update_count=0, _map_check_session=None, map_row=Row(),
         update_state=None, update_count=0, _update_check_session=None, update_row=Row(),
         software_label=types.SimpleNamespace(set_label=lambda text: None),

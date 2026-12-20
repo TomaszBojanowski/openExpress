@@ -1150,11 +1150,42 @@ def page_window(key):
         win._action_buttons = still_in_window(win._action_buttons)
 
     win = window(session=types.SimpleNamespace(), sections={key: section},
-                 busy=False, _action_buttons=[], _page_queue={},
+                 busy=False, _action_buttons=[],
                  run_task=run_task, set_busy=set_busy, toplevel=toplevel)
     for name in ("_load", "_button", "_trash"):
         setattr(win, name, types.MethodType(getattr(MainWindow, name), win))
     return win, section
+
+
+class PageStandIn:
+    """A page of the window (device_page.Section) with no widgets: `state`, what it shows now;
+    `shown`, all it showed, in order ("not read": the spinner of a page not read yet, which begins
+    no reading); `error`; `notices`, the words of its empty placeholder."""
+
+    def __init__(self, loaded=False):
+        self.loaded = loaded
+        self.read_quietly, self.shown_result = False, None
+        self.state, self.error = None, None
+        self.shown: list[str] = []
+        self.notices: list[tuple] = []
+
+    def clear(self):
+        self.shown.append("cleared")
+
+    def show(self, name):
+        self.state = name
+        self.shown.append(name)
+
+    def show_not_read(self):
+        self.state = "loading"
+        self.shown.append("not read")
+
+    def show_error(self, text):
+        self.state, self.error = "error", text
+        self.shown.append("error")
+
+    def set_empty(self, title, description, busy, icon=None):
+        self.notices.append((title, description, busy))
 
 
 # What the Apps page asks of the window to show the apps on the device and to switch one.

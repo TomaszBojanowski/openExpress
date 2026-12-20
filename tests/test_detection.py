@@ -14,6 +14,7 @@ import pytest
 from fakes import (
     RTL515_XML,
     OtherProcessSession,
+    PageStandIn,
     RunNow,
     UpdateServer,
     device_session,
@@ -310,25 +311,6 @@ def test_window_notices_the_removal_of_the_open_device(no_sysfs):
     assert win.session is None and shown == [1, 1]
 
 
-class Page:
-    """A page of the window: what it shows, and the words of its empty placeholder."""
-
-    def __init__(self):
-        self.loaded, self.state, self.notices = True, "content", []
-
-    def clear(self):
-        pass
-
-    def show(self, state):
-        self.state = state
-
-    def show_not_read(self):
-        self.show("loading")
-
-    def set_empty(self, title, description, busy, icon=None):
-        self.notices.append(title)
-
-
 def unplug_window(monkeypatch, usb):
     """A window with the real code for an unplug, the pages and the notice from USB.
     `usb` is what /sys says when it is asked; nothing else of the window is real."""
@@ -340,7 +322,7 @@ def unplug_window(monkeypatch, usb):
     replace_in_window(monkeypatch, "own_remount", lambda mount: False)
     replace_in_window(monkeypatch, "garmin_usb", lambda mount: True)
     monkeypatch.setattr(GLib, "timeout_add", lambda ms, fn: pytest.fail("no timer here"))
-    pages = {"watch": Page(), "apps": Page()}
+    pages = {"watch": PageStandIn(loaded=True), "apps": PageStandIn(loaded=True)}
     session = device_session(storage=types.SimpleNamespace(label=NUMERIC + "Internal"))
     win = stand_in(
         session=session, busy=False, sections=pages, built=[], _updated_apps=set(),
@@ -368,7 +350,7 @@ def test_after_an_unplug_the_pages_tell_the_usb_state_at_once(monkeypatch):
     assert win.session is None
     for page in win.sections.values():  # before any later poll of USB
         assert page.state == "empty"
-        assert page.notices[-1] == connect, "the words from before the device was opened"
+        assert page.notices[-1][0] == connect, "the words from before the device was opened"
 
 
 def test_a_device_still_starting_is_told_at_once_too(monkeypatch):
@@ -376,7 +358,7 @@ def test_a_device_still_starting_is_told_at_once_too(monkeypatch):
 
     win = unplug_window(monkeypatch, [gio_storage.STARTING])
     MainWindow._on_mount_removed(win, None, FakeMount(NUMERIC))
-    assert all(page.notices[-1] == "Device Starting…"
+    assert all(page.notices[-1][0] == "Device Starting…"
                for page in win.sections.values())
 
 
@@ -4678,23 +4660,6 @@ class FakeRememberedPage:
         self.status_row = subtitle
 
 
-class FakeSection:
-    def __init__(self):
-        self.loaded, self.state, self.empty = False, None, None
-
-    def clear(self):
-        pass
-
-    def show(self, name):
-        self.state = name
-
-    def show_not_read(self):
-        self.show("loading")
-
-    def set_empty(self, *notice, icon=None):
-        self.empty = notice
-
-
 START_METHODS = ("show_device", "show_no_device", "_clear_device_pages", "show_choices",
                  "_show_start", "_show_device_view", "_is_open", "_show_tiles", "_render_start",
                  "_on_start_page", "_open_tile", "_on_refresh",
@@ -4739,7 +4704,7 @@ def start_stand_in(start, sections, win=None):
 @pytest.fixture
 def start_window(choosing_window):
     """The window's detection (choosing_window) with the start page and its navigation."""
-    return start_stand_in(FakeStartPage(), {"watch": FakeSection(), "maps": FakeSection()},
+    return start_stand_in(FakeStartPage(), {"watch": PageStandIn(), "maps": PageStandIn()},
                           choosing_window)
 
 
@@ -4777,7 +4742,7 @@ def test_several_devices_connected_show_the_start_page(start_window, monkeypatch
                                                        ("Edge 1050", True)]
     assert all(how.startswith("Software ") for _n, _on, how in tiles)
     assert notice is False
-    assert win.sections["maps"].empty[0] == "Choose a Device"
+    assert win.sections["maps"].notices[-1][0] == "Choose a Device"
 
 
 def test_a_tile_opens_its_device_and_back_keeps_it_open(start_window, monkeypatch, tmp_path,
@@ -7432,7 +7397,7 @@ def test_a_click_in_each_section_of_the_real_page_opens_its_device(choosing_wind
     remember_others()
     with_account(monkeypatch, FakeAccountClient())
     win = start_stand_in(StartPage(lambda key: win._open_tile(key)),
-                         {"watch": FakeSection(), "maps": FakeSection()}, choosing_window)
+                         {"watch": PageStandIn(), "maps": PageStandIn()}, choosing_window)
     monitor_with(monkeypatch)
     two_watches(win.world, monkeypatch, tmp_path, device_root)
     win._want_account()
