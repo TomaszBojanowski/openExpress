@@ -347,7 +347,8 @@ class MtpFiles:
     attributes of the storage. `plan`: (kind, n) -> the GioOp the n-th call of a kind (from 1)
     answers as, instead of at the next turn; kinds: "list" (opening a listing), "portion",
     "close", "query", "space", "open" (opening a file), "chunk", "close file". Leaves `calls`,
-    the kinds in the order called, and `asked`, the bytes asked for by each chunk.
+    the kinds in the order called, `asked`, the bytes asked for by each chunk, and `listed` and
+    `queried`: (thread, path) of each listing and each question about one file, in that order.
 
     `device`: the GvfsDevice the files are on. While it is unmounted every call not planned is
     refused as not mounted, and a file open for reading counts for its unmount (busy; see
@@ -363,6 +364,8 @@ class MtpFiles:
         self.most = most
         self.calls: list[str] = []
         self.asked: list[int] = []
+        self.listed: list[tuple[int, str]] = []
+        self.queried: list[tuple[int, str]] = []
         self._ops: list[GioOp] = []
         # A copy to this computer (copy_async): its pieces (of `most` bytes, else 1 MiB) come
         # `copy_piece_delay_s` apart, each told to its progress; with a planned answer other
@@ -460,6 +463,7 @@ class _MtpFile:
     def enumerate_children_async(self, attributes, flags, priority, cancellable, callback):
         files = self.files
         folder = files.is_folder(self.path)
+        files.listed.append((threading.get_ident(), self.path))
         op = files.answer("list", missing=not folder)
         listing = _MtpListing(files, files.children(self.path) if folder else [],
                               GLib.MainContext.ref_thread_default())
@@ -468,6 +472,7 @@ class _MtpFile:
     def query_info_async(self, attributes, flags, priority, cancellable, callback):
         files = self.files
         there = files.there(self.path)
+        files.queried.append((threading.get_ident(), self.path))
         op = files.answer("query", missing=not there)
         info = files.info(self.path) if there else None
         op.start(lambda finish: callback(self, (finish, info)), cancellable)

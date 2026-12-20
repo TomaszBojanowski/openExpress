@@ -539,14 +539,15 @@ def read_satellite(s) -> None:
     (satellite.note_files). A failure is a line in the log: the row stays hidden, or says what
     openExpress wrote last."""
     try:
-        satellite.note_files(s.storage)
-        s.satellite = state = satellite.seen(s.device, s.storage)
-        shown = (satellite.shown_times(s.storage, state)
-                 if state is not None and state.on and state.kind == satellite.RXNETWORKS
-                 else {})
-        if shown:
-            s.satellite_times = shown
-        s.satellite_wanted = satellite.wanted_at_opening(state, s.device, s.storage, shown)
+        with s.storage.one_reading():
+            satellite.note_files(s.storage)
+            s.satellite = state = satellite.seen(s.device, s.storage)
+            shown = (satellite.shown_times(s.storage, state)
+                     if state is not None and state.on and state.kind == satellite.RXNETWORKS
+                     else {})
+            if shown:
+                s.satellite_times = shown
+            s.satellite_wanted = satellite.wanted_at_opening(state, s.device, s.storage, shown)
     except DeviceNotResponding:
         raise
     except (DeviceError, OSError) as e:

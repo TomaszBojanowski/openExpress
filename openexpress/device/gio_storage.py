@@ -12,6 +12,7 @@ import dataclasses
 import functools
 import logging
 import os
+import posixpath
 import re
 import shutil
 import subprocess
@@ -680,6 +681,10 @@ class GioStorage(Storage):
         return found[0]
 
     def info(self, real_path: str) -> Entry | None:
+        parent, name = posixpath.split(real_path)
+        listed = self._remembered(parent)
+        if listed is not None:  # its folder listed in this reading: not asked again
+            return next((e for e in listed if e.name == name), None)
         found = self._query(real_path, _ATTRS, Gio.FileQueryInfoFlags.NONE)
         return None if found is None else _entry(found)
 
@@ -3420,8 +3425,8 @@ def _unmounted(storage: Storage, what: str, closed: str, whole: str):
     asked again, then forced when nobody works on the device (_unmount_when_free)."""
     uri = storage.device_uri
     # This process's operations on the device end first.
-    with _in_use_of(uri).taken(what), _unmounted_now(uri, storage, what, closed,
-                                                       whole) as started:
+    with _in_use_of(uri).taken(what), storage._changing(), _unmounted_now(
+            uri, storage, what, closed, whole) as started:
         yield started
 
 

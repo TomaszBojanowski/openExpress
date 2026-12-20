@@ -3,6 +3,7 @@
 again once seen unmounted, else the error says to unplug it; on the command line and in the
 window. The device is made up (gio_fake.GvfsDevice)."""
 
+import contextlib
 import os
 import random
 import threading
@@ -61,7 +62,7 @@ def session(device):
     """A PTP session of `device` (at 3-14 on USB), as an app install takes it: what it ended
     with."""
     storage = types.SimpleNamespace(device_uri=URI, usb=gio_storage.GarminUsb(None, 3, 14),
-                                    exists=device.exists)
+                                    exists=device.exists, _changing=contextlib.nullcontext)
     try:
         with gio_storage._exclusive(storage):
             return AssertionError("the session ran")

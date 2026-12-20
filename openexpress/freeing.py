@@ -488,14 +488,15 @@ class Plan:
 
 def plan(storage: Storage, device, client, fresh: bool = False) -> Plan:
     """What can be freed, for the page Device Status (status.read) and the command line
-    alike. Only reads the device (and asks the update server)."""
-    try:
-        dumps = [(path, e.size, e.mtime) for path, e in diagnostics.dump_files(storage)]
-    except DeviceNotResponding:
-        raise
-    except DeviceError:
-        dumps = None
-    found, why = updates_not_installed(client, storage, device, fresh=fresh)
+    alike. Only reads the device (and asks the update server), as one reading."""
+    with storage.one_reading():
+        try:
+            dumps = [(path, e.size, e.mtime) for path, e in diagnostics.dump_files(storage)]
+        except DeviceNotResponding:
+            raise
+        except DeviceError:
+            dumps = None
+        found, why = updates_not_installed(client, storage, device, fresh=fresh)
     return Plan(dumps=dumps, dumps_plan=dump_plan(dumps) if dumps_removable(device) else None,
                 updates=[u for u in found if removable_update(u)],
                 waiting=[u for u in found if waits_to_install(u)], why=why)

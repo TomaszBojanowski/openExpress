@@ -63,6 +63,7 @@ from fakes import (
     xml_with,
 )
 
+from openexpress import freeing
 from openexpress.status import SHOWN_EVENTS
 
 pytestmark = [
@@ -81,6 +82,10 @@ CAPACITY = 1_000_000_000
 SYSTEM = 200_000_000  # what the device's own files take besides those listed
 COPY_LIMIT = 100_000  # the copies before a removal: a dump larger than this goes without one
 NOW = NOON.timestamp()  # of the made-up clock (the fixture clock), which the review goes by
+
+# The program's own list of the update files a device did not install, which the review's
+# fixture replaces with the made-up devices' own.
+REAL_UPDATES_NOT_INSTALLED = freeing.updates_not_installed
 
 # A file of the folder of dumps that is no dump: never shown, counted or removed.
 FOREIGN = ("Garmin/Debug/dump/notes.txt", 50, 1)
@@ -1041,6 +1046,7 @@ def over_gvfs(review, monkeypatch, tmp_path):
     from its opening on the device answers as `plan` says."""
     from gio_fake import MtpFiles
 
+    from openexpress.connect import lower_keys
     from openexpress.device import gio_storage
     from openexpress.gui.app import MainWindow
     from openexpress.gui.detection import DeviceDetection
@@ -1055,22 +1061,27 @@ def over_gvfs(review, monkeypatch, tmp_path):
     usb_devices(monkeypatch, tmp_path / "usb")({"3-1": ("51b4", 3, 14)})
     made = []
 
-    def plug_in(plan, requests=None):
+    def plug_in(plan, requests=None, added=None, offers=()):
         """`requests`: the count of the watch's USB requests (gio_fake.UsbCount), the test's own;
-        None: the system has none."""
+        None: the system has none. `added`: what is put on the watch before it is plugged in (a
+        function of its folder); `offers`: what Garmin's update server offers it."""
         r = review("en", WIDE)
         shape = SHAPES["watch"]
         root = r.root / "slow"
         make_device(root, shape)
+        if added is not None:
+            added(root)
         s = session_of(root, shape)
         files = MtpFiles({p.relative_to(root).as_posix(): p.read_bytes() if p.is_file() else None
                           for p in root.rglob("*")},
                          space={"filesystem::free": CAPACITY // 2, "filesystem::size": CAPACITY})
         made.append(files)
+        plug_in.files = files
         s.storage = gio_storage.GioStorage("mtp://Made_Up_Device/Internal")
         s.storage.root, s.storage.usb = files.file(), gio_storage.GarminUsb("51b4", 3, 14)
+        answer = lower_keys({"updates": list(offers)}) if offers else {}
         monkeypatch.setattr(s.client, "software_updates",
-                            lambda raw, include_reinstalls=False: {})
+                            lambda raw, include_reinstalls=False, fresh=False: answer)
         opened = MainWindow.show_device
 
         def show_device(win):
@@ -1105,11 +1116,13 @@ def over_gvfs(review, monkeypatch, tmp_path):
 def test_a_watch_slow_to_list_its_folders_is_not_said_to_have_stopped_responding(over_gvfs):
     """A watch that lists a folder in many seconds, opened: the window reads its diagnostics and
     checks its updates at once, and one of the two waits longer than the limit while the other
-    gets its answers. No banner, the device stays open, both readings end."""
+    gets its answers. No banner, the device stays open, both readings end. An offer of the
+    update server has the check list two folders."""
     from gio_fake import SlowListings
 
     plan = SlowListings(SLOW_LIMIT * 0.6, count=2)
-    win, s = over_gvfs(plan)
+    win, s = over_gvfs(plan, offers=[offered_update(
+        "006-D0000-00", "Made-up GPS", "Garmin/RemoteSW", "006-D0000-00.GCD", b"made-up")])
     began = time.monotonic()
     wait(lambda: win.session is not s or (
         s.diagnostics_reading is not None and s.diagnostics_reading.is_set()
@@ -1498,6 +1511,141 @@ def test_a_page_chosen_while_the_watch_plugged_in_again_is_detected_is_read_for_
 
 
 # --- an offer whose file is on the device while the device does not list its component --------
+
+# --- each folder listed once in a reading -------------------------------------------------------
+
+TEXTS = [f"lang{n}.ln4" for n in range(6)]  # components a watch keeps in one folder
+TEXT_OFFERED = b"a made-up language text " * 40
+MUSIC_AND_PLAYLISTS = "".join(
+    f"<DataType><Name>{kind}</Name><File><Location><Path>Music</Path>"
+    f"<FileExtension>{extension}</FileExtension></Location>"
+    "<TransferDirection>InputOutput</TransferDirection></File></DataType>"
+    for kind, extension in (("MEDIA_TRACK", "MP3"), ("MEDIA_PLAYLIST", "M3U8")))
+
+
+def _texts_and_music(root) -> None:
+    """The watch's languages as components of its GarminDevice.xml, half of them on it in an
+    older size; music of two artists; its folder of satellite data."""
+    from fakes import xml_with
+
+    (root / "Garmin" / "Text").mkdir()
+    for name in TEXTS[:3]:
+        (root / "Garmin" / "Text" / name).write_bytes(b"an older text")
+    for artist in ("Made-up Artist", "Other Made-up Artist"):
+        album = root / "Music" / artist / "Made-up Album"
+        album.mkdir(parents=True)
+        (album / "Made-up Song.mp3").write_bytes(b"a made-up song")
+    (root / "Music" / "Made-up Run.m3u8").write_text("Made-up Artist/Made-up Album/Made-up Song.mp3")
+    (root / "Garmin" / "RemoteSW").mkdir()
+    (root / "Garmin" / "RemoteSW" / "made-up.bin").write_bytes(b"made-up")
+    xml_with(root, MUSIC_AND_PLAYLISTS + "".join(
+        f"<UpdateFile><PartNumber>006-D90{n:02d}-00</PartNumber><Version><Major>1</Major>"
+        f"<Minor>0</Minor></Version><Path>Garmin/Text</Path><FileName>{name}</FileName>"
+        "</UpdateFile>" for n, name in enumerate(TEXTS)), folder="Garmin")
+
+
+def _texts_offered() -> list[dict]:
+    return [offered_update(f"006-D90{n:02d}-00", f"Made-up Language {n}", "Garmin/Text", name,
+                           TEXT_OFFERED, version="1.10") for n, name in enumerate(TEXTS)]
+
+
+def _readings_of(monkeypatch, over_gvfs, owner, name, until=None) -> list:
+    """What each call of `owner.name` (through `until`'s end, when given: one reading of two
+    calls) lists of the watch and asks about one file of it, in its own thread:
+    [(folders listed, files asked about)]."""
+    import threading
+
+    readings, begun = [], {}
+
+    def spied(real, ends):
+        def call(*args, **kwargs):
+            me, files = threading.get_ident(), over_gvfs.files
+            begun.setdefault(me, (len(files.listed), len(files.queried)))
+            try:
+                return real(*args, **kwargs)
+            finally:
+                if ends:
+                    listed, queried = begun.pop(me)
+                    readings.append(([p for t, p in files.listed[listed:] if t == me],
+                                     [p for t, p in files.queried[queried:] if t == me]))
+        return call
+
+    monkeypatch.setattr(owner, name, spied(getattr(owner, name), until is None))
+    if until is not None:
+        monkeypatch.setattr(owner, until, spied(getattr(owner, until), True))
+    return readings
+
+
+def _asked_again(reading) -> list[str]:
+    """The folders a reading listed more than once, and the files it asked about in a folder it
+    listed."""
+    import collections
+    import posixpath
+
+    listed, queried = reading
+    return sorted({*[folder for folder, n in collections.Counter(listed).items() if n > 1],
+                   *[path for path in queried if posixpath.dirname(path) in listed]})
+
+
+def _opened_with_texts_and_music(over_gvfs):
+    win, s = over_gvfs({}, added=_texts_and_music, offers=_texts_offered())
+    wait(lambda: not win.busy and win.session is s and win.update_state is not None
+         and s.diagnostics is not None and s.satellite_deciding is False,
+         "the watch opened, its check of updates and its error logs read")
+    return win, s
+
+
+def test_the_check_of_updates_at_the_opening_lists_each_folder_once(over_gvfs, monkeypatch):
+    """The watch plugged in, Garmin offering six language files of one folder: the check of
+    updates of the device page lists each folder once and asks about no file of a folder it
+    listed."""
+    from openexpress import updates
+
+    readings = _readings_of(monkeypatch, over_gvfs, updates, "offered")
+    _opened_with_texts_and_music(over_gvfs)
+    (reading,) = readings
+    assert "Garmin/Text" in reading[0] and _asked_again(reading) == [], reading
+
+
+def test_the_satellite_data_at_the_opening_list_each_folder_once(over_gvfs, monkeypatch):
+    from openexpress.gui import device_page
+
+    readings = _readings_of(monkeypatch, over_gvfs, device_page, "read_satellite")
+    _opened_with_texts_and_music(over_gvfs)
+    (reading,) = readings
+    assert "Garmin/RemoteSW" in reading[0] and _asked_again(reading) == [], reading
+
+
+def test_the_page_device_status_lists_each_folder_once(over_gvfs, monkeypatch):
+    """Device Status chosen once the watch is open: its reading (the free space, the memory
+    dumps and the update files it could free) lists each folder once and asks about no file of
+    a folder it listed."""
+    from openexpress import freeing
+    from openexpress.gui import status_page
+
+    monkeypatch.setattr(freeing, "updates_not_installed", REAL_UPDATES_NOT_INSTALLED)
+    readings = _readings_of(monkeypatch, over_gvfs, status_page, "read_page")
+    win, _s = _opened_with_texts_and_music(over_gvfs)
+    sec = win.sections["status"]
+    win.select_section("status")
+    wait(lambda: sec.loaded and not win.busy and readings, "Device Status read")
+    (reading,) = readings
+    assert "Garmin/Text" in reading[0] and _asked_again(reading) == [], reading
+
+
+def test_the_music_page_lists_each_folder_once(over_gvfs, monkeypatch):
+    """The Music page chosen: its tracks and its playlists, in the same folder, are read with
+    each folder listed once."""
+    from openexpress import music
+
+    readings = _readings_of(monkeypatch, over_gvfs, music, "list_device", until="list_playlists")
+    win, _s = _opened_with_texts_and_music(over_gvfs)
+    sec = win.sections["music"]
+    win.select_section("music")
+    wait(lambda: sec.loaded and not win.busy and readings, "Music read")
+    (reading,) = readings
+    assert "Music/Made-up Artist" in reading[0] and _asked_again(reading) == [], reading
+
 
 SID_ON_DEVICE = b"a newer map support file, " * 400
 SID_OFFERED = b"an older one " * 300
