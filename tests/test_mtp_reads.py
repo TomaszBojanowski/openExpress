@@ -777,7 +777,7 @@ def test_a_stall_logs_what_it_was_and_how_long_the_device_had_been_quiet(
             pytest.raises(storage.DeviceNotResponding):
         run_in("worker", lambda: st._read("GARMIN/Activity/x.fit"))
     last = r"\d+\.\d s before this step" if before == "a listing" else "none yet"
-    pattern = (rf"device: no answer to a read in {LIMIT:g} s, the device stopped responding; "
+    pattern = (rf"device: no answer to a read in \d+\.\d s, the device stopped responding; "
                rf"its last answer: {last}; the storage opened \d+\.\d s before this step; "
                + MOUNTED[mounted])
     said = logged(caplog)

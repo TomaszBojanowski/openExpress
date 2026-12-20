@@ -557,9 +557,9 @@ class GioStorage(Storage):
         self._stalled.usb = self.usb
         note_stalled(self.usb)
         self._log_stall(started, motion)
-        if motion.moved:
+        if motion.moved and motion.quiet >= STEP_MOST_S:
             log.warning("device: the device kept moving (its USB requests grew) but answered "
-                        "nothing of ours for %g s, the most a step waits", STEP_MOST_S)
+                        "nothing of ours for %.1f s, the most a step waits", motion.quiet)
         return self._stalled
 
     def _note_answer(self) -> float:
@@ -593,8 +593,8 @@ class GioStorage(Storage):
             last = f"{answered - started:.1f} s after the beginning of this step"
         opened = (f"{started - self._opened:.1f} s before this step"
                   if self._opened is not None else "at a time not known")
-        log.warning("device: no answer to a %s in %g s, the device stopped responding; its last "
-                    "answer: %s; the storage opened %s; %s", motion.name, STALL_S, last,
+        log.warning("device: no answer to a %s in %.1f s, the device stopped responding; its last "
+                    "answer: %s; the storage opened %s; %s", motion.name, motion.quiet, last,
                     opened, _mount_words(self.device_uri, started, self.usb))
 
     def _next_portion(self, enum, what: str, context) -> list:
@@ -3150,19 +3150,20 @@ def _wait(start, timeout_s: float, what: str, name: str = "operation", context=N
     # A step of a read that reached its limit is a stall, which the storage warns of
     # (_log_stall); one that ended all the same is not, so it is warned of here.
     level = logging.INFO if quiet else logging.WARNING
+    waited = f"{timeout_s:g}" if moving is None else f"{moving.quiet:.1f}"
     if not answers:
-        log.log(level, "gio: %s: no answer in %g s, cancelled; no answer %g s after the cancel "
-                "either, given up", name, timeout_s, CANCEL_WAIT_S)
+        log.log(level, "gio: %s: no answer in %s s, cancelled; no answer %g s after the cancel "
+                "either, given up", name, waited, CANCEL_WAIT_S)
         raise GioTimedOut(_("{action}: the device did not answer in time").format(action=what))
     answer = answers[0]
     if answer is None:  # done all the same is a success: that is what happened
-        log.warning("gio: %s: no answer in %g s, cancelled; it ended all the same after "
-                    "%.1f s", name, timeout_s, took)
+        log.warning("gio: %s: no answer in %s s, cancelled; it ended all the same after "
+                    "%.1f s", name, waited, took)
         return
     cancelled_only = answer.matches(Gio.io_error_quark(), Gio.IOErrorEnum.CANCELLED)
     # A cancel ends our wait at once; gvfs may go on (an unmount cancelled at its time limit
     # has been seen to take effect afterwards).
-    log.log(level, "gio: %s: no answer in %g s, cancelled; its answer: %s%s", name, timeout_s,
+    log.log(level, "gio: %s: no answer in %s s, cancelled; its answer: %s%s", name, waited,
             _answer_code(answer), " (our wait ended, gvfs may go on)" if cancelled_only else "")
     if cancelled_only:
         raise GioTimedOut(_("{action}: the device did not answer in time").format(action=what))

@@ -1179,6 +1179,38 @@ def test_a_watch_whose_requests_stand_still_is_said_to_have_stopped_responding(o
     assert s.storage.stalled and win.start.banner.get_revealed()
 
 
+def test_the_log_of_a_watch_that_moved_then_stood_still_tells_how_long_it_was_waited_for(
+        over_gvfs, caplog):
+    """Another program works on the watch just opened for longer than the limit, then the watch
+    stands still and answers nothing: the banner, and the log tells the time it was waited for,
+    with nothing of the most a step waits, which was not reached."""
+    import logging
+    import re
+
+    from gio_fake import NoAnswers, UsbCount
+
+    class MovesThenStands(UsbCount):
+        def __call__(self, usb):
+            self.moving = self.looks < 3
+            return super().__call__(usb)
+
+    caplog.set_level(logging.INFO, logger="openexpress.device.gio_storage")
+    win, s = over_gvfs(NoAnswers(), MovesThenStands())
+
+    def said():
+        win._poll_usb()
+        return win.session is None
+
+    wait(said, "the banner")
+    lines = [r.getMessage() for r in caplog.records]
+    assert any("but the device moves" in line for line in lines), lines
+    assert not any("the device kept moving" in line for line in lines), lines
+    for told in (r"device: no answer to a .+ in ([\d.]+) s, the device stopped responding; ",
+                 r"gio: .+: no answer in ([\d.]+) s, cancelled; "):
+        waited = [float(found[1]) for line in lines if (found := re.match(told, line))]
+        assert waited and max(waited) >= 2 * SLOW_LIMIT, lines  # of the readings under way
+
+
 BUSY = "The device is busy, so this takes longer."
 
 
