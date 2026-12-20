@@ -609,7 +609,7 @@ class MainWindow(TaskRunner, DeviceDetection, StartWindow, DevicePage, MapsPage,
             netstatus.STATUS.remove_listener(self._net_listener)
             stop_watching_network(self)
             self._closed = True
-            gio_storage.stop_waiting()  # a reading waiting for a session of ours goes on
+            gio_storage.stop_waiting()  # what still reads the device stops
             self._update_relative_timer()  # no timer left once the window is closed
             if self._usb_poll is not None:
                 GLib.source_remove(self._usb_poll)

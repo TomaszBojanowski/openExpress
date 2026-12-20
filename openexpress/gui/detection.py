@@ -83,7 +83,7 @@ from openexpress.gui.navigation import (
     navigate_after,
 )
 from openexpress.gui.navigation import plan as detection_plan
-from openexpress.gui.tasks import forget_on_refresh
+from openexpress.gui.tasks import forget_on_refresh, lets_the_window_close
 from openexpress.gui.window_tasks import asking, read_space, wait_for_the_question
 from openexpress.i18n import N_, _
 
@@ -762,7 +762,8 @@ class DeviceDetection:
         # A Garmin device in mass storage mode too, when no MTP device is there or on its way;
         # several different devices give a list to choose from.
         self.run_task(_("Detecting the Device…"),
-                      lambda: with_space(detect_devices(current_uri)), done, failed)
+                      lets_the_window_close(
+                          lambda: with_space(detect_devices(current_uri))), done, failed)
 
     def open_choice(self, found, tile: int | None = None) -> None:
         """The device chosen from the list, opened as if it were the only one; `tile`: the
@@ -807,8 +808,8 @@ class DeviceDetection:
             return True
 
         self.run_task(_("Opening the Device…"),
-                      lambda: with_space(service.check_session(service.open_session(
-                          found=found))), done, failed)
+                      lets_the_window_close(lambda: with_space(service.check_session(
+                          service.open_session(found=found)))), done, failed)
 
     # --- the refresh and the list of devices read again ----------------------------
 

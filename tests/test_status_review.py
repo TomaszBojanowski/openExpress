@@ -1211,6 +1211,39 @@ def test_the_log_of_a_watch_that_moved_then_stood_still_tells_how_long_it_was_wa
         assert waited and max(waited) >= 2 * SLOW_LIMIT, lines  # of the readings under way
 
 
+@pytest.mark.parametrize("answered", [True, False], ids=["answered", "not answered"])
+def test_the_window_closes_while_a_page_waits_for_a_busy_watch(over_gvfs, monkeypatch, answered):
+    """Another program keeps the watch busy while the Activities page reads it, and the user
+    closes the window: it goes at once, with no question, and the reading ends with the step
+    under way, answered after that or not, with nothing more asked of the watch."""
+    import threading
+
+    from gio_fake import HeldListings, UsbCount
+
+    from openexpress.device import gio_storage
+
+    released = threading.Event()
+    held = HeldListings(released, holding=False)
+    win, s = over_gvfs(held, UsbCount())
+    wait(lambda: win.session is s and not win.busy and s.diagnostics is not None
+         and win._update_check_session is None, "the opening")
+    monkeypatch.setattr(gio_storage, "STEP_MOST_S", 60.0)  # past the time of this test
+    held.holding = True
+    before = set(threading.enumerate())
+    win.select_section("activities")
+    wait(lambda: held.given, "the first listing of the page")
+    reading = [t for t in set(threading.enumerate()) - before if not t.daemon]
+    win.close()
+    assert win.get_visible_dialog() is None and not win.get_mapped()
+    if answered:
+        released.set()
+    for thread in reading:
+        thread.join(SLOW_LIMIT + 10)
+    assert reading and not any(thread.is_alive() for thread in reading)
+    released.set()
+    assert held.given == 1 and not s.storage.stalled
+
+
 BUSY = "The device is busy, so this takes longer."
 
 

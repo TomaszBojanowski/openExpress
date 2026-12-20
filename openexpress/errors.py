@@ -22,3 +22,8 @@ class OrdinaryStop(UserFacingError):
     `log_reason`, never as a failure."""
 
     log_reason = "stopped as it should"
+
+
+class WindowClosed(Exception):
+    """The window was closed during a task that lets it close (gui.tasks.lets_the_window_close):
+    its work stopped. Nobody is left to tell."""

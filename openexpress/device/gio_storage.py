@@ -46,7 +46,7 @@ from openexpress.device.storage import (  # noqa: E402
     os_said,
 )
 from openexpress.device.xmldevice import parse  # noqa: E402
-from openexpress.errors import OrdinaryStop  # noqa: E402
+from openexpress.errors import OrdinaryStop, WindowClosed  # noqa: E402
 from openexpress.i18n import _, caption, pgettext  # noqa: E402
 from openexpress.paths import host_command, in_flatpak  # noqa: E402
 from openexpress.progress import refreshing_text, say_to  # noqa: E402
@@ -428,10 +428,10 @@ class _Motion:
 
     def waits_on(self, quiet: float) -> bool | None:
         """Past the limit, `quiet` seconds after the device's last answer: yes while its USB
-        requests grow (another program is at work), up to STEP_MOST_S; None: not known yet, to be
-        asked again after LOOK_AGAIN_S."""
+        requests grow (another program is at work), up to STEP_MOST_S and while the window is
+        open; None: not known yet, to be asked again after LOOK_AGAIN_S."""
         self.quiet = quiet
-        if quiet >= STEP_MOST_S:
+        if quiet >= STEP_MOST_S or _stop_waiting.is_set():
             return False
         grows = requests_grow(self.usb, LOOK_AGAIN_S)
         if grows and not self.moved:
@@ -526,7 +526,10 @@ class GioStorage(Storage):
         return self._stalled is not None
 
     def _responding(self) -> None:
-        """DeviceNotResponding again, with the same words, once the storage has stalled."""
+        """Whether the device may be asked anything more: DeviceNotResponding again, with the same
+        words, once the storage has stalled; WindowClosed once the window is closed."""
+        if _stop_waiting.is_set():
+            raise WindowClosed
         if self._stalled is not None:
             again = DeviceNotResponding(str(self._stalled))
             again.usb = self._stalled.usb
@@ -550,9 +553,12 @@ class GioStorage(Storage):
             raise
         self._answered_now(name, started)
 
-    def _stall(self, what: str, started: float, motion: _Motion) -> DeviceNotResponding:
+    def _stall(self, what: str, started: float, motion: _Motion) -> Exception:
         """The device stopped responding during `what`: kept by the storage, noted for its
-        place on USB and in the log; the error to raise."""
+        place on USB and in the log; the error to raise. Once the window is closed nobody waited
+        for it any longer: WindowClosed, nothing of the device said."""
+        if _stop_waiting.is_set():
+            return WindowClosed()
         self._stalled = DeviceNotResponding.during(what)
         self._stalled.usb = self.usb
         note_stalled(self.usb)
@@ -732,15 +738,22 @@ class GioStorage(Storage):
         failure: DeviceError. Whatever stopped it, `dest` is removed. Returns the bytes
         copied."""
         self._responding()
+
+        def going_on(copied, total) -> None:
+            if _stop_waiting.is_set():
+                raise WindowClosed
+            if told is not None:
+                told(copied, total)
+
         what = _("Cannot read {path}").format(path=real_path)
         way = "the host's gio copy" if in_flatpak() else "Gio.File.copy"
         started = _clock()
         done = False
         try:
             if in_flatpak():
-                self._host_pull(real_path, dest, size, what, told, started)
+                self._host_pull(real_path, dest, size, what, going_on, started)
             else:
-                self._gio_pull(real_path, dest, size, what, told, started)
+                self._gio_pull(real_path, dest, size, what, going_on, started)
             copied = dest.stat().st_size
             done = True
         except DeviceNotResponding:
@@ -776,7 +789,7 @@ class GioStorage(Storage):
                 state["done"] = current
                 self._note_answer()
                 alive()
-                if told is not None and state["error"] is None:
+                if state["error"] is None:
                     try:
                         told(current, total or size)
                     except BaseException as e:  # noqa: BLE001 - raised after the copy stops
@@ -853,8 +866,7 @@ class GioStorage(Storage):
             if int(fraction * size) <= state["done"]:
                 return
             state["done"], state["last"] = int(fraction * size), self._note_answer()
-            if told is not None:
-                told(state["done"], size)
+            told(state["done"], size)
 
         try:
             said = _copy_updates(proc, on_fraction)
@@ -2949,8 +2961,8 @@ def _in_use_of(uri: str) -> _InUse:
 
 
 def stop_waiting() -> None:
-    """The window closes: an operation that waits for a session of our own goes on at once
-    (and meets the device as it is, as it would without the wait)."""
+    """The window is closed: an operation that waits for a session of our own waits no more, a
+    step under way waits at most its time limit, and no other one begins (WindowClosed)."""
     _stop_waiting.set()
     with _in_use_lock:
         every = list(_in_use_by_device.values())

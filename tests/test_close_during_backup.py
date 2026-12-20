@@ -48,10 +48,11 @@ def test_run_task_tells_whether_its_task_lets_the_window_close(monkeypatch, lets
     assert win._task_lets_close is False  # once it ended
 
 
-def test_a_window_closed_during_a_task_ends_it_without_a_word(monkeypatch):
-    """WindowClosed (the work stopped as the window closed) is no failure to tell."""
+def test_a_window_closed_during_a_task_ends_it_without_a_word(monkeypatch, caplog):
+    """WindowClosed (the work stopped as the window closed) is no failure to tell: one line in
+    the log."""
+    from openexpress.errors import WindowClosed
     from openexpress.gui.app import MainWindow
-    from openexpress.gui.tasks import WindowClosed
 
     tasks_at_once(monkeypatch)
     told = []
@@ -63,12 +64,14 @@ def test_a_window_closed_during_a_task_ends_it_without_a_word(monkeypatch):
     def work():
         raise WindowClosed
 
+    caplog.set_level("INFO")
     MainWindow.run_task(win, "Working…", work, on_error=lambda e: told.append(e) and False)
     assert told == [] and win.busy is False
+    assert [r.getMessage() for r in caplog.records if "stopped" in r.getMessage()] == [
+        "task: stopped, the window was closed"]
 
 
-def test_a_backup_stops_once_the_window_is_closed(device_root, backups, log_file):
-    from openexpress import applog
+def test_a_backup_stops_once_the_window_is_closed(device_root, backups):
     from openexpress.gui.app import MainWindow
 
     storage = LocalStorage(device_root)
@@ -82,15 +85,12 @@ def test_a_backup_stops_once_the_window_is_closed(device_root, backups, log_file
         win._closed = True  # the window is closed while the first file is copied
 
     win.progress = progress
-    applog.setup("gui")
     MainWindow.backup(win)
-    applog.close()
     (call,) = win.run_task.calls
     assert call.fn.lets_the_window_close
     assert len(copied) == 1  # no file after the closing, no toast
     unit = backups / str(device.unit_id)
     assert list(unit.iterdir()) == []  # neither a backup nor its unfinished copy
-    assert "task: stopped, the window was closed" in log_file.read_text()
 
 
 def test_a_backup_with_the_window_open_makes_its_copy_and_says_so(device_root, backups):

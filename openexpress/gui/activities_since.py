@@ -27,6 +27,7 @@ from openexpress import activity_journal, last_sync, service, since_last  # noqa
 from openexpress.activities import Source, kind_name  # noqa: E402
 from openexpress.gui import sports, words  # noqa: E402
 from openexpress.gui.palette import rgba  # noqa: E402
+from openexpress.gui.tasks import lets_the_window_close  # noqa: E402
 from openexpress.i18n import _, caption, pgettext  # noqa: E402
 from openexpress.paths import APP_ID  # noqa: E402
 
@@ -658,7 +659,8 @@ def show_all(win) -> None:
             return  # another device opened, or the page left meanwhile
         show_list(win, sheet, read)
 
-    win.run_task(_("Reading Activities…"), lambda: list_read(found, count, win.progress), done,
+    win.run_task(_("Reading Activities…"),
+                 lets_the_window_close(lambda: list_read(found, count, win.progress)), done,
                  device=True, in_page=True,
                  # TRANSLATORS: heading of the error when more activities could not be read
                  failed_title=_("Activities Not Read"))

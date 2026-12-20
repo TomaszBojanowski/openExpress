@@ -36,10 +36,9 @@ from gi.repository import Adw, Gio, GLib, Gtk, Pango  # noqa: E402 - imports mus
 
 from openexpress import applog  # noqa: E402
 from openexpress.applog import error_text  # noqa: E402
-from openexpress.errors import OrdinaryStop, UserFacingError  # noqa: E402
+from openexpress.errors import OrdinaryStop, UserFacingError, WindowClosed  # noqa: E402
 from openexpress.gui import stalled  # noqa: E402
 from openexpress.gui.gui_settings import MIN_WINDOW  # noqa: E402
-from openexpress.gui.tasks import WindowClosed  # noqa: E402
 from openexpress.gui.words import answer_age_line, answer_age_text, space_text  # noqa: E402
 from openexpress.i18n import _, ngettext  # noqa: E402
 from openexpress.progress import Reporter, Step, TimedWait, Waiting  # noqa: E402
@@ -1207,6 +1206,8 @@ class TaskRunner:
                 wait_for_the_count(started)
                 result = fn()
             except Exception as e:  # noqa: BLE001 - every failure of a task is shown
+                if isinstance(e, WindowClosed):  # said here: the window's loop may have ended
+                    log.info("task: stopped, the window was closed")
                 GLib.idle_add(finish_error, e)
             else:
                 GLib.idle_add(finish_ok, result)

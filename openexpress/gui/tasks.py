@@ -6,6 +6,7 @@ import functools
 import logging
 
 from openexpress import answers, hidden_folders
+from openexpress.errors import WindowClosed
 
 log = logging.getLogger(__name__)
 
@@ -34,15 +35,12 @@ def writes_to_device(fn):
     return work
 
 
-class WindowClosed(Exception):
-    """The window was closed during a task that lets it close: its work stopped."""
-
-
 def lets_the_window_close(fn):
-    """Marks the work of a task that writes nothing to the device (a backup reads the device
-    and writes on this computer only): the window may close during it, nothing on the device
-    can be left half-written. Its progress goes through stop_when_closed, so that it
-    stops once the window is closed (a task's thread keeps the process until it ends)."""
+    """Marks the work of a task that writes nothing to the device and leaves it in the file
+    manager (a page read, a backup): the window may close during it, nothing on the device can be
+    left half-written. A task's thread keeps the process until it ends, so once the window is
+    closed the work stops: at its next step over gvfs (gio_storage.stop_waiting), and, for a long
+    one on any device, at its next progress (stop_when_closed)."""
     @functools.wraps(fn)
     def work(*args, **kwargs):
         return fn(*args, **kwargs)
@@ -53,10 +51,9 @@ def lets_the_window_close(fn):
 
 def stop_when_closed(win, progress):
     """`progress` of a work that lets the window close: once the window is closed, its next
-    step raises WindowClosed instead, with one line in the log."""
+    step raises WindowClosed instead."""
     def told(*args):
         if win._closed:
-            log.info("task: stopped, the window was closed")
             raise WindowClosed
         progress(*args)
 

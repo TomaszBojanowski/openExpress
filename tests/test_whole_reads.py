@@ -525,6 +525,29 @@ def test_in_the_flatpak_a_progress_that_raises_ends_the_copy_on_the_host(flatpak
     assert gone(w.pid()) and left() == []
 
 
+@pytest.mark.parametrize("where", ["source", "flatpak"])
+def test_a_copy_under_way_stops_once_the_window_is_closed(request, where):
+    """The window closed while a large file is copied for its checksum: the copy stops at its
+    next progress, not at the end of the file, and leaves nothing."""
+    from openexpress.errors import WindowClosed
+
+    if where == "source":
+        _files, st, data = request.getfixturevalue("mtp")()
+    else:
+        w = request.getfixturevalue("flatpak")("slow")
+        st, data = w.st, w.data
+    told = []
+
+    def closed(done, total):
+        told.append(done)
+        gio_storage.stop_waiting()  # what closing the window does
+
+    with pytest.raises(WindowClosed):
+        whole_reads.whole_file(st, PATH, len(data), stream_of(st), closed)
+    assert told[-1] < len(data) and len(told) == 1
+    assert left() == [] and not st.stalled
+
+
 # --- the window: the list of updates waits for the checksums ---------------------------------
 
 def test_the_list_of_updates_is_shown_only_after_the_files_are_checked(monkeypatch, mtp):

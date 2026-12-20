@@ -45,6 +45,7 @@ from openexpress.gui.activity_details import DetailsList  # noqa: E402
 from openexpress.gui.activity_effect import EffectList, has_effect  # noqa: E402
 from openexpress.gui.activity_laps import LapList, laps_of  # noqa: E402
 from openexpress.gui.sports import sport_group  # noqa: E402
+from openexpress.gui.tasks import lets_the_window_close  # noqa: E402
 from openexpress.gui.words import (  # noqa: E402
     activity_details,
     activity_file_error,
@@ -183,7 +184,8 @@ def open_activity(win, read) -> None:
         view.say(*activity_not_read_title())
         return True
 
-    win.run_task(reading_activity_text(), lambda: _prepared(_data(found, read.activity)),
+    win.run_task(reading_activity_text(),
+                 lets_the_window_close(lambda: _prepared(_data(found, read.activity))),
                  done, failed, device=read.activity.source is Source.DEVICE, in_page=True)
 
 

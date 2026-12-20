@@ -1260,7 +1260,8 @@ class DevicePage:
             sec.show("loading")
         self._page_queue.pop(key, None)
         self._page_reading = key
-        self.run_task(title, work, done, failed, device=device, in_page=True)
+        self.run_task(title, lets_the_window_close(work), done, failed, device=device,
+                      in_page=True)
 
     def read_next_page(self) -> None:
         """Once the window's task has ended and what waited for it has run

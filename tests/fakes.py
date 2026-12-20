@@ -111,7 +111,7 @@ class RunNow:
             self.before_done()
         if restore is not None:
             restore(True)
-        from openexpress.gui.tasks import WindowClosed
+        from openexpress.errors import WindowClosed
 
         try:
             if raised and isinstance(raised[0], WindowClosed):
