@@ -84,8 +84,8 @@ was checked on other devices is in the table below. Other Garmin devices that co
 </p>
 
 <p align="center">
-  <img src="docs/screenshots/account.png" width="700"
-       alt="The device page of a fēnix 8 Solar: the Garmin Connect account with Account Sensors expanded on five sensors, their batteries and last connections, and Solar Charging under it">
+  <img src="docs/screenshots/devices.png" width="700"
+       alt="The Devices page: a fēnix 8 and an Edge 1050 connected, and three remembered devices">
 </p>
 
 <p align="center">
