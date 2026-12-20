@@ -35,6 +35,7 @@ from conftest import DEVICE_XML, NOON
 from fakes import (
     REGION_COMPONENT,
     MapServer,
+    busy_looks,
     busy_words,
     descendants,
     drawn_node,
@@ -1252,20 +1253,16 @@ def test_a_page_that_waits_says_that_the_device_is_busy_then_the_words_go(over_g
                                                                           known):
     """Refresh (F5) while another program keeps the watch busy: the listings wait for the test,
     the count of USB requests grows, and the test's clock gives each look of the page a second.
-    The first look takes the count; once the reading has spun five seconds, not before, the words
-    are under the title of the page that reads; once the listings are answered, they go. Without
-    the count, never."""
+    Once the reading has spun five seconds, not before, the words are under the title of the page
+    that reads; once the listings are answered, they go. Without the count, never."""
     import threading
 
     from gio_fake import HeldListings, UsbCount
 
     from openexpress.device import gio_storage
-    from openexpress.gui import device_page
 
     monkeypatch.setattr(gio_storage, "STALL_S", 600.0)  # the limit is not what this is about
-    monkeypatch.setattr(device_page, "BUSY_LOOK_MS", 10**8)  # the test looks, as the timer would
-    now = [1000.0]
-    monkeypatch.setattr(gio_storage, "_clock", lambda: now[0])
+    looks = busy_looks(monkeypatch)
     released = threading.Event()
     held = HeldListings(released, holding=False)  # the opening is read at once
     win, s = over_gvfs(held, UsbCount(known=known))
@@ -1273,22 +1270,16 @@ def test_a_page_that_waits_says_that_the_device_is_busy_then_the_words_go(over_g
     win.select_section("activities")
     wait(lambda: not win.busy and sec.stack.get_visible_child_name() == "content",
          "the page read at the opening")
-    held.holding = True
+    held.holding, looks.count = True, 0
     win.activate_action("win.refresh", None)  # F5: the device and its pages read anew
     wait(lambda: sec.stack.get_visible_child_name() == "loading" and held.given,
          "the page reading, a listing held")
-    words = []
-    for _second in range(6):
-        now[0] += 1.0
-        sec._busy_look()
-        words.append(busy_words(sec))
+    wait(lambda: busy_words(sec) if known else looks.count >= 8, "the words, or the looks for them")
+    words, at = busy_words(sec), looks.count
     released.set()
     wait(lambda: sec.stack.get_visible_child_name() == "content" and not win.busy,
          "the page read again")
-    if not known:
-        assert words == [""] * 6
-        return
-    assert words == [""] * 4 + [BUSY] * 2
+    assert (words, at) == (BUSY, 5) if known else words == ""
     assert busy_words(sec) == ""
 
 
@@ -1301,31 +1292,25 @@ def test_the_words_count_from_the_reading_of_the_page_not_from_the_opening(over_
     from gio_fake import HeldListings, UsbCount
 
     from openexpress.device import gio_storage
-    from openexpress.gui import device_page
 
     monkeypatch.setattr(gio_storage, "STALL_S", 600.0)  # the limit is not what this is about
-    monkeypatch.setattr(device_page, "BUSY_LOOK_MS", 10**8)  # the test looks, as the timer would
-    now = [1000.0]
-    monkeypatch.setattr(gio_storage, "_clock", lambda: now[0])
+    looks = busy_looks(monkeypatch)
     released = threading.Event()
     held = HeldListings(released, holding=False)  # the opening is read at once
     win, s = over_gvfs(held, UsbCount())
     sec = win.sections["activities"]
     wait(lambda: not win.busy and win.session is s, "the opening")
-    now[0] += 60.0
-    held.holding = True
+    looks.now += 60.0
+    held.holding, looks.count = True, 0
     win.select_section("activities")
     wait(lambda: sec.stack.get_visible_child_name() == "loading" and held.given,
          "the page reading, a listing held")
-    words = []
-    for _second in range(6):
-        now[0] += 1.0
-        sec._busy_look()
-        words.append(busy_words(sec))
+    wait(lambda: busy_words(sec), "the words under the title of the reading")
+    at = looks.count
     released.set()
     wait(lambda: sec.stack.get_visible_child_name() == "content" and not win.busy,
          "the page read")
-    assert words == [""] * 4 + [BUSY] * 2
+    assert at == 5  # a second each, from the beginning of this reading
 
 
 def _held_update_check(monkeypatch, s):

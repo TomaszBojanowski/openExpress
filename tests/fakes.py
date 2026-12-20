@@ -891,6 +891,28 @@ def busy_words(section) -> str:
                        for w in descendants(section.loading)) else ""
 
 
+def busy_looks(monkeypatch, busy=None):
+    """The looks of a page at the device while it reads it (device_page.BUSY_LOOK_MS), on the
+    window's own timer, a short one: each moves the test's clock (`now`) on by a second, whatever
+    the time it took. `count`: how many there were; `busy`: what each finds (by default, what the
+    program finds)."""
+    from openexpress.device import gio_storage
+    from openexpress.gui import device_page
+
+    looks = types.SimpleNamespace(now=1000.0, count=0)
+    real = device_page.device_busy
+
+    def looked(win):
+        looks.now += 1.0
+        looks.count += 1
+        return real(win) if busy is None else busy
+
+    monkeypatch.setattr(device_page, "device_busy", looked)
+    monkeypatch.setattr(device_page, "BUSY_LOOK_MS", 20)
+    monkeypatch.setattr(gio_storage, "_clock", lambda: looks.now)
+    return looks
+
+
 def window_picture(win, path) -> None:
     """The window as it is drawn, its dialogs and toasts too, at twice its size: a PNG at
     `path` (its folder made); once it is drawn (drawn_node)."""
