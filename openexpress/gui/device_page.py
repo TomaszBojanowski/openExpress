@@ -883,7 +883,6 @@ class Section:
         if name != "loading":
             self._busy_end()  # the words go before what the reading gave is shown
         if name == "waiting" and self.stack.get_visible_child_name() != "waiting":
-            self.waiting.get_child().set_label(waiting_text())  # in the language of now
             log.info("%s: waits for another operation", self.key)
         self.stack.set_visible_child_name(name)
         if name == "loading":
@@ -911,7 +910,6 @@ class Section:
     def _busy_look(self) -> bool:
         if (not self.busy_words.get_visible() and device_busy(self.stack.get_root())
                 and gio_storage._clock() - self._reading_began >= BUSY_SAID_AFTER_S):
-            self.busy_words.set_label(device_busy_text())  # in the language of now
             self.busy_words.set_visible(True)
             log.info("%s: the device is busy, said under the title of the reading", self.key)
         return True

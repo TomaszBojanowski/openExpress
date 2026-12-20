@@ -297,7 +297,7 @@ def status_page(r) -> None:
     sec = r.win.sections["status"]
     r.win.select_section("status")
     wait(lambda: sec.loaded and not r.win.busy and sec.stack.get_visible_child_name() in
-         ("content", "info") and not getattr(r.win.status_facts, "device_busy", False),
+         ("content", "info") and not getattr(r.win.status_facts, "task_running", False),
          "the page Device Status")
 
 
@@ -420,7 +420,7 @@ def refresh_on_the_page(r, shape_name: str):
     sec = r.win.sections["status"]
     wait(lambda: r.win.session is s and not r.win.busy and sec.loaded
          and sec.stack.get_visible_child_name() in ("content", "info")
-         and not getattr(r.win.status_facts, "device_busy", False), "the page refreshed")
+         and not getattr(r.win.status_facts, "task_running", False), "the page refreshed")
     return s
 
 
@@ -863,7 +863,7 @@ def test_the_page_chosen_while_another_task_runs(review, shape, width, language)
         wait(lambda: sec.loaded and sec.stack.get_visible_child_name() in ("content", "info"),
              "the page while the task runs")
         facts = r.win.status_facts
-        assert facts.device_busy and r.win.busy
+        assert facts.task_running and r.win.busy
         if facts.has_diagnostics:
             assert sec.banner.get_revealed(), "no banner while the task runs"
         allowed = {pgettext("open the folder of the copies", "Open"), _("Show All"),
@@ -875,7 +875,7 @@ def test_the_page_chosen_while_another_task_runs(review, shape, width, language)
         gate.set()
         wait(lambda: not r.win.busy and r.win.status_facts is not facts and sec.loaded
              and sec.stack.get_visible_child_name() in ("content", "info"), "the page after it")
-        assert not r.win.status_facts.device_busy and not sec.banner.get_revealed()
+        assert not r.win.status_facts.task_running and not sec.banner.get_revealed()
         check(r, said, "after-the-task", r.win.status_facts)
         agree(r, s)
 
