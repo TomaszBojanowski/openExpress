@@ -13,6 +13,7 @@
 | fēnix 7X (Sapphire Solar) | MTP | a user on Reddit | software and map updates work | Fedora |
 | fēnix 7S (Sapphire) | MTP | a user on Reddit | map install works | SteamOS on a Steam Deck |
 | fēnix 6 Pro (part 006-B3290-00) | MTP | [#74](https://github.com/TomaszBojanowski/openExpress/issues/74) | detected; sync with Garmin Connect, software updates, maps, Connect IQ apps and music work (software 28.02) | CachyOS, KDE on Wayland, Flatpak 0.12.1 |
+| fēnix 6S Pro Solar (part 006-B3288-00) | MTP | [#119](https://github.com/TomaszBojanowski/openExpress/pull/119) | maps work (software 28.02); other functions not reported | not given |
 | fēnix 5X (part 006-B2604-00) | MTP | [#27](https://github.com/TomaszBojanowski/openExpress/issues/27) | detected; software updates and the downloads of a sync work (software 19.10); uploads, maps and Connect IQ apps not tried | Ubuntu 24.04, GNOME on Wayland, Flatpak 0.8.1 |
 | Instinct 3 – 45mm Tactical (part 006-B4585-00) | MTP | [#21](https://github.com/TomaszBojanowski/openExpress/issues/21) | detected; sync works, also of an activity with GPS. With Stealth mode on, the watch keeps no GPS track of an activity, so only its totals reach Garmin Connect | Kubuntu 26.04, KDE on Wayland, Flatpak 0.7.0 |
 | Enduro 3 (part 006-B4575-00) | MTP | [#120](https://github.com/TomaszBojanowski/openExpress/issues/120) | detected; sync with Garmin Connect, software updates, maps and Connect IQ apps work (software 24.25); music not reported | CachyOS, KDE on Wayland, Flatpak 0.18.3 |

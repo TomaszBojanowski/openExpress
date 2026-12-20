@@ -138,6 +138,7 @@ permissions](#flatpak-permissions)).
 | fēnix 7 (Sapphire Dual Power) | MTP | [#6](https://github.com/TomaszBojanowski/openExpress/issues/6) |
 | fēnix 7X (Sapphire Solar), fēnix 7S (Sapphire) | MTP | users on Reddit |
 | fēnix 6 Pro | MTP | [#74](https://github.com/TomaszBojanowski/openExpress/issues/74) |
+| fēnix 6S Pro Solar | MTP | [#119](https://github.com/TomaszBojanowski/openExpress/pull/119) |
 | fēnix 5X | MTP | [#27](https://github.com/TomaszBojanowski/openExpress/issues/27) |
 | Instinct 3 – 45mm Tactical | MTP | [#21](https://github.com/TomaszBojanowski/openExpress/issues/21) |
 | Enduro 3 | MTP | [#120](https://github.com/TomaszBojanowski/openExpress/issues/120) |
