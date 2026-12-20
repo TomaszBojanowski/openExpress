@@ -8,7 +8,7 @@ msgstr ""
 "Project-Id-Version: openexpress 0.9.1\n"
 "Report-Msgid-Bugs-To: \n"
 "POT-Creation-Date: 2026-12-19 16:47+0100\n"
-"PO-Revision-Date: 2026-12-19 07:03+0000\n"
+"PO-Revision-Date: 2026-12-20 04:02+0000\n"
 "Last-Translator: prajzner <prajzner@users.noreply.hosted.weblate.org>\n"
 "Language-Team: Czech <https://hosted.weblate.org/projects/openexpress/"
 "openexpress/cs/>\n"
@@ -1784,15 +1784,13 @@ msgstr[2] "max. {count} aplikací, {size}"
 #. TRANSLATORS: `openexpress report --log`, before the log it prints between two lines of
 #. "~~~"; “Log” is the name of a field of the form on GitHub, not translated
 #: openexpress/cli.py
-#, fuzzy, python-brace-format
-#| msgid ""
-#| "The end of the log is printed above. It is filtered, but read it before "
-#| "you send it."
+#, python-brace-format
 msgid ""
 "Copy the block below, with both ~~~ lines, into a comment or the “Log” field "
 "of the form. It is filtered, but read it before you send it."
 msgstr ""
-"Konec protokolu je vypsán výše. Je filtrovaný, ale před odesláním si jej "
+"Zkopírujte níže uvedený blok včetně obou řádků s ~~~ do komentáře nebo do "
+"pole „Log“ ve formuláři. Protokol je filtrovaný, ale před odesláním si jej "
 "přečtěte."
 
 #. TRANSLATORS: before the hints of `openexpress report` when no device could be opened
@@ -3158,6 +3156,8 @@ msgid ""
 "With --path, maps are only checked; install or change them on the connected "
 "device."
 msgstr ""
+"S parametrem --path se mapy pouze kontrolují. Instalaci nebo změny map "
+"provádějte na připojeném zařízení."
 
 #: openexpress/cli.py
 #, python-brace-format
@@ -11048,10 +11048,9 @@ msgstr "Bezpečné odebírání zařízení…"
 #. TRANSLATORS: on the bar at the bottom of a device's view, for a few seconds after it is
 #. connected: the program reads from the device the crashes it logged
 #: openexpress/gui/window_tasks.py
-#, fuzzy, python-brace-format
-#| msgid "Reading the folder {folder}…"
+#, python-brace-format
 msgid "Reading the Error Logs…"
-msgstr "Načítá se složka {folder}…"
+msgstr "Načítání záznamů chyb…"
 
 #. TRANSLATORS: under the words of an error nobody foresaw, in the window; {item}: the item
 #. of the main menu, "Report a Device or Problem…" in your language (put your language's
@@ -11550,7 +11549,7 @@ msgstr "{count} pouze v zálohách"
 #: openexpress/gui/words.py
 #, python-brace-format
 msgid "Waiting for another operation to finish."
-msgstr ""
+msgstr "Čeká se na dokončení jiné operace."
 
 #. TRANSLATORS: under "Reading Activities…" and the like, while a page reads the device and has
 #. to wait because the device is at work for something else (another program copies files to it,
