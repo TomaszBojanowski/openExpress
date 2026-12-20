@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: openexpress 0.10.4\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-19 21:09+0100\n"
+"POT-Creation-Date: 2026-12-20 09:12+0100\n"
 "PO-Revision-Date: 2026-12-19 17:39+0000\n"
 "Last-Translator: Tomasz Bojanowski "
 "<tbojanowski@users.noreply.hosted.weblate.org>\n"
@@ -7194,6 +7194,21 @@ msgstr "Non connecté à Garmin Connect"
 #, python-brace-format
 msgid "Operation in Progress"
 msgstr "Opération en cours"
+
+#. TRANSLATORS: under "Operation in Progress", when the user closes the window while
+#. openExpress reads the device's hidden files: the device is then missing from the
+#. file manager
+#: openexpress/gui/app.py
+#, fuzzy, python-brace-format
+#| msgid ""
+#| "Wait until it finishes before closing openExpress, so that no files on "
+#| "the device are left half-written."
+msgid ""
+"Wait until it finishes before closing openExpress. The device is read over a "
+"direct USB connection and shows up in the file manager again when it is done."
+msgstr ""
+"Attendez qu’elle soit terminée avant de fermer openExpress, afin qu’aucun "
+"fichier sur l’appareil ne reste à moitié écrit."
 
 #: openexpress/gui/app.py
 #, python-brace-format

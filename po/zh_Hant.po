@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: openexpress 0.18.0\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-19 21:09+0100\n"
+"POT-Creation-Date: 2026-12-20 09:12+0100\n"
 "PO-Revision-Date: 2026-12-14 14:38+0000\n"
 "Last-Translator: 李奕寯 <eeeee@users.noreply.hosted.weblate.org>\n"
 "Language-Team: Chinese (Traditional Han script) <https://hosted.weblate.org/"
@@ -6502,6 +6502,16 @@ msgstr ""
 #: openexpress/gui/app.py
 #, python-brace-format
 msgid "Operation in Progress"
+msgstr ""
+
+#. TRANSLATORS: under "Operation in Progress", when the user closes the window while
+#. openExpress reads the device's hidden files: the device is then missing from the
+#. file manager
+#: openexpress/gui/app.py
+#, python-brace-format
+msgid ""
+"Wait until it finishes before closing openExpress. The device is read over a "
+"direct USB connection and shows up in the file manager again when it is done."
 msgstr ""
 
 #: openexpress/gui/app.py
