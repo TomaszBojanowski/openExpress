@@ -831,14 +831,21 @@ def test_a_device_plugged_in_again_has_no_mount_time_of_before(device, fast, mon
     assert said and all(line.endswith("not known when it was mounted") for line in said), said
 
 
-def test_a_slow_step_logs_one_line(device, fast, monkeypatch, caplog):
-    """More than SLOW_STEP_S without an answer, within the limit: what it was and how long."""
+@pytest.mark.parametrize(("folder", "step"), [
+    ("GARMIN/Activity", "a listing of GARMIN/Activity"), ("GARMIN", "a listing of GARMIN"),
+    ("GARMIN/Activity/Made-up", "a listing"), ("Music/Made-up Artist", "a listing"),
+    ("", "a listing")])
+def test_a_slow_step_logs_one_line(device, fast, monkeypatch, caplog, folder, step):
+    """More than SLOW_STEP_S without an answer, within the limit: what it was and how long, the
+    folder of a listing only when it is the device's own (GARMIN and a folder right in it), never
+    one the user may have named."""
     monkeypatch.setattr(gio_storage, "SLOW_STEP_S", 0.05, raising=False)
-    st, _files = device(activities(3), plan={("portion", 1): GioOp("before", delay_s=0.1)})
+    st, _files = device({f"{folder}/x.fit".lstrip("/"): a_file(10)},
+                        plan={("portion", 1): GioOp("before", delay_s=0.1)})
     with caplog.at_level(logging.DEBUG, logger=LOGGER):
-        run_in("worker", lambda: st._list("GARMIN/Activity"))
+        run_in("worker", lambda: st._list(folder))
     said = logged(caplog)
-    assert len(said) == 1 and re.fullmatch(r"device: a listing took 0\.\d s", said[0]), said
+    assert len(said) == 1 and re.fullmatch(rf"device: {step} took 0\.\d s", said[0]), said
 
 
 def test_quick_steps_log_nothing(device, fast, caplog):
