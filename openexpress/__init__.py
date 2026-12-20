@@ -1,3 +1,3 @@
 """Unofficial Linux app for Garmin watches and bike computers."""
 
-__version__ = "0.19.0"
+__version__ = "0.20.0"

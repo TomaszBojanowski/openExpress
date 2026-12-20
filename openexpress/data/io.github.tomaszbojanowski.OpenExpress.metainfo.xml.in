@@ -106,6 +106,26 @@
   </supports>
   <content_rating type="oars-1.1"/>
   <releases>
+    <release version="0.20.0" date="2026-12-20">
+      <description translate="no">
+        <p>Garmin's maps can now be installed and updated on more watches, older ones such as the fēnix 6S
+        Pro Solar, and the window closes at once while it only reads the device.</p>
+        <ul>
+          <li><em>Maps on older watches.</em> The Maps page and openexpress maps now work with more of
+          the older watches that have maps, such as the fēnix 6S Pro Solar. Until now openExpress said
+          that map updates were not supported for them. A map that would replace a file of another map on
+          the watch is refused before anything is downloaded. Thanks to 6Xkljk8Vj7Tk1k4, who wrote this and tried it on the watch
+          (#119).</li>
+          <li><em>Closing the window.</em> The window now closes at once while openExpress only reads the
+          device, also when the device is busy. It still asks you to wait while it writes to the device
+          or reads it over a direct USB connection.</li>
+          <li><em>Updates.</em> The Updates page now shows one complete result. On some devices it could
+          first show an incomplete list and change it a moment later.</li>
+          <li><em>Devices.</em> The Forerunner 165 is on the list of devices reported to work. Thanks to
+          32South for the report (#122).</li>
+        </ul>
+      </description>
+    </release>
     <release version="0.19.0" date="2026-12-19">
       <description translate="no">
         <p>The window now says what it is waiting for, and no longer mistakes a busy device for one that
@@ -121,8 +141,8 @@
           <li><em>Reporting a problem.</em> openexpress report --log now prints one block to paste into a
           report on GitHub. It no longer opens the device, so it also works when the device does not
           respond.</li>
-          <li><em>Maps on the command line.</em> With --path, openexpress maps now only checks the maps and
-          refuses --apply. Install and change maps on the connected device.</li>
+          <li><em>Maps on the command line.</em> With --path, openexpress maps now only checks Garmin's maps
+          and refuses --apply for them. Install and change maps on the connected device.</li>
           <li><em>Devices.</em> The Enduro 3 is on the list of devices reported to work. Thanks to
           koenvanzuijlen for the report (#120).</li>
         </ul>
