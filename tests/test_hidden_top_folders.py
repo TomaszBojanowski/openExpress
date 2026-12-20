@@ -1281,10 +1281,11 @@ def test_a_folder_of_the_device_is_called_a_folder(navigator, language, text):
         MainWindow.show_own_maps(win, ownmaps.overview(win.session.device, storage, []))
         (own,) = win.sections["maps"].groups
         subtitles = [r.get_subtitle() for r in own.rows if hasattr(r, "get_subtitle")]
-        m = types.SimpleNamespace(name="Made-up City Navigator", hidden_folder="Map")
+        m = maps.parse_maps({"maps": [_trial_map()]})[0]
+        m.hidden_folder = "Map"
         u = types.SimpleNamespace(title="Time zone map", version="9.00", hidden_folder="Map")
         words = [maps.read_only_text("Map"), maps.cannot_install_message(m),
-                 maps.removal_refused(types.SimpleNamespace(unseen=False, **vars(m))),
+                 maps.removal_refused(m),
                  updates.not_installed_here_text(u)]
     assert text in subtitles
     assert all(any(f"{word} Map" in w for word in ("folder", "folderze", "folderu"))
@@ -2302,6 +2303,45 @@ def test_the_trial_downloads_and_activates_before_it_changes_the_device(navigato
     assert fake.data_at(UNLOCK[0]) == UNLOCK[1]
     assert sorted(report.written) == sorted(NEW_MAP) and report.unlocks == [UNLOCK[0]]
     assert report.removed == [".System/Map/D0000001A.img"] and report.kept == []
+
+
+@pytest.mark.parametrize("conflict", [False, True])
+def test_the_trial_uses_device_names_for_maps_and_unlocks(navigator, map_downloads, conflict):
+    from test_map_route import device
+
+    from openexpress.device.xmldevice import UpdateFile
+
+    fake = trial_navigator()
+    storage = OverUsb(navigator, fake)
+    dev = device("PreProgrammedMaps")
+    entry = _trial_map()
+    files = entry["installoptions"][0]["files"]
+    names = ["first.img", "FIRST.IMG" if conflict else "second.img"]
+    for i, name in enumerate(names):
+        number = f"006-D900{i}-20"
+        files[i]["partnumber"] = number
+        dev.update_files.append(UpdateFile(number, "1.00", ".System/Map", name))
+    client = types.SimpleNamespace(universal_maps=lambda raw: {"maps": [entry, _other_map()]})
+    found, _count = maps.check(client, dev, ask=lambda: {"mapupdatetype": "UniversalDetect"})
+    maps.mark_waiting(storage, found, dev)
+    hidden_folders.read(storage, maps.hidden_needed(found), "test")
+    maps.mark_waiting(storage, found, dev)
+    if conflict:
+        with pytest.raises(maps.MapError, match="same path"):
+            _install_trial(storage, found)
+        assert not map_downloads and not fake.steps
+        assert fake.data_at(".System/Map/D0000001A.img") == MAP_FILE
+        return
+
+    def activate(identifier):
+        return {"unlocks": [{"filename": ".System/Map/D0000002A.gma", "gma": "VU5MT0NL",
+                             "codes": [{"code": "MADEUP", "partnumbers": ["006-D9000-20"]}]}]}
+
+    maps.install(found[0], found, storage, activate=activate, hidden_trial=True)
+    assert fake.data_at(".System/Map/first.img") == NEW_MAP[".System/Map/D0000002A.img"]
+    assert fake.data_at(".System/Map/second.img") == NEW_MAP[".System/Map/D0000002B.img"]
+    assert fake.data_at(".System/Map/first.gma") == b"UNLOCK"
+    assert fake.data_at(".System/Map/first.unl") == b"MADEUP"
 
 
 def test_the_trial_leaves_the_file_shared_with_a_map_newer_on_the_device(navigator, map_downloads):
