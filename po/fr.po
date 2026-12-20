@@ -7,8 +7,8 @@ msgid ""
 msgstr ""
 "Project-Id-Version: openexpress 0.10.4\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-19 21:09+0100\n"
-"PO-Revision-Date: 2026-12-19 17:39+0000\n"
+"POT-Creation-Date: 2026-12-20 09:12+0100\n"
+"PO-Revision-Date: 2026-12-20 13:11+0000\n"
 "Last-Translator: Tomasz Bojanowski "
 "<tbojanowski@users.noreply.hosted.weblate.org>\n"
 "Language-Team: French <https://hosted.weblate.org/projects/openexpress/"
@@ -7195,6 +7195,19 @@ msgstr "Non connecté à Garmin Connect"
 msgid "Operation in Progress"
 msgstr "Opération en cours"
 
+#. TRANSLATORS: under "Operation in Progress", when the user closes the window while
+#. openExpress reads the device's hidden files: the device is then missing from the
+#. file manager
+#: openexpress/gui/app.py
+#, python-brace-format
+msgid ""
+"Wait until it finishes before closing openExpress. The device is read over a "
+"direct USB connection and shows up in the file manager again when it is done."
+msgstr ""
+"Attendez qu’elle soit terminée avant de fermer openExpress. L’appareil est "
+"lu via une connexion USB directe et réapparaîtra ensuite dans le "
+"gestionnaire de fichiers."
+
 #: openexpress/gui/app.py
 #, python-brace-format
 msgid ""
@@ -13447,22 +13460,19 @@ msgid "openExpress does not remove these files yet."
 msgstr "openExpress ne supprime pas encore ces fichiers."
 
 #: openexpress/maps.py
-#, fuzzy, python-brace-format
-#| msgid ""
-#| "Cannot be installed: openExpress cannot see its folder {folder} on this "
-#| "device"
+#, python-brace-format
 msgid ""
 "Cannot be installed: it would replace a file of another map on the device"
 msgstr ""
-"Installation impossible : openExpress ne voit pas son dossier {folder} sur "
-"cet appareil"
+"Installation impossible : cette carte remplacerait un fichier d’une autre "
+"carte sur l’appareil"
 
 #: openexpress/maps.py
-#, fuzzy, python-brace-format
-#| msgid "Waits to be installed; removing the file would cancel the update"
+#, python-brace-format
 msgid "Cannot be installed: two map files would use the same path"
 msgstr ""
-"En attente d’installation ; supprimer le fichier annulerait la mise à jour"
+"Installation impossible : deux fichiers de la carte utiliseraient le même "
+"chemin"
 
 #: openexpress/maps.py
 #, python-brace-format
@@ -13488,28 +13498,22 @@ msgstr "Installation impossible : le serveur n’a pas fourni tous ses fichiers
 #. TRANSLATORS: error of a map install: the file it would write is, on the device, a file of
 #. another map
 #: openexpress/maps.py
-#, fuzzy, python-brace-format
-#| msgid ""
-#| "Map “{name}” cannot be installed: the server did not provide all of its "
-#| "files."
+#, python-brace-format
 msgid ""
 "Map “{name}” cannot be installed: it would replace a file of another map on "
 "the device."
 msgstr ""
-"La carte « {name} » ne peut pas être installée : le serveur n’a pas fourni "
-"tous ses fichiers."
+"La carte « {name} » ne peut pas être installée : elle remplacerait un "
+"fichier d’une autre carte sur l’appareil."
 
 #: openexpress/maps.py
-#, fuzzy, python-brace-format
-#| msgid ""
-#| "Map “{name}” cannot be read: openExpress cannot see the folder of its "
-#| "files on the device."
+#, python-brace-format
 msgid ""
 "Map “{name}” cannot be installed: two files would use the same path on the "
 "device."
 msgstr ""
-"La carte « {name} » ne peut pas être lue : openExpress ne voit pas le "
-"dossier de ses fichiers sur l’appareil."
+"La carte « {name} » ne peut pas être installée : deux fichiers utiliseraient "
+"le même chemin sur l’appareil."
 
 #. TRANSLATORS: {folder}: a folder the device hides from the file manager, e.g.
 #. .System
