@@ -5,15 +5,16 @@ its maps) goes to such a folder or the device is known to hide one; again only w
 asks (Check Again, Refresh), or after a reading refused as busy, at the next first check (at
 most hidden_folders.BUSY_TRIES times a connection). It reads what the command line reads
 (still_to_read), so that both count the same. The device leaves the file manager for a
-moment, so the reading is a task: never during another one, and after the diagnostics of the
-opening are read. The opening's satellite data go in the same session (satellite.TIMES,
-LOOK), once a connection: the reading waits until the opening has decided whether they need it,
-and opens a session for them alone only when no folder is to be read.
+moment, so the reading is a task: never during another one (it waits in the window's queue,
+before the pages, which then have what it read: DevicePage.read_next_page), and after the
+diagnostics of the opening are read. The opening's satellite data go in the same session
+(satellite.TIMES, LOOK), once a connection: the reading waits until the opening has decided
+whether they need it, and opens a session for them alone only when no folder is to be read.
 A first check of the updates whose offers go where the reading is still to come does not show
-its result (wait_for_reading): the page Updates keeps saying it checks and the row "Device
-Software" what it said, until the reading ends; then that result, completed with what was read
-(updates.completed: nothing asked of the device or of the server), is shown once. A reading that
-fails or is refused, or one that has not begun within WAIT_S, shows the result as the check
+its result (wait_for_reading): the page Updates says that it waits, then that it checks while
+the folders are read, and the row "Device Software" what it said, until the reading ends; then
+that result, completed with what was read (updates.completed: nothing asked of the device or of
+the server), is shown once. A reading that fails or is refused shows the result as the check
 found it.
 
 Has: nothing; the device's session keeps the folders wanted, whether they are being read and the
@@ -23,20 +24,13 @@ import logging
 import time
 from dataclasses import dataclass
 
-from gi.repository import GLib
-
 from openexpress import applog, hidden_folders, satellite
 from openexpress.device.storage import DeviceError, DeviceNotResponding, connection
 from openexpress.gui.window_tasks import asking, count_again, wait_for_the_question
 
 log = logging.getLogger(__name__)
 
-# How long the reading waits before it is tried again while another task runs.
-RETRY_MS = 700
-# The longest a first result waits for a reading that does not begin (another long task), and
-# how often that is looked at.
-WAIT_S = 30
-WAIT_TICK_MS = 1000
+QUEUED = "hidden folders"  # the reading's place in the window's queue (win._page_queue)
 
 
 @dataclass
@@ -79,8 +73,8 @@ def wait_for_reading(win, s, items, beta, who: str, folders=(), inside=()) -> bo
     found what goes to `folders` and `inside`, where ordinary MTP does not see: while a reading
     of them is still to come (reading_ahead), its result waits for it - True - and the reading
     is asked (note_needed). It is shown once, completed with what was read, when the reading
-    ends; as the check found it when the reading fails or has not begun within WAIT_S. Once a
-    connection: a later check shows its result at once."""
+    ends; as the check found it when the reading fails. Once a connection: a later check shows
+    its result at once."""
     if win.session is not s or not hasattr(s, "updates_waiting"):
         return False
     waiting = s.updates_waiting
@@ -89,13 +83,24 @@ def wait_for_reading(win, s, items, beta, who: str, folders=(), inside=()) -> bo
             return False
         waiting = s.updates_waiting = Waiting(items, time.time())
         s.updates_waited = True
-        GLib.timeout_add(WAIT_TICK_MS, _waited_long, win, s, waiting)
     waiting.items = items
     if beta is not None:
         waiting.beta = beta
     setattr(waiting, who, True)
     note_needed(win, s, list(folders), list(inside))
     return True
+
+
+def page_state(win, s) -> str:
+    """What the page Updates says while its result waits for the reading (Section.show): that it
+    checks while the folders are read, or while the row's check of the same updates still runs;
+    else that it waits for another operation."""
+    return "loading" if s.hidden_reading or win._update_check_session is s else "waiting"
+
+
+def _tell_page(win, s) -> None:
+    if s.updates_waiting is not None and s.updates_waiting.page:
+        win.sections["updates"].show(page_state(win, s))
 
 
 def drop_waiting(s) -> None:
@@ -105,36 +110,22 @@ def drop_waiting(s) -> None:
         s.updates_waiting = None
 
 
-def _waited_long(win, s, waiting) -> bool:
-    """Each WAIT_TICK_MS while a result waits: after WAIT_S without the reading's end, it is
-    shown as its check found it; the reading, when it comes, reads the pages again as any later
-    reading."""
-    if win.session is not s or s.updates_waiting is not waiting:
-        return False
-    if time.time() - waiting.since < WAIT_S:
-        return True
-    _release(win, s, complete=False, why=f"the reading did not begin within {WAIT_S} s")
-    return False
-
-
-def _release(win, s, complete: bool, why: str | None = None) -> None:
-    """The result held back for the reading shown, once: completed with what was read
-    (updates.completed: nothing asked of the device or of the server), or as the check found
-    it."""
+def _release(win, s) -> None:
+    """The result held back for the reading shown, once, completed with what was read
+    (updates.completed: nothing asked of the device or of the server)."""
     waiting = getattr(s, "updates_waiting", None)
     if waiting is None or win.session is not s:
         return
     s.updates_waiting = None
-    if why is None:
-        kept = hidden_folders.kept(s.storage)
-        why = "read" if kept is not None and kept.state == hidden_folders.READ else "not read"
+    kept = hidden_folders.kept(s.storage)
+    why = "read" if kept is not None and kept.state == hidden_folders.READ else "not read"
     log.info("updates: shown after waiting %.1f s for the reading of the folders it found "
              "(%s; %s)", time.time() - waiting.since, why,
              " and ".join(who for who in ("page", "row") if getattr(waiting, who)))
     from openexpress import updates as upd
 
     def work():
-        return upd.completed(s.storage, waiting.items, s.device) if complete else waiting.items
+        return upd.completed(s.storage, waiting.items, s.device)
 
     def done(items) -> None:
         if win.session is not s:
@@ -163,6 +154,7 @@ def note_needed(win, s, folders: list[str], inside: list[str] = ()) -> None:
     for folder in inside:
         s.inside_wanted.setdefault(folder.casefold(), folder)
     _start(win, s)
+    _tell_page(win, s)
 
 
 def read_again(win) -> bool:
@@ -192,13 +184,13 @@ def _start(win, s) -> None:
         return
     kept = hidden_folders.kept(s.storage)
     if kept is not None and kept.state != hidden_folders.READ:
-        _release(win, s, complete=True)  # no reading comes: a result waiting is shown
+        _release(win, s)  # no reading comes: a result waiting is shown
         return  # a reading that failed, or no session to be had, is said once a connection
     if hidden_folders.busy_failures(s.storage) >= hidden_folders.BUSY_TRIES:
         if not applog.unchanged("hidden folders busy", connection(s.storage), True):
             log.info("hidden folders: refused as busy %d times this connection; read again "
                      "only when asked (Check Again, Refresh)", hidden_folders.BUSY_TRIES)
-        _release(win, s, complete=True)
+        _release(win, s)
         return
     if win._update_check_session is s or win._map_check_session is s:
         return  # the other first check may need a folder too: it ends with note_needed
@@ -208,7 +200,7 @@ def _start(win, s) -> None:
                                            inside=s.inside_wanted.values())
     wanted = getattr(s, "satellite_wanted", None)
     if not folders and not wanted:
-        _release(win, s, complete=True)
+        _release(win, s)
         return
     if asking(win):
         # Its answer goes first; then the reading, after the task of the answer if any.
@@ -216,13 +208,10 @@ def _start(win, s) -> None:
                               "hidden folders: the reading")
         return
     if win.busy:
-        def retry() -> bool:
-            _start(win, s)
-            return False
-
-        GLib.timeout_add(RETRY_MS, retry)
+        win._page_queue[QUEUED] = lambda: _start(win, s)
         return
     s.hidden_reading = True
+    _tell_page(win, s)
     s.satellite_wanted = None  # once a connection, whatever the session does
     also = _satellite_reading(s, wanted) if wanted else None
     why = ("updates, maps or Device Status need them" if folders
@@ -246,11 +235,11 @@ def _start(win, s) -> None:
         if folders:
             _shown_again(win, s)
         else:
-            _release(win, s, complete=True)
+            _release(win, s)
 
     def failed(_e) -> bool:
         s.hidden_reading = False
-        _release(win, s, complete=True)
+        _release(win, s)
         return win.session is not s  # the error of a device unplugged meanwhile is not shown
 
     win.run_task(hidden_folders.reading_text(folders or [satellite.RX_FOLDER]), work, done, failed,
@@ -284,7 +273,7 @@ def _shown_again(win, s) -> None:
     is asked anew), and the device counted again for Device Status. Those pages are read again
     quietly: no spinner, drawn anew only when what was read changed them."""
     waiting = getattr(s, "updates_waiting", None)
-    _release(win, s, complete=True)
+    _release(win, s)
     win._check_updates_quietly()
     if win.map_row is not None:
         win._check_maps_quietly()

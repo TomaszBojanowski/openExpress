@@ -28,6 +28,7 @@ from openexpress.device.gio_storage import (  # noqa: E402
 )
 from openexpress.gui.hidden_reading import (  # noqa: E402
     drop_waiting,
+    page_state,
     read_again,
     wait_for_reading,
 )
@@ -432,15 +433,15 @@ def check_updates_again(win) -> None:
 
 def first_result(win, items, beta: bool = False):
     """The page's check done: its result shown, or held back while the reading of the folders
-    it found is still to come (hidden_reading.wait_for_reading): the page then keeps saying it
-    checks ("loading") and shows one result after the reading."""
+    it found is still to come (hidden_reading.wait_for_reading): the page then says that it waits
+    for it, or, while the folder is read, that it checks, and shows one result after it."""
     from openexpress import updates as upd
 
     s = win.session
     if hasattr(s, "updates_waiting"):  # not a session made up for a page alone
         folders = upd.session_folders(s.storage, upd.pending(items))
         if wait_for_reading(win, s, items, beta, "page", *folders):
-            return "loading"
+            return page_state(win, s)
     return win.show_updates(items, beta)
 
 

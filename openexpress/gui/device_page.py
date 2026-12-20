@@ -50,7 +50,11 @@ from openexpress.gui.add_to_account import (  # noqa: E402
     offers_adding,
 )
 from openexpress.gui.apps_page import note_apps_count  # noqa: E402
-from openexpress.gui.hidden_reading import note_needed, wait_for_reading  # noqa: E402
+from openexpress.gui.hidden_reading import (  # noqa: E402
+    QUEUED,
+    note_needed,
+    wait_for_reading,
+)
 from openexpress.gui.music_page import note_music_count  # noqa: E402
 from openexpress.gui.navigation import Cause  # noqa: E402
 from openexpress.gui.pictures import (  # noqa: E402
@@ -1265,17 +1269,18 @@ class DevicePage:
 
     def read_next_page(self) -> None:
         """Once the window's task has ended and what waited for it has run
-        (_run_pending_refresh): the pages waiting, one task at a time, the one on the screen
-        first, else the one that has waited longest. One that starts no task (Device Status off
-        the screen, a device gone) gives its turn to the next. While a question is open: after
-        its answer."""
+        (_run_pending_refresh): the reading of the hidden folders, then the pages waiting, one
+        task at a time, the one on the screen first, else the one that has waited longest. One
+        that starts no task (Device Status off the screen, a device gone) gives its turn to the
+        next. While a question is open: after its answer."""
         if asking(self):
             if self._page_queue:
                 wait_for_the_question(self, "pages", self.read_next_page, "the pages waiting")
             return
         while self._page_queue and not self.busy:
             shown = self.pages.get_visible_child_name()
-            key = shown if shown in self._page_queue else next(iter(self._page_queue))
+            key = next((k for k in (QUEUED, shown) if k in self._page_queue),
+                       next(iter(self._page_queue)))
             self._page_queue.pop(key)()
 
     # --- overview ---------------------------------------------------------------------
