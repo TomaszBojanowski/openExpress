@@ -1911,10 +1911,19 @@ def img_header(title=b"Somewhere made-up map", key=0, size=512):
     return bytes([key]) + data[1:] if key else data
 
 
+def _removes(remove):
+    """The files a made-up answer lists to remove, as it writes them: a path alone gets an empty
+    number and no size, as the answer gives for a file it knows nothing of."""
+    for entry in remove:
+        path, part, data = (entry, "", b"") if isinstance(entry, str) else (*entry, b"")[:3]
+        yield {"fileName": path, "partNumber": part, "sizeInBytes": len(data)}
+
+
 def offered_map(name, files, state=0, version=(2026, 20), remove=()):
     """One map the map server offers, its keys as the server writes them: `files`: (path on the
     device, part number, bytes) of each, its image first; `state`: its installationState;
-    `remove`: the files it removes. Every value is made up."""
+    `remove`: the files it removes, each a path, a (path, part number) pair or one of `files` (its
+    size then given too). Every value is made up."""
     import base64
 
     return {
@@ -1923,7 +1932,7 @@ def offered_map(name, files, state=0, version=(2026, 20), remove=()):
         "release": {"majorVersion": version[0], "minorVersion": version[1]},
         "downloadHosts": {"foregroundPrimaryHost": "https://example.org/maps/",
                           "failoverHosts": []},
-        "filesToRemove": [{"fileName": p} for p in remove],
+        "filesToRemove": list(_removes(remove)),
         "installOptions": [{
             "isPreferred": True,
             "identifier": {"regionPartNumber": f"region of {name}",

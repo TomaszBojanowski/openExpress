@@ -22,7 +22,7 @@ import re
 import shutil
 import time
 from collections.abc import Callable
-from dataclasses import dataclass, field
+from dataclasses import dataclass, field, replace
 from pathlib import Path
 from typing import NamedTuple
 
@@ -140,8 +140,8 @@ class UniversalMap:
     files_to_remove: list[str]
     hosts: list[str]
     eula_urls: list[str] = field(default_factory=list)
-    # False when the server did not provide a usable download for every file;
-    # `unavailable` then says why: MISSING_FILE or BAD_CHECKSUM.
+    # False when the server did not provide a usable download for every file, or two of them would
+    # go to one place; `unavailable` then says why: MISSING_FILE, BAD_CHECKSUM or PATH_CONFLICT.
     installable: bool = True
     unavailable: str | None = None
     # WAIT_INSTALL or WAIT_REMOVE: written to or removed from the device, which takes it in
@@ -170,6 +170,15 @@ class UniversalMap:
     cleanup_rules: tuple[CleanupRule, ...] = ()
     # The files the answer lists to remove apart from its maps, for every map too (leftovers).
     old_files: tuple[OldFile, ...] = ()
+    # Where each file is written, by the path the server gives (written_as); None: all of them
+    # where the server says.
+    install_paths: dict[str, str] | None = None
+    # The size of each old file the server lists to remove, by its path in lower case, as far as it
+    # gives one; with `older_maps` only.
+    old_sizes: dict[str, int] = field(default_factory=dict)
+    # An install would write over a file of another map on the device (mark_waiting), so it is
+    # refused.
+    replaces_other: bool = False
     # The size of each of its files on the device (also those a newer version removes, and, of a
     # map on the device, those GarminDevice.xml lists in another version), by its path in lower
     # case, as mark_waiting found them; None when they are not known (not
@@ -197,6 +206,9 @@ class UniversalMap:
     # GarminDevice.xml lists them under the part numbers of its files, and its unlock file
     # (mark_waiting); empty while not all of them are known, when it is not removed (removable).
     newer_files: tuple[str, ...] = ()
+    # Set by check for UniversalDetect with only the older family of preprogrammed maps.
+    # Such a device also gets .unl files when the server and device names already agree.
+    older_maps: bool = False
 
     # The states of the server ("installationState"): 0 not installed, 1 installed, 2 partly
     # on the device, 3 a newer version on the device (also newer_listed).
@@ -275,6 +287,20 @@ class UniversalMap:
         return [*(f.device_path for f in self.files), *self.files_to_remove]
 
     @property
+    def device_paths(self) -> list[str]:
+        """The places of its files on the device: where an install writes them, and the old files
+        the server names; with `older_maps` the code beside each image too."""
+        found = [*(written_as(self, f) for f in self.files), *self.files_to_remove]
+        return found + (_code_files(found) if self.older_maps else [])
+
+    @property
+    def in_place(self) -> bool:
+        """Its files on the device are those of the answer: up to date, or written and waiting to
+        be taken in."""
+        return self.waiting == WAIT_INSTALL or (
+            self.state == 1 and self.is_reinstall and self.waiting is None)
+
+    @property
     def needs(self) -> frozenset[str]:
         """The files the map uses in the version on the device, by their paths in lower case. Of
         a map that is up to date, or written and waiting to be taken in: its files and its unlock
@@ -282,13 +308,18 @@ class UniversalMap:
         version before shared with other maps): those it does not need. Of any other map all the
         server names: what its version on the device uses is only known from that list; of one
         newer there than the server knows also its files there."""
-        if self.waiting == WAIT_INSTALL or (
-                self.state == 1 and self.is_reinstall and self.waiting is None):
-            return frozenset([*(f.device_path.casefold() for f in self.files),
+        if self.in_place:
+            return frozenset([*self.writes,
                               *(p.casefold() for p in self.files_to_remove
                                 if p.casefold().endswith(".gma"))])
-        return frozenset([*(p.casefold() for p in self.all_paths),
+        return frozenset([*self.writes, *(p.casefold() for p in self.all_paths),
                           *(self.device_sizes or {} if self.state == 3 else {})])
+
+    @property
+    def writes(self) -> frozenset[str]:
+        """The paths an install writes, by their lower case: those the server names, or those
+        they replace (`install_paths`, a map written over the map the device already has)."""
+        return frozenset(written_as(self, f).casefold() for f in self.files)
 
     @property
     def size(self) -> int:
@@ -297,7 +328,7 @@ class UniversalMap:
     @property
     def to_write(self) -> list[MapFile]:
         """The files an install downloads and writes: all but those it leaves on the device."""
-        return [f for f in self.files if f.device_path.casefold() not in self.left]
+        return [f for f in self.files if written_as(self, f).casefold() not in self.left]
 
     @property
     def write_size(self) -> int:
@@ -374,9 +405,10 @@ def no_maps_message() -> str:
     return _("No maps are available for this device.")
 
 
-# The data type a device declares when its maps come from the universal map service although
-# Garmin files it as "UniversalDetect" (the fēnix 8 and the Edge 1050 do).
-UNIVERSAL_DETECT_DATATYPE = "PreProgrammedNamedMaps"
+# A UniversalDetect device may list numbered regional variants of PreProgrammedMaps.
+# PreProgrammedNamedMaps takes precedence when the device declares both families.
+NAMED_MAPS = "preprogrammednamedmaps"
+OLDER_MAPS = re.compile(r"preprogrammedmaps[0-9]*")
 
 
 class MapsNotSupported(MapError):
@@ -435,16 +467,18 @@ def not_supported_text() -> str:
 
 def universal_serves(map_update_type, device) -> bool:
     """Whether the universal map service serves the device, from what unit-info says of it
-    (mapUpdateType): Universal, or UniversalDetect while the device declares the data type
-    PreProgrammedNamedMaps. Anything else (Gemini, LegacyRmu, Unknown, none given) is served
+    (mapUpdateType): Universal, or UniversalDetect while the device declares a family of
+    preprogrammed maps the universal service updates: PreProgrammedNamedMaps (the current
+    devices) or PreProgrammedMaps and its numbered regional variants (the older ones, such as
+    the fēnix 6S Pro Solar). Anything else (Gemini, LegacyRmu, Unknown, none given) is served
     another way."""
     said = map_update_type.casefold() if isinstance(map_update_type, str) else None
     if said == "universal":
         return True
     if said != "universaldetect":
         return False
-    wanted = UNIVERSAL_DETECT_DATATYPE.casefold()
-    return any(name.casefold() == wanted for name in device.datatypes())
+    return any(name == NAMED_MAPS or OLDER_MAPS.fullmatch(name)
+               for name in map(str.casefold, device.datatypes()))
 
 
 def check(client, device, ask=None, country=None) -> tuple[list[UniversalMap], int]:
@@ -477,7 +511,11 @@ def check(client, device, ask=None, country=None) -> tuple[list[UniversalMap], i
         answer = client.universal_maps(device.raw)
     log.info("maps: map update type %s for %s: the universal map service's answer, %s", said,
              device.part_number, sources[-1] if sources else "asked now")
-    found = read_maps(answer)
+    # For UniversalDetect, universal_serves has already required one of the two
+    # families. Only the older family alone uses the device's names and .unl files.
+    older = (isinstance(value, str) and value.casefold() == "universaldetect"
+             and NAMED_MAPS not in map(str.casefold, device.datatypes()))
+    found = read_maps(answer, older_device=device if older else None)
     apply_restrictions(found[0], country)
     return found
 
@@ -540,12 +578,12 @@ def _listed(response) -> list:
     return listed
 
 
-def read_maps(response: dict) -> tuple[list[UniversalMap], int]:
+def read_maps(response: dict, *, older_device=None) -> tuple[list[UniversalMap], int]:
     """The maps in the server's answer, and how many maps the answer listed: a map without
     anything to install is listed, but not read. Zero means the server has no maps for the
     device. The cleanup rules of the answer, and the old files it lists apart from the maps, go
-    with every map."""
-    maps = parse_maps(response)
+    with every map. Only check supplies `older_device`, after reading unit-info."""
+    maps = parse_maps(response, older_device=older_device)
     rules = _cleanup_rules(response)
     old = tuple(OldFile(_device_path(f["filename"]), int(f.get("sizeinbytes") or 0))
                 for f in response.get("filestoremove") or [] if f.get("filename"))
@@ -662,9 +700,9 @@ def cleanup_lines(files: list[CleanupFile]) -> list[str]:
             _("openExpress does not remove these files yet.")]
 
 
-# Why a map cannot be installed: a file without a usable download, or one whose MD5 the
-# program cannot read (never downloaded without its check).
+# Why a map cannot be installed, as determined when reading the catalog.
 MISSING_FILE, BAD_CHECKSUM = "missing-file", "bad-checksum"
+PATH_CONFLICT = "path-conflict"
 
 
 def can_install(m: UniversalMap, hidden_trial: bool = False) -> bool:
@@ -673,12 +711,16 @@ def can_install(m: UniversalMap, hidden_trial: bool = False) -> bool:
     with `hidden_trial` (the command line's trial), to a folder of the top level the device
     hides that openExpress's own session read; never to one it hides inside a seen one."""
     return (m.installable and bool(m.files) and m.restricted is not True
-            and m.hidden_inside is None
+            and not m.replaces_other and m.hidden_inside is None
             and (m.hidden_folder is None or (hidden_trial and m.device_sizes is not None)))
 
 
 def cannot_install_reason(m: UniversalMap) -> str:
     """The same reason as cannot_install_message, short, for the line under the map's name."""
+    if m.replaces_other:
+        return _("Cannot be installed: it would replace a file of another map on the device")
+    if m.unavailable == PATH_CONFLICT:
+        return _("Cannot be installed: two map files would use the same path")
     if m.hidden_folder is not None:
         return not_installed_into(m.hidden_folder)
     if m.hidden_inside is not None:
@@ -696,6 +738,14 @@ def cannot_install_message(m: UniversalMap, hidden_trial: bool = False) -> str:
     """Why `m` cannot be installed, the same words in the command line and the window;
     `hidden_trial`: the reasons of the server and the account only (the trial installs into a
     folder the device hides)."""
+    if m.replaces_other:
+        # TRANSLATORS: error of a map install: the file it would write is, on the device, a file of
+        # another map
+        return _("Map “{name}” cannot be installed: it would replace a file of another map on the "
+                 "device.").format(name=m.name)
+    if m.unavailable == PATH_CONFLICT:
+        return _("Map “{name}” cannot be installed: two files would use the same path "
+                 "on the device.").format(name=m.name)
     if not hidden_trial and m.hidden_folder is not None:
         # TRANSLATORS: {folder}: a folder the device hides from the file manager, e.g.
         # .System
@@ -718,7 +768,39 @@ def cannot_install_message(m: UniversalMap, hidden_trial: bool = False) -> str:
              "all of its files.").format(name=m.name)
 
 
-def parse_maps(response: dict) -> list[UniversalMap]:
+def _retarget(old: list[dict], files: list[MapFile], listed: dict[str, list[ListedFile]],
+              ) -> dict[str, str] | None:
+    """Where a map's files are written on a device of the older family (install_paths): over the
+    file of the same map the device lists, in the version offered or an older one, as the server's
+    names for such a device change from one answer to the next. The entry with a version comes
+    first (one without a version may name a file that is not there), then the newest. A file the
+    device does not list goes over its older version among the `old` files of the answer, when
+    there is exactly one; else where the server says."""
+    given = {f.device_path.casefold() for f in files}
+    older_of: dict[str, set[tuple[int, str]]] = {}
+    for entry in old:
+        path = _device_path(entry["filename"])
+        number = _numbered(str(entry.get("partnumber") or ""))
+        # One with a name the answer offers is the file on the device that is written over as it is.
+        if number is not None and path.casefold() not in given:
+            older_of.setdefault(number[0], set()).add((number[1], path))
+    places: dict[str, str] = {}
+    for f in files:
+        base, end = _numbered(f.part_number) or ("", 0)
+        own = [e for e in listed.get(base, ()) if e.place is not None and e.end <= end]
+        older = [path for old_end, path in older_of.get(base, ()) if old_end < end]
+        if own:
+            places[f.device_path] = max(own, key=lambda e: (e.versioned, e.end)).place
+        elif len(older) == 1:
+            places[f.device_path] = older[0]
+    return places if any(k != v for k, v in places.items()) else None
+
+
+def parse_maps(response: dict, *, older_device=None) -> list[UniversalMap]:
+    """The maps the answer offers. Their files go where the server says, or, for `older_device`
+    (check: a device of the older family), where the device has them (_retarget)."""
+    older = older_device is not None
+    on_device = _listed_files(older_device)
     out = []
     for m in _listed(response):
         options = m.get("installoptions") or []
@@ -753,7 +835,8 @@ def parse_maps(response: dict) -> list[UniversalMap]:
         rel = m.get("release") or {}
         region = (m.get("geographicregion") or {}).get("title") or ""
         missing = not files or len(files) != len(listed)
-        out.append(UniversalMap(
+        old_entries = [f for f in m.get("filestoremove") or [] if f.get("filename")]
+        item = UniversalMap(
             name=m.get("displayname") or rel.get("productgroupname") or "?",
             map_type=m.get("maptype") or "",
             state=int(m.get("installationstate") or 0),
@@ -763,15 +846,23 @@ def parse_maps(response: dict) -> list[UniversalMap]:
             region=region,
             identifier=opt.get("identifier") or {},
             files=files,
-            files_to_remove=[_device_path(f.get("filename", ""))
-                             for f in m.get("filestoremove") or [] if f.get("filename")],
+            files_to_remove=[_device_path(f["filename"]) for f in old_entries],
             hosts=_hosts(m.get("downloadhosts")),
             eula_urls=list(m.get("eulaurls") or []),
             installable=not missing and not unchecked,
+            older_maps=older,
             unavailable=MISSING_FILE if missing else BAD_CHECKSUM if unchecked else None,
             restricted_in=(restricted_in := _restriction(m)),
             restricted=None if restricted_in else False,
-        ))
+            install_paths=_retarget(old_entries, files, on_device) if older else None,
+            old_sizes={_device_path(f["filename"]).casefold(): int(f["sizeinbytes"])
+                       for f in old_entries if older and f.get("sizeinbytes")},
+        )
+        # Also a file that an install leaves as it is needs a place of its own.
+        if older and len(item.writes) < len(files):
+            item.installable = False
+            item.unavailable = PATH_CONFLICT
+        out.append(item)
     return out
 
 
@@ -798,38 +889,50 @@ def _numbered(part_number) -> tuple[str, int] | None:
     return (found[1], int(found[2])) if found else None
 
 
-def _listed_files(device) -> dict[str, list[tuple[int, str]]]:
+class ListedFile(NamedTuple):
+    """A file GarminDevice.xml lists."""
+    end: int  # of its part number, the version (_numbered)
+    path: str  # in lower case
+    place: str | None  # the path as the device spells it; None: the entry names no file in a folder
+    versioned: bool  # listed with a version, not 0.00
+
+
+def _listed_files(device) -> dict[str, list[ListedFile]]:
     """The files GarminDevice.xml lists, by what the versions of each have in common in their part
-    number: the end of the number and the path, in lower case."""
-    out: dict[str, list[tuple[int, str]]] = {}
+    number."""
+    out: dict[str, list[ListedFile]] = {}
     for f in getattr(device, "update_files", None) or []:
         number = _numbered(f.part_number)
         if number is not None:
+            folder, name = _rule_folder(f.path), _device_path(f.filename)
             path = posixpath.join(_device_path(f.path).strip("/"), f.filename).casefold()
-            out.setdefault(number[0], []).append((number[1], path))
+            out.setdefault(number[0], []).append(ListedFile(
+                number[1], path,
+                None if folder is None or name in ("", ".", "..") or "/" in name
+                else posixpath.join(folder, name),
+                updates.version_number(f.version) not in (None, (0, 0))))
     return out
 
 
-def _mark_newer(maps: list[UniversalMap], listed: dict[str, list[tuple[int, str]]]) -> None:
+def _mark_newer(maps: list[UniversalMap], listed: dict[str, list[ListedFile]]) -> None:
     """Sets `newer_listed` on the maps the server calls not installed whose image the device
     lists (`listed`, _listed_files) in a later version. Only the image tells: other files may be
     those of another map on the device too."""
     for m in maps:
         image = _numbered(m.identifier.get("mapimagepartnumber"))
         if m.state == 0 and image is not None and any(
-                end > image[1] for end, _path in listed.get(image[0], ())):
+                e.end > image[1] for e in listed.get(image[0], ())):
             m.newer_listed, m.state = True, 3
 
 
-def _files_in_any_version(m: UniversalMap, listed: dict[str, list[tuple[int, str]]]) -> set[str]:
+def _files_in_any_version(m: UniversalMap, listed: dict[str, list[ListedFile]]) -> set[str]:
     """The files GarminDevice.xml lists (`listed`, _listed_files) under the part numbers of the
     files of `m`, whatever their version."""
     numbers = (_numbered(f.part_number) for f in m.files)
-    return {path for number in numbers if number is not None
-            for _end, path in listed.get(number[0], ())}
+    return {e.path for number in numbers if number is not None for e in listed.get(number[0], ())}
 
 
-def _newer_files(m: UniversalMap, listed: dict[str, list[tuple[int, str]]],
+def _newer_files(m: UniversalMap, listed: dict[str, list[ListedFile]],
                  present: dict[str, int], spelled: dict[str, str]) -> tuple[str, ...]:
     """UniversalMap.newer_files of a map in state 3: () unless GarminDevice.xml lists a file that
     is there (`present`) for the part number of each of its files (a watch leaves files out of
@@ -838,7 +941,7 @@ def _newer_files(m: UniversalMap, listed: dict[str, list[tuple[int, str]]],
     found: list[str] = []
     for f in m.files:
         number = _numbered(f.part_number)
-        there = [path for _end, path in listed.get(number[0], ()) if path in present
+        there = [e.path for e in listed.get(number[0], ()) if e.path in present
                  ] if number is not None else []
         if not there:
             return ()
@@ -864,9 +967,10 @@ def mark_waiting(storage: Storage, maps: list[UniversalMap], device=None) -> Non
         m.partly_written = False
         m.other_sizes = 0
         m.newer_files = ()
+        m.replaces_other = False
         # Until the files are listed: left rather than replaced, the newer map being there.
         m.left = _shared_with_newer(maps, m)
-    wanted = {p for m in maps for p in m.all_paths}
+    wanted = {p for m in maps for p in m.device_paths}
     wanted |= {p for m in maps if m.state == 3 for p in _files_in_any_version(m, listed)}
     present: dict[str, int] = {}  # casefolded path -> size, one listing per folder
     spelled: dict[str, str] = {}  # casefolded path -> the path as the device spells its name
@@ -876,7 +980,7 @@ def mark_waiting(storage: Storage, maps: list[UniversalMap], device=None) -> Non
     try:
         tops = hidden_folders.top_folders(storage)
         for m in maps:
-            m.hidden_folder = _top_not_seen(m.all_paths, tops)
+            m.hidden_folder = _top_not_seen(m.device_paths, tops)
         if device is not None:
             _mark_hidden_inside(storage, maps, device)
         # One spelling of each folder, the server's before that of GarminDevice.xml.
@@ -910,7 +1014,7 @@ def mark_waiting(storage: Storage, maps: list[UniversalMap], device=None) -> Non
         log_states(storage, maps)
         return
     for m in maps:
-        paths = {p.casefold() for p in m.all_paths}
+        paths = {p.casefold() for p in m.device_paths}
         if not any(posixpath.dirname(p) in unread for p in paths):
             if m.listed:
                 # Also in a version the answer does not name (an older catalog of the server's).
@@ -926,20 +1030,28 @@ def mark_waiting(storage: Storage, maps: list[UniversalMap], device=None) -> Non
         # Written: the server does not have the map (or has an older version), yet every file
         # of the map is on the device, at the size the server gives (those an install leaves there
         # say nothing).
-        on_device = [present.get(f.device_path.casefold()) == f.size for f in m.to_write]
-        # An update with the very names of the files installed now cannot be told apart.
-        new_names = {f.device_path.casefold() for f in m.to_write} - {
+        if m.unavailable == PATH_CONFLICT:
+            continue
+        on_device = [present.get(written_as(m, f).casefold()) == f.size for f in m.to_write]
+        # An update with the very names of the files installed now cannot be told apart, but by the
+        # size of a file it is written over.
+        new_names = {written_as(m, f).casefold() for f in m.to_write} - {
             p.casefold() for p in m.files_to_remove}
-        if (on_device and all(on_device)
-                and (not m.installed or (not m.is_reinstall and new_names))):
+        told = new_names or (m.older_maps and any(
+            m.old_sizes.get(written_as(m, f).casefold(), f.size) != f.size for f in m.to_write))
+        if on_device and all(on_device) and (not m.installed or (not m.is_reinstall and told)):
             m.waiting = WAIT_INSTALL
+    for m in maps:
+        m.replaces_other = m.older_maps and (
+            _listed_for_another(m, maps, listed, present) or _written_by_another(m, maps))
     for m in maps:
         m.partly_written = _partly_written(m, maps, present)
     for m in maps:
         if not m.listed and m.waiting is None:
             shared = protected_files(maps, m)
-            m.other_sizes = sum(1 for f in m.files if f.device_path.casefold() not in shared
-                                and present.get(f.device_path.casefold(), f.size) != f.size)
+            m.other_sizes = sum(1 for f in m.files
+                                if (path := written_as(m, f).casefold()) not in shared
+                                and present.get(path, f.size) != f.size)
     removed = []  # decided on the same state for every map, then marked
     for m in maps:
         if not m.listed or m.waiting or m.partly_written:
@@ -958,26 +1070,56 @@ def mark_waiting(storage: Storage, maps: list[UniversalMap], device=None) -> Non
     log_states(storage, maps)
 
 
+def _numbers_by_place(m: UniversalMap, files: list[MapFile]) -> dict[str, str]:
+    """The `files` of `m` by the paths they are written to, in lower case: what the versions of
+    each have in common in their part number."""
+    return {written_as(m, f).casefold(): (_numbered(f.part_number) or (f.part_number, 0))[0]
+            for f in files}
+
+
+def _listed_for_another(m: UniversalMap, maps: list[UniversalMap],
+                        listed: dict[str, list[ListedFile]], present: dict[str, int]) -> bool:
+    """Whether an install of `m` writes over a file on the device that is listed there under other
+    part numbers only. Not when the server names it among the old files of `m` and no other map on
+    the device has such a part number: it is then the same map under a new one."""
+    owners: dict[str, set[str]] = {}
+    for base, files in listed.items():
+        for e in files:
+            owners.setdefault(e.path, set()).add(base)
+    others = {base for other in maps if other is not m and other.listed
+              for base in _numbers_by_place(other, other.files).values()}
+    old = {p.casefold() for p in m.files_to_remove}
+    return any(path in present and path in owners and base not in owners[path]
+               and (path not in old or owners[path] & others)
+               for path, base in _numbers_by_place(m, m.to_write).items())
+
+
+def _written_by_another(m: UniversalMap, maps: list[UniversalMap]) -> bool:
+    """Whether an install of `m` writes over another file of a map that is in place, also one
+    written since the device made its list."""
+    own = _numbers_by_place(m, m.to_write)
+    return any(own.get(path, base) != base for other in maps if other is not m and other.in_place
+               for path, base in _numbers_by_place(other, other.files).items())
+
+
 def _shared_with_newer(maps: list[UniversalMap], target: UniversalMap) -> frozenset[str]:
     """The files of `target`, by their paths in lower case, that a map newer on the device than
     the server's version has too: the answer is then of an older catalog than the files there.
     None of a map newer there itself, which is never installed."""
     if target.state == 3:
         return frozenset()
-    newer = {p.casefold() for m in maps if m.state == 3 for p in m.all_paths}
-    return frozenset(f.device_path.casefold() for f in target.files) & newer
+    newer = {p.casefold() for m in maps if m.state == 3 for p in m.device_paths}
+    return target.writes & newer
 
 
 def _mark_hidden_inside(storage: Storage, maps: list[UniversalMap], device) -> None:
     """Sets `hidden_inside` on the maps a file of which goes to a folder the device hides
     inside a seen one, by the rule of the updates; only the maps' own folders are asked."""
-    def folder(f: MapFile) -> str:
-        return posixpath.dirname(f.device_path).strip("/").casefold()
-
-    inside = updates.hidden_inside(storage, device, among={folder(f) for m in maps
-                                                           for f in m.files})
-    for m in maps:
-        m.hidden_inside = next((inside[folder(f)] for f in m.files if folder(f) in inside), None)
+    folders = [[posixpath.dirname(written_as(m, f)).strip("/").casefold() for f in m.files]
+               for m in maps]
+    inside = updates.hidden_inside(storage, device, among={p for group in folders for p in group})
+    for m, group in zip(maps, folders):
+        m.hidden_inside = next((inside[p] for p in group if p in inside), None)
     refused = [m for m in maps if m.hidden_inside is not None]
     if refused:
         log.info("maps: %d go to a folder the device hides inside a seen one (%s): not "
@@ -992,10 +1134,10 @@ def _partly_written(m: UniversalMap, maps: list[UniversalMap], present: dict[str
     say nothing."""
     if m.hidden_folder is None or m.device_sizes is None or m.waiting or not m.files:
         return False
-    here = [present.get(f.device_path.casefold()) == f.size for f in m.to_write]
+    here = [present.get(written_as(m, f).casefold()) == f.size for f in m.to_write]
     if all(here):
         return False
-    new = {f.device_path.casefold() for f in m.files}
+    new = m.writes
     shared = protected_files(maps, m)
     own_old = [p.casefold() for p in m.files_to_remove
                if p.casefold() not in new and p.casefold() not in shared]
@@ -1017,7 +1159,7 @@ def hidden_space(storage: Storage, m: UniversalMap, removing: list[str]) -> tupl
     files and those it writes over counted as they are removed first, from what openExpress's
     own session read (device_sizes); the device's free space."""
     sizes = m.device_sizes or {}
-    gone = {p.casefold() for p in removing} | {f.device_path.casefold() for f in m.to_write}
+    gone = {p.casefold() for p in removing} | {written_as(m, f).casefold() for f in m.to_write}
     freed = sum(sizes.get(p, 0) for p in gone)
     return max(0, m.write_size - freed), storage.free_space()
 
@@ -1082,7 +1224,7 @@ def trial_refusals(storage: Storage, m: UniversalMap, removing: list[str]) -> li
         reasons.append(cannot_install_message(m, hidden_trial=True))
     listing = hidden_folders.kept(storage)
     hidden = (m.hidden_folder or "").casefold()
-    targets = {posixpath.dirname(f.device_path.strip("/")) for f in m.files}
+    targets = {posixpath.dirname(written_as(m, f).strip("/")) for f in m.files}
     olds = {posixpath.dirname(p.strip("/")) for p in removing}
     for folder in sorted(targets | olds, key=str.casefold):
         if folder.split("/")[0].casefold() != hidden:
@@ -1091,7 +1233,7 @@ def trial_refusals(storage: Storage, m: UniversalMap, removing: list[str]) -> li
             reasons.append(folder_not_read_text(folder))
         elif listing.entries(folder) is None and folder in targets:
             reasons.append(hidden_folders.no_folder_text(folder))
-    reasons += [too_large_text(f.device_path, f.size) for f in m.files
+    reasons += [too_large_text(written_as(m, f), f.size) for f in m.files
                 if f.size and f.size > ptp.MAX_OBJECT_SIZE]
     return list(dict.fromkeys(reasons))
 
@@ -1153,9 +1295,9 @@ def unlisted(storage: Storage, device, maps: list[UniversalMap]) -> list[Unliste
     named = {p.casefold() for m in maps for p in m.all_paths}
     images: dict[str, set[str]] = {}  # folder -> names, in lower case
     for base, files in _listed_files(device).items():
-        for _end, path in files:
-            if base not in known and path not in named and path.endswith(".img"):
-                images.setdefault(posixpath.dirname(path), set()).add(posixpath.basename(path))
+        for e in files:
+            if base not in known and e.path not in named and e.path.endswith(".img"):
+                images.setdefault(posixpath.dirname(e.path), set()).add(posixpath.basename(e.path))
     found = []
     try:
         for folder, names in sorted(images.items()):
@@ -1265,7 +1407,7 @@ def hidden_needed(maps: list[UniversalMap]) -> list[str]:
     for m in maps:
         if not m.unseen or m.hidden_folder is None:
             continue
-        for p in m.all_paths:
+        for p in m.device_paths:
             folder = posixpath.dirname(p.strip("/"))
             if folder.split("/")[0].casefold() == m.hidden_folder.casefold():
                 out.setdefault(folder.casefold(), folder)
@@ -1360,11 +1502,15 @@ def protected_files(maps: list[UniversalMap], target: UniversalMap) -> set[str]:
 def removal_list(maps: list[UniversalMap], target: UniversalMap, rewriting: bool) -> list[str]:
     """The files that go with `target`, removed or written anew (`rewriting`): those Garmin's
     server names, of a map newer on the device also those the device names (newer_files), none
-    that another map needs."""
+    that another map needs. With `older_maps` the code beside each of them goes too, when it is
+    still there."""
     keep = protected_files(maps, target)
-    new = {f.device_path.casefold() for f in target.files} if rewriting else set()
+    new = target.writes if rewriting else set()
     named = {p.casefold(): p for p in [*target.newer_files, *target.files_to_remove]}
-    return [p for low, p in named.items() if low not in keep | new]
+    going = [p for low, p in named.items() if low not in keep | new]
+    if target.older_maps:
+        going += [p for p in _code_files(going) if p.casefold() in (target.device_sizes or {})]
+    return going
 
 
 def _log_old_kept(m: UniversalMap, maps: list[UniversalMap]) -> None:
@@ -1372,7 +1518,7 @@ def _log_old_kept(m: UniversalMap, maps: list[UniversalMap]) -> None:
     an install does not remove (removal_list), each with the reason: without them a file no map
     uses any more cannot be told from one the server never listed."""
     removing = set(removal_list(maps, m, rewriting=True))
-    new = {f.device_path.casefold() for f in m.files}
+    new = m.writes
     kept = []
     for p in on_the_device(m, [p for p in m.files_to_remove if p not in removing]):
         users = _users(maps, m, p)
@@ -1397,7 +1543,8 @@ def space_plan(storage: Storage, m: UniversalMap, removing: list[str]) -> SpaceP
     is done, the old files removed and those written over giving theirs back, and which of the
     old files `removing` names the device has."""
     gone = {p.casefold() for p in removing}
-    replacing = [f.device_path for f in m.to_write if f.device_path.casefold() not in gone]
+    replacing = [written_as(m, f) for f in m.to_write
+                 if written_as(m, f).casefold() not in gone]
     # Every folder of these files listed once (over MTP each listing is a round trip).
     sizes = storage.sizes([*removing, *replacing])
     freed = sum(sizes[p] or 0 for p in removing)
@@ -1407,6 +1554,17 @@ def space_plan(storage: Storage, m: UniversalMap, removing: list[str]) -> SpaceP
     # a drive it stays until the new one is whole.
     needed = m.write_size - freed - (0 if storage.replaces_atomically else replaced)
     return SpacePlan(max(0, needed), change, [p for p in removing if sizes[p] is not None])
+
+
+def written_as(m: UniversalMap, f: MapFile) -> str:
+    """The path an install writes `f` to on the device: the one the server gives, or the one of
+    the file it replaces (`install_paths`, a map written over the map the device has)."""
+    return (m.install_paths or {}).get(f.device_path, f.device_path)
+
+
+def _code_files(paths: list[str]) -> list[str]:
+    """The place of the unlock code of each image among `paths`: beside it, under its name."""
+    return [p[:-4] + ".unl" for p in paths if p.casefold().endswith(".img")]
 
 
 def write_order(m: UniversalMap) -> list[MapFile]:
@@ -1446,6 +1604,8 @@ def _install(
         raise MapError(waiting_message(m))
     if m.newer_on_device:  # Garmin's older version would replace it
         raise MapError(newer_on_device_message(m))
+    # Again: another map may have been written since the list was made.
+    m.replaces_other = m.replaces_other or (m.older_maps and _written_by_another(m, all_maps))
     if not can_install(m, hidden_trial=hidden_trial):
         raise MapError(cannot_install_message(m))
     removing = removal_list(all_maps, m, rewriting=True)
@@ -1456,23 +1616,76 @@ def _install(
     storage.require_space(plan.needed, SPACE_MARGIN, error=MapError)
     removing = plan.old  # Garmin's list may name old files the device does not have
 
-    local, unlocks = _download_and_activate(m, session, progress, url_salt, activate, sleep)
-    files = write_order(m)
+    local, unlocks, codes = _download_and_activate(m, session, progress, url_salt, activate,
+                                                   sleep)
+    files = _write_targets(m, local)
+    unlocks = _unlock_names(m, unlocks)
     say = say_to(progress)
     report = MapReport()
     # From the first removal to the last write the device has no complete map: kept awake.
     with awake.kept_awake(f"map {m.name} is written", say=say):
-        _write_all(m, all_maps, storage, removing, files, local, unlocks, progress, say, sleep,
-                   report)
+        _write_all(m, all_maps, storage, removing, files, unlocks, progress, say, sleep,
+                   report, codes)
     log.info("map install: %s %s, %d files written (%s), %d old files removed, %d unlock files"
              " (md5 %s)", m.name, m.version, len(report.written), applog.size(m.write_size),
              len(report.removed), len(report.unlocks), ", ".join(report.gmas) or "-")
     return report
 
 
-def _write_all(m, all_maps, storage, removing, files, local, unlocks, progress, say, sleep,
-               report: MapReport) -> None:
-    """The old files of `m` removed, its files written and checked, then its unlock files."""
+def _write_targets(m: UniversalMap, local: dict[str, Path]) -> list[tuple[MapFile, Path]]:
+    """Each file of `m` with the path it is written to, and its download: `local` goes by the
+    server's names, and the place of one file can be the server's name of another."""
+    if m.install_paths:
+        log.info("maps: %s is written over the map on the device: %s", m.name, ", ".join(
+            f"{applog.map_file(k)} -> {applog.map_file(v)}"
+            for k, v in m.install_paths.items() if k != v))
+    targets = []
+    for f in write_order(m):
+        path = written_as(m, f)
+        target = f if path == f.device_path else replace(f, device_path=path)
+        targets.append((target, local[f.device_path]))
+    return targets
+
+
+def _unlock_names(m: UniversalMap, unlocks: list[tuple[str, str]]) -> list[tuple[str, str]]:
+    """Each unlock file beside the map file it unlocks, when the map's files are written to other
+    places than the server's (install_paths). One whose name is no file of the map stays where the
+    server says, and the log says so."""
+    if not m.install_paths:
+        return unlocks
+    places = {f.device_path.casefold(): written_as(m, f) for f in m.files}
+    out = []
+    for name, gma in unlocks:
+        place = places.get(posixpath.splitext(_device_path(name))[0].casefold() + ".img")
+        if place is None:
+            log.warning("maps: %s: the unlock file %s is no file of it, written under that "
+                        "name", m.name, applog.map_file(name))
+        out.append((name if place is None else posixpath.splitext(place)[0] + ".gma", gma))
+    return out
+
+
+def _unlock_code_paths(m: UniversalMap, codes: list[tuple[str, str]]) -> list[tuple[str, str]]:
+    """Each unlock code under the path of the file of the map it unlocks: Garmin gives a code
+    with the part numbers of those files, and the code goes beside that file as a file of its
+    own, named after it. A code whose part number is no file an install writes is left out, and
+    one code may name several files. Each path once, whatever the answer repeats: a file written
+    twice is one file."""
+    by_number: dict[str, list[str]] = {}
+    for f in m.to_write:  # the files an install leaves on the device get no code of their own
+        by_number.setdefault(f.part_number, []).append(written_as(m, f))
+    out: list[tuple[str, str]] = []
+    for number, code in codes:
+        for target in by_number.get(number, ()):
+            path = posixpath.splitext(target)[0] + ".unl"
+            if (path, code) not in out:
+                out.append((path, code))
+    return out
+
+
+def _write_all(m, all_maps, storage, removing, files, unlocks, progress, say, sleep,
+               report: MapReport, codes: list[tuple[str, str]]) -> None:
+    """The old files of `m` removed, its files written and checked, then its unlock files and
+    the codes that unlock them."""
     _log_old_kept(m, all_maps)
     for n, p in enumerate(removing, 1):
         # TRANSLATORS: a step of a map install: files of an older version or of maps it
@@ -1483,17 +1696,17 @@ def _write_all(m, all_maps, storage, removing, files, local, unlocks, progress, 
             log.info("map install: old file removed: %s", applog.map_file(p))
     shared = protected_files(all_maps, m)
     copying, checking = copying_text(m.name), checking_text(m.name)
-    copy_total = sum(f.size or 0 for f in files)
+    copy_total = m.write_size
     copied = 0  # the bytes of the files written before the current one
-    for f in files:
+    for f, source in files:
         told = byte_steps(progress, copying, before=copied, total=copy_total)
         # Where the storage reads each file back after its copy: told on the same scale.
         checked = byte_steps(progress, checking, before=copied, total=copy_total)
         log.debug("map install: copying %s", f.device_path)
         if f.device_path.casefold() not in shared:
-            real = _write_checked(storage, f, local[f.device_path], told, checked)
+            real = _write_checked(storage, f, source, told, checked)
         else:
-            real = _write_shared(storage, f, local[f.device_path], told,
+            real = _write_shared(storage, f, source, told,
                                  _users(all_maps, m, f.device_path), checked)
         copied += f.size or 0
         report.written.append(real)
@@ -1502,22 +1715,28 @@ def _write_all(m, all_maps, storage, removing, files, local, unlocks, progress, 
         real = _write_unlock(storage, _device_path(fname), data, say, sleep)
         report.unlocks.append(real)
         report.gmas.append(_short_md5(data))
+    for fname, code in _unlock_code_paths(m, codes):
+        # The code as Garmin writes it: the text of the code, nothing added.
+        real = _write_unlock(storage, _device_path(fname), code.encode(), say, sleep)
+        report.unlocks.append(real)
+        log.info("map install: unlock code written: %s", applog.map_file(real))
 
 
 def _download_and_activate(m: UniversalMap, session, progress, url_salt: str | None, activate,
                            sleep: Callable[[float], None], strict: bool = False,
-                           ) -> tuple[dict[str, Path], list[tuple[str, str]]]:
+                           ) -> tuple[dict[str, Path], list[tuple[str, str]],
+                                      list[tuple[str, str]]]:
     """Every file of `m` to write downloaded and checked against its MD5 (download.fetch; one in
     the cache already is not downloaded again), by its path on the device, and its unlock files
-    (_activation). The map is activated once its first file is here, as Garmin Express does: an
-    activation that fails is known before gigabytes are downloaded. Garmin Express then writes to
-    the device while it still downloads; here the device waits for every file, so that a
-    download that stops never leaves it without the map."""
+    and unlock codes (_activation). The map is activated once its first file is here, as Garmin
+    Express does: an activation that fails is known before gigabytes are downloaded. Garmin Express
+    then writes to the device while it still downloads; here the device waits for every file, so
+    that a download that stops never leaves it without the map."""
     if m.left:
         log.info("map install: left on the device, shared with a map newer there: %s",
                  ", ".join(sorted(applog.map_file(p) for p in m.left)))
     local: dict[str, Path] = {}
-    unlocks: list[tuple[str, str]] | None = None
+    unlocked: tuple[list[tuple[str, str]], list[tuple[str, str]]] | None = None
     # The map as a whole, by its name: the files are the server's and the device's own.
     downloaded = byte_steps(progress, downloading_text(m.name))
     # One bar for all the files of the map.
@@ -1531,9 +1750,10 @@ def _download_and_activate(m: UniversalMap, session, progress, url_salt: str | N
                                               progress=overall.file() if overall else None)
         if overall:
             overall.finished(f.size)
-        if unlocks is None:
-            unlocks = _activation(m, activate, say_to(progress), sleep, strict)
-    return local, unlocks or []
+        if unlocked is None:
+            unlocked = _activation(m, activate, say_to(progress), sleep, strict)
+    files, codes = unlocked or ([], [])
+    return local, files, codes
 
 
 def _activated(m: UniversalMap, activate, say, sleep: Callable[[float], None]) -> dict:
@@ -1562,8 +1782,11 @@ def _activated(m: UniversalMap, activate, say, sleep: Callable[[float], None]) -
 
 
 def _activation(m: UniversalMap, activate, say, sleep: Callable[[float], None],
-                strict: bool = False) -> list[tuple[str, str]]:
-    """The map activated on Garmin's server: its unlock files, (file name, data in base64).
+                strict: bool = False) -> tuple[list[tuple[str, str]], list[tuple[str, str]]]:
+    """The map activated on Garmin's server: its unlock files, (file name, data in base64), and
+    the unlock codes the answer gives with them, (part number of a file of the map, code).
+    The fēnix 6S Pro Solar stopped reporting an authentication error when each code
+    was written beside its map file. Only devices selected by check get those files.
     `strict` (the trial): an unlock file without its place on the device refuses the map,
     before the device changes."""
     # The window's bar moves until the next step, however many tries it takes (_activated).
@@ -1576,6 +1799,7 @@ def _activation(m: UniversalMap, activate, say, sleep: Callable[[float], None],
         raise MapError(no_unlock_place_text(m.name))
     unlocks = [(u.get("filename"), u.get("gma")) for u in entries
                if u.get("filename") and u.get("gma")]
+    codes = _codes(act, entries) if m.older_maps else []
     # Only logged, before anything is written: Garmin Express writes whatever the list holds
     # and says nothing, and some maps (the base maps, as far as the server's file lists show)
     # have no unlock file at all, so a missing one is no sure sign of trouble.
@@ -1587,7 +1811,27 @@ def _activation(m: UniversalMap, activate, say, sleep: Callable[[float], None],
         log.warning("map install: %d of %d unlock entries from the activation of %s %s had no "
                     "file name or data", len(entries) - len(unlocks), len(entries), m.name,
                     m.version)
-    return unlocks
+    if codes:
+        log.info("map install: the activation of %s %s gave %d unlock code(s)", m.name,
+                 m.version, len(codes))
+    return unlocks, codes
+
+
+def _codes(act: dict, entries: list) -> list[tuple[str, str]]:
+    """The unlock codes of an activation: (part number, code), each once. Garmin gives them with
+    the unlock of a map, each with the part numbers of the files of the map it unlocks, so a map
+    of two files has two codes. Codes on their own in the answer are read too, and are the same
+    codes the unlock carries, so a pair is read once however many places the answer gives it."""
+    out: list[tuple[str, str]] = []
+    for entry in [*entries, {"codes": act.get("codes")}]:
+        for code in entry.get("codes") or []:
+            text = str(code.get("code") or "")
+            if not text:
+                continue
+            for number in code.get("partnumbers") or []:
+                if number and (str(number), text) not in out:
+                    out.append((str(number), text))
+    return out
 
 
 def _install_hidden(m: UniversalMap, all_maps: list[UniversalMap], removing: list[str],
@@ -1610,15 +1854,20 @@ def _install_hidden(m: UniversalMap, all_maps: list[UniversalMap], removing: lis
     log.info("map install: %s %s into %s (the trial): %d files (%s), %d old files to remove",
              m.name, m.version, m.hidden_folder, len(m.to_write), applog.size(m.write_size),
              len(on_the_device(m, removing)))
-    local, unlocks = _download_and_activate(m, session, progress, url_salt, activate, sleep,
-                                            strict=True)
-    files = [hidden_folders.FileToWrite(f.device_path, local[f.device_path], f.size, f.md5)
-             for f in write_order(m)]
+    local, unlocks, codes = _download_and_activate(m, session, progress, url_salt, activate,
+                                                   sleep, strict=True)
+    files = [hidden_folders.FileToWrite(f.device_path, source, f.size, f.md5)
+             for f, source in _write_targets(m, local)]
+    unlocks = _unlock_names(m, unlocks)
+    # The codes go beside their files as unlock files of their own, in the hidden folder too.
+    # An unlock file is data and a code is text, so the two are read apart.
+    unlock_files = [(_device_path(name), base64.b64decode(gma)) for name, gma in unlocks]
+    unlock_files += [(_device_path(name), code.encode()) for name, code
+                     in _unlock_code_paths(m, codes)]
     _log_old_kept(m, all_maps)
     try:
         done = hidden_folders.write_map(
-            storage, m.name, removing, files,
-            [(_device_path(name), base64.b64decode(gma)) for name, gma in unlocks],
+            storage, m.name, removing, files, unlock_files,
             SPACE_MARGIN, progress=progress, copying=copying_text(m.name),
             checking=checking_text(m.name), sleep=sleep, unlock_tries=UNLOCK_TRIES,
             unlock_pause=UNLOCK_PAUSE_S)
