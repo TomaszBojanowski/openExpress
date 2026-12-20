@@ -31,7 +31,7 @@
     <h1>openExpress</h1>
     <p class="summary">Manage your Garmin device on Linux</p>
     <p class="lead">An unofficial app for Garmin watches and bike computers: sync with Garmin Connect, software updates, maps, Connect IQ apps and music, over USB.</p>
-    <p class="new"><a href="#features">New in 0.19.0: clearer status while your device is busy</a></p>
+    <p class="new"><a href="#features">New in 0.20.0: maps on older watches such as the fēnix&nbsp;6S&nbsp;Pro</a></p>
     <p class="unofficial">Unofficial and independent: not affiliated with, endorsed by or supported by Garmin.</p>
     <p class="actions">
       <a class="button install" href="https://flatpak.bojanowski.me/io.github.tomaszbojanowski.OpenExpress.flatpakref">Install</a>
@@ -129,7 +129,7 @@
     <h2 id="devices-title">Does it work with my device?</h2>
     <ul class="device-lists">
       <li><strong>Tested by the developer:</strong> fēnix&nbsp;8, Edge&nbsp;1050, Varia&nbsp;RTL515.</li>
-      <li><strong>Reported by users:</strong> more fēnix models (8&nbsp;AMOLED, 7, 7X, 7S, 6&nbsp;Pro, 5X), Instinct&nbsp;3 and Instinct&nbsp;2S&nbsp;Solar, Enduro&nbsp;3, Edge&nbsp;1040, 540 and 820, Forerunner&nbsp;970, 955, 920XT, 735XT, 170&nbsp;Music, 55 and 45, Venu&nbsp;3, Venu&nbsp;X1 and Venu&nbsp;2S, vívoactive&nbsp;5, inReach&nbsp;Mini&nbsp;2, the zūmo&nbsp;595LM and the Drive&nbsp;53&nbsp;EX car navigator.</li>
+      <li><strong>Reported by users:</strong> more fēnix models (8&nbsp;AMOLED, 7, 7X, 7S, 6&nbsp;Pro, 6S&nbsp;Pro, 5X), Instinct&nbsp;3 and Instinct&nbsp;2S&nbsp;Solar, Enduro&nbsp;3, Edge&nbsp;1040, 540 and 820, Forerunner&nbsp;970, 955, 920XT, 735XT, 170&nbsp;Music, 165, 55 and 45, Venu&nbsp;3, Venu&nbsp;X1 and Venu&nbsp;2S, vívoactive&nbsp;5, inReach&nbsp;Mini&nbsp;2, the zūmo&nbsp;595LM and the Drive&nbsp;53&nbsp;EX car navigator.</li>
     </ul>
     <p>Other Garmin watches and bike computers that connect over USB as a media device (MTP) should work too. What works on each: <a href="https://github.com/TomaszBojanowski/openExpress/blob/main/docs/devices.md">Supported devices</a>.</p>
     <p class="actions left"><a class="button report" href="https://github.com/TomaszBojanowski/openExpress/issues/new?template=device_report.yml">Report your device</a></p>
@@ -180,7 +180,7 @@ flatpak install --user bojanowski io.github.tomaszbojanowski.OpenExpress</code><
         </div>
       </li>
     </ol>
-    <p class="note">Step by step: <a href="https://github.com/TomaszBojanowski/openExpress/blob/main/docs/guide.md#setup">Usage</a>. Current version: <a href="https://github.com/TomaszBojanowski/openExpress/releases/tag/v0.19.0">0.19.0</a>. Without the repository, download the <code>.flatpak</code> bundle from <a href="https://github.com/TomaszBojanowski/openExpress/releases">Releases</a>; a bundle does not update itself. <a href="https://github.com/TomaszBojanowski/openExpress/blob/main/docs/install.md">Other ways to install</a>.</p>
+    <p class="note">Step by step: <a href="https://github.com/TomaszBojanowski/openExpress/blob/main/docs/guide.md#setup">Usage</a>. Current version: <a href="https://github.com/TomaszBojanowski/openExpress/releases/tag/v0.20.0">0.20.0</a>. Without the repository, download the <code>.flatpak</code> bundle from <a href="https://github.com/TomaszBojanowski/openExpress/releases">Releases</a>; a bundle does not update itself. <a href="https://github.com/TomaszBojanowski/openExpress/blob/main/docs/install.md">Other ways to install</a>.</p>
   </section>
 
   <section class="shots more-shots" id="screenshots" aria-label="Screenshots">
@@ -377,16 +377,16 @@ flatpak install --user bojanowski io.github.tomaszbojanowski.OpenExpress</code><
     <h2 id="whats-new-title">What’s new</h2>
     <ul class="releases">
       <li>
+        <p class="release"><a href="https://github.com/TomaszBojanowski/openExpress/releases/tag/v0.20.0">0.20.0</a> · <time datetime="2026-12-20">20 December 2026</time></p>
+        <p>Garmin's maps can now be installed and updated on more watches, older ones such as the fēnix 6S Pro Solar, and the window closes at once while it only reads the device.</p>
+      </li>
+      <li>
         <p class="release"><a href="https://github.com/TomaszBojanowski/openExpress/releases/tag/v0.19.0">0.19.0</a> · <time datetime="2026-12-19">19 December 2026</time></p>
         <p>The window now says what it is waiting for, and no longer mistakes a busy device for one that stopped responding.</p>
       </li>
       <li>
         <p class="release"><a href="https://github.com/TomaszBojanowski/openExpress/releases/tag/v0.18.3">0.18.3</a> · <time datetime="2026-12-17">17 December 2026</time></p>
         <p>A maintenance release with four fixes.</p>
-      </li>
-      <li>
-        <p class="release"><a href="https://github.com/TomaszBojanowski/openExpress/releases/tag/v0.18.2">0.18.2</a> · <time datetime="2026-12-15">15 December 2026</time></p>
-        <p>On a watch that keeps CPE.BIN as it was written, such as the Forerunner 970, Satellite Data no longer turns itself off a day after a write. <a href="#satellite-data">Satellite data</a></p>
       </li>
     </ul>
     <p class="note"><a href="https://github.com/TomaszBojanowski/openExpress/releases">All releases</a></p>
