@@ -106,6 +106,16 @@
   </supports>
   <content_rating type="oars-1.1"/>
   <releases>
+    <release version="0.20.1" date="2026-12-21">
+      <description translate="no">
+        <p>A maintenance release: openExpress reads the device faster.</p>
+        <ul>
+          <li><em>Faster pages.</em> The Device Status and Music pages, and the check right after a device is
+          plugged in, read the device faster, most of all on slower devices. Each folder is now read once, not again
+          for every file the page looks for. Thanks to rebeltaz for the measurements (#117).</li>
+        </ul>
+      </description>
+    </release>
     <release version="0.20.0" date="2026-12-20">
       <description translate="no">
         <p>Garmin's maps can now be installed and updated on more watches, older ones such as the fēnix 6S
