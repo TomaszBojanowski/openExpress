@@ -104,6 +104,8 @@ def copy_crash_logs(win, button=None) -> None:
         # crashes from them anew (status.told, report).
         return diagnostics.copy_crash_logs(s.device, s.storage, progress=win.progress)
 
+    work.leaves_the_file_manager = True
+
     def done(copied):
         if win.session is not s:
             return

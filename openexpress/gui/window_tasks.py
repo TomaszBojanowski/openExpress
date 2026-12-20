@@ -12,9 +12,9 @@ of this computer chosen (choose_local_file), a switch of a setting saved or put 
 (switch_saved, not_saved_text), and a line of a page told with the age of the answer of Garmin's
 update server it comes from (show_aged, aged_lines_again, show_line).
 
-Has: the task under way (busy, _waiting, _task_lets_close, _reporter), the action buttons, the
-questions open that hold what the window starts by itself (_questions_open, _after_question), and
-the lines told with the age of their answer (aged_lines).
+Has: the task under way (busy, _waiting, _task_lets_close, _task_over_usb, _reporter), the action
+buttons, the questions open that hold what the window starts by itself (_questions_open,
+_after_question), and the lines told with the age of their answer (aged_lines).
 """
 from __future__ import annotations
 
@@ -1173,6 +1173,7 @@ class TaskRunner:
             return
         # The window may close during it (_on_close_request).
         self._task_lets_close = bool(getattr(fn, "lets_the_window_close", False))
+        self._task_over_usb = bool(getattr(fn, "leaves_the_file_manager", False))
         has_device = device and self.session is not None
         started = self.session
         restore, reveal = None, [0]
@@ -1195,7 +1196,7 @@ class TaskRunner:
                 GLib.source_remove(reveal[0])  # done before its words were due
                 reveal[0] = 0
             collect_garbage()
-            self._task_lets_close = False
+            self._task_lets_close = self._task_over_usb = False
             self.set_busy(False)
             if restore is not None:
                 restore(True)

@@ -223,7 +223,7 @@ def review(monkeypatch, tmp_path, in_the_window, clock):
                  "_check_maps_quietly", "_load_app_icons", "_fetch_account", "_on_mount_added",
                  "_on_mount_removed", "_remember_geometry"):
         monkeypatch.setattr(MainWindow, name, lambda self, *a, **kw: None)
-    monkeypatch.setattr(MainWindow, "_poll_usb", lambda self, clock=None: False)
+    monkeypatch.setattr(MainWindow, "_poll_usb", lambda self, clock=None: True)
     monkeypatch.setattr(MainWindow, "_background_enabled", lambda self: False)
     monkeypatch.setattr(freeing, "REMOVED_LIMIT", COPY_LIMIT)
     monkeypatch.setattr(freeing, "updates_not_installed",
@@ -1775,7 +1775,7 @@ def _software_offered() -> dict:
 
 
 def _opened_with(r, monkeypatch, offer: dict, prompts: bool = True, session=None,
-                 page: str = "updates", maps=None, held=None):
+                 page: str = "updates", maps=None, held=None, on_gvfs: bool = False):
     """The made-up watch as the review's other updates page has it (its voice prompts in
     Garmin/Prompts, which the file manager does not show), opened as the user plugs it in; the
     server's answer held until `gate` is set, so that the page asked at once and the row ask it
@@ -1783,10 +1783,12 @@ def _opened_with(r, monkeypatch, offer: dict, prompts: bool = True, session=None
     page's views, the counts to install on the page, in the row and in the tile's record.
     `page` "maps": that page chosen instead, with `maps` as the map service's answer, and drawn
     before the answer of the updates is let go. `held` (an Event): the reading of the folder
-    waits for it."""
+    waits for it. `on_gvfs`: the watch is mounted by a made-up gvfs (gio_fake.GvfsDevice, then in
+    what is returned as "gvfs"), and the reading really unmounts it and mounts it again."""
     import contextlib
     import threading
 
+    from gio_fake import mounted_by_gvfs
     from ptp_fake import FakeDevice
 
     from openexpress import tile_facts
@@ -1842,6 +1844,17 @@ def _opened_with(r, monkeypatch, offer: dict, prompts: bool = True, session=None
             yield own
 
     s.storage.exclusive_ptp = opened
+    if on_gvfs:
+        shown["gvfs"] = mounted_by_gvfs(monkeypatch, s.storage, fake)
+        over_usb = s.storage.exclusive_ptp
+
+        @contextlib.contextmanager
+        def away():
+            with over_usb() as own:
+                held.wait(20)
+                yield own
+
+        s.storage.exclusive_ptp = away
     gate = threading.Event()
     answer = lower_keys(offer)
 
@@ -1988,6 +2001,76 @@ def test_the_updates_page_shown_before_the_reading_ends_is_drawn_anew_without_th
             again)
         assert said == [], said
         shot(r, "updates-after-the-reading")
+
+
+# What closing the window says while a task reads the device over a direct USB connection.
+OVER_USB = {
+    "en": "Wait until it finishes before closing openExpress. The device is read over a direct USB "
+          "connection and shows up in the file manager again when it is done.",
+    "pl": "Poczekaj na jej zakończenie, zanim zamkniesz openExpress. Urządzenie jest odczytywane "
+          "przez bezpośrednie połączenie USB i\u00a0po zakończeniu znów pojawi się "
+          "w\u00a0menedżerze plików."}
+
+
+@pytest.mark.parametrize("language", ["en", "pl"])
+def test_the_window_stays_until_a_reading_over_usb_gives_the_watch_back(review, monkeypatch,
+                                                                        language):
+    """The hidden folder is read, the watch away from the file manager: however often the user
+    closes the window, with its button or Ctrl+Q, and the message too, the window stays and says
+    why. The reading over, the watch is mounted again, and the window closes."""
+    import threading
+
+    from openexpress.gui.app import App
+
+    held = threading.Event()
+    r = review(language, NARROWEST)
+    offer = _software_offered()
+    offer["updates"].append(_prompts_offered()["updates"][0])
+    s, sec, shown = _opened_with(r, monkeypatch, offer, held=held, on_gvfs=True)
+    gvfs = shown["gvfs"]
+    wait(lambda: not gvfs.mounted, "the watch away from the file manager")
+    quits = types.SimpleNamespace(main_window=lambda create=True: r.win)
+    for close in (r.win.close, r.win.close, lambda: App.request_quit(quits)):
+        close()
+        wait(lambda: r.win.get_visible_dialog() is not None, "the message")
+        assert r.win.get_visible_dialog().get_body() == OVER_USB[language]
+        assert r.win.get_mapped() and not gvfs.mounted
+        r.win.get_visible_dialog().close()
+        wait(lambda: r.win.get_visible_dialog() is None, "the message closed")
+    held.set()
+    _settled(r, s, sec)
+    assert gvfs.mounted and gvfs.events == ["unmounted", "mounted"]
+    r.win.close()
+    assert r.win.get_visible_dialog() is None and not r.win.get_mapped()
+
+
+def test_closing_while_the_crash_logs_are_copied_says_the_same(review, monkeypatch):
+    """Copy Crash Logs reads the watch over a direct USB connection too."""
+    import threading
+
+    from gi.repository import Gtk
+
+    from openexpress import diagnostics
+
+    held = threading.Event()
+    monkeypatch.setattr(diagnostics, "copy_crash_logs", lambda *args, **kwargs: (
+        held.wait(20), diagnostics.Copied())[1])
+    r = review("en", WIDE)
+    plug(r, "watch")
+    r.win.select_section("status")
+    sec = r.win.sections["status"]
+
+    def button():
+        return next((w for w in descendants(sec.stack) if isinstance(w, Gtk.Button)
+                     and w.get_tooltip_text() == "Copy Crash Logs" and w.get_sensitive()), None)
+
+    assert turn_until(lambda: button() is not None, 30), "Copy Crash Logs not available"
+    button().emit("clicked")
+    r.win.close()
+    body = r.win.get_visible_dialog().get_body()
+    held.set()
+    wait(lambda: not r.win.busy, "the copy")
+    assert body == OVER_USB["en"]
 
 
 @pytest.mark.parametrize("failure", ["failed", "busy"])

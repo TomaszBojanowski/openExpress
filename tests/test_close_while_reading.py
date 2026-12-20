@@ -56,7 +56,7 @@ def refused(*args, **kwargs):
 
 socket.getaddrinfo = refused
 gio_storage.SYSFS_USB = folder / "no-usb"
-MainWindow._poll_usb = lambda self, clock=None: False
+MainWindow._poll_usb = lambda self, clock=None: True
 
 class Watch(LocalStorage):
     def _list(self, path):
