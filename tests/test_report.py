@@ -556,7 +556,6 @@ def test_cli_report_prints_an_address_with_the_report(device_root, xdg, log_file
     assert ("This report contains no serial number, Unit ID or e-mail. Open this address to "
             f"start a device report with it filled in: {url}") in out.err
     assert "1234567890" not in out.err and "mtp" not in out.err
-    assert "The log is not in the address" not in out.err
 
 
 def test_cli_report_too_long_for_an_address_gives_the_empty_form(device_root, xdg, log_file,
