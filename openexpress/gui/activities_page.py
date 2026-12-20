@@ -28,6 +28,7 @@ from openexpress.gui import activities_since  # noqa: E402
 from openexpress.gui.activities_journal import card as journal_card  # noqa: E402
 from openexpress.gui.activities_journal import line as journal_line  # noqa: E402
 from openexpress.gui.activities_journal import line_last as journal_line_last  # noqa: E402
+from openexpress.gui.tasks import lets_the_window_close  # noqa: E402
 from openexpress.gui.window_tasks import asking_for_a_file, still_in_window  # noqa: E402
 from openexpress.gui.words import (  # noqa: E402
     activities_count_text,
@@ -305,7 +306,8 @@ def _read_more(win, button: Gtk.Button) -> None:
         _show_more_button(win, found)
         log.info("activities page: %d shown, %d more to read", len(found.read), found.left)
 
-    win.run_task(_("Reading Activities…"), lambda: found.read_next(progress=win.progress),
+    win.run_task(_("Reading Activities…"),
+                 lets_the_window_close(lambda: found.read_next(progress=win.progress)),
                  shown, button=button,
                  # TRANSLATORS: heading of the error when more activities could not be read
                  failed_title=_("Activities Not Read"))

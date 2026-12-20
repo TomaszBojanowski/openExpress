@@ -118,7 +118,7 @@ class Facts:
     dumps_plan: object | None = None
     dumps_at_last: tuple[int, int] | None = None  # not connected: (count, bytes) at the last
     # connection; None: not known
-    device_busy: bool = False  # read while another task ran: what needs the device left out
+    task_running: bool = False  # read while another task ran: what needs the device left out
     # The hidden crash logs may hold crashes not counted (diagnostics.crash_logs_behind): the
     # summary says so while Copy Crash Logs is offered.
     crash_logs_behind: bool = False
@@ -280,7 +280,7 @@ def read(session, ask_device: bool = True) -> Facts:
     for their times, the update server asked for the updates the device did not install),
     nothing else asked of the device: the space is the session's (the window reads it with
     the page). `ask_device` False while another task runs: nothing asked, what can be freed
-    left out (device_busy)."""
+    left out (task_running)."""
     from openexpress import freeing, known_devices
 
     device, storage = session.device, session.storage
@@ -302,7 +302,7 @@ def read(session, ask_device: bool = True) -> Facts:
         not_installed=[*plan.updates, *plan.waiting] if plan is not None else [],
         has_diagnostics=t.has_diagnostics, recounted=t.recounted,
         updates_why=plan.why if plan is not None else None,
-        dumps_plan=plan.dumps_plan if plan is not None else None, device_busy=not ask_device,
+        dumps_plan=plan.dumps_plan if plan is not None else None, task_running=not ask_device,
         crash_logs_behind=t.crash_logs_behind)
 
 

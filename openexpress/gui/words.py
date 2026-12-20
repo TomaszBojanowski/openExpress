@@ -582,8 +582,8 @@ def waiting_text() -> str:
 
 
 def device_busy_text() -> str:
-    """Under the title of a page whose reading has spun five seconds while the device's USB
-    requests grow. Who keeps the device busy is not said: the count does not tell."""
+    """Under the title of a page whose reading has spun for a while as the device's USB requests
+    grow. Who keeps the device busy is not said: the count does not tell."""
     # TRANSLATORS: under "Reading Activities…" and the like, while a page reads the device and has
     # to wait because the device is at work for something else (another program copies files to it,
     # or a slow device); the reading goes on by itself

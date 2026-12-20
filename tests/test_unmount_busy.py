@@ -17,6 +17,7 @@ import pytest
 from gio_fake import GioOf, GioOp, GvfsDevice, MtpFiles, in_a_worker, settle
 
 from openexpress.device import session_mark
+from openexpress.errors import WindowClosed
 
 gio_storage = pytest.importorskip("openexpress.device.gio_storage")
 
@@ -420,7 +421,8 @@ def test_a_read_of_a_worker_during_a_session_waits_until_the_device_is_back(held
 def test_a_wait_for_the_mount_ends_at_an_unplug_the_window_closing_or_its_limit(
         held, monkeypatch, caplog, ends):
     """Then the read goes on and meets the device as it is, with the error it would have
-    without the wait; the session itself is not touched."""
+    without the wait, or, the window closed, ends there (WindowClosed); the session itself is
+    not touched."""
     caplog.set_level(logging.INFO, logger=LOGGER)
     plugged = {"in": True}
     monkeypatch.setattr(gio_storage, "usb_still_there", lambda usb: plugged["in"])
@@ -438,9 +440,12 @@ def test_a_wait_for_the_mount_ends_at_an_unplug_the_window_closing_or_its_limit(
         gio_storage.stop_waiting()
     ended(reader)
     took = time.monotonic() - begun
-    assert isinstance(read["error"], gio_storage.DeviceError)
-    assert str(read["error"]) == ("Cannot read GARMIN/GarminDevice.xml: The specified location "
-                                  "is not mounted")
+    if ends == "window closed":
+        assert isinstance(read["error"], WindowClosed)
+    else:
+        assert isinstance(read["error"], gio_storage.DeviceError)
+        assert str(read["error"]) == ("Cannot read GARMIN/GarminDevice.xml: The specified "
+                                      "location is not mounted")
     assert took < 1.0 and task.is_alive()
     said = {"unplugged": "gio: the device was unplugged while an operation waited for it",
             "window closed": "gio: the window closes, an operation on the device waits no more",

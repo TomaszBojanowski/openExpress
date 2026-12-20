@@ -50,7 +50,11 @@ from openexpress.gui.add_to_account import (  # noqa: E402
     offers_adding,
 )
 from openexpress.gui.apps_page import note_apps_count  # noqa: E402
-from openexpress.gui.hidden_reading import note_needed, wait_for_reading  # noqa: E402
+from openexpress.gui.hidden_reading import (  # noqa: E402
+    QUEUED,
+    note_needed,
+    wait_for_reading,
+)
 from openexpress.gui.music_page import note_music_count  # noqa: E402
 from openexpress.gui.navigation import Cause  # noqa: E402
 from openexpress.gui.pictures import (  # noqa: E402
@@ -879,7 +883,6 @@ class Section:
         if name != "loading":
             self._busy_end()  # the words go before what the reading gave is shown
         if name == "waiting" and self.stack.get_visible_child_name() != "waiting":
-            self.waiting.get_child().set_label(waiting_text())  # in the language of now
             log.info("%s: waits for another operation", self.key)
         self.stack.set_visible_child_name(name)
         if name == "loading":
@@ -907,7 +910,6 @@ class Section:
     def _busy_look(self) -> bool:
         if (not self.busy_words.get_visible() and device_busy(self.stack.get_root())
                 and gio_storage._clock() - self._reading_began >= BUSY_SAID_AFTER_S):
-            self.busy_words.set_label(device_busy_text())  # in the language of now
             self.busy_words.set_visible(True)
             log.info("%s: the device is busy, said under the title of the reading", self.key)
         return True
@@ -1260,21 +1262,23 @@ class DevicePage:
             sec.show("loading")
         self._page_queue.pop(key, None)
         self._page_reading = key
-        self.run_task(title, work, done, failed, device=device, in_page=True)
+        self.run_task(title, lets_the_window_close(work), done, failed, device=device,
+                      in_page=True)
 
     def read_next_page(self) -> None:
         """Once the window's task has ended and what waited for it has run
-        (_run_pending_refresh): the pages waiting, one task at a time, the one on the screen
-        first, else the one that has waited longest. One that starts no task (Device Status off
-        the screen, a device gone) gives its turn to the next. While a question is open: after
-        its answer."""
+        (_run_pending_refresh): the reading of the hidden folders, then the pages waiting, one
+        task at a time, the one on the screen first, else the one that has waited longest. One
+        that starts no task (Device Status off the screen, a device gone) gives its turn to the
+        next. While a question is open: after its answer."""
         if asking(self):
             if self._page_queue:
                 wait_for_the_question(self, "pages", self.read_next_page, "the pages waiting")
             return
         while self._page_queue and not self.busy:
             shown = self.pages.get_visible_child_name()
-            key = shown if shown in self._page_queue else next(iter(self._page_queue))
+            key = next((k for k in (QUEUED, shown) if k in self._page_queue),
+                       next(iter(self._page_queue)))
             self._page_queue.pop(key)()
 
     # --- overview ---------------------------------------------------------------------

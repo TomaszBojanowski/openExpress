@@ -183,7 +183,7 @@ def test_no_progress_for_the_stall_time_stops_the_copy_and_the_storage_keeps_it(
     with pytest.raises(DeviceNotResponding):
         whole_reads.whole_file(st, PATH, len(data), stream_of(st))
     assert st.stalled and "open" not in files.calls and left() == []
-    assert any("no answer to a copy in 0.3 s" in r.getMessage() for r in caplog.records)
+    assert any("no answer to a copy in 0." in r.getMessage() for r in caplog.records)
 
 
 def test_a_slow_copy_whose_bytes_keep_coming_is_not_a_stall(mtp, monkeypatch):
@@ -494,13 +494,18 @@ def test_in_the_flatpak_a_copy_stalls_the_limit_after_the_last_answer_to_another
 
 
 def test_in_the_flatpak_a_copy_while_the_device_moves_stalls_at_the_hard_limit(
-        flatpak, monkeypatch, moving, caplog):
+        flatpak, monkeypatch, moving, caplog, tmp_path):
     """The host's copy stops half-way while the device's requests keep growing: it goes on past
     the limit, saying so once, and stops at STEP_MOST_S all the same."""
+    from gio_fake import TickingClock
+
     caplog.set_level(logging.INFO, logger=LOGGER)
     monkeypatch.setattr(gio_storage, "STEP_MOST_S", 2.0)
     w = flatpak("stall")
     w.st.usb = gio_storage.GarminUsb("51b4", 3, 14)
+    # It goes on once the host's copy has begun, however long that takes.
+    monkeypatch.setattr(gio_storage, "_clock",
+                        TickingClock(0.15, still=lambda: not (tmp_path / "pid").exists()))
     with pytest.raises(DeviceNotResponding):
         whole_reads.whole_file(w.st, PATH, len(w.data), stream_of(w.st))
     said = [r.getMessage() for r in caplog.records]
@@ -520,35 +525,42 @@ def test_in_the_flatpak_a_progress_that_raises_ends_the_copy_on_the_host(flatpak
     assert gone(w.pid()) and left() == []
 
 
+@pytest.mark.parametrize("where", ["source", "flatpak"])
+def test_a_copy_under_way_stops_once_the_window_is_closed(request, where):
+    """The window closed while a large file is copied for its checksum: the copy stops at its
+    next progress, not at the end of the file, and leaves nothing."""
+    from openexpress.errors import WindowClosed
+
+    if where == "source":
+        _files, st, data = request.getfixturevalue("mtp")()
+    else:
+        w = request.getfixturevalue("flatpak")("slow")
+        st, data = w.st, w.data
+    told = []
+
+    def closed(done, total):
+        told.append(done)
+        gio_storage.stop_waiting()  # what closing the window does
+
+    with pytest.raises(WindowClosed):
+        whole_reads.whole_file(st, PATH, len(data), stream_of(st), closed)
+    assert told[-1] < len(data) and len(told) == 1
+    assert left() == [] and not st.stalled
+
+
 # --- the window: the list of updates waits for the checksums ---------------------------------
 
 def test_the_list_of_updates_is_shown_only_after_the_files_are_checked(monkeypatch, mtp):
     """While a file on the device is copied for its checksum the page shows its check under
     way ("Checking for Updates…"), so no item of it can be installed yet."""
-    from fakes import RunNow, window, window_methods
+    from fakes import PageStandIn, RunNow, window, window_methods
 
     files, st, data = mtp()
-    shown, during = [], []
-
-    class Section:
-        loaded = False
-
-        def show(self, what):
-            shown.append(what)
-
-        def show_not_read(self):
-            self.show("loading")
-
-        def clear(self):
-            shown.append("cleared")
-
-        def show_error(self, text):
-            shown.append(f"error: {text}")
-
+    page, during = PageStandIn(), []
     real_whole_file = whole_reads.whole_file
 
     def checking(*args, **kwargs):
-        during.append(list(shown))
+        during.append(list(page.shown))
         return real_whole_file(*args, **kwargs)
 
     monkeypatch.setattr(whole_reads, "whole_file", checking)
@@ -563,11 +575,11 @@ def test_the_list_of_updates_is_shown_only_after_the_files_are_checked(monkeypat
         unit_info_answer={"segmenttype": "Wellness"},
         client=types.SimpleNamespace(software_updates=lambda raw, include_reinstalls=False: {},
                                      unit_info=lambda unit_id, part_number: {}))
-    win = window(session=session, sections={"updates": Section()}, run_task=RunNow(),
+    win = window(session=session, sections={"updates": page}, run_task=RunNow(),
                  progress=lambda *a: None)
     window_methods(win, ["_load", "load_updates"])
-    win.show_updates = lambda items, beta=False: shown.append(("list", items[0].why))
+    win.show_updates = lambda items, beta=False: page.shown.append(("list", items[0].why))
     win.load_updates()
     assert during == [["loading"]]
-    assert shown == ["loading", "cleared", ("list", updates.MATCHES), "content"]
+    assert page.shown == ["loading", "cleared", ("list", updates.MATCHES), "content"]
     assert files.calls.count("copy") == 1

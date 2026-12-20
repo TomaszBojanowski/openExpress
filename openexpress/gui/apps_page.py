@@ -17,7 +17,11 @@ from gi.repository import Adw, GLib, Gtk  # noqa: E402 - imports must follow gi.
 
 from openexpress import service  # noqa: E402
 from openexpress.gui.pictures import cached_download, cached_file, load_texture  # noqa: E402
-from openexpress.gui.tasks import read_again_after_failure, writes_to_device  # noqa: E402
+from openexpress.gui.tasks import (  # noqa: E402
+    lets_the_window_close,
+    read_again_after_failure,
+    writes_to_device,
+)
 from openexpress.gui.window_tasks import Answer, confirm, inform  # noqa: E402
 from openexpress.gui.words import space_text  # noqa: E402
 from openexpress.i18n import _, caption, human_size, ngettext  # noqa: E402
@@ -402,7 +406,8 @@ class AppsPage:
                     extra=scroller, keep_as="_order_dialog")
             GLib.idle_add(order_list_at_its_top, box)
 
-        self.run_task(_("Reading the Copies of the App List…"), work, show, button=button,
+        self.run_task(_("Reading the Copies of the App List…"), lets_the_window_close(work), show,
+                      button=button,
                       # TRANSLATORS: heading of the error when the copies of the app list (made
                       # before each change of the apps) could not be read
                       failed_title=_("Copies of the App List Not Read"))

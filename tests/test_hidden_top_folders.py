@@ -16,7 +16,6 @@ import logging
 import os
 import pathlib
 import posixpath
-import time
 import types
 
 import pytest
@@ -3223,17 +3222,6 @@ DEVICE_READS = ("_list", "_read", "_read_start", "info", "resolve", "exists", "l
                 "exclusive_ptp")
 
 
-def _spin(seconds: float) -> None:
-    """Turns the main loop for `seconds` of the computer's own clock (the made-up clock of the
-    test moves only when the test moves it)."""
-    from gi.repository import GLib
-
-    end = time.monotonic() + seconds
-    while time.monotonic() < end:
-        GLib.MainContext.default().iteration(False)
-        time.sleep(0.01)
-
-
 def test_a_check_completed_after_the_reading_is_a_check_anew_without_the_device(fenix_like,
                                                                                 monkeypatch):
     """The window completes the first check of a connection once the reading of the folders it
@@ -3267,27 +3255,23 @@ def test_a_check_completed_after_the_reading_is_a_check_anew_without_the_device(
     assert [u.part_number for u in updates.pending(done)] == [WATCH_PART]
 
 
-def test_a_first_result_waits_for_the_reading_thirty_seconds_at_most(fenix_like, monkeypatch,
-                                                                     clock, in_the_window):
+def test_a_first_result_waits_for_the_reading_behind_a_long_task(fenix_like, monkeypatch, clock,
+                                                                 in_the_window):
     """The row "Device Software" holds the first check's result back while the reading of the
-    folders it found is still to come (here it does not begin: another task runs), and shows
-    it as the check found it once 30 s have passed on the clock."""
+    folders it found waits for another task, however long; the task over, the folders are read
+    and the row says the one result, with what was read."""
     from datetime import timedelta
+
+    from openexpress.gui.app import MainWindow
 
     in_the_window("count_again", lambda win, s: None)
     storage = OverUsb(fenix_like, fenix_session())
     win, _s, shown = _window(monkeypatch, storage, fenix_answer(), [])
-    win.busy = True  # another task runs: the reading waits for it
+    win.pages = types.SimpleNamespace(get_visible_child_name=lambda: "watch")
+    win.busy = True
     _first_checks(win)
-    try:
-        assert "updates" not in shown, "the row showed the first result at once"
-        clock.current += timedelta(seconds=29)
-        _spin(1.5)
-        assert "updates" not in shown, "the row did not wait 30 s"
-        clock.current += timedelta(seconds=2)
-        _spin(1.5)
-        assert shown.get("updates") == [WATCH_PART, PROMPT_PART, REGIONS_PART]
-        assert storage.sessions == 0
-    finally:
-        win.session = None  # the reading still waiting for the task gives up
-        _spin(1)
+    clock.current += timedelta(minutes=10)
+    assert "updates" not in shown and storage.sessions == 0
+    win.busy = False
+    MainWindow.read_next_page(win)  # as at the end of every task
+    assert storage.sessions == 1 and shown["updates"] == [WATCH_PART]

@@ -355,11 +355,11 @@ Never with a path, a file name or the device's address.
   ("none yet"), how long before it this process made the storage, and who mounted the device:
   this process (`mount`, mounting again after a PTP session or a refresh), or not this process,
   as far as it knows from when it first found it mounted (such a mount may be older than the
-  process). For example: `device: no answer to a read in 30 s, the device stopped responding;
+  process). For example: `device: no answer to a read in 30.0 s, the device stopped responding;
   its last answer: 2.3 s before this step; the storage opened 41.0 s before this step; mounted
   already when this process found it 41.2 s before`.
 - What gvfs answered to the step's cancel is a line of information before it (`gio: read: no
-  answer in 30 s, cancelled; …`).
+  answer in 30.0 s, cancelled; …`).
 - A step answered after more than 5 s (`SLOW_STEP_S`): `device: a listing took 6.2 s`.
 - Quick steps log nothing, also at DEBUG.
 

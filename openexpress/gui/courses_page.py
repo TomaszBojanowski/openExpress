@@ -24,7 +24,11 @@ from openexpress import courses  # noqa: E402
 from openexpress.course_gpx import CourseFileError  # noqa: E402
 from openexpress.gui import course_map  # noqa: E402
 from openexpress.gui.device_page import device_name  # noqa: E402
-from openexpress.gui.tasks import read_again_after_failure, writes_to_device  # noqa: E402
+from openexpress.gui.tasks import (  # noqa: E402
+    lets_the_window_close,
+    read_again_after_failure,
+    writes_to_device,
+)
 from openexpress.gui.window_tasks import (  # noqa: E402
     DIALOG_MARGINS,
     Answer,
@@ -474,7 +478,8 @@ class CoursesPage:
                     default="cancel", private=True)
 
         self.run_task(_("Checking the File…"),
-                      lambda: courses.plan_remove(s.device, s.storage, shown), ask,
+                      lets_the_window_close(
+                          lambda: courses.plan_remove(s.device, s.storage, shown)), ask,
                       read_again_after_failure(self, "courses", refused),
                       failed_title=_("Course Not Removed"))
 
@@ -505,5 +510,6 @@ class CoursesPage:
                     extra=question_body(plan, entered, question_width(self.get_width())))
 
         self.run_task(_("Checking the File…"),
-                      lambda: courses.plan_add(s.device, s.storage, path), ask,
+                      lets_the_window_close(
+                          lambda: courses.plan_add(s.device, s.storage, path)), ask,
                       self._course_refused, failed_title=_("Course Not Added"))

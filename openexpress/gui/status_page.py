@@ -104,6 +104,8 @@ def copy_crash_logs(win, button=None) -> None:
         # crashes from them anew (status.told, report).
         return diagnostics.copy_crash_logs(s.device, s.storage, progress=win.progress)
 
+    work.leaves_the_file_manager = True
+
     def done(copied):
         if win.session is not s:
             return
@@ -186,7 +188,7 @@ def read_page(s) -> status.Facts:
 class StatusPage:
     def load_status(self) -> None:
         """The page read once the window's reading of the device's error logs is done (its
-        results are in the session then); until then it shows that it reads, without a task:
+        results are in the session then); until then it shows that it waits, without a task:
         the window stays free (Sync, closing), and read_diagnostics reads the page when done."""
         s = self.session
         if s is None:
@@ -221,7 +223,7 @@ class StatusPage:
         # sync) runs: freeing space and copying crash logs and memory dumps wait until it ends
         sec.banner.set_title(_("Another task is running\u00a0– free up space or copy diagnostic "
                                "files when it ends"))
-        sec.banner.set_revealed(facts.device_busy)
+        sec.banner.set_revealed(facts.task_running)
         render_space(self)  # the space the page read: the row Device Storage tells it too
         return _build(self, sec, facts, self)
 
@@ -248,7 +250,7 @@ def _build(win, sec, facts: status.Facts, view, unit: int | None = None) -> str 
                                     _("Crashes that restarted the device, and its software "
                                       "updates"))
     render_history(win, view)
-    if facts.connected and not facts.device_busy:
+    if facts.connected and not facts.task_running:
         _free_up_space(win, sec, facts)
     _diagnostic_files(win, sec, facts, now, unit)
     if facts.connected:
@@ -268,13 +270,13 @@ def _log_shown(facts: status.Facts, now: datetime) -> None:
              f"{len(older)} older dumps ({applog.size(sum(s for _p, s, _t in older))})")
     files = [u for u in facts.not_installed if not freeing.waits_to_install(u)]
     waiting = len(facts.not_installed) - len(files)
-    checked = ("not checked (another task is running)" if facts.device_busy else
+    checked = ("not checked (another task is running)" if facts.task_running else
                f"not checked ({facts.updates_why})" if facts.updates_why is not None
                else "checked")
     log.info("device status%s: %s%s; crashes in the last 30 days: %d; %s free of %s; to free: "
              "%s, %d update files%s; update files %s",
              " (not connected, from the records)" if not facts.connected else
-             " (another task is running)" if facts.device_busy else "", look, why,
+             " (another task is running)" if facts.task_running else "", look, why,
              len(status.recent(facts.crashes, now)), applog.size(facts.free),
              applog.size(facts.capacity), dumps, len(files),
              f", {waiting} waiting to be installed" if waiting else "", checked)
@@ -294,7 +296,7 @@ def _summary(sec, facts: status.Facts, now: datetime) -> None:
     text.append(Gtk.Label(label=title, wrap=True, xalign=0, css_classes=["title-3"]))
     text.append(Gtk.Label(label=line, wrap=True, xalign=0, css_classes=["dim-label"]))
     # Only beside the row Crash Logs, which the page leaves out while another task runs.
-    if facts.hidden_logs and facts.crash_logs_behind and not facts.device_busy:
+    if facts.hidden_logs and facts.crash_logs_behind and not facts.task_running:
         text.append(Gtk.Label(label=words.crash_logs_not_copied(), wrap=True, xalign=0,
                               css_classes=["dim-label"]))
     box.append(text)
@@ -963,7 +965,7 @@ def _diagnostic_files(win, sec, facts: status.Facts, now: datetime,
     if not facts.connected:
         g.add(Adw.ActionRow(title=_("Memory Dumps"), subtitle=_dumps_at_last(facts)))
         return
-    if facts.device_busy:
+    if facts.task_running:
         return  # the copies of its logs wait until the task ends (the banner)
     if facts.hidden_logs:
         row = Adw.ActionRow(title=_("Crash Logs"), subtitle=_(

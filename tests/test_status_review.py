@@ -35,6 +35,7 @@ from conftest import DEVICE_XML, NOON
 from fakes import (
     REGION_COMPONENT,
     MapServer,
+    busy_looks,
     busy_words,
     descendants,
     drawn_node,
@@ -223,7 +224,7 @@ def review(monkeypatch, tmp_path, in_the_window, clock):
                  "_check_maps_quietly", "_load_app_icons", "_fetch_account", "_on_mount_added",
                  "_on_mount_removed", "_remember_geometry"):
         monkeypatch.setattr(MainWindow, name, lambda self, *a, **kw: None)
-    monkeypatch.setattr(MainWindow, "_poll_usb", lambda self, clock=None: False)
+    monkeypatch.setattr(MainWindow, "_poll_usb", lambda self, clock=None: True)
     monkeypatch.setattr(MainWindow, "_background_enabled", lambda self: False)
     monkeypatch.setattr(freeing, "REMOVED_LIMIT", COPY_LIMIT)
     monkeypatch.setattr(freeing, "updates_not_installed",
@@ -296,7 +297,7 @@ def status_page(r) -> None:
     sec = r.win.sections["status"]
     r.win.select_section("status")
     wait(lambda: sec.loaded and not r.win.busy and sec.stack.get_visible_child_name() in
-         ("content", "info") and not getattr(r.win.status_facts, "device_busy", False),
+         ("content", "info") and not getattr(r.win.status_facts, "task_running", False),
          "the page Device Status")
 
 
@@ -419,7 +420,7 @@ def refresh_on_the_page(r, shape_name: str):
     sec = r.win.sections["status"]
     wait(lambda: r.win.session is s and not r.win.busy and sec.loaded
          and sec.stack.get_visible_child_name() in ("content", "info")
-         and not getattr(r.win.status_facts, "device_busy", False), "the page refreshed")
+         and not getattr(r.win.status_facts, "task_running", False), "the page refreshed")
     return s
 
 
@@ -862,7 +863,7 @@ def test_the_page_chosen_while_another_task_runs(review, shape, width, language)
         wait(lambda: sec.loaded and sec.stack.get_visible_child_name() in ("content", "info"),
              "the page while the task runs")
         facts = r.win.status_facts
-        assert facts.device_busy and r.win.busy
+        assert facts.task_running and r.win.busy
         if facts.has_diagnostics:
             assert sec.banner.get_revealed(), "no banner while the task runs"
         allowed = {pgettext("open the folder of the copies", "Open"), _("Show All"),
@@ -874,7 +875,7 @@ def test_the_page_chosen_while_another_task_runs(review, shape, width, language)
         gate.set()
         wait(lambda: not r.win.busy and r.win.status_facts is not facts and sec.loaded
              and sec.stack.get_visible_child_name() in ("content", "info"), "the page after it")
-        assert not r.win.status_facts.device_busy and not sec.banner.get_revealed()
+        assert not r.win.status_facts.task_running and not sec.banner.get_revealed()
         check(r, said, "after-the-task", r.win.status_facts)
         agree(r, s)
 
@@ -1179,6 +1180,71 @@ def test_a_watch_whose_requests_stand_still_is_said_to_have_stopped_responding(o
     assert s.storage.stalled and win.start.banner.get_revealed()
 
 
+def test_the_log_of_a_watch_that_moved_then_stood_still_tells_how_long_it_was_waited_for(
+        over_gvfs, caplog):
+    """Another program works on the watch just opened for longer than the limit, then the watch
+    stands still and answers nothing: the banner, and the log tells the time it was waited for,
+    with nothing of the most a step waits, which was not reached."""
+    import logging
+    import re
+
+    from gio_fake import NoAnswers, UsbCount
+
+    class MovesThenStands(UsbCount):
+        def __call__(self, usb):
+            self.moving = self.looks < 3
+            return super().__call__(usb)
+
+    caplog.set_level(logging.INFO, logger="openexpress.device.gio_storage")
+    win, s = over_gvfs(NoAnswers(), MovesThenStands())
+
+    def said():
+        win._poll_usb()
+        return win.session is None
+
+    wait(said, "the banner")
+    lines = [r.getMessage() for r in caplog.records]
+    assert any("but the device moves" in line for line in lines), lines
+    assert not any("the device kept moving" in line for line in lines), lines
+    for told in (r"device: no answer to a .+ in ([\d.]+) s, the device stopped responding; ",
+                 r"gio: .+: no answer in ([\d.]+) s, cancelled; "):
+        waited = [float(found[1]) for line in lines if (found := re.match(told, line))]
+        assert waited and max(waited) >= 2 * SLOW_LIMIT, lines  # of the readings under way
+
+
+@pytest.mark.parametrize("answered", [True, False], ids=["answered", "not answered"])
+def test_the_window_closes_while_a_page_waits_for_a_busy_watch(over_gvfs, monkeypatch, answered):
+    """Another program keeps the watch busy while the Activities page reads it, and the user
+    closes the window: it goes at once, with no question, and the reading ends with the step
+    under way, answered after that or not, with nothing more asked of the watch."""
+    import threading
+
+    from gio_fake import HeldListings, UsbCount
+
+    from openexpress.device import gio_storage
+
+    released = threading.Event()
+    held = HeldListings(released, holding=False)
+    win, s = over_gvfs(held, UsbCount())
+    wait(lambda: win.session is s and not win.busy and s.diagnostics is not None
+         and win._update_check_session is None, "the opening")
+    monkeypatch.setattr(gio_storage, "STEP_MOST_S", 60.0)  # past the time of this test
+    held.holding = True
+    before = set(threading.enumerate())
+    win.select_section("activities")
+    wait(lambda: held.given, "the first listing of the page")
+    reading = [t for t in set(threading.enumerate()) - before if not t.daemon]
+    win.close()
+    assert win.get_visible_dialog() is None and not win.get_mapped()
+    if answered:
+        released.set()
+    for thread in reading:
+        thread.join(SLOW_LIMIT + 10)
+    assert reading and not any(thread.is_alive() for thread in reading)
+    released.set()
+    assert held.given == 1 and not s.storage.stalled
+
+
 BUSY = "The device is busy, so this takes longer."
 
 
@@ -1187,20 +1253,16 @@ def test_a_page_that_waits_says_that_the_device_is_busy_then_the_words_go(over_g
                                                                           known):
     """Refresh (F5) while another program keeps the watch busy: the listings wait for the test,
     the count of USB requests grows, and the test's clock gives each look of the page a second.
-    The first look takes the count; once the reading has spun five seconds, not before, the words
-    are under the title of the page that reads; once the listings are answered, they go. Without
-    the count, never."""
+    Once the reading has spun five seconds, not before, the words are under the title of the page
+    that reads; once the listings are answered, they go. Without the count, never."""
     import threading
 
     from gio_fake import HeldListings, UsbCount
 
     from openexpress.device import gio_storage
-    from openexpress.gui import device_page
 
     monkeypatch.setattr(gio_storage, "STALL_S", 600.0)  # the limit is not what this is about
-    monkeypatch.setattr(device_page, "BUSY_LOOK_MS", 10**8)  # the test looks, as the timer would
-    now = [1000.0]
-    monkeypatch.setattr(gio_storage, "_clock", lambda: now[0])
+    looks = busy_looks(monkeypatch)
     released = threading.Event()
     held = HeldListings(released, holding=False)  # the opening is read at once
     win, s = over_gvfs(held, UsbCount(known=known))
@@ -1208,22 +1270,16 @@ def test_a_page_that_waits_says_that_the_device_is_busy_then_the_words_go(over_g
     win.select_section("activities")
     wait(lambda: not win.busy and sec.stack.get_visible_child_name() == "content",
          "the page read at the opening")
-    held.holding = True
+    held.holding, looks.count = True, 0
     win.activate_action("win.refresh", None)  # F5: the device and its pages read anew
     wait(lambda: sec.stack.get_visible_child_name() == "loading" and held.given,
          "the page reading, a listing held")
-    words = []
-    for _second in range(6):
-        now[0] += 1.0
-        sec._busy_look()
-        words.append(busy_words(sec))
+    wait(lambda: busy_words(sec) if known else looks.count >= 8, "the words, or the looks for them")
+    words, at = busy_words(sec), looks.count
     released.set()
     wait(lambda: sec.stack.get_visible_child_name() == "content" and not win.busy,
          "the page read again")
-    if not known:
-        assert words == [""] * 6
-        return
-    assert words == [""] * 4 + [BUSY] * 2
+    assert (words, at) == (BUSY, 5) if known else words == ""
     assert busy_words(sec) == ""
 
 
@@ -1236,31 +1292,25 @@ def test_the_words_count_from_the_reading_of_the_page_not_from_the_opening(over_
     from gio_fake import HeldListings, UsbCount
 
     from openexpress.device import gio_storage
-    from openexpress.gui import device_page
 
     monkeypatch.setattr(gio_storage, "STALL_S", 600.0)  # the limit is not what this is about
-    monkeypatch.setattr(device_page, "BUSY_LOOK_MS", 10**8)  # the test looks, as the timer would
-    now = [1000.0]
-    monkeypatch.setattr(gio_storage, "_clock", lambda: now[0])
+    looks = busy_looks(monkeypatch)
     released = threading.Event()
     held = HeldListings(released, holding=False)  # the opening is read at once
     win, s = over_gvfs(held, UsbCount())
     sec = win.sections["activities"]
     wait(lambda: not win.busy and win.session is s, "the opening")
-    now[0] += 60.0
-    held.holding = True
+    looks.now += 60.0
+    held.holding, looks.count = True, 0
     win.select_section("activities")
     wait(lambda: sec.stack.get_visible_child_name() == "loading" and held.given,
          "the page reading, a listing held")
-    words = []
-    for _second in range(6):
-        now[0] += 1.0
-        sec._busy_look()
-        words.append(busy_words(sec))
+    wait(lambda: busy_words(sec), "the words under the title of the reading")
+    at = looks.count
     released.set()
     wait(lambda: sec.stack.get_visible_child_name() == "content" and not win.busy,
          "the page read")
-    assert words == [""] * 4 + [BUSY] * 2
+    assert at == 5  # a second each, from the beginning of this reading
 
 
 def _held_update_check(monkeypatch, s):
@@ -1710,18 +1760,21 @@ def _software_offered() -> dict:
 
 
 def _opened_with(r, monkeypatch, offer: dict, prompts: bool = True, session=None,
-                 page: str = "updates", maps=None, held=None):
+                 page: str = "updates", maps=None, held=None, on_gvfs: bool = False):
     """The made-up watch as the review's other updates page has it (its voice prompts in
     Garmin/Prompts, which the file manager does not show), opened as the user plugs it in; the
     server's answer held until `gate` is set, so that the page asked at once and the row ask it
     before the folder can be read. Returns (session, the section of `page`, what was shown): the
     page's views, the counts to install on the page, in the row and in the tile's record.
     `page` "maps": that page chosen instead, with `maps` as the map service's answer, and drawn
-    before the answer of the updates is let go. `held` (an Event): the reading of the folder
-    waits for it."""
+    before the answer of the updates is let go. `session`: the error its own session fails with, or
+    a list of one while it holds it. `held` (an Event): the reading of the folder
+    waits for it. `on_gvfs`: the watch is mounted by a made-up gvfs (gio_fake.GvfsDevice, then in
+    what is returned as "gvfs"), and the reading really unmounts it and mounts it again."""
     import contextlib
     import threading
 
+    from gio_fake import mounted_by_gvfs
     from ptp_fake import FakeDevice
 
     from openexpress import tile_facts
@@ -1768,8 +1821,9 @@ def _opened_with(r, monkeypatch, offer: dict, prompts: bool = True, session=None
 
     @contextlib.contextmanager
     def opened():
-        if session is not None:
-            raise session
+        refusal = next(iter(session), None) if isinstance(session, list) else session
+        if refusal is not None:
+            raise refusal
         if held is not None:
             held.wait(20)
         fake.reconnect()
@@ -1777,6 +1831,17 @@ def _opened_with(r, monkeypatch, offer: dict, prompts: bool = True, session=None
             yield own
 
     s.storage.exclusive_ptp = opened
+    if on_gvfs:
+        shown["gvfs"] = mounted_by_gvfs(monkeypatch, s.storage, fake)
+        over_usb = s.storage.exclusive_ptp
+
+        @contextlib.contextmanager
+        def away():
+            with over_usb() as own:
+                held.wait(20)
+                yield own
+
+        s.storage.exclusive_ptp = away
     gate = threading.Event()
     answer = lower_keys(offer)
 
@@ -1888,41 +1953,176 @@ def test_the_maps_page_drawn_before_the_hidden_folder_is_read_stays_as_it_is(rev
         shot(r, "maps-after-the-reading")
 
 
-def test_the_updates_page_shown_before_the_reading_ends_is_drawn_anew_without_the_spinner(
+def test_the_updates_page_shown_without_the_reading_is_drawn_anew_without_the_spinner(
         review, monkeypatch, caplog):
-    """The page Updates chosen as soon as the watch opens, its first result shown as its check
-    found it because the reading of the folder the file manager does not show did not end in
-    time: once it ends, the page is read again without the spinner and drawn anew once, the
+    """The page Updates, its first result shown as its check found it because the watch was busy
+    and the folder the file manager does not show could not be read. Check Again on the page Maps
+    then reads it: the page Updates is read again without the spinner and drawn anew once, the
     voice prompts no longer to install; the log says so."""
     import logging
-    import threading
+
+    from gi.repository import Gtk
 
     from openexpress import hidden_folders
-    from openexpress.gui import hidden_reading
+    from openexpress.device.storage import DeviceBusy
 
     caplog.set_level(logging.INFO, logger="openexpress.gui.device_page")
-    monkeypatch.setattr(hidden_reading, "WAIT_S", 0)
-    monkeypatch.setattr(hidden_reading, "WAIT_TICK_MS", 50)
-    held = threading.Event()
+    busy = [DeviceBusy("the device is busy (made up)")]
     with gtk_complaints(("Adwaita", "Gtk", "GLib", "GLib-GObject")) as said:
         r = review("en", WIDE)
         r.shape = "updates-after-the-reading"
         offer = _software_offered()
         offer["updates"].append(_prompts_offered()["updates"][0])
-        s, sec, shown = _opened_with(r, monkeypatch, offer, held=held)
-        wait(lambda: shown["page"] == [2], "the first result, as its check found it")
-        held.set()
+        s, sec, shown = _opened_with(r, monkeypatch, offer, session=busy, maps={"maps": []})
+        _settled(r, s, sec)
+        assert shown["page"] == [2], shown["page"]
+        r.win.select_section("maps")
+        maps = r.win.sections["maps"]
+        wait(lambda: not r.win.busy and maps.stack.get_visible_child_name() == "content",
+             "the page Maps")
+        busy.clear()
+        (again,) = [w for w in descendants(maps.stack) if isinstance(w, Gtk.Button)
+                    and w.get_label() == "Check Again"]
+        again.emit("clicked")
+        wait(lambda: not r.win.busy and shown["page"] == [2, 1], "the page Updates drawn anew")
         _settled(r, s, sec)
         assert hidden_folders.kept(s.storage).state == hidden_folders.READ
         views = shown["views"]  # from the page's first content on: nothing but it
         assert views[views.index("content"):] == ["content"], views
         assert shown["page"] == [2, 1], shown["page"]
-        again = [rec.getMessage() for rec in caplog.records
+        drawn = [rec.getMessage() for rec in caplog.records
                  if rec.getMessage().startswith("updates: read again")]
-        assert again == ["updates: read again after the hidden folders were read: drawn anew"], (
-            again)
+        # After each try of a busy watch it is read again too, nothing new in it.
+        assert drawn[-1].endswith(": drawn anew") and all(
+            line.endswith(": the same") for line in drawn[:-1]), drawn
         assert said == [], said
+        r.win.select_section("updates")
         shot(r, "updates-after-the-reading")
+
+
+def test_the_hidden_folder_is_read_before_the_pages_that_wait(review, monkeypatch, caplog):
+    """The page Activities is being read when the check of the updates finds the folder the file
+    manager does not show, and the user chooses Maps, then Updates meanwhile: the folder is read
+    first, so that both pages have it at their one reading, then Updates, on the screen, then
+    Maps."""
+    import logging
+    import threading
+
+    from openexpress.activities import DeviceActivities
+
+    caplog.set_level(logging.INFO, logger="openexpress.gui.window_tasks")
+    listed = threading.Event()
+    real = DeviceActivities.list_files
+    monkeypatch.setattr(DeviceActivities, "list_files",
+                        lambda self: (listed.wait(20), real(self))[1])
+    r = review("en", WIDE)
+    offer = _software_offered()
+    offer["updates"].append(_prompts_offered()["updates"][0])
+    s, _sec, shown = _opened_with(r, monkeypatch, offer, page="activities")
+    wait(lambda: s.hidden_wanted or s.inside_wanted, "the folder wanted")
+    r.win.select_section("maps")
+    r.win.select_section("updates")
+    listed.set()
+    wait(lambda: len(_tasks(caplog)) >= 5 and not r.win.busy, "everything read")
+    tasks = _tasks(caplog)
+    assert tasks[tasks.index("MainWindow.load_activities"):] == [
+        "MainWindow.load_activities", "_start", "MainWindow.load_updates",
+        "MainWindow.load_maps"], tasks
+    assert shown["page"] == [1], shown["page"]
+
+
+def test_the_updates_page_waits_for_a_late_reading_and_shows_one_result(review, monkeypatch):
+    """A slow watch, its error logs still being read when the check of the updates is done: the
+    folder the file manager does not show can be read only after them. The page Updates says that
+    it waits, however long, then that it checks while the folder is read, and shows one result."""
+    import threading
+
+    from openexpress import diagnostics
+
+    read = threading.Event()
+    real = diagnostics.at_open
+    monkeypatch.setattr(diagnostics, "at_open", lambda *args, **kwargs: (
+        read.wait(20), real(*args, **kwargs))[1])
+    r = review("en", WIDE)
+    offer = _software_offered()
+    offer["updates"].append(_prompts_offered()["updates"][0])
+    s, sec, shown = _opened_with(r, monkeypatch, offer)
+    wait(lambda: shown["views"][-1:] == ["waiting"], "the page waiting for the folder")
+    assert shown["page"] == []
+    read.set()
+    _settled(r, s, sec)
+    assert shown["views"][shown["views"].index("waiting"):] == ["waiting", "loading", "content"]
+    assert shown["page"] == [1], shown["page"]
+
+
+# What closing the window says while a task reads the device over a direct USB connection.
+OVER_USB = {
+    "en": "Wait until it finishes before closing openExpress. The device is read over a direct USB "
+          "connection and shows up in the file manager again when it is done.",
+    "pl": "Poczekaj na jej zakończenie, zanim zamkniesz openExpress. Urządzenie jest odczytywane "
+          "przez bezpośrednie połączenie USB i\u00a0po zakończeniu znów pojawi się "
+          "w\u00a0menedżerze plików."}
+
+
+@pytest.mark.parametrize("language", ["en", "pl"])
+def test_the_window_stays_until_a_reading_over_usb_gives_the_watch_back(review, monkeypatch,
+                                                                        language):
+    """The hidden folder is read, the watch away from the file manager: however often the user
+    closes the window, with its button or Ctrl+Q, and the message too, the window stays and says
+    why. The reading over, the watch is mounted again, and the window closes."""
+    import threading
+
+    from openexpress.gui.app import App
+
+    held = threading.Event()
+    r = review(language, NARROWEST)
+    offer = _software_offered()
+    offer["updates"].append(_prompts_offered()["updates"][0])
+    s, sec, shown = _opened_with(r, monkeypatch, offer, held=held, on_gvfs=True)
+    gvfs = shown["gvfs"]
+    wait(lambda: not gvfs.mounted, "the watch away from the file manager")
+    quits = types.SimpleNamespace(main_window=lambda create=True: r.win)
+    for close in (r.win.close, r.win.close, lambda: App.request_quit(quits)):
+        close()
+        wait(lambda: r.win.get_visible_dialog() is not None, "the message")
+        assert r.win.get_visible_dialog().get_body() == OVER_USB[language]
+        assert r.win.get_mapped() and not gvfs.mounted
+        r.win.get_visible_dialog().close()
+        wait(lambda: r.win.get_visible_dialog() is None, "the message closed")
+    held.set()
+    _settled(r, s, sec)
+    assert gvfs.mounted and gvfs.events == ["unmounted", "mounted"]
+    r.win.close()
+    assert r.win.get_visible_dialog() is None and not r.win.get_mapped()
+
+
+def test_closing_while_the_crash_logs_are_copied_says_the_same(review, monkeypatch):
+    """Copy Crash Logs reads the watch over a direct USB connection too."""
+    import threading
+
+    from gi.repository import Gtk
+
+    from openexpress import diagnostics
+
+    held = threading.Event()
+    monkeypatch.setattr(diagnostics, "copy_crash_logs", lambda *args, **kwargs: (
+        held.wait(20), diagnostics.Copied())[1])
+    r = review("en", WIDE)
+    plug(r, "watch")
+    r.win.select_section("status")
+    sec = r.win.sections["status"]
+
+    def button():
+        return next((w for w in descendants(sec.stack) if isinstance(w, Gtk.Button)
+                     and w.get_tooltip_text() == "Copy Crash Logs" and w.get_sensitive()), None)
+
+    assert turn_until(lambda: button() is not None, 30), "Copy Crash Logs not available"
+    button().emit("clicked")
+    r.win.close()
+    body = r.win.get_visible_dialog().get_body()
+    held.set()
+    wait(lambda: not r.win.busy, "the copy")
+    assert body == OVER_USB["en"]
 
 
 @pytest.mark.parametrize("failure", ["failed", "busy"])
@@ -2037,7 +2237,7 @@ def test_an_unplug_while_the_hidden_folder_is_read_leaves_no_result_and_no_spinn
         unplug(r)
         hold.set()
         wait(lambda: not r.win.busy, "the reading ended")
-        iterate(2.5)  # past a tick of the 30 s safeguard
+        iterate(1.0)  # nothing more comes
         in_turn = [t for i, t in enumerate(subtitles) if i == 0 or t != subtitles[i - 1]]
         waited = [m.getMessage() for m in caplog.records
                   if m.getMessage().startswith("updates: shown after waiting")]
@@ -2293,31 +2493,25 @@ def _tasks(caplog) -> list[str]:
 
 
 def test_the_reading_of_the_opening_waits_for_the_question_open(review, monkeypatch, caplog):
-    """The reading of the satellite data of the opening waits for a free window; the window is
-    free while the question to remove the older memory dumps is open, and yet the reading does
-    not start under it. The answer goes first: the dumps are removed, then the reading runs."""
+    """The reading of the satellite data of the opening comes while the question to remove the
+    older memory dumps is open: the window is free, and yet the reading does not start under it.
+    The answer goes first: the dumps are removed, then the reading runs."""
     import logging
 
     from gi.repository import Adw, Gtk
 
-    from openexpress import diagnostics, hidden_folders
-    from openexpress.gui import status_page as page
+    from openexpress import hidden_folders
+    from openexpress.gui import device_page
     from openexpress.i18n import _
 
     caplog.set_level(logging.INFO, logger="openexpress")
-    errors_read = _held(monkeypatch, diagnostics, "at_open")
-    page_read = _held(monkeypatch, page, "read_page")
+    deciding = _held(monkeypatch, device_page, "read_satellite")
     reading = _held(monkeypatch, hidden_folders, "read")
     r = review("en", WIDE)
     s = plug(r, "bike")
     sec = r.win.sections["status"]
+    wait(deciding.entered.is_set, "the error logs read")
     r.win.select_section("status")
-    # The page waits for the error logs; once read, the page is read (held) and the reading of
-    # the opening comes while the window is busy with it: it waits.
-    errors_read.set()
-    wait(lambda: page_read.entered.is_set() and not s.satellite_deciding, "the page read")
-    assert s.satellite_wanted is not None and not s.hidden_reading
-    page_read.set()
     assert turn_until(lambda: not r.win.busy and sec.loaded
                       and sec.stack.get_visible_child_name() == "content", 30), "the page"
     row = next(w for w in descendants(sec.stack)
@@ -2327,10 +2521,11 @@ def test_the_reading_of_the_opening_waits_for_the_question_open(review, monkeypa
     button.emit("clicked")  # before the window turns again: the question
     assert len(r.asked) == asked + 1
     dialog = r.asked[-1]
-    # The window turns while the question is open: the reading either starts (and is held) or
-    # says it waits for the question.
+    # The reading comes under the open question: it either starts (and is held) or says it waits.
+    deciding.set()
     assert turn_until(lambda: s.hidden_reading or any(
-        "waits for the question" in x.getMessage() for x in caplog.records), 30)
+        "hidden folders: the reading: waits for the question" in x.getMessage()
+        for x in caplog.records), 30)
     assert not s.hidden_reading, "the reading of the opening started under the question"
     _click_answer(dialog, "ok")
     facts = r.win.status_facts

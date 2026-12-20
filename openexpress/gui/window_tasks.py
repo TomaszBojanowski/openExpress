@@ -12,9 +12,9 @@ of this computer chosen (choose_local_file), a switch of a setting saved or put 
 (switch_saved, not_saved_text), and a line of a page told with the age of the answer of Garmin's
 update server it comes from (show_aged, aged_lines_again, show_line).
 
-Has: the task under way (busy, _waiting, _task_lets_close, _reporter), the action buttons, the
-questions open that hold what the window starts by itself (_questions_open, _after_question), and
-the lines told with the age of their answer (aged_lines).
+Has: the task under way (busy, _waiting, _task_lets_close, _task_over_usb, _reporter), the action
+buttons, the questions open that hold what the window starts by itself (_questions_open,
+_after_question), and the lines told with the age of their answer (aged_lines).
 """
 from __future__ import annotations
 
@@ -36,10 +36,9 @@ from gi.repository import Adw, Gio, GLib, Gtk, Pango  # noqa: E402 - imports mus
 
 from openexpress import applog  # noqa: E402
 from openexpress.applog import error_text  # noqa: E402
-from openexpress.errors import OrdinaryStop, UserFacingError  # noqa: E402
+from openexpress.errors import OrdinaryStop, UserFacingError, WindowClosed  # noqa: E402
 from openexpress.gui import stalled  # noqa: E402
 from openexpress.gui.gui_settings import MIN_WINDOW  # noqa: E402
-from openexpress.gui.tasks import WindowClosed  # noqa: E402
 from openexpress.gui.words import answer_age_line, answer_age_text, space_text  # noqa: E402
 from openexpress.i18n import _, ngettext  # noqa: E402
 from openexpress.progress import Reporter, Step, TimedWait, Waiting  # noqa: E402
@@ -1174,6 +1173,7 @@ class TaskRunner:
             return
         # The window may close during it (_on_close_request).
         self._task_lets_close = bool(getattr(fn, "lets_the_window_close", False))
+        self._task_over_usb = bool(getattr(fn, "leaves_the_file_manager", False))
         has_device = device and self.session is not None
         started = self.session
         restore, reveal = None, [0]
@@ -1196,7 +1196,7 @@ class TaskRunner:
                 GLib.source_remove(reveal[0])  # done before its words were due
                 reveal[0] = 0
             collect_garbage()
-            self._task_lets_close = False
+            self._task_lets_close = self._task_over_usb = False
             self.set_busy(False)
             if restore is not None:
                 restore(True)
@@ -1207,6 +1207,8 @@ class TaskRunner:
                 wait_for_the_count(started)
                 result = fn()
             except Exception as e:  # noqa: BLE001 - every failure of a task is shown
+                if isinstance(e, WindowClosed):  # said here: the window's loop may have ended
+                    log.info("task: stopped, the window was closed")
                 GLib.idle_add(finish_error, e)
             else:
                 GLib.idle_add(finish_ok, result)

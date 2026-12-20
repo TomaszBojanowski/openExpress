@@ -19,6 +19,7 @@ from fakes import (
     DRIVE_NEW_MAP,
     DRIVE_SPACE,
     Waits,
+    busy_looks,
     busy_words,
     colours_of,
     descendants,
@@ -3954,29 +3955,18 @@ def test_updates_written_through_its_own_session_are_as_any_other_and_told(narro
     win.set_busy(False)
 
 
-def _busy_reading(win, monkeypatch, key):
-    """The page `key` of the device view reading a device another program keeps busy: (its
-    section, look()). Its own timer never looks: look() is a look of it a second after the last
-    one, on the test's clock; the device always busy."""
-    from openexpress.device import gio_storage
-    from openexpress.gui import device_page
-
-    now = [1000.0]
-    monkeypatch.setattr(gio_storage, "_clock", lambda: now[0])
-    monkeypatch.setattr(device_page, "device_busy", lambda win: True)
-    monkeypatch.setattr(device_page, "BUSY_LOOK_MS", 10**8)
+def _busy_reading(win, monkeypatch, key, busy=True):
+    """The page `key` of the device view reading a device another program keeps busy, until the
+    words are under its title (not `busy`: at its beginning): its section."""
+    busy_looks(monkeypatch, busy=busy)
     page = _fill(win, key)
     win.navigation.set_animate_transitions(False)
     win.navigation.push(win.device_view)
     win.select_section(page)
     sec = win.sections[page]
     sec.show("loading")
-
-    def look():
-        now[0] += 1.0
-        sec._busy_look()
-
-    return sec, look
+    assert not busy or turn_until(lambda: busy_words(sec), 30), "no words under the title"
+    return sec
 
 
 @pytest.mark.parametrize("language", LANGUAGES)
@@ -3987,9 +3977,7 @@ def test_the_words_of_a_busy_device_under_a_reading_fit_the_narrowest_window(nar
     from openexpress.gui import words
 
     win = narrow_window(language, width=NARROWEST)
-    sec, look = _busy_reading(win, monkeypatch, "activities")
-    for _second in range(5):
-        look()
+    sec = _busy_reading(win, monkeypatch, "activities")
     assert busy_words(sec) == words.device_busy_text()
     _iterate(0.2)
     _assert_fits(win.get_content(), win)
@@ -4001,10 +3989,7 @@ def test_the_words_go_before_the_page_read_is_shown(narrow_window, monkeypatch):
     """The reading ends: the words under its title go first, then what it read is shown; never
     the page read with the words still there."""
     win = narrow_window("en", width=NARROWEST)
-    sec, look = _busy_reading(win, monkeypatch, "activities")
-    for _second in range(5):
-        look()
-    assert busy_words(sec)
+    sec = _busy_reading(win, monkeypatch, "activities")
     seen = []  # at the moment the page read is shown: the words still under the title
     sec.stack.connect("notify::visible-child-name",
                       lambda stack, _p: seen.append((stack.get_visible_child_name(),
@@ -4020,13 +4005,11 @@ def test_the_log_says_when_a_reading_is_on_the_screen(narrow_window, monkeypatch
 
     caplog.set_level(logging.INFO, logger="openexpress.gui.device_page")
     win = narrow_window("en", width=900)
-    sec, look = _busy_reading(win, monkeypatch, "activities")
-    look()
+    sec = _busy_reading(win, monkeypatch, "activities", busy=False)
     win.select_section("watch")
     _iterate(0.2)
     win.select_section("activities")
     _iterate(0.2)
-    look()
     sec.show("content")
     said = [r.getMessage() for r in caplog.records
             if r.getMessage().startswith("activities: a reading")]
@@ -4052,9 +4035,7 @@ def test_the_words_of_a_busy_device_are_a_dimmed_caption_under_the_title(
                              else Adw.ColorScheme.FORCE_LIGHT)
     try:
         win = narrow_window("en", width=NARROWEST)
-        sec, look = _busy_reading(win, monkeypatch, key)
-        for _second in range(5):
-            look()
+        sec = _busy_reading(win, monkeypatch, key)
         _iterate(0.3)
         labels = [w for w in descendants(sec.loading)
                   if isinstance(w, Gtk.Label) and w.is_visible()]

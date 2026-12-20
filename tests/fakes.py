@@ -111,7 +111,7 @@ class RunNow:
             self.before_done()
         if restore is not None:
             restore(True)
-        from openexpress.gui.tasks import WindowClosed
+        from openexpress.errors import WindowClosed
 
         try:
             if raised and isinstance(raised[0], WindowClosed):
@@ -891,6 +891,28 @@ def busy_words(section) -> str:
                        for w in descendants(section.loading)) else ""
 
 
+def busy_looks(monkeypatch, busy=None):
+    """The looks of a page at the device while it reads it (device_page.BUSY_LOOK_MS), on the
+    window's own timer, a short one: each moves the test's clock (`now`) on by a second, whatever
+    the time it took. `count`: how many there were; `busy`: what each finds (by default, what the
+    program finds)."""
+    from openexpress.device import gio_storage
+    from openexpress.gui import device_page
+
+    looks = types.SimpleNamespace(now=1000.0, count=0)
+    real = device_page.device_busy
+
+    def looked(win):
+        looks.now += 1.0
+        looks.count += 1
+        return real(win) if busy is None else busy
+
+    monkeypatch.setattr(device_page, "device_busy", looked)
+    monkeypatch.setattr(device_page, "BUSY_LOOK_MS", 20)
+    monkeypatch.setattr(gio_storage, "_clock", lambda: looks.now)
+    return looks
+
+
 def window_picture(win, path) -> None:
     """The window as it is drawn, its dialogs and toasts too, at twice its size: a PNG at
     `path` (its folder made); once it is drawn (drawn_node)."""
@@ -1150,11 +1172,42 @@ def page_window(key):
         win._action_buttons = still_in_window(win._action_buttons)
 
     win = window(session=types.SimpleNamespace(), sections={key: section},
-                 busy=False, _action_buttons=[], _page_queue={},
+                 busy=False, _action_buttons=[],
                  run_task=run_task, set_busy=set_busy, toplevel=toplevel)
     for name in ("_load", "_button", "_trash"):
         setattr(win, name, types.MethodType(getattr(MainWindow, name), win))
     return win, section
+
+
+class PageStandIn:
+    """A page of the window (device_page.Section) with no widgets: `state`, what it shows now;
+    `shown`, all it showed, in order ("not read": the spinner of a page not read yet, which begins
+    no reading); `error`; `notices`, the words of its empty placeholder."""
+
+    def __init__(self, loaded=False):
+        self.loaded = loaded
+        self.read_quietly, self.shown_result = False, None
+        self.state, self.error = None, None
+        self.shown: list[str] = []
+        self.notices: list[tuple] = []
+
+    def clear(self):
+        self.shown.append("cleared")
+
+    def show(self, name):
+        self.state = name
+        self.shown.append(name)
+
+    def show_not_read(self):
+        self.state = "loading"
+        self.shown.append("not read")
+
+    def show_error(self, text):
+        self.state, self.error = "error", text
+        self.shown.append("error")
+
+    def set_empty(self, title, description, busy, icon=None):
+        self.notices.append((title, description, busy))
 
 
 # What the Apps page asks of the window to show the apps on the device and to switch one.

@@ -15,7 +15,11 @@ from gi.repository import Adw, GLib, Gtk  # noqa: E402 - imports must follow gi.
 
 from openexpress import answers, service  # noqa: E402
 from openexpress.gui.hidden_reading import read_again  # noqa: E402
-from openexpress.gui.tasks import read_again_after_failure, writes_to_device  # noqa: E402
+from openexpress.gui.tasks import (  # noqa: E402
+    lets_the_window_close,
+    read_again_after_failure,
+    writes_to_device,
+)
 from openexpress.gui.window_tasks import (  # noqa: E402
     Answer,
     choose_local_file,
@@ -410,7 +414,8 @@ class MapsPage:
                     private=True)
 
         self.run_task(_("Checking the File…"),
-                      lambda: ownmaps.plan_add(s.device, s.storage, garmin_maps, path),
+                      lets_the_window_close(
+                          lambda: ownmaps.plan_add(s.device, s.storage, garmin_maps, path)),
                       ask_copy, refused, failed_title=_("Map Not Added"))
 
     def confirm_remove_own(self, m, foreign: bool = False) -> None:
@@ -520,8 +525,8 @@ class MapsPage:
             return self.session is not s  # gone meanwhile: the window says so already
 
         # TRANSLATORS: progress while the free space on the device is read before a map is installed
-        self.run_task(_("Checking the Space…"), work, done, failed, button=button,
-                      failed_title=_("Map Not Installed"))
+        self.run_task(_("Checking the Space…"), lets_the_window_close(work), done, failed,
+                      button=button, failed_title=_("Map Not Installed"))
 
     def _ask_install_map(self, m, need: int, change: int, free: int | None,
                          removing: list[str], download: int | None = None) -> None:

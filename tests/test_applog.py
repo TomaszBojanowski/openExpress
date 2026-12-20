@@ -830,3 +830,25 @@ def test_report_log_keeps_the_markers(log_file, device_root, capsys):
     assert main(["--path", str(device_root), "report", "--log"]) == 0
     log_part = capsys.readouterr().out  # the log alone (report.log_block)
     assert f" cli[{applog.RUN}] INFO openexpress.cli: start: info --path (" in log_part
+
+
+def test_report_log_gives_the_command_before_it_also_with_the_detailed_log(log_file, monkeypatch,
+                                                                           capsys):
+    """With OPENEXPRESS_LOG=DEBUG the start of a command may have more to say (an answer out of
+    date taken off the disk): `report --log` still gives the lines of the command before it,
+    never its own."""
+    from openexpress import answers
+    from openexpress.cli import main
+
+    monkeypatch.setenv(applog.ENV, "DEBUG")
+    monkeypatch.setattr(applog, "RUN", "aaaa")
+    assert main(["devices"]) == 0
+    folder = paths.cache_dir() / answers.FOLDER
+    folder.mkdir(parents=True, exist_ok=True)
+    (folder / "0123.json").write_text("{}")  # no answer any more: taken off the disk
+    monkeypatch.setattr(applog, "RUN", "bbbb")
+    capsys.readouterr()
+    assert main(["report", "--log"]) == 0
+    said = capsys.readouterr().out
+    assert " cli[aaaa] INFO openexpress.cli: start: devices (" in said
+    assert " cli[bbbb] " not in said

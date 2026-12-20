@@ -6,7 +6,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: openexpress\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-19 21:09+0100\n"
+"POT-Creation-Date: 2026-12-20 09:12+0100\n"
 "PO-Revision-Date: 2026-10-11 02:36+0200\n"
 "Last-Translator: Tomasz Bojanowski\n"
 "Language-Team: none\n"
@@ -7170,6 +7170,19 @@ msgstr "Nie zalogowano do Garmin Connect"
 #, python-brace-format
 msgid "Operation in Progress"
 msgstr "Trwa operacja"
+
+#. TRANSLATORS: under "Operation in Progress", when the user closes the window while
+#. openExpress reads the device's hidden files: the device is then missing from the
+#. file manager
+#: openexpress/gui/app.py
+#, python-brace-format
+msgid ""
+"Wait until it finishes before closing openExpress. The device is read over a "
+"direct USB connection and shows up in the file manager again when it is done."
+msgstr ""
+"Poczekaj na jej zakończenie, zanim zamkniesz openExpress. Urządzenie jest "
+"odczytywane przez bezpośrednie połączenie USB i po zakończeniu znów pojawi "
+"się w menedżerze plików."
 
 #: openexpress/gui/app.py
 #, python-brace-format

@@ -206,6 +206,7 @@ class MainWindow(TaskRunner, DeviceDetection, StartWindow, DevicePage, MapsPage,
         self._last_sync_children: list[Gtk.Widget] = []
         self._close_dialog = None
         self._task_lets_close = False  # the task under way lets the window close
+        self._task_over_usb = False  # it reads the device away from the file manager
         self._opening_tile = None  # the tile whose device is being opened (open_choice)
         # The start page: (tile, what it opens) in the order given to the page, which hands
         # back the place of the tile clicked; what it opens (OPEN: the open device's view; a
@@ -609,7 +610,7 @@ class MainWindow(TaskRunner, DeviceDetection, StartWindow, DevicePage, MapsPage,
             netstatus.STATUS.remove_listener(self._net_listener)
             stop_watching_network(self)
             self._closed = True
-            gio_storage.stop_waiting()  # a reading waiting for a session of ours goes on
+            gio_storage.stop_waiting()  # what still reads the device stops
             self._update_relative_timer()  # no timer left once the window is closed
             if self._usb_poll is not None:
                 GLib.source_remove(self._usb_poll)
@@ -618,6 +619,12 @@ class MainWindow(TaskRunner, DeviceDetection, StartWindow, DevicePage, MapsPage,
         if self._close_dialog is None:
             self._close_dialog = inform(
                 self, "close-busy", _("Operation in Progress"),
+                # TRANSLATORS: under "Operation in Progress", when the user closes the window while
+                # openExpress reads the device's hidden files: the device is then missing from the
+                # file manager
+                _("Wait until it finishes before closing openExpress. The device is read over a "
+                  "direct USB connection and shows up in the file manager again when it is done.")
+                if self._task_over_usb else
                 _("Wait until it finishes before closing openExpress, so that no files "
                   "on the device are left half-written."),
                 then=lambda: setattr(self, "_close_dialog", None))

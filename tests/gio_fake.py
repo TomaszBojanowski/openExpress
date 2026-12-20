@@ -711,6 +711,20 @@ class UsbCount:
             return self._changed.wait_for(lambda: self.looks >= n, 60)
 
 
+class TickingClock:
+    """The clock of the waits for the device (gio_storage._clock), the test's own: each question
+    moves it on by `step` seconds, whatever the time the test takes; `still()`: while true, it
+    stands."""
+
+    def __init__(self, step, still=lambda: False):
+        self.now, self.step, self.still = 1000.0, step, still
+
+    def __call__(self):
+        if not self.still():
+            self.now += self.step
+        return self.now
+
+
 class HeldOp(GioOp):
     """An operation answered only once the test lets it go (`released`), as gvfs answers a step
     held behind another program's work: the cancel is not heard, as gvfs does not stop that work."""

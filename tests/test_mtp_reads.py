@@ -694,15 +694,20 @@ def test_a_device_that_moved_then_stood_still_stopped_responding(counted, monkey
 def test_a_device_that_moves_but_never_answers_stops_responding_at_the_hard_limit(
         counted, monkeypatch, caplog):
     """Its requests grow, and nothing of ours is answered: past STEP_MOST_S it stopped responding
-    all the same, and the log says that the device kept moving."""
-    monkeypatch.setattr(gio_storage, "STEP_MOST_S", SLOW * 3)
+    all the same, and the log says that the device kept moving, and for how long."""
+    from gio_fake import TickingClock
+
     st, _requests = counted({("list", 1): GioOp("never", strict=True)})
+    monkeypatch.setattr(gio_storage, "STALL_S", LIMIT)
+    monkeypatch.setattr(gio_storage, "STEP_MOST_S", 3.0)
+    monkeypatch.setattr(gio_storage, "_clock", TickingClock(LOOK * 0.6))  # twice a look
     with caplog.at_level(logging.DEBUG, logger=LOGGER), \
             pytest.raises(storage.DeviceNotResponding):
         run_in("worker", lambda: st._list("GARMIN/Activity"))
     said = logged(caplog)
-    assert any("but the device moves" in line for line in said), said
-    assert any("the device kept moving" in line for line in said), said
+    assert len([line for line in said if "but the device moves" in line]) == 1, said
+    (kept,) = [line for line in said if "the device kept moving" in line]
+    assert 3.0 <= float(re.search(r"nothing of ours for ([\d.]+) s", kept)[1]) < 3.5, said
 
 
 def test_the_count_is_read_from_the_device_s_folder_in_sys(monkeypatch, tmp_path):
@@ -772,7 +777,7 @@ def test_a_stall_logs_what_it_was_and_how_long_the_device_had_been_quiet(
             pytest.raises(storage.DeviceNotResponding):
         run_in("worker", lambda: st._read("GARMIN/Activity/x.fit"))
     last = r"\d+\.\d s before this step" if before == "a listing" else "none yet"
-    pattern = (rf"device: no answer to a read in {LIMIT:g} s, the device stopped responding; "
+    pattern = (rf"device: no answer to a read in \d+\.\d s, the device stopped responding; "
                rf"its last answer: {last}; the storage opened \d+\.\d s before this step; "
                + MOUNTED[mounted])
     said = logged(caplog)

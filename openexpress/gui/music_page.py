@@ -13,7 +13,11 @@ gi.require_version("Adw", "1")
 
 from gi.repository import Adw, GLib, Gtk  # noqa: E402 - imports must follow gi.require_version
 
-from openexpress.gui.tasks import read_again_after_failure, writes_to_device  # noqa: E402
+from openexpress.gui.tasks import (  # noqa: E402
+    lets_the_window_close,
+    read_again_after_failure,
+    writes_to_device,
+)
 from openexpress.gui.window_tasks import (  # noqa: E402
     Answer,
     asking_for_a_file,
@@ -159,7 +163,7 @@ class MusicPage:
                     # TRANSLATORS: button
                     Answer("ok", _("Copy"), lambda: copy(p), look="suggested"), private=True)
 
-        self.run_task(_("Scanning Files…"), plan, ask_copy,
+        self.run_task(_("Scanning Files…"), lets_the_window_close(plan), ask_copy,
                       # TRANSLATORS: heading of the error when music, podcasts or audiobooks
                       # could not be copied to the device
                       failed_title=_("Music Not Copied"))
@@ -245,7 +249,8 @@ class MusicPage:
                     Answer("ok", _("Add"), lambda: add(plan), look="suggested"), private=True)
 
         self.run_task(_("Reading the Playlist…"),
-                      lambda: music.plan_playlist(path, s.device, s.storage), ask_add,
+                      lets_the_window_close(
+                          lambda: music.plan_playlist(path, s.device, s.storage)), ask_add,
                       # TRANSLATORS: heading of the error when a playlist could not be added to
                       # the device
                       failed_title=_("Playlist Not Added"))

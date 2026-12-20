@@ -4,7 +4,7 @@ RunNow runs a task as the window's run_task does, at once."""
 import threading
 
 import pytest
-from fakes import RunNow
+from fakes import PageStandIn, RunNow
 
 
 class Failed(Exception):
@@ -217,3 +217,19 @@ def test_gtk_complaints_hears_what_gtk_writes_by_structured_logging():
         row = Adw.ActionRow(title="a < b")
         assert row is not None
         assert any("markup" in message for _domain, message in said), said
+
+
+def test_the_page_without_widgets_answers_as_a_page_of_the_window():
+    """Each method of the stand-in is one of the real page's, with the same parameters: a name or
+    a parameter changed there does not stay here."""
+    import inspect
+
+    from openexpress.gui.device_page import Section
+
+    methods = [name for name, value in vars(PageStandIn).items()
+               if callable(value) and not name.startswith("__")]
+    assert methods
+    for name in methods:
+        real, ours = getattr(Section, name), getattr(PageStandIn, name)
+        assert list(inspect.signature(ours).parameters) == list(
+            inspect.signature(real).parameters), name
