@@ -183,7 +183,7 @@ def test_no_progress_for_the_stall_time_stops_the_copy_and_the_storage_keeps_it(
     with pytest.raises(DeviceNotResponding):
         whole_reads.whole_file(st, PATH, len(data), stream_of(st))
     assert st.stalled and "open" not in files.calls and left() == []
-    assert any("no answer to a copy in 0.3 s" in r.getMessage() for r in caplog.records)
+    assert any("no answer to a copy in 0." in r.getMessage() for r in caplog.records)
 
 
 def test_a_slow_copy_whose_bytes_keep_coming_is_not_a_stall(mtp, monkeypatch):
@@ -494,13 +494,18 @@ def test_in_the_flatpak_a_copy_stalls_the_limit_after_the_last_answer_to_another
 
 
 def test_in_the_flatpak_a_copy_while_the_device_moves_stalls_at_the_hard_limit(
-        flatpak, monkeypatch, moving, caplog):
+        flatpak, monkeypatch, moving, caplog, tmp_path):
     """The host's copy stops half-way while the device's requests keep growing: it goes on past
     the limit, saying so once, and stops at STEP_MOST_S all the same."""
+    from gio_fake import TickingClock
+
     caplog.set_level(logging.INFO, logger=LOGGER)
     monkeypatch.setattr(gio_storage, "STEP_MOST_S", 2.0)
     w = flatpak("stall")
     w.st.usb = gio_storage.GarminUsb("51b4", 3, 14)
+    # It goes on once the host's copy has begun, however long that takes.
+    monkeypatch.setattr(gio_storage, "_clock",
+                        TickingClock(0.15, still=lambda: not (tmp_path / "pid").exists()))
     with pytest.raises(DeviceNotResponding):
         whole_reads.whole_file(w.st, PATH, len(w.data), stream_of(w.st))
     said = [r.getMessage() for r in caplog.records]

@@ -393,10 +393,10 @@ class _Attempt:
 
 
 # When each device last answered a step of a read of this process, whichever storage of it asked
-# (time.monotonic), by its place on USB.
+# (_clock), by its place on USB.
 _last_answers: dict[tuple[int, int], float] = {}
-# The clock of the counts of USB requests (requests_grow) and of the window's readings that ask
-# whether the device is busy (time.monotonic; a test's own in tests).
+# The clock of the waits for the device, of the counts of its USB requests (requests_grow) and of
+# the window's readings that ask whether it is busy (time.monotonic; a test's own in tests).
 _clock = time.monotonic
 # Each device's counts of USB requests, whoever took them (requests_grow): (when, the count), oldest
 # first, none older than three times the longest span asked; the verdict of device_busy last
@@ -417,12 +417,28 @@ def usb_requests(usb) -> int | None:
 
 
 class _Motion:
-    """What a wait learns of a device's USB requests while it waits (_wait, `moving`): `moved`
-    whether they grew by MOVING_PER_S a second, once at least."""
+    """Whether a wait for the device, for the step `name`, goes on past its time limit (_wait,
+    `moving`; _host_pull), and what it has learned: `moved` whether the device's USB requests grew
+    meanwhile, `quiet` how long the device had answered nothing when last asked."""
 
-    def __init__(self, usb):
-        self.usb = usb
+    def __init__(self, usb, name: str):
+        self.usb, self.name = usb, name
         self.moved = False
+        self.quiet = 0.0
+
+    def waits_on(self, quiet: float) -> bool | None:
+        """Past the limit, `quiet` seconds after the device's last answer: yes while its USB
+        requests grow (another program is at work), up to STEP_MOST_S; None: not known yet, to be
+        asked again after LOOK_AGAIN_S."""
+        self.quiet = quiet
+        if quiet >= STEP_MOST_S:
+            return False
+        grows = requests_grow(self.usb, LOOK_AGAIN_S)
+        if grows and not self.moved:
+            self.moved = True
+            log.info("device: no answer to a %s in %.1f s, but the device moves (its USB requests "
+                     "grow): another program at work, waiting on", self.name, quiet)
+        return grows
 
 
 def _growth(usb, span: float) -> tuple[bool | None, float]:
@@ -481,12 +497,12 @@ class GioStorage(Storage):
     # plugged in again is a new storage.
     _stalled: DeviceNotResponding | None = None
     # For the log of a stall: when this process made the storage, and the last answer of the
-    # device to it (time.monotonic).
+    # device to it (_clock).
     _opened: float | None = None
     _answered: float | None = None
 
     def __init__(self, root_uri: str):
-        self._opened = time.monotonic()
+        self._opened = _clock()
         self.root = Gio.File.new_for_uri(root_uri.rstrip("/") + "/")
         self.label = root_uri
         self.usb: GarminUsb | None = None
@@ -522,34 +538,33 @@ class GioStorage(Storage):
         whatever its answer to the cancel), which the storage keeps; other failures as _wait
         says them."""
         self._responding()
-        started = time.monotonic()
-        motion = _Motion(self.usb)
+        started = _clock()
+        motion = _Motion(self.usb, name)
         try:
             _wait(start, STALL_S, what, name, context=context, quiet=True,
                   answered=self._last_answer, moving=motion)
         except GioTimedOut as e:
-            raise self._stall(what, name, started, motion) from e
+            raise self._stall(what, started, motion) from e
         except Exception:
             self._answered_now(name, started)  # a refusal is an answer too
             raise
         self._answered_now(name, started)
 
-    def _stall(self, what: str, name: str, started: float,
-               motion: _Motion | None = None) -> DeviceNotResponding:
+    def _stall(self, what: str, started: float, motion: _Motion) -> DeviceNotResponding:
         """The device stopped responding during `what`: kept by the storage, noted for its
         place on USB and in the log; the error to raise."""
         self._stalled = DeviceNotResponding.during(what)
         self._stalled.usb = self.usb
         note_stalled(self.usb)
-        self._log_stall(name, started)
-        if motion is not None and motion.moved:
+        self._log_stall(started, motion)
+        if motion.moved:
             log.warning("device: the device kept moving (its USB requests grew) but answered "
                         "nothing of ours for %g s, the most a step waits", STEP_MOST_S)
         return self._stalled
 
     def _note_answer(self) -> float:
         """The device answered a step, or more bytes of a copy came: when."""
-        self._answered = now = time.monotonic()
+        self._answered = now = _clock()
         place = usb_place(self.usb)
         if place is not None:
             _last_answers[place] = now
@@ -566,7 +581,7 @@ class GioStorage(Storage):
         if now - started > SLOW_STEP_S:
             log.info("device: a %s took %.1f s", name, now - started)
 
-    def _log_stall(self, name: str, started: float) -> None:
+    def _log_stall(self, started: float, motion: _Motion) -> None:
         """What the step was, how long the device had not been asked before it, how long the
         storage had been open and who mounted the device: never a path or an address."""
         answered = self._last_answer()
@@ -579,8 +594,8 @@ class GioStorage(Storage):
         opened = (f"{started - self._opened:.1f} s before this step"
                   if self._opened is not None else "at a time not known")
         log.warning("device: no answer to a %s in %g s, the device stopped responding; its last "
-                    "answer: %s; the storage opened %s; %s", name, STALL_S, last, opened,
-                    _mount_words(self.device_uri, started, self.usb))
+                    "answer: %s; the storage opened %s; %s", motion.name, STALL_S, last,
+                    opened, _mount_words(self.device_uri, started, self.usb))
 
     def _next_portion(self, enum, what: str, context) -> list:
         """The next entries of a listing; none at its end."""
@@ -719,7 +734,7 @@ class GioStorage(Storage):
         self._responding()
         what = _("Cannot read {path}").format(path=real_path)
         way = "the host's gio copy" if in_flatpak() else "Gio.File.copy"
-        started = time.monotonic()
+        started = _clock()
         done = False
         try:
             if in_flatpak():
@@ -735,7 +750,7 @@ class GioStorage(Storage):
         finally:
             if not done:
                 dest.unlink(missing_ok=True)
-        took = time.monotonic() - started
+        took = _clock() - started
         self._note_answer()
         log.info("device: a file copied whole by %s: %s in %.1f s, %.2f MB/s%s", way,
                  applog.size(copied), took, copied / took / 1e6 if took > 0 else 0.0,
@@ -782,11 +797,11 @@ class GioStorage(Storage):
                 raise refused from e
 
         try:
-            motion = _Motion(self.usb)
+            motion = _Motion(self.usb, "copy")
             _wait(start, STALL_S, what, "copy", quiet=True, renewable=True,
                   answered=self._last_answer, moving=motion)
         except GioTimedOut as e:
-            raise self._stall(what, "copy", started, motion) from e
+            raise self._stall(what, started, motion) from e
         except DeviceNotResponding:
             raise
         except DeviceError as e:
@@ -813,18 +828,9 @@ class GioStorage(Storage):
         command = host_command("gio", "copy", "-p", self._f(real_path).get_uri(),
                                str(dest.resolve()), watch_bus=True)
         proc, errors, reader = _host_gio_copy(command, what)
-        state = {"last": time.monotonic(), "done": 0, "seen": -1, "stalled": False}
+        state = {"last": _clock(), "done": 0, "seen": -1, "stalled": False}
         watching = threading.Event()
-        motion = _Motion(self.usb)
-
-        def moving(grows: bool | None) -> bool:
-            """Whether the copy waits on: the device's USB requests grow (requests_grow), or it is
-            not known yet, so they may."""
-            if grows and not motion.moved:
-                log.info("device: no progress of a copy in %g s, but the device moves (its "
-                         "USB requests grow); waiting on", STALL_S)
-                motion.moved = True
-            return grows is not False
+        motion = _Motion(self.usb, "copy")
 
         def watch():
             while not watching.wait(HOST_PULL_LOOK_S):
@@ -832,11 +838,8 @@ class GioStorage(Storage):
                     now = dest.stat().st_size
                     if now > state["seen"]:
                         state["seen"], state["last"] = now, self._note_answer()
-                now = time.monotonic()
-                # Asked at each look, not only past STALL_S: a count to compare with is there then.
-                grows = requests_grow(self.usb, LOOK_AGAIN_S)
-                quiet = now - max(state["last"], self._last_answer() or 0)
-                if quiet > STALL_S and not (quiet < STEP_MOST_S and moving(grows)):
+                quiet = _clock() - max(state["last"], self._last_answer() or 0)
+                if quiet > STALL_S and motion.waits_on(quiet) is False:
                     state["stalled"] = True
                     _end(proc)
                     return
@@ -867,7 +870,7 @@ class GioStorage(Storage):
         if failure is not None:
             raise failure
         if state["stalled"]:
-            raise self._stall(what, "copy", started, motion)
+            raise self._stall(what, started, motion)
         if code != 0:
             detail = _detail(b"".join(errors).decode("utf-8", "replace"), said)
             if not state["done"] and not _has_bytes(dest):
@@ -1752,9 +1755,9 @@ def _mount_key(uri: str, usb: GarminUsb | None) -> tuple:
 def _note_mounted(uri: str, by_us: bool, usb: GarminUsb | None = None) -> None:
     key = _mount_key(uri, usb)
     if by_us:
-        _mounted_here[key] = time.monotonic()
+        _mounted_here[key] = _clock()
     elif key not in _mounted_here:
-        _found_mounted.setdefault(key, time.monotonic())
+        _found_mounted.setdefault(key, _clock())
 
 
 def _mount_words(uri: str | None, now: float, usb: GarminUsb | None = None) -> str:
@@ -3053,9 +3056,8 @@ def _wait(start, timeout_s: float, what: str, name: str = "operation", context=N
     and each call of `alive()` (its progress, in the same context) gives it `timeout_s` anew.
     `answered()`: when the device last answered anything else (None: not yet); the time limit
     counts from then when that is later, as this operation may only wait for its turn.
-    `moving` (a _Motion): at the limit, whether the device's USB requests grow (requests_grow;
-    not known yet, looked at again after LOOK_AGAIN_S); grown, the device is at work for another
-    program and the limit counts anew, up to STEP_MOST_S with no answer to us."""
+    `moving`: at the limit, whether the wait goes on (_Motion.waits_on), the limit then counting
+    anew."""
     # Gio gives the answer in the main context that was the default of the thread when the
     # operation began. A worker thread's own context, pushed for the wait, needs nothing of
     # the main thread for the answer and the time limit (the window holds the global default
@@ -3072,7 +3074,7 @@ def _wait(start, timeout_s: float, what: str, name: str = "operation", context=N
     answers: list = []  # None: done; or the GLib.Error
     cancelled: list[bool] = []
     sources: list = []
-    started = time.monotonic()
+    started = _clock()
     alive_at = [started]  # the last progress of a renewable operation
 
     def done(finish):
@@ -3083,36 +3085,21 @@ def _wait(start, timeout_s: float, what: str, name: str = "operation", context=N
             answers.append(e)
         loop.quit()
 
-    def still_moving(now: float, last: float | None) -> bool:
-        """At the limit: whether the device's USB requests keep growing (then a timer is set
-        anew); not known yet, it looks again after LOOK_AGAIN_S."""
-        if moving is None or now - max(alive_at[0], last or 0.0) >= STEP_MOST_S:
-            return False
-        grows = requests_grow(moving.usb, LOOK_AGAIN_S)
-        if grows is None:
-            new_timer(LOOK_AGAIN_S)
-            return True
-        if not grows:
-            return False
-        if not moving.moved:
-            log.info("gio: %s: no answer in %g s, but the device moves (its USB requests grow): "
-                     "another program at work, waiting on", name, timeout_s)
-        moving.moved = True
-        new_timer(timeout_s)
-        return True
-
     def at_the_limit():
         if answers:  # an answer in the same turn of the loop comes first
             return False
-        now = time.monotonic()
+        now = _clock()
         last = answered() if answered is not None else None
         if last is not None and last > started:
             left = timeout_s - (now - last)
             if left > 0:
                 new_timer(left)
                 return False
-        if still_moving(now, last):
-            return False
+        if moving is not None:
+            on = moving.waits_on(now - max(alive_at[0], last or 0.0))
+            if on is not False:
+                new_timer(timeout_s if on else LOOK_AGAIN_S)
+                return False
         cancelled.append(True)
         cancellable.cancel()  # Gio answers all the same: cancelled, or done if too late
         grace = GLib.timeout_source_new(_ms(CANCEL_WAIT_S))
@@ -3130,7 +3117,7 @@ def _wait(start, timeout_s: float, what: str, name: str = "operation", context=N
     def alive():
         if cancelled or answers:
             return  # past its limit, or done: nothing to renew
-        alive_at[0] = time.monotonic()
+        alive_at[0] = _clock()
         sources.pop().destroy()  # the timer of the limit, the last source while it runs
         new_timer()
 
@@ -3152,7 +3139,7 @@ def _wait(start, timeout_s: float, what: str, name: str = "operation", context=N
             source.destroy()
         if own:
             context.pop_thread_default()
-    took = time.monotonic() - started
+    took = _clock() - started
     if not cancelled:
         if not quiet:
             log.debug("gio: %s answered in %.1f s (%s)", name, took,
