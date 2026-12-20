@@ -1119,10 +1119,13 @@ def offered(storage: Storage, response: dict, device,
     """What the update server's `response` offers `device` (its GarminDevice.xml), each
     compared with the device's storage (mark_present) and with what openExpress copied to it
     before (mark_copied; `forget_installed`: False for a check that keeps nothing). A test
-    drive carries a real device's unit ID: what was copied to that device is not its."""
-    items = mark_present(storage, parse_updates(response, device), component_count(device),
-                         inside=hidden_inside(storage, device),
-                         writable=hidden_folders.session_possible(storage), progress=progress)
+    drive carries a real device's unit ID: what was copied to that device is not its. The
+    device is read as one reading (Storage.one_reading)."""
+    with storage.one_reading():
+        items = mark_present(storage, parse_updates(response, device), component_count(device),
+                             inside=hidden_inside(storage, device),
+                             writable=hidden_folders.session_possible(storage),
+                             progress=progress)
     return _with_copies(storage, device, items, forget_installed)
 
 

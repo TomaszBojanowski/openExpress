@@ -14,6 +14,7 @@ import logging
 import os
 import posixpath
 import shutil
+import threading
 from abc import ABC, abstractmethod
 from contextlib import contextmanager, nullcontext
 from dataclasses import dataclass
@@ -142,6 +143,10 @@ class Storage(ABC):
     # Over MTP the old file is deleted before the new one is sent. (What a failed write
     # leaves behind is cleaned up by the storage itself: _discard_partial.)
     replaces_atomically = False
+    # The changes of the device's files (_changing): begun or ended so far, and under way.
+    _changes = 0
+    _changing_now = 0
+    _changes_lock = threading.Lock()
 
     def _in_use(self):
         """Held for the whole of an operation on the device (a write with its check counts as
@@ -205,6 +210,72 @@ class Storage(ABC):
         """Total size of the storage in bytes, when known."""
         return None
 
+    @contextmanager
+    def one_reading(self):
+        """A reading of the device as one, in this thread: each folder listed once, what it
+        asks of the folder again answered from that listing (over MTP each listing is a round
+        trip). A change of the device's files through this storage, from any thread, and a
+        session of our own (which may write) have what is asked after them listed anew; a
+        folder that could not be listed is asked again. Nothing is kept after the block; a
+        block within it is part of it."""
+        held = self._reading()
+        if held.listed is not None:
+            yield
+            return
+        held.listed, held.changes = {}, self._changes
+        try:
+            yield
+        finally:
+            held.listed = None
+
+    def _reading(self) -> threading.local:
+        """This thread's reading (one_reading): `listed`, by folder, None out of one."""
+        held = self.__dict__.get("_readings")
+        if held is None:
+            held = self.__dict__.setdefault("_readings", threading.local())
+        if not hasattr(held, "listed"):
+            held.listed = None
+        return held
+
+    def _remembered(self, real_path: str) -> list[Entry] | None:
+        """The entries of the folder this thread's reading listed since the last change of the
+        device's files; None: none of it, no reading, or a change under way (what is asked
+        then is asked of the device: a session of our own waits for its files so)."""
+        held = self._reading()
+        if held.listed is None or self._changing_now:
+            return None
+        if held.changes != self._changes:
+            held.listed.clear()
+            held.changes = self._changes
+        return held.listed.get(real_path)
+
+    def _listed(self, real_path: str) -> list[Entry]:
+        """The entries of the folder at this real path: in a reading listed once (one_reading),
+        else asked of the device each time."""
+        found = self._remembered(real_path)
+        if found is None:
+            before = self._changes
+            found = self._list(real_path)
+            held = self._reading()
+            if held.listed is not None and not self._changing_now \
+                    and before == self._changes == held.changes:
+                held.listed[real_path] = found
+        return list(found)
+
+    @contextmanager
+    def _changing(self):
+        """Around a change of the device's files: a reading under way, in any thread, asks the
+        device what it asks after the change began (one_reading)."""
+        with self._changes_lock:
+            self._changes += 1
+            self._changing_now += 1
+        try:
+            yield
+        finally:
+            with self._changes_lock:
+                self._changes += 1
+                self._changing_now -= 1
+
     def resolve(self, path: str, strict: bool = False) -> str | None:
         """Return the real path (with the correct case) or None. A folder on the way that
         cannot be listed is taken for a missing one, unless `strict`: then its DeviceError is
@@ -212,7 +283,7 @@ class Storage(ABC):
         real = ""
         for part in [p for p in path.split("/") if p]:
             try:
-                entries = self._list(real)
+                entries = self._listed(real)
             except DeviceNotResponding:
                 raise  # not a missing folder
             except DeviceError:
@@ -240,7 +311,7 @@ class Storage(ABC):
         (over MTP each listing is a round trip); None: not there."""
         parent, name = posixpath.split(real_path)
         try:
-            return next((e for e in self._list(parent) if e.name == name), None)
+            return next((e for e in self._listed(parent) if e.name == name), None)
         except DeviceNotResponding:
             raise
         except DeviceError:
@@ -261,12 +332,12 @@ class Storage(ABC):
         real = self.resolve(path)
         if real is None:
             return []
-        return self._list(real)
+        return self._listed(real)
 
     def list_at(self, real_path: str) -> list[Entry]:
         """The entries of the folder at this real path (in its letter case, as listed before),
         not looked for again."""
-        return self._list(real_path)
+        return self._listed(real_path)
 
     def walk_files(self, path: str) -> list[tuple[str, Entry]]:
         """Recursive list of files under `path`: (real path, entry)."""
@@ -277,7 +348,7 @@ class Storage(ABC):
         stack = [real]
         while stack:
             cur = stack.pop()
-            for e in self._list(cur):
+            for e in self._listed(cur):
                 p = posixpath.join(cur, e.name) if cur else e.name
                 if e.is_dir:
                     stack.append(p)
@@ -317,7 +388,7 @@ class Storage(ABC):
         the storage cleans up what the write left under the name, as write_file does
         (_discard_partial): never half a file; the old file stays when the write never
         started (CopyNotStarted, DeviceNotResponding)."""
-        with self._in_use():
+        with self._in_use(), self._changing():
             real = self._target(path)
             try:
                 self._write(real, data)
@@ -335,7 +406,7 @@ class Storage(ABC):
         a copy has no time limit, so the device stopped responding before it, and a clean-up
         would wait on it) or `keep_partial` (the caller's to keep or remove: a file other maps
         use, never deleted, or an own map, removed and said by the caller)."""
-        with self._in_use():
+        with self._in_use(), self._changing():
             real = self._target(path)
             try:
                 self._write_file(real, Path(local), progress)
@@ -428,7 +499,8 @@ class Storage(ABC):
 
     def make_dir(self, path: str) -> str:
         """Create a directory with its missing parents. Returns the real path."""
-        return self._ensure_dir(path)
+        with self._changing():
+            return self._ensure_dir(path)
 
     def size(self, path: str, strict: bool = False) -> int | None:
         """The size of the file at `path`; None when it is not there. `strict`: a folder on
@@ -437,7 +509,8 @@ class Storage(ABC):
         if real is None:
             return None
         parent, name = posixpath.split(real)
-        return next((e.size for e in self._list(parent) if e.name == name and not e.is_dir), None)
+        return next((e.size for e in self._listed(parent) if e.name == name and not e.is_dir),
+                    None)
 
     def sizes(self, paths: list[str]) -> dict[str, int | None]:
         """size() of each path, with each folder on the way listed once for all of them (over
@@ -477,7 +550,8 @@ class Storage(ABC):
             raise DeviceError(_("Refusing to delete the root of the device storage"))
         if real is None:
             return False
-        self._delete(real)
+        with self._changing():
+            self._delete(real)
         return True
 
     def remove_empty_folder(self, path: str) -> bool:
@@ -491,7 +565,8 @@ class Storage(ABC):
             raise DeviceError(_("Refusing to delete the root of the device storage"))
         if real is None:
             return False
-        self._rmdir(real)
+        with self._changing():
+            self._rmdir(real)
         return True
 
     def _rmdir(self, real_path: str) -> None:

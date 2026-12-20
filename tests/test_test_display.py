@@ -94,4 +94,5 @@ def test_a_run_whose_last_test_leaves_a_window_in_a_cycle_ends_well(tmp_path):
                           str(root), str(test)], cwd=root, capture_output=True, text=True,
                          env=env, timeout=120, check=False)
     last = run.stdout.strip().splitlines()[-1] if run.stdout.strip() else ""
-    assert (run.returncode, last.split(" in ")[0]) == (0, "1 passed")
+    # Its whole output, warnings summary too: what happened in the process is said nowhere else.
+    assert (run.returncode, last.split(" in ")[0]) == (0, "1 passed"), run.stdout + run.stderr

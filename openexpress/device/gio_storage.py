@@ -12,6 +12,7 @@ import dataclasses
 import functools
 import logging
 import os
+import posixpath
 import re
 import shutil
 import subprocess
@@ -373,6 +374,16 @@ def _entry(info) -> Entry:
                  info.get_size(), mtime.to_unix() if mtime else 0.0)
 
 
+def _listing_name(real_path: str) -> str:
+    """A listing as the log names its steps: with its folder when that is the device's own,
+    GARMIN or a folder right in it; one deeper or elsewhere may bear a name the user gave (an
+    artist, an album)."""
+    parts = real_path.split("/")
+    if parts[0].casefold() == "garmin" and len(parts) <= 2:
+        return f"listing of {real_path}"
+    return "listing"
+
+
 def _steps_context():
     """The main context all the steps of one listing or one file read are waited on in a
     worker thread: gvfs gives the entries of a listing in the context where it began (its
@@ -603,13 +614,13 @@ class GioStorage(Storage):
                     "answer: %s; the storage opened %s; %s", motion.name, motion.quiet, last,
                     opened, _mount_words(self.device_uri, started, self.usb))
 
-    def _next_portion(self, enum, what: str, context) -> list:
+    def _next_portion(self, enum, what: str, name: str, context) -> list:
         """The next entries of a listing; none at its end."""
         portion: list = []
         self._step(lambda done, cancellable: enum.next_files_async(
             LIST_PORTION, GLib.PRIORITY_DEFAULT, cancellable,
             lambda e, res: done(lambda: portion.extend(e.next_files_finish(res)))),
-            what, "listing", context)
+            what, name, context)
         return portion
 
     def _next_chunk(self, stream, count: int, what: str, context) -> bytes:
@@ -641,22 +652,23 @@ class GioStorage(Storage):
         what = _("Cannot list {path}").format(path=real_path or "/")
         context = _steps_context()  # one for all the steps of the listing
         folder = self._f(real_path)
+        name = _listing_name(real_path)
         opened: list = []
         self._step(lambda done, cancellable: folder.enumerate_children_async(
             _ATTRS, Gio.FileQueryInfoFlags.NONE, GLib.PRIORITY_DEFAULT, cancellable,
             lambda f, res: done(lambda: opened.append(f.enumerate_children_finish(res)))),
-            what, "listing", context)
+            what, name, context)
         enum = opened[0]
         out: list[Entry] = []
         try:
-            while portion := self._next_portion(enum, what, context):
+            while portion := self._next_portion(enum, what, name, context):
                 out.extend(_entry(info) for info in portion)
         except DeviceNotResponding:
             raise  # not closed: that would wait on the same device
         except DeviceError:
-            self._close(enum, what, "listing", context)
+            self._close(enum, what, name, context)
             raise
-        self._close(enum, what, "listing", context)
+        self._close(enum, what, name, context)
         return out
 
     @_on_the_device
@@ -680,6 +692,10 @@ class GioStorage(Storage):
         return found[0]
 
     def info(self, real_path: str) -> Entry | None:
+        parent, name = posixpath.split(real_path)
+        listed = self._remembered(parent)
+        if listed is not None:  # its folder listed in this reading: not asked again
+            return next((e for e in listed if e.name == name), None)
         found = self._query(real_path, _ATTRS, Gio.FileQueryInfoFlags.NONE)
         return None if found is None else _entry(found)
 
@@ -3420,8 +3436,8 @@ def _unmounted(storage: Storage, what: str, closed: str, whole: str):
     asked again, then forced when nobody works on the device (_unmount_when_free)."""
     uri = storage.device_uri
     # This process's operations on the device end first.
-    with _in_use_of(uri).taken(what), _unmounted_now(uri, storage, what, closed,
-                                                       whole) as started:
+    with _in_use_of(uri).taken(what), storage._changing(), _unmounted_now(
+            uri, storage, what, closed, whole) as started:
         yield started
 
 

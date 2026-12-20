@@ -53,10 +53,14 @@ class MusicPage:
             self.sections["music"].show_info(_("This device does not play music, podcasts or "
                                                "audiobooks"))
             return
-        # The free space too: asked of the device here, never as the page is drawn.
-        self._load("music", _("Reading Music on the Device…"),
-                   lambda: (music.list_device(s.device, s.storage),
-                            music.list_playlists(s.device, s.storage), s.storage.free_space()),
+        def read():
+            # One reading: the tracks and the playlists share their folders. The free space
+            # too: asked of the device here, never as the page is drawn.
+            with s.storage.one_reading():
+                return (music.list_device(s.device, s.storage),
+                        music.list_playlists(s.device, s.storage), s.storage.free_space())
+
+        self._load("music", _("Reading Music on the Device…"), read,
                    lambda r: self.show_music(r[:2], free=r[2]))
 
     def show_music(self, result, free: int | None = None) -> None:

@@ -8,6 +8,7 @@ the wait at once); the main thread and the session's own thread never wait. The 
 gvfs are made up (gio_fake): its gvfs refuses an unmount while a file is open, which here is
 only while it is read (real gvfs: while an operation is under way), and not during a copy."""
 
+import contextlib
 import logging
 import threading
 import time
@@ -67,7 +68,7 @@ def made(monkeypatch):
 def the_session_storage(device):
     """What a session of the device asks of its storage, at 3-14 on USB."""
     return types.SimpleNamespace(device_uri=URI, usb=gio_storage.GarminUsb(None, *PLACE),
-                                 exists=device.exists)
+                                 exists=device.exists, _changing=contextlib.nullcontext)
 
 
 def a_session(storage, inside=None):
