@@ -825,6 +825,76 @@ def test_a_task_takes_the_bar_from_the_reading_of_the_error_logs_until_it_ends(r
     assert turn_until(lambda: said() is None, 30)
 
 
+COUNTING = "Counting Storage by Category…"
+
+
+def _bar_says(win) -> list:
+    """What the bar at the bottom says, each time that changes: its words while it is shown,
+    None while it is hidden."""
+    said = []
+
+    def note(*_args) -> None:
+        now = win.progress_label.get_text() if win.action_bar.get_reveal_child() else None
+        if not said or said[-1] != now:
+            said.append(now)
+
+    win.progress_label.connect("notify::label", note)
+    win.action_bar.connect("notify::reveal-child", note)
+    return said
+
+
+def test_the_bar_says_that_the_storage_is_counted_after_the_error_logs(review, monkeypatch):
+    """A device connected for the first time: the bar names the reading of its error logs, then
+    the count of the space each category of file takes, never again once the window's next work
+    has the bar, and in the end goes."""
+    from openexpress import history
+
+    counted = _held(monkeypatch, history, "count")
+    r = review("en", WIDE)
+    said = _bar_says(r.win)
+    plug(r, "bike")
+    assert turn_until(lambda: counted.entered.is_set() and said[-1] == COUNTING, 30), said
+    counted.set()
+    assert turn_until(lambda: said[-1] is None and not r.win.busy, 30), said
+    begun = said.index("Reading the Error Logs…")
+    assert said[begun:begun + 2] == ["Reading the Error Logs…", COUNTING], said
+    assert COUNTING not in said[begun + 2:], said
+
+
+def test_the_same_connection_opened_again_names_only_the_error_logs(review):
+    """The device opened again while it stays plugged in: its storage was counted at the first
+    opening, so the bar never names that count."""
+    r = review("en", WIDE)
+    plug(r, "bike")
+    assert turn_until(lambda: not r.win.action_bar.get_reveal_child() and not r.win.busy, 30)
+    said = _bar_says(r.win)
+    plug(r, "bike")
+    assert turn_until(lambda: not r.win.action_bar.get_reveal_child() and not r.win.busy, 30)
+    assert COUNTING not in said, said
+
+
+def test_a_task_takes_the_bar_from_the_count_of_the_storage_until_it_ends(review, monkeypatch):
+    """A task started while the storage is counted: the bar names the task, then, once it ends,
+    the count that still goes on."""
+    import threading
+
+    from openexpress import history
+
+    counted = _held(monkeypatch, history, "count")
+    r = review("en", WIDE)
+    said = _bar_says(r.win)
+    plug(r, "bike")
+    assert turn_until(lambda: counted.entered.is_set() and said[-1] == COUNTING, 30), said
+    synced = threading.Event()
+    r.win.run_task("Syncing…", lambda: synced.wait(60))
+    assert said[-1] == "Syncing…", said
+    synced.set()
+    assert turn_until(lambda: not r.win.busy, 30)
+    assert said[-1] == COUNTING, said
+    counted.set()
+    assert turn_until(lambda: said[-1] is None, 30), said
+
+
 def test_the_bar_does_not_name_the_reading_of_a_device_unplugged(review, monkeypatch):
     """The device unplugged while its error logs are read: the bar goes at once."""
     from openexpress import diagnostics

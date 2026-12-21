@@ -78,6 +78,9 @@ class DeviceSession:
     # device waits for it); None: not started.
     diagnostics: object | None = None
     diagnostics_reading: threading.Event | None = field(default=None, repr=False)
+    # That reading counts the space each kind of file takes (history.count, at the first opening
+    # of a connection): the bar at the bottom says so.
+    storage_counting: bool = False
     # The kinds of file and the space counted again after the window wrote to the device or
     # removed files from it (status.recount): the page Device Status shows them instead of the
     # count of the connection; None: not counted again yet.

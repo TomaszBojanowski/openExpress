@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: openexpress 0.20.1\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-20 21:50+0100\n"
+"POT-Creation-Date: 2026-12-20 22:30+0100\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -10103,8 +10103,16 @@ msgstr ""
 msgid "Ejecting the Device…"
 msgstr ""
 
-#. TRANSLATORS: on the bar at the bottom of a device's view, for a few seconds after it is
-#. connected: the program reads from the device the crashes it logged
+#. TRANSLATORS: on the bar at the bottom of a device's view, once after it is connected:
+#. the program adds up how much space each category of file takes on the device (the
+#. categories of the page Device Status)
+#: openexpress/gui/window_tasks.py
+#, python-brace-format
+msgid "Counting Storage by Category…"
+msgstr ""
+
+#. TRANSLATORS: on the bar at the bottom of a device's view, for a few seconds after it
+#. is connected: the program reads from the device the crashes it logged
 #: openexpress/gui/window_tasks.py
 #, python-brace-format
 msgid "Reading the Error Logs…"
