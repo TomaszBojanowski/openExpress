@@ -374,13 +374,17 @@ def _entry(info) -> Entry:
                  info.get_size(), mtime.to_unix() if mtime else 0.0)
 
 
-def _listing_name(real_path: str) -> str:
-    """A listing as the log names its steps: with its folder when that is the device's own,
-    GARMIN or a folder right in it; one deeper or elsewhere may bear a name the user gave (an
-    artist, an album)."""
+def _listing_name(real_path: str, own: frozenset[str]) -> str:
+    """A listing as the log names its steps: with its folder when that is the device's own
+    (GARMIN, a folder right in it, one its GarminDevice.xml names: `own`, in lower case), else
+    with the device's own folder it is in; any other may bear a name the user gave (an artist,
+    an album), so it is never said."""
     parts = real_path.split("/")
-    if parts[0].casefold() == "garmin" and len(parts) <= 2:
-        return f"listing of {real_path}"
+    for n in range(len(parts), 0, -1):
+        folder = "/".join(parts[:n])
+        if folder and (folder.casefold() in own
+                       or (parts[0].casefold() == "garmin" and n <= 2)):
+            return f"listing {'of' if n == len(parts) else 'in'} {folder}"
     return "listing"
 
 
@@ -652,7 +656,7 @@ class GioStorage(Storage):
         what = _("Cannot list {path}").format(path=real_path or "/")
         context = _steps_context()  # one for all the steps of the listing
         folder = self._f(real_path)
-        name = _listing_name(real_path)
+        name = _listing_name(real_path, self.own_folders)
         opened: list = []
         self._step(lambda done, cancellable: folder.enumerate_children_async(
             _ATTRS, Gio.FileQueryInfoFlags.NONE, GLib.PRIORITY_DEFAULT, cancellable,

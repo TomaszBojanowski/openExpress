@@ -143,6 +143,9 @@ class Storage(ABC):
     # Over MTP the old file is deleted before the new one is sent. (What a failed write
     # leaves behind is cleaned up by the storage itself: _discard_partial.)
     replaces_atomically = False
+    # The folders its device names in its GarminDevice.xml, in lower case (service.read_device):
+    # the log names a slow listing by them.
+    own_folders: frozenset[str] = frozenset()
     # The changes of the device's files (_changing): begun or ended so far, and under way.
     _changes = 0
     _changing_now = 0
