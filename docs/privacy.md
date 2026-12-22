@@ -227,6 +227,10 @@ The map data is © OpenStreetMap contributors, under the Open Database License.
   memory dump, a file of a backup or of a sync) is copied whole into the cache first
   (`device-reads`, readable only by you) and read there. The copy is deleted as soon as it is
   read; one left by a run that ended during the copy is deleted at a later start of openExpress.
+- A folder is created in a place the file manager does not show only for a software update:
+  when the device's `GarminDevice.xml` names the folder for its own components inside a folder
+  that is seen (such as `GARMIN`), Garmin's server sends an update for it, and the device does
+  not have it yet. Nothing is created at the top level of the device, and nothing for maps.
 - When an update replaces a file in a folder a watch hides, that file is first copied to
   `~/.local/share/openexpress/replaced/` (in the Flatpak under
   `~/.var/app/io.github.tomaszbojanowski.OpenExpress/data/openexpress/`) and deleted again once the

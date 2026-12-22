@@ -247,6 +247,12 @@ connected device; no login is needed.
   read back whole, or put back if the new one is not written whole). Without that connection
   (the Flatpak without its USB permission) it is not installed: its group says
   so once, its row says it in short and its **Install** button is off.
+- When the device names such a folder for its components but does not have it yet (a watch that
+  has not fetched its speech models, for example), openExpress creates the folder over that
+  connection first, as Garmin Express does, then writes the file. Nothing is created at the top
+  level of the device. If the device refuses the new folder, it is asked only once: the message
+  names the updates that go there in one line, their rows say so with **Install** off until
+  **Check Again**, and the other updates install as usual.
 - On a watch that hides folders where its updates go, the check for updates also reads, over a
   direct USB connection, the folder of each offered file the file manager does not show, once per
   connection (*Reading the folder GARMIN…*; the device disappears from the file manager for a

@@ -43,6 +43,12 @@
   openExpress, which writes these files over a direct USB connection, and click
   **Install All** again. In the Flatpak this needs its USB permission
   ([Flatpak permissions](privacy.md#flatpak-permissions)).
+- **"The device did not let openExpress create the folder …"** An update goes to a folder the
+  device names for its own files but does not have yet, and the device refused the new folder.
+  Nothing was written. openExpress does not ask the device again in this connection: the rows
+  of the updates for that folder keep **Install** off, and the other updates install as usual.
+  Unplug the device, plug it in again and click **Check Again**; if it happens again, send a
+  report with the log ([Reporting a problem](#reporting-a-problem)).
 - **"This user has no access to the device on USB."** The device is connected, but the user
   running openExpress may not open it, for example when openExpress runs over SSH or as another
   user than the one at the computer's screen; then gvfs cannot offer it either. Run openExpress
