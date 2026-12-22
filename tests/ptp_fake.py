@@ -59,7 +59,7 @@ class FakeDevice:
         self.objects: dict[int, FakeObject] = {}
         self.free = 500 * 1024 * 1024
         self.refuse: dict[int, int] = {}  # operation -> response code
-        self.refuse_names: dict[str, int] = {}  # file name -> code, at SendObjectInfo
+        self.refuse_names: dict[str, int] = {}  # file or folder name -> code, at SendObjectInfo
         self.refuse_delete_names: dict[str, int] = {}  # file name -> code, at DeleteObject
         self.supports_hidden = True
         self.top_parent = 0  # the parent a top-level object names in its description
@@ -295,10 +295,15 @@ class FakeDevice:
             return (ptp.INVALID_PARENT_OBJECT,)
         fmt, size = struct.unpack_from("<H", data, 4)[0], struct.unpack_from("<I", data, 8)[0]
         name, _end = ptp.read_string(data, 52)
-        if fmt == ptp.FORMAT_FOLDER:
-            return (ptp.ACCESS_DENIED,)  # the device does not let folders be created here
         if name in self.refuse_names:
             return (self.refuse_names[name],)
+        if fmt == ptp.FORMAT_FOLDER:
+            # There at once, without SendObject, and in the ordinary listing: as a fēnix 8, an
+            # Edge 1050 and a Venu 2 take a new folder.
+            handle = self._next
+            self._next += 1
+            self.objects[handle] = FakeObject(name, parent)
+            return ptp.OK, None, (storage, parent, handle)
         if size > self.free:
             return (ptp.STORE_FULL,)
         handle = self._next
