@@ -885,6 +885,100 @@ def test_the_page_chosen_while_another_task_runs(review, shape, width, language)
         agree(r, s)
 
 
+def _log_reads_on_the_window_s_thread(monkeypatch) -> list[str]:
+    """Each reading of the device log made on the window's thread from now on, named by the
+    functions that led to it. One of two thousand lines takes a tenth of a second to read and
+    is read three times for one summary: the window stands still meanwhile."""
+    import threading
+    import traceback
+
+    from openexpress import history
+
+    real, found = history.read_file, []
+
+    def read_file(where):
+        if threading.current_thread() is threading.main_thread():
+            found.append(" < ".join(f.name for f in reversed(traceback.extract_stack(limit=8))))
+        return real(where)
+
+    monkeypatch.setattr(history, "read_file", read_file)
+    return found
+
+
+def _row_says(r) -> str | None:
+    row = r.win.status_row
+    return row.get_subtitle() if row is not None else None
+
+
+def test_the_row_device_status_follows_the_device_without_its_log_read_on_the_window_s_thread(
+        review, monkeypatch):
+    """The row tells its summary anew once the error logs are read, after a write (here one
+    that leaves little space) and after Refresh; the device log is read for each off the
+    window's thread."""
+    from openexpress.gui.tasks import writes_to_device
+
+    reads = _log_reads_on_the_window_s_thread(monkeypatch)
+    r = review("en", WIDE)
+    s = plug(r, "bike")
+    wait(lambda: _row_says(r) == "No problems found", "the row once the error logs are read")
+
+    def write():
+        with open(s.storage.root / "Garmin" / "Activity" / "filled.FIT", "wb") as f:
+            f.truncate(750_000_000)  # no bytes written: only its size counts
+
+    assert turn_until(lambda: not r.win.busy, 30), "the window not free for a write"
+    r.win.run_task("Writing", writes_to_device(write), lambda _result: None)
+    wait(lambda: _row_says(r) == "Little free space", "the row after the write")
+    again = session_of(r.root / "bike", SHAPES["bike"])
+    r.plugged["now"] = again
+    r.win.refresh_device()
+    wait(lambda: r.win.session is again and _row_says(r) == "Little free space",
+         "the row after Refresh")
+    assert reads == []
+
+
+def test_the_page_chosen_while_another_task_runs_reads_the_device_log_off_the_window_s_thread(
+        review, monkeypatch):
+    import threading
+
+    reads = _log_reads_on_the_window_s_thread(monkeypatch)
+    gate = threading.Event()
+    r = review("en", WIDE)
+    plug(r, "bike")
+    sec = r.win.sections["status"]
+    assert turn_until(lambda: not r.win.busy, 30), "the window not free for another task"
+    r.win.run_task("Syncing…", lambda: gate.wait(10), lambda _result: None)
+    wait(lambda: r.win.busy, "the task")
+    r.win.select_section("status")
+    wait(lambda: sec.loaded and sec.stack.get_visible_child_name() == "content",
+         "the page while the task runs")
+    assert r.win.status_facts.task_running and r.win.busy
+    gate.set()
+    wait(lambda: not r.win.busy and not r.win.status_facts.task_running and sec.loaded
+         and sec.stack.get_visible_child_name() == "content", "the page after the task")
+    assert reads == []
+
+
+def test_the_report_of_the_open_device_is_built_off_the_window_s_thread(review, monkeypatch):
+    """Report… with a device open: the report counts its crashes from the device log, off the
+    window's thread; the dialog comes with the report of this device."""
+    from gi.repository import Gtk
+
+    reads = _log_reads_on_the_window_s_thread(monkeypatch)
+    r = review("en", WIDE)
+    plug(r, "bike")
+    wait(lambda: _row_says(r) == "No problems found", "the row once the error logs are read")
+    r.win.show_report()
+    wait(lambda: r.win.get_visible_dialog() is not None, "the report")
+    dialog = r.win.get_visible_dialog()
+    (view,) = [w for w in descendants(dialog) if isinstance(w, Gtk.TextView)]
+    buffer = view.get_buffer()
+    text = buffer.get_text(buffer.get_start_iter(), buffer.get_end_iter(), False)
+    dialog.force_close()
+    assert "Made-up Bike Computer" in text
+    assert reads == []
+
+
 def test_the_first_connection_says_the_version_written_within_its_second(review, clock):
     """A watch connected here for the first time, part of a second past noon; its line of the
     device log, written at once, has whole seconds. Its first connection says its version."""

@@ -37,6 +37,7 @@ from fakes import (
     record_sync,
     start_section,
     turn_until,
+    wait,
     window_picture,
 )
 from fakes import iterate as _iterate
@@ -3579,7 +3580,7 @@ def test_the_report_dialog_fits_the_narrowest_window(narrow_window, device_root,
                                  storage=storage, logged_in=False, space=(None, None))
     _iterate(0.3)
     win.show_report()
-    _iterate(0.3)
+    wait(lambda: win.get_visible_dialog() is not None, "the report, built in the background")
     dialog = win.get_visible_dialog()
     assert _min_width(dialog.get_extra_child()) <= NARROWEST - DIALOG_MARGINS
     dialog.force_close()

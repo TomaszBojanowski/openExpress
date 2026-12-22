@@ -7,7 +7,7 @@ import threading
 import types
 
 import pytest
-from fakes import RunNow, device_session, in_language, window_methods
+from fakes import RunNow, at_once, device_session, in_language, window_methods
 from fakes import window as stand_in
 
 from openexpress.device.storage import LocalStorage
@@ -752,6 +752,7 @@ def _report_of(monkeypatch, storage, dev, space=NOT_READ) -> str:
         s.space = space
     shown = []
     win = stand_in(session=s, toast=lambda text: None, get_width=lambda: 1000,
+                   in_background=at_once,
                    _report_view=lambda text, kept=None, width=None: (shown.append(text),
                                                                      (None, None))[1])
     app.MainWindow.show_report(win)

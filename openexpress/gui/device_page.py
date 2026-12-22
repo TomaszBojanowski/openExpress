@@ -237,10 +237,10 @@ def section_row(win, title: str, key: str, *suffixes, **props) -> Adw.ActionRow:
 
 def status_row(win, group=None) -> None:
     """The row "Device Status" under "Backup": the title of the summary of the page Device
-    Status (status.told, words.status_summary), which it leads to, as the page tells it (also
-    when the reading of the error logs failed); "Reading…" until the window has read them.
-    Drawn again in its place, or in `group` when the device page is built anew (Refresh, the
-    next device opened)."""
+    Status (words.status_summary), which it leads to, as the page tells it (also when the
+    reading of the error logs failed), from what the session keeps of it (told_now);
+    "Reading…" until then. Drawn again in its place, or in `group` when the device page is
+    built anew (Refresh, the next device opened)."""
     old, old_group = win.status_row, win.status_row_group
     group = group or old_group
     win.status_row, win.status_row_group = None, group
@@ -248,9 +248,8 @@ def status_row(win, group=None) -> None:
         old_group.remove(old)  # from the group it went into: a new page's group never had it
     if group is None:
         return
-    s = win.session
-    if diagnostics_state(s) == "read":
-        t = status.told(s)  # as the page's summary (also when the reading failed)
+    t = win.session.told if win.session is not None else None
+    if t is not None:
         subtitle = status_summary(t.crashes, t.errors_known, t.free, t.capacity,
                                   datetime.now(), t.has_diagnostics).row
     else:
@@ -286,12 +285,32 @@ def show_loaded(win, key: str, show, result) -> None:
     sec.show(shown or "content")
 
 
+def told_now(win) -> None:
+    """The row "Device Status" with the summary of now (status.told), once the error logs are
+    read. A summary is counted from the device log, which takes a tenth of a second to read
+    when it is long: off the window's thread, kept in the session for the row to draw."""
+    s = win.session
+    if s is None or diagnostics_state(s) != "read":
+        status_row(win)
+        return
+    asked = s.told_asked = object()
+
+    def counted(t) -> None:
+        if s.told_asked is not asked:
+            return  # a later change is being counted: its summary is the one to show
+        s.told = t
+        if win.session is s:
+            status_row(win)
+
+    win.in_background(lambda: status.told(s), counted)
+
+
 def status_changed(win) -> None:
     """The row "Device Status" and, when it was shown or waits for the reading of the error
     logs, the page Device Status read again with what changed (the reading done, a copy made,
     the crash logs found absent, a file written to the device or removed): at once while it is
     shown, else when it is chosen."""
-    status_row(win)
+    told_now(win)
     sec = win.sections.get("status")
     if sec is None:
         return

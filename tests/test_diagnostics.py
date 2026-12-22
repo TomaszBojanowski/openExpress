@@ -536,6 +536,8 @@ def test_they_are_read_in_the_background_once_the_page_is_shown(device, clock, i
     assert reading.is_set()
     assert (any(e.is_crash for e in session.diagnostics.entries)
             and session.diagnostics.copied.saved)
+    count, counted = background[1]  # the summary of the row, counted in the background too
+    counted(count())
     assert drawn == [session.diagnostics]  # the row "Device Status" drawn with them
     assert [c.error for c in status.told(session).crashes] == ["0x003"]
 
@@ -705,12 +707,12 @@ def test_crash_logs_copied_again_keep_their_content_once(hiding, clock):
 
 
 def _window(found, reading=None):
-    from fakes import RunNow
+    from fakes import RunNow, at_once
 
     toasts = []
     return stand_in(
         session=device_session(device=None, storage=None, diagnostics=found,
-                               diagnostics_reading=reading),
+                               diagnostics_reading=reading), in_background=at_once,
         _button=lambda label, cb, style=None, with_button=False: _labelled(label),
         run_task=RunNow(), toast=toasts.append, toasts=toasts, progress=lambda message: None)
 
@@ -737,10 +739,11 @@ def _row(win):
 def test_the_row_of_the_device_page_says_the_summary(clock):
     from gi.repository import Adw
 
-    from openexpress.gui.device_page import status_row
+    from openexpress.gui.device_page import status_row, told_now
 
     win = _window(_found())
     status_row(win, Adw.PreferencesGroup())
+    told_now(win)
     # A sentence under the row's title, not the title of the page's summary.
     assert _row(win) == ("Device Status", "1 crash in the last 30 days")
 
@@ -751,16 +754,18 @@ def test_the_row_before_the_reading_and_after_it_failed(clock):
 
     from gi.repository import Adw
 
-    from openexpress.gui.device_page import status_row
+    from openexpress.gui.device_page import status_row, told_now
 
     win = _window(_found(entries=[]))
     status_row(win, Adw.PreferencesGroup())
+    told_now(win)
     assert _row(win) == ("Device Status", "No problems found")
     win = _window(None, reading=threading.Event())  # being read
     status_row(win, Adw.PreferencesGroup())
+    told_now(win)
     assert _row(win) == ("Device Status", "Reading…")
     win.session.diagnostics_reading.set()  # done, and failed: as the page tells it
-    status_row(win)
+    told_now(win)
     assert _row(win) == ("Device Status", "Error logs not read")
 
 
@@ -956,11 +961,12 @@ def test_nothing_is_sent(device, clock):
 def test_the_row_in_polish(clock):
     from gi.repository import Adw
 
-    from openexpress.gui.device_page import status_row
+    from openexpress.gui.device_page import status_row, told_now
 
     with in_language("pl"):
         win = _window(_found())
         status_row(win, Adw.PreferencesGroup())
+        told_now(win)
         row = _row(win)
     assert row == ("Stan urządzenia", "1 awaria w\u00a0ostatnich 30 dniach")
 

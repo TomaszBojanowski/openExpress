@@ -1,5 +1,5 @@
 import pytest
-from fakes import device_session, in_language, window_methods
+from fakes import at_once, device_session, in_language, window_methods
 from fakes import window as stand_in
 
 from openexpress import __version__, report
@@ -377,7 +377,7 @@ def _report_dialog(monkeypatch, device_root, connected=True):
     win = stand_in(
         session=session if connected else None, toast=said.append,
         get_clipboard=lambda: types.SimpleNamespace(set=copied.append),
-        _report_view=MainWindow._report_view, get_width=lambda: 1000)
+        _report_view=MainWindow._report_view, get_width=lambda: 1000, in_background=at_once)
     window_methods(win, ["_open_report_form"])
     MainWindow.show_report(win)
     (dialog,) = asked

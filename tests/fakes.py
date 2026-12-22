@@ -1058,6 +1058,12 @@ def window_methods(win, names):
     return win
 
 
+def at_once(work, done, failed=None) -> None:
+    """in_background of a stand-in window: the work run, and its end told, within the call; a
+    failure of the work is the test's."""
+    done(work())
+
+
 def tasks_at_once(monkeypatch):
     """The window's thread and main loop, run at once: a task of run_task (and a work of
     in_background) runs and tells its end within the call."""
