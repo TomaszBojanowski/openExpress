@@ -225,9 +225,22 @@ def test_the_log_says_the_refusal_once_and_counts_the_rest(refusing, downloads, 
     assert len(_log(caplog, "hidden folders: the device refused")) == 1
     assert _log(caplog, "software update: 006-D0101") == [
         "software update: 006-D0101-00 1.24 not installed (UpdateError), the others go on"]
-    assert _log(caplog, "software update: 2 more") == [
-        ("software update: 2 more into Garmin/ASR/Updates not tried and 3 -META entries left "
-         "out: the device refused the folder")]
+    assert _log(caplog, "software update: 2 into") == [
+        ("software update: 2 into Garmin/ASR/Updates not tried and 3 -META entries left out: "
+         "the device refused the folder")]
+
+
+def test_those_of_a_folder_refused_before_the_install_are_all_counted_as_not_tried(
+        refusing, downloads, caplog):
+    storage, _fake = refusing
+    with pytest.raises(updates.UpdateError):
+        updates.install([_offered(storage)["006-D0101-00"]], storage)
+    again = _offered(storage)
+    with caplog.at_level("INFO"), pytest.raises(updates.UpdateError):
+        updates.install([again["006-D0101-01"], again["006-D0101-02"]], storage)
+    assert _log(caplog, "software update: 2 into") == [
+        ("software update: 2 into Garmin/ASR/Updates not tried and 0 -META entries left out: "
+         "the device refused the folder")]
 
 
 def test_the_folder_alone_refused_is_one_error_with_the_sentence(refusing, downloads):

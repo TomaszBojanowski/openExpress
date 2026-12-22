@@ -1571,6 +1571,7 @@ def _install(
         ordered.sort(key=lambda u: u.hidden_inside is None)
         not_written = set()
         no_folder: dict[str, list[str]] = {}  # a folder the device refused: the parts for it
+        asked = set()  # those of these folders the device was asked for in this install
         for u in ordered:
             if u.folder_refused:
                 report.failed.append((u, hidden_folders.folder_refused_text(u.hidden_inside)))
@@ -1615,10 +1616,11 @@ def _install(
                 not_written.add(u.part_number.upper())
                 if isinstance(e.__cause__, hidden_folders.FolderRefused):
                     no_folder[u.hidden_inside] = [u.part_number.upper()]
+                    asked.add(u.hidden_inside)
                     _mark_folders_refused(storage, ordered)
         for folder, parts in no_folder.items():
-            log.info("software update: %d more into %s not tried and %d -META entries left "
-                     "out: the device refused the folder", len(parts) - 1, folder,
+            log.info("software update: %d into %s not tried and %d -META entries left out: "
+                     "the device refused the folder", len(parts) - (folder in asked), folder,
                      sum(1 for m in ordered if m.is_metadata and m.part_key in parts))
     if report.failed and not report.written:
         if refused:
