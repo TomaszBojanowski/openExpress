@@ -311,7 +311,15 @@ def status_changed(win) -> None:
     logs, the page Device Status read again with what changed (the reading done, a copy made,
     the crash logs found absent, a file written to the device or removed): at once while it is
     shown, else when it is chosen."""
+    page_read_again(win)
+    # The row after the page: a thread that counts its summary holds the interpreter, and a
+    # task begun on the window's thread meanwhile takes many times longer.
     told_now(win)
+
+
+def page_read_again(win) -> None:
+    """The page Device Status, when it was shown or waits: read at once while it is shown, else
+    when it is chosen."""
     sec = win.sections.get("status")
     if sec is None:
         return

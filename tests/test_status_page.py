@@ -1117,6 +1117,27 @@ def test_the_page_waits_for_the_reading_without_a_task_then_reads(clock):
 
 
 @pytest.mark.needs_display
+def test_the_page_is_read_again_before_the_row_s_summary_is_counted():
+    """A change with the page shown: its reading is begun first, the summary of the row counted
+    in the background after it. A thread that counts holds the interpreter, and a task begun on
+    the window's thread meanwhile (every button made unavailable) would take many times
+    longer."""
+    import threading
+
+    from openexpress.gui.device_page import status_changed
+
+    win, section = page()
+    win.session.diagnostics_reading = threading.Event()
+    win.session.diagnostics_reading.set()
+    section.loaded = True  # read before, and shown
+    order = []
+    win.load_section = lambda key, force=False: order.append("the page read")
+    win.in_background = lambda work, done, failed=None: order.append("the summary counted")
+    status_changed(win)
+    assert order == ["the page read", "the summary counted"]
+
+
+@pytest.mark.needs_display
 def test_after_copy_crash_logs_the_row_and_the_page_count_the_boot_logs_crashes(clock,
                                                                                 monkeypatch):
     from fakes import RunNow
