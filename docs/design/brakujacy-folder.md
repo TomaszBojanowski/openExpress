@@ -67,7 +67,7 @@ devices.
   install that go there are not tried, their `-META` entries are left out, and the rest are
   installed. The message says those not installed for one reason in one line ("{name}
   {version} and {count} more: {why}"). For the rest of the connection the rows of the updates
-  for that folder say "The device did not let openExpress create its folder" with **Install**
+  for that folder say "The device did not allow creating the folder" with **Install**
   off; **Check Again**, Refresh and a new connection ask the device anew.
 - **D5. Nothing is cleaned up.** A folder created before a refusal, or before a file that was
   not written, stays empty on the device, as with Garmin Express. openExpress removes no folder

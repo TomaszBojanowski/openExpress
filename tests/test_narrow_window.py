@@ -4056,8 +4056,8 @@ def test_a_folder_the_device_refused_is_said_in_the_rows_and_once_in_done(narrow
                                                                          language, width):
     """Rows of updates whose folder the device did not let openExpress create say so, their
     buttons there and off, no note in their group; the message after Install All names them in
-    one line with the reason. Both fit the narrowest window. With
-    OPENEXPRESS_HIDDEN_INSIDE_SHOTS, a picture of each."""
+    one line with the reason; when nothing was written, the error says the reason alone. All
+    fit the narrowest window. With OPENEXPRESS_HIDDEN_INSIDE_SHOTS, a picture of each."""
     from pathlib import Path
 
     from gi.repository import Adw, Gtk
@@ -4079,7 +4079,7 @@ def test_a_folder_the_device_refused_is_said_in_the_rows_and_once_in_done(narrow
     rows = [w for w in widgets
             if isinstance(w, Adw.ActionRow) and w.get_title() in {u.title for u in refused}]
     assert [r.get_subtitle().splitlines()[-1] for r in rows] == [
-        _("The device did not let openExpress create its folder")] * 3
+        _("The device did not allow creating the folder")] * 3
     assert [b.get_sensitive() for r in rows for b in descendants(r)
             if isinstance(b, Gtk.Button)] == [False] * 3
     if width == NARROWEST:
@@ -4100,6 +4100,16 @@ def test_a_folder_the_device_refused_is_said_in_the_rows_and_once_in_done(narrow
         assert dialog.measure(Gtk.Orientation.HORIZONTAL, -1)[0] <= NARROWEST
     if HIDDEN_INSIDE_SHOTS:
         window_picture(win, Path(HIDDEN_INSIDE_SHOTS) / f"odmowa-gotowe-{language}-{width}.png")
+    dialog.force_close()
+    # Nothing written at all: an error with the one reason, no steps to finish an installation.
+    win.error(_("Update Not Installed"), why)
+    _iterate(0.5)
+    dialog = win.get_visible_dialog()
+    assert isinstance(dialog, Adw.AlertDialog) and dialog.get_body() == why
+    if width == NARROWEST:
+        assert dialog.measure(Gtk.Orientation.HORIZONTAL, -1)[0] <= NARROWEST
+    if HIDDEN_INSIDE_SHOTS:
+        window_picture(win, Path(HIDDEN_INSIDE_SHOTS) / f"odmowa-blad-{language}-{width}.png")
     dialog.force_close()
 
 

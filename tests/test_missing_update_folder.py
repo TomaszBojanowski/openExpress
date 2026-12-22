@@ -304,7 +304,7 @@ def test_the_line_of_several_in_polish_by_count(others, said):
 
 # --- the window ----------------------------------------------------------------------------------
 
-ROW_LINE = "The device did not let openExpress create its folder"
+ROW_LINE = "The device did not allow creating the folder"
 
 
 def _model_rows(win):
@@ -343,6 +343,32 @@ def test_after_a_refusal_the_rows_of_the_folder_say_why_with_their_buttons_off(
     assert _buttons_on(rows) == [False, False, False]
     assert not [g.description for g in win.sections["updates"].groups if g.description]
     assert "Made-up Model, English 1.24 and 2 more: " + REFUSED in said[0]
+
+
+@pytest.mark.needs_display
+def test_a_refusal_of_all_that_was_chosen_is_one_error_and_no_done(refusing, downloads,
+                                                                  in_the_window):
+    """Only the models and their information chosen, as Install All takes them when nothing
+    else is offered: nothing is written, so the window says an error with the one reason, not
+    Done with the steps to finish an installation."""
+    from fakes import updates_window
+
+    from openexpress.gui.updates_page import _install_task
+
+    told = []
+    in_the_window("inform", lambda win, name, heading, body, **kw: told.append(heading))
+    storage, _fake = refusing
+    by = _offered(storage)
+    chosen = [u for u in by.values() if u.part_number != "006-B0000-00"]
+    win, s = updates_window(storage, chosen)
+    errors = []
+    win.error = lambda heading, body: errors.append((heading, body))
+    work, _done, failed = _install_task(win, s, chosen)
+    with pytest.raises(updates.UpdateError) as refused:
+        work()
+    failed(refused.value)
+    assert errors == [("Update Not Installed", REFUSED)] and told == []
+    assert not (storage.root / "GARMIN" / "UpdateMetadata").exists()
 
 
 @pytest.mark.needs_display

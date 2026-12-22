@@ -711,7 +711,7 @@ class UpdatesPage:
             if u.folder_refused:
                 # TRANSLATORS: a line of the row of an update that was not installed because
                 # the device refused to create the folder its file goes to, without a full stop
-                subtitle += "\n" + _("The device did not let openExpress create its folder")
+                subtitle += "\n" + _("The device did not allow creating the folder")
         row = Adw.ActionRow(
             # TRANSLATORS: title of the row of an update of the device's own software (firmware), on
             # the Updates page

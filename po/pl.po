@@ -6,7 +6,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: openexpress\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-22 21:35+0100\n"
+"POT-Creation-Date: 2026-12-22 21:44+0100\n"
 "PO-Revision-Date: 2026-10-11 02:36+0200\n"
 "Last-Translator: Tomasz Bojanowski\n"
 "Language-Team: none\n"
@@ -11007,8 +11007,8 @@ msgstr "Nie można zainstalować bez bezpośredniego połączenia USB"
 #. the device refused to create the folder its file goes to, without a full stop
 #: openexpress/gui/updates_page.py
 #, python-brace-format
-msgid "The device did not let openExpress create its folder"
-msgstr "Urządzenie nie pozwoliło utworzyć jej folderu"
+msgid "The device did not allow creating the folder"
+msgstr "Urządzenie nie pozwoliło utworzyć folderu"
 
 #: openexpress/gui/updates_page.py
 #, python-brace-format
