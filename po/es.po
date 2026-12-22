@@ -7,8 +7,8 @@ msgid ""
 msgstr ""
 "Project-Id-Version: openexpress 0.11.0\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-20 13:40+0100\n"
-"PO-Revision-Date: 2026-12-20 13:11+0000\n"
+"POT-Creation-Date: 2026-12-22 08:25+0100\n"
+"PO-Revision-Date: 2026-12-22 09:04+0000\n"
 "Last-Translator: Tomasz Bojanowski "
 "<tbojanowski@users.noreply.hosted.weblate.org>\n"
 "Language-Team: Spanish <https://hosted.weblate.org/projects/openexpress/"
@@ -6558,6 +6558,13 @@ msgstr "Inicie sesión para verlo"
 msgid "Checking…"
 msgstr "Comprobando…"
 
+#. TRANSLATORS: subtitle of the row Account Sensors when the Garmin account has no
+#. sensor (a heart rate strap, a Varia, a power meter…)
+#: openexpress/gui/account_readings.py
+#, python-brace-format
+msgid "No sensors on the account"
+msgstr "No hay sensores en la cuenta"
+
 #. TRANSLATORS: subtitle of "Primary Training Device" when the account could not be asked
 #: openexpress/gui/account_readings.py openexpress/gui/device_page.py
 #, python-brace-format
@@ -8214,14 +8221,18 @@ msgstr ""
 "No se pudo mostrar esta página. Inténtelo de nuevo; si vuelve a ocurrir, "
 "informe del problema adjuntando el registro."
 
+#. TRANSLATORS: banner of the device page until the one-time setup is done.
+#. GarminExpress.exe is the file name of the Garmin Express installer for Windows:
+#. keep it as it is. The banner has three lines in the narrowest window: keep the
+#. translation about as short.
 #: openexpress/gui/device_page.py
 #, python-brace-format
 msgid ""
-"One-time setup: choose the Garmin Express installer for Windows "
-"(GarminExpress.exe from garmin.com). openExpress only reads it."
+"One-time setup: choose GarminExpress.exe from garmin.com. openExpress only "
+"reads it."
 msgstr ""
-"Configuración única: elija el instalador de Garmin Express para Windows "
-"(GarminExpress.exe de garmin.com). openExpress solo lo lee."
+"Configuración única: elija GarminExpress.exe de garmin.com. openExpress solo "
+"lo lee."
 
 #: openexpress/gui/device_page.py openexpress/gui/preferences.py
 #, python-brace-format
@@ -9561,6 +9572,24 @@ msgstr "Inicio de sesión no terminado"
 msgid "Signed out"
 msgstr "Sesión cerrada"
 
+#: openexpress/gui/report_dialog.py openexpress/gui/status_page.py
+#, python-brace-format
+msgid "Report a Device or Problem"
+msgstr "Informar de un dispositivo o un problema"
+
+#. TRANSLATORS: button of the problem report dialog: opens a new issue form on GitHub with
+#. the report filled in
+#: openexpress/gui/report_dialog.py
+#, python-brace-format
+msgid "Open on GitHub"
+msgstr "Abrir en GitHub"
+
+#. TRANSLATORS: toast after the problem report was copied to the clipboard
+#: openexpress/gui/report_dialog.py
+#, python-brace-format
+msgid "Report copied"
+msgstr "Informe copiado"
+
 #: openexpress/gui/report_dialog.py
 #, python-brace-format
 msgid "Attach the last log"
@@ -9599,24 +9628,6 @@ msgid "No device is open: the report says what is connected over USB."
 msgstr ""
 "No hay ningún dispositivo abierto: el informe indica lo que está conectado "
 "por USB."
-
-#: openexpress/gui/report_dialog.py openexpress/gui/status_page.py
-#, python-brace-format
-msgid "Report a Device or Problem"
-msgstr "Informar de un dispositivo o un problema"
-
-#. TRANSLATORS: button of the problem report dialog: opens a new issue form on GitHub with
-#. the report filled in
-#: openexpress/gui/report_dialog.py
-#, python-brace-format
-msgid "Open on GitHub"
-msgstr "Abrir en GitHub"
-
-#. TRANSLATORS: toast after the problem report was copied to the clipboard
-#: openexpress/gui/report_dialog.py
-#, python-brace-format
-msgid "Report copied"
-msgstr "Informe copiado"
 
 #: openexpress/gui/report_dialog.py
 #, python-brace-format
@@ -10983,8 +10994,16 @@ msgstr "Dispositivo no expulsado"
 msgid "Ejecting the Device…"
 msgstr "Expulsando el dispositivo…"
 
-#. TRANSLATORS: on the bar at the bottom of a device's view, for a few seconds after it is
-#. connected: the program reads from the device the crashes it logged
+#. TRANSLATORS: on the bar at the bottom of a device's view, once after it is connected:
+#. the program adds up how much space each category of file takes on the device (the
+#. categories of the page Device Status)
+#: openexpress/gui/window_tasks.py
+#, python-brace-format
+msgid "Counting Storage by Category…"
+msgstr "Contando el almacenamiento por categoría…"
+
+#. TRANSLATORS: on the bar at the bottom of a device's view, for a few seconds after it
+#. is connected: the program reads from the device the crashes it logged
 #: openexpress/gui/window_tasks.py
 #, python-brace-format
 msgid "Reading the Error Logs…"

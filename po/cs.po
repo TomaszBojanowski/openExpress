@@ -7,8 +7,8 @@ msgid ""
 msgstr ""
 "Project-Id-Version: openexpress 0.9.1\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-20 13:40+0100\n"
-"PO-Revision-Date: 2026-12-20 04:02+0000\n"
+"POT-Creation-Date: 2026-12-22 08:25+0100\n"
+"PO-Revision-Date: 2026-12-22 06:09+0000\n"
 "Last-Translator: prajzner <prajzner@users.noreply.hosted.weblate.org>\n"
 "Language-Team: Czech <https://hosted.weblate.org/projects/openexpress/"
 "openexpress/cs/>\n"
@@ -6583,6 +6583,14 @@ msgstr "Pro zobrazení údajů se přihlaste"
 msgid "Checking…"
 msgstr "Ověřování…"
 
+#. TRANSLATORS: subtitle of the row Account Sensors when the Garmin account has no
+#. sensor (a heart rate strap, a Varia, a power meter…)
+#: openexpress/gui/account_readings.py
+#, fuzzy, python-brace-format
+#| msgid "No sensors on this Garmin account."
+msgid "No sensors on the account"
+msgstr "K tomuto účtu Garmin nejsou přiřazeny žádné senzory."
+
 #. TRANSLATORS: subtitle of "Primary Training Device" when the account could not be asked
 #: openexpress/gui/account_readings.py openexpress/gui/device_page.py
 #, python-brace-format
@@ -7182,16 +7190,14 @@ msgstr "Probíhá operace"
 #. openExpress reads the device's hidden files: the device is then missing from the
 #. file manager
 #: openexpress/gui/app.py
-#, fuzzy, python-brace-format
-#| msgid ""
-#| "Wait until it finishes before closing openExpress, so that no files on "
-#| "the device are left half-written."
+#, python-brace-format
 msgid ""
 "Wait until it finishes before closing openExpress. The device is read over a "
 "direct USB connection and shows up in the file manager again when it is done."
 msgstr ""
-"Před zavřením openExpress počkejte na dokončení, aby na zařízení nezůstaly "
-"neúplně zapsané soubory."
+"Před zavřením aplikace openExpress počkejte na dokončení operace. Data ze "
+"zařízení se načítají přes přímé připojení USB. Po dokončení se zařízení opět "
+"zobrazí ve správci souborů."
 
 #: openexpress/gui/app.py
 #, python-brace-format
@@ -8245,11 +8251,18 @@ msgstr ""
 "Tuto stránku se nepodařilo zobrazit. Zkuste to znovu; pokud se problém "
 "opakuje, nahlaste ho a přiložte protokol."
 
+#. TRANSLATORS: banner of the device page until the one-time setup is done.
+#. GarminExpress.exe is the file name of the Garmin Express installer for Windows:
+#. keep it as it is. The banner has three lines in the narrowest window: keep the
+#. translation about as short.
 #: openexpress/gui/device_page.py
-#, python-brace-format
+#, fuzzy, python-brace-format
+#| msgid ""
+#| "One-time setup: choose the Garmin Express installer for Windows "
+#| "(GarminExpress.exe from garmin.com). openExpress only reads it."
 msgid ""
-"One-time setup: choose the Garmin Express installer for Windows "
-"(GarminExpress.exe from garmin.com). openExpress only reads it."
+"One-time setup: choose GarminExpress.exe from garmin.com. openExpress only "
+"reads it."
 msgstr ""
 "Jednorázové nastavení: vyberte instalační soubor Garmin Express pro Windows "
 "(GarminExpress.exe z garmin.com). openExpress ho pouze načte."
@@ -9604,6 +9617,24 @@ msgstr "Přihlášení nebylo dokončeno"
 msgid "Signed out"
 msgstr "Odhlášeno"
 
+#: openexpress/gui/report_dialog.py openexpress/gui/status_page.py
+#, python-brace-format
+msgid "Report a Device or Problem"
+msgstr "Nahlásit zařízení nebo problém"
+
+#. TRANSLATORS: button of the problem report dialog: opens a new issue form on GitHub with
+#. the report filled in
+#: openexpress/gui/report_dialog.py
+#, python-brace-format
+msgid "Open on GitHub"
+msgstr "Otevřít na GitHubu"
+
+#. TRANSLATORS: toast after the problem report was copied to the clipboard
+#: openexpress/gui/report_dialog.py
+#, python-brace-format
+msgid "Report copied"
+msgstr "Hlášení zkopírováno"
+
 #: openexpress/gui/report_dialog.py
 #, python-brace-format
 msgid "Attach the last log"
@@ -9640,24 +9671,6 @@ msgstr ""
 #, python-brace-format
 msgid "No device is open: the report says what is connected over USB."
 msgstr "Není otevřené žádné zařízení: hlášení uvede, co je připojeno přes USB."
-
-#: openexpress/gui/report_dialog.py openexpress/gui/status_page.py
-#, python-brace-format
-msgid "Report a Device or Problem"
-msgstr "Nahlásit zařízení nebo problém"
-
-#. TRANSLATORS: button of the problem report dialog: opens a new issue form on GitHub with
-#. the report filled in
-#: openexpress/gui/report_dialog.py
-#, python-brace-format
-msgid "Open on GitHub"
-msgstr "Otevřít na GitHubu"
-
-#. TRANSLATORS: toast after the problem report was copied to the clipboard
-#: openexpress/gui/report_dialog.py
-#, python-brace-format
-msgid "Report copied"
-msgstr "Hlášení zkopírováno"
 
 #: openexpress/gui/report_dialog.py
 #, python-brace-format
@@ -11061,8 +11074,16 @@ msgstr "Zařízení nebylo bezpečně odebráno"
 msgid "Ejecting the Device…"
 msgstr "Bezpečné odebírání zařízení…"
 
-#. TRANSLATORS: on the bar at the bottom of a device's view, for a few seconds after it is
-#. connected: the program reads from the device the crashes it logged
+#. TRANSLATORS: on the bar at the bottom of a device's view, once after it is connected:
+#. the program adds up how much space each category of file takes on the device (the
+#. categories of the page Device Status)
+#: openexpress/gui/window_tasks.py
+#, python-brace-format
+msgid "Counting Storage by Category…"
+msgstr ""
+
+#. TRANSLATORS: on the bar at the bottom of a device's view, for a few seconds after it
+#. is connected: the program reads from the device the crashes it logged
 #: openexpress/gui/window_tasks.py
 #, python-brace-format
 msgid "Reading the Error Logs…"
@@ -13494,21 +13515,15 @@ msgid "openExpress does not remove these files yet."
 msgstr "openExpress tyto soubory zatím neodstraňuje."
 
 #: openexpress/maps.py
-#, fuzzy, python-brace-format
-#| msgid ""
-#| "Cannot be installed: openExpress cannot see its folder {folder} on this "
-#| "device"
+#, python-brace-format
 msgid ""
 "Cannot be installed: it would replace a file of another map on the device"
-msgstr ""
-"Nelze nainstalovat: openExpress nemá v tomto zařízení přístup ke složce "
-"{folder}"
+msgstr "Nelze nainstalovat: instalace by přepsala soubor jiné mapy v zařízení"
 
 #: openexpress/maps.py
-#, fuzzy, python-brace-format
-#| msgid "Waits to be installed; removing the file would cancel the update"
+#, python-brace-format
 msgid "Cannot be installed: two map files would use the same path"
-msgstr "Čeká na instalaci; odstraněním souboru by se aktualizace zrušila"
+msgstr "Nelze nainstalovat: dva soubory map by používaly stejnou cestu"
 
 #: openexpress/maps.py
 #, python-brace-format
@@ -13532,26 +13547,22 @@ msgstr "Nelze nainstalovat: server neposkytl všechny soubory"
 #. TRANSLATORS: error of a map install: the file it would write is, on the device, a file of
 #. another map
 #: openexpress/maps.py
-#, fuzzy, python-brace-format
-#| msgid ""
-#| "Map “{name}” cannot be installed: the server did not provide all of its "
-#| "files."
+#, python-brace-format
 msgid ""
 "Map “{name}” cannot be installed: it would replace a file of another map on "
 "the device."
-msgstr "Mapu „{name}“ nelze nainstalovat: server neposkytl všechny soubory."
+msgstr ""
+"Mapu „{name}“ nelze nainstalovat: instalace by přepsala soubor jiné mapy v "
+"zařízení."
 
 #: openexpress/maps.py
-#, fuzzy, python-brace-format
-#| msgid ""
-#| "Map “{name}” cannot be read: openExpress cannot see the folder of its "
-#| "files on the device."
+#, python-brace-format
 msgid ""
 "Map “{name}” cannot be installed: two files would use the same path on the "
 "device."
 msgstr ""
-"Mapu „{name}“ nelze přečíst: openExpress nemá přístup ke složce s jejími "
-"soubory v zařízení."
+"Mapu „{name}“ nelze nainstalovat: dva soubory by v zařízení používaly "
+"stejnou cestu."
 
 #. TRANSLATORS: {folder}: a folder the device hides from the file manager, e.g.
 #. .System
