@@ -11413,7 +11413,7 @@ msgstr "{free} wolne z {total}"
 #: openexpress/gui/words.py
 #, python-brace-format
 msgid "{size} free"
-msgstr "Wolne: {size}"
+msgstr "Wolne: {size}"
 
 #. TRANSLATORS: line of the confirmation before a map is installed or copied, when the device
 #. does not say how much space is free
