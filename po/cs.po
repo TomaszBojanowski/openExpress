@@ -8,7 +8,7 @@ msgstr ""
 "Project-Id-Version: openexpress 0.9.1\n"
 "Report-Msgid-Bugs-To: \n"
 "POT-Creation-Date: 2026-12-20 21:50+0100\n"
-"PO-Revision-Date: 2026-12-20 04:02+0000\n"
+"PO-Revision-Date: 2026-12-22 06:09+0000\n"
 "Last-Translator: prajzner <prajzner@users.noreply.hosted.weblate.org>\n"
 "Language-Team: Czech <https://hosted.weblate.org/projects/openexpress/"
 "openexpress/cs/>\n"
@@ -7182,16 +7182,14 @@ msgstr "Probíhá operace"
 #. openExpress reads the device's hidden files: the device is then missing from the
 #. file manager
 #: openexpress/gui/app.py
-#, fuzzy, python-brace-format
-#| msgid ""
-#| "Wait until it finishes before closing openExpress, so that no files on "
-#| "the device are left half-written."
+#, python-brace-format
 msgid ""
 "Wait until it finishes before closing openExpress. The device is read over a "
 "direct USB connection and shows up in the file manager again when it is done."
 msgstr ""
-"Před zavřením openExpress počkejte na dokončení, aby na zařízení nezůstaly "
-"neúplně zapsané soubory."
+"Před zavřením aplikace openExpress počkejte na dokončení operace. Data ze "
+"zařízení se načítají přes přímé připojení USB. Po dokončení se zařízení opět "
+"zobrazí ve správci souborů."
 
 #: openexpress/gui/app.py
 #, python-brace-format
@@ -13494,21 +13492,15 @@ msgid "openExpress does not remove these files yet."
 msgstr "openExpress tyto soubory zatím neodstraňuje."
 
 #: openexpress/maps.py
-#, fuzzy, python-brace-format
-#| msgid ""
-#| "Cannot be installed: openExpress cannot see its folder {folder} on this "
-#| "device"
+#, python-brace-format
 msgid ""
 "Cannot be installed: it would replace a file of another map on the device"
-msgstr ""
-"Nelze nainstalovat: openExpress nemá v tomto zařízení přístup ke složce "
-"{folder}"
+msgstr "Nelze nainstalovat: instalace by přepsala soubor jiné mapy v zařízení"
 
 #: openexpress/maps.py
-#, fuzzy, python-brace-format
-#| msgid "Waits to be installed; removing the file would cancel the update"
+#, python-brace-format
 msgid "Cannot be installed: two map files would use the same path"
-msgstr "Čeká na instalaci; odstraněním souboru by se aktualizace zrušila"
+msgstr "Nelze nainstalovat: dva soubory map by používaly stejnou cestu"
 
 #: openexpress/maps.py
 #, python-brace-format
@@ -13532,26 +13524,22 @@ msgstr "Nelze nainstalovat: server neposkytl všechny soubory"
 #. TRANSLATORS: error of a map install: the file it would write is, on the device, a file of
 #. another map
 #: openexpress/maps.py
-#, fuzzy, python-brace-format
-#| msgid ""
-#| "Map “{name}” cannot be installed: the server did not provide all of its "
-#| "files."
+#, python-brace-format
 msgid ""
 "Map “{name}” cannot be installed: it would replace a file of another map on "
 "the device."
-msgstr "Mapu „{name}“ nelze nainstalovat: server neposkytl všechny soubory."
+msgstr ""
+"Mapu „{name}“ nelze nainstalovat: instalace by přepsala soubor jiné mapy v "
+"zařízení."
 
 #: openexpress/maps.py
-#, fuzzy, python-brace-format
-#| msgid ""
-#| "Map “{name}” cannot be read: openExpress cannot see the folder of its "
-#| "files on the device."
+#, python-brace-format
 msgid ""
 "Map “{name}” cannot be installed: two files would use the same path on the "
 "device."
 msgstr ""
-"Mapu „{name}“ nelze přečíst: openExpress nemá přístup ke složce s jejími "
-"soubory v zařízení."
+"Mapu „{name}“ nelze nainstalovat: dva soubory by v zařízení používaly "
+"stejnou cestu."
 
 #. TRANSLATORS: {folder}: a folder the device hides from the file manager, e.g.
 #. .System
