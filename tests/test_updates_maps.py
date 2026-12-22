@@ -477,7 +477,8 @@ def test_a_map_whose_unlock_file_was_refused_still_waits(server, device_root, xd
 NO_MAPS = {"maps": [], "filesToRemove": [], "details": {}, "bundledMaps": [],
            "directoriesToRemove": [], "subregions": []}
 NO_MAPS_TEXT = "No maps are available for this device."
-# The window: the title of the Maps page and the subtitle of the row "Maps", without a full stop.
+# The window: the title of the Maps page; the sentence under it, also the subtitle of the row
+# "Maps", without a full stop.
 NO_MAPS_TITLE, NO_MAPS_ROW = "No Maps Available", "No maps are available for this device"
 
 
@@ -632,7 +633,7 @@ def test_maps_page_without_maps(device_root):
     assert group.title == ""
     (box,) = group.rows
     labels = [c.get_label() for c in _children(box) if isinstance(c, Gtk.Label)]
-    assert labels == [NO_MAPS_TITLE]
+    assert labels == [NO_MAPS_TITLE, NO_MAPS_ROW]
     (button,) = [c for c in _children(box) if isinstance(c, Gtk.Button)]
     assert button.get_label() == "Check Again"
     button.emit("clicked")

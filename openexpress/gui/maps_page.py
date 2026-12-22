@@ -192,7 +192,8 @@ class MapsPage:
         self._set_map_state(result)  # the "Maps" row of the device page
         if not listed:
             # TRANSLATORS: title of the Maps page when Garmin offers no map for the device
-            _no_maps(self, sec, _("No Maps Available"))
+            _no_maps(self, sec, _("No Maps Available"),
+                     _("No maps are available for this device"))
             if own is not None:
                 self.show_own_maps(own)
             return

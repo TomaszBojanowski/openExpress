@@ -21,6 +21,7 @@ from fakes import (
     Waits,
     busy_looks,
     busy_words,
+    children,
     colours_of,
     descendants,
     device_session,
@@ -865,6 +866,43 @@ def test_every_page_of_the_device_view_fits_the_narrowest_window(narrow_window, 
     _iterate(0.05)
     assert win.pages.get_visible_child_name() == key
     _assert_fits(win.device_view, win)
+
+
+@pytest.mark.parametrize(("language", "no_maps"), [
+    ("en", "No maps are available for this device"),
+    ("pl", "Dla tego urządzenia nie ma dostępnych map")])
+def test_the_pages_with_nothing_to_list_look_alike(narrow_window, language, no_maps):
+    """Maps with no map offered, Activities and Courses with none: the page's icon at the same
+    height and drawn alike, the title, and under it one sentence, dimmed on each; that of Maps
+    is what the row "Maps" of the device page says of it."""
+    from gi.repository import Gtk
+
+    from openexpress.gui.app import MainWindow
+
+    win = narrow_window(language, width=NARROWEST)
+    _fill(win, "maps-none")
+    MainWindow.show_courses(win, _courses(empty=True))
+    MainWindow.show_activities(win, types.SimpleNamespace(read=[], left=0, listing=[],
+                                                          only_in_backups=0))
+    for key in ("courses", "activities"):
+        win.sections[key].show("content")
+    win.navigation.set_animate_transitions(False)
+    win.navigation.push(win.device_view)
+    looks, said = {}, {}
+    for key in ("maps", "activities", "courses"):
+        win.select_section(key)
+        assert turn_until(lambda: win.split.get_show_content() and _in_place(win)), (
+            "the page slid in")
+        _iterate(0.1)
+        (icon,) = [w for w in descendants(win.sections[key].page)
+                   if isinstance(w, Gtk.Image) and w.get_pixel_size() == 64]
+        under_title = [w for w in children(icon.get_parent()) if isinstance(w, Gtk.Label)][1:]
+        looks[key] = (round(icon.compute_bounds(win)[1].get_y()), sorted(icon.get_css_classes()),
+                      [sorted(w.get_css_classes()) for w in under_title])
+        said[key] = [w.get_text() for w in under_title]
+    assert looks["maps"] == looks["activities"] == looks["courses"], looks
+    assert looks["maps"][1:] == ([], [["dim-label"]]), looks
+    assert said["maps"] == [no_maps]
 
 
 @pytest.mark.parametrize("language", LANGUAGES)

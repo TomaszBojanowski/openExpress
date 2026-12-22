@@ -193,14 +193,15 @@ def _row(title: str, subtitle: str, remove: Gtk.Widget,
 def _empty(win, sec) -> None:
     """No course and no file waiting: the page's icon, that there is none, and Add Course…"""
     box = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=8, halign=Gtk.Align.CENTER,
-                  margin_top=48, margin_bottom=24)
-    box.append(Gtk.Image(icon_name=PAGE_ICON, pixel_size=64, css_classes=["dim-label"]))
+                  margin_top=24, margin_bottom=24)
+    box.append(Gtk.Image(icon_name=PAGE_ICON, pixel_size=64))
     box.append(Gtk.Label(label=_("No Courses on the Device"), wrap=True,
                          justify=Gtk.Justification.CENTER, css_classes=["title-2"]))
     box.append(Gtk.Label(
         label=_("Copy a GPX file with a track or a route\u00a0– the device turns it into a "
                 "course"),
-        wrap=True, justify=Gtk.Justification.CENTER, max_width_chars=48))
+        wrap=True, justify=Gtk.Justification.CENTER, max_width_chars=48,
+        css_classes=["dim-label"]))
     add = win._button(_("Add Course…"), win.choose_course)
     add.set_halign(Gtk.Align.CENTER)
     add.add_css_class("suggested-action")
