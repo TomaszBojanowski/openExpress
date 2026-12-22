@@ -32,6 +32,7 @@ from fakes import (
     descendants,
     fit_file,
     luminance,
+    on_screen,
     plot_without_zones,
     program_style,
     stalled_session,
@@ -3524,6 +3525,46 @@ def test_the_frame_of_the_focus_of_the_profile_stands_out_on_its_card_in_each_ac
         assert min(found) >= NON_TEXT_CONTRAST, (accent, round(min(found), 2))
     finally:
         win.toplevel.destroy()
+        style.set_color_scheme(Adw.ColorScheme.DEFAULT)
+
+
+@pytest.mark.parametrize("dark", [False, True])
+def test_the_map_has_the_frame_of_the_focus_from_the_keyboard_and_none_from_a_click(x_input,
+                                                                                    dark):
+    """The map is a stop of Tab as the profile and the chart under it are: with the focus Tab
+    gives it, a frame on its four sides that stands out from what the map shows there, 3:1 at
+    least, and nothing else of it changed; a click on it draws none."""
+    from gi.repository import Adw
+
+    style = Adw.StyleManager.get_default()
+    style.set_color_scheme(Adw.ColorScheme.FORCE_DARK if dark else Adw.ColorScheme.FORCE_LIGHT)
+    program_style()
+    shown, toplevel = a_map()
+    try:
+        area = shown.map
+        toplevel.set_focus(None)
+        background = "#222226" if dark else "#fafafb"
+        without = colours_of(area, background)
+        width, height = len(without[0]), len(without)
+        edges = [(x, y) for x in range(width) for y in (0, 1, height - 2, height - 1)]
+        edges += [(x, y) for y in range(2, height - 2) for x in (0, 1, width - 2, width - 1)]
+        inside = [(x, y) for x in range(2, width - 2) for y in range(2, height - 2)]
+        x_input.move(*on_screen(area, width / 4, height / 2))
+        x_input.click()
+        assert not area.has_visible_focus() and colours_of(area, background) == without
+        # GTK itself takes the frame of any focus away three seconds after the last key:
+        # looked at straight after it.
+        for _ in range(6):
+            x_input.key("Tab")
+            if area.has_visible_focus():
+                break
+        framed = colours_of(area, background)
+        assert area.has_visible_focus()
+        found = [contrast(hex_of(framed[y][x]), hex_of(without[y][x])) for x, y in edges]
+        assert min(found) >= NON_TEXT_CONTRAST, round(min(found), 2)
+        assert all(framed[y][x] == without[y][x] for x, y in inside)
+    finally:
+        toplevel.destroy()
         style.set_color_scheme(Adw.ColorScheme.DEFAULT)
 
 

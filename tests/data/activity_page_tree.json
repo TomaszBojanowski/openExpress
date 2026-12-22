@@ -164,7 +164,9 @@
          "children": [
           {
            "type": "ShumateMap",
-           "css": []
+           "css": [
+            "oe-focus-frame"
+           ]
           },
           {
            "type": "GtkLabel",
@@ -2334,7 +2336,9 @@
          "children": [
           {
            "type": "ShumateMap",
-           "css": []
+           "css": [
+            "oe-focus-frame"
+           ]
           },
           {
            "type": "GtkLabel",
@@ -4504,7 +4508,9 @@
          "children": [
           {
            "type": "ShumateMap",
-           "css": []
+           "css": [
+            "oe-focus-frame"
+           ]
           },
           {
            "type": "GtkLabel",
@@ -7582,7 +7588,9 @@
          "children": [
           {
            "type": "ShumateMap",
-           "css": []
+           "css": [
+            "oe-focus-frame"
+           ]
           },
           {
            "type": "GtkLabel",

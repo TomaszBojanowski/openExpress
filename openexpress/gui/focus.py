@@ -1,5 +1,6 @@
 """The keyboard's focus of a drawing that takes keys and clicks: the calendar of the year
-(gui/activities_calendar.py) and the chart of an activity (gui/activity_chart.py).
+(gui/activities_calendar.py) and the chart of an activity (gui/activity_chart.py); and of a
+map (gui/activity_map.py), which draws itself.
 Has: nothing of the window."""
 from __future__ import annotations
 
@@ -19,6 +20,15 @@ THE_WINDOW_S = (Gdk.ModifierType.ALT_MASK | Gdk.ModifierType.CONTROL_MASK
 # from the keyboard: 3 : 1 at least to a card and to the page in every accent colour of the
 # desktop, in the light style and the dark one.
 FRAME_SHADE = 0.8
+
+# The same frame around a widget that draws itself (the class oe-focus-frame): its outline,
+# inside its edge as the drawings have theirs.
+CSS = f"""
+.oe-focus-frame:focus:focus-visible {{
+  outline: 2px solid alpha(@accent_color, {FRAME_SHADE});
+  outline-offset: -2px;
+}}
+"""
 
 
 def take_focus(drawing) -> None:
