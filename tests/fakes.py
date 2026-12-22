@@ -1014,6 +1014,27 @@ def in_language(language):
         i18n.setup("en")
 
 
+def updates_window(storage, offered):
+    """A stand-in for the window around the Updates page, showing the updates `offered` to a
+    made-up watch on `storage`, and its session: the groups and rows are kept, the buttons are
+    real."""
+    import types
+
+    s = types.SimpleNamespace(storage=storage, client=types.SimpleNamespace(http=None),
+                              device=types.SimpleNamespace(unit_id=None,
+                                                           description="Made-up Watch",
+                                                           software_version_str="2.12"),
+                              mass_storage=False)
+    win = window(session=s, updates_cache=offered, updates_beta=False, progress=None,
+                 sections={"updates": Section()}, busy=False, _action_buttons=[],
+                 _set_update_state=lambda new, staged=(), not_installed=(): None,
+                 confirm_update=lambda u: None, load_section=lambda *a, **kw: None)
+    window_methods(win, ["_update_row", "_updates_status", "_button", "show_updates",
+                         "_show_installed"])
+    win.show_updates(offered)
+    return win, s
+
+
 def maps_window(storage):
     """A stand-in for the window around the Maps page: its groups and rows are kept (the
     groups as plain records), the buttons are real, a reload of a page is recorded."""

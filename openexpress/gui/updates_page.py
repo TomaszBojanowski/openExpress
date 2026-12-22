@@ -240,6 +240,8 @@ def _install_task(win, s, chosen):
         # Under a heading of its own, not the name of the task ("Installing Update…").
         # TRANSLATORS: heading of the error message when installing an update failed
         win.error(_("Update Not Installed"), error_text(e))
+        if any(u.folder_refused for u in chosen):
+            win._show_installed(s, [])  # the rows of a folder the device refused: buttons off
         return True
 
     return install, installed, failed
@@ -706,6 +708,10 @@ class UpdatesPage:
                 # because it cannot open a direct USB connection to this device (its group says
                 # more), without a full stop
                 subtitle += "\n" + _("Cannot be installed without a direct USB connection")
+            if u.folder_refused:
+                # TRANSLATORS: a line of the row of an update that was not installed because
+                # the device refused to create the folder its file goes to, without a full stop
+                subtitle += "\n" + _("The device did not let openExpress create its folder")
         row = Adw.ActionRow(
             # TRANSLATORS: title of the row of an update of the device's own software (firmware), on
             # the Updates page
@@ -720,7 +726,7 @@ class UpdatesPage:
             b = self._button(_("Reinstall") if reinstall else _("Install"),
                              lambda u=u: self.confirm_update(u),
                              None if reinstall else "suggested-action")
-            if not not_installed and u.refused_inside:
+            if not not_installed and (u.refused_inside or u.folder_refused):
                 # There, but off for good: the end of a task turns on only the others.
                 self._action_buttons.remove(b)
                 b.set_sensitive(False)

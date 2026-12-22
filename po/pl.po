@@ -6,7 +6,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: openexpress\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-22 21:33+0100\n"
+"POT-Creation-Date: 2026-12-22 21:35+0100\n"
 "PO-Revision-Date: 2026-10-11 02:36+0200\n"
 "Last-Translator: Tomasz Bojanowski\n"
 "Language-Team: none\n"
@@ -11003,6 +11003,13 @@ msgstr "Garmin oferuje dla tego urządzenia oprogramowanie w wersji beta"
 msgid "Cannot be installed without a direct USB connection"
 msgstr "Nie można zainstalować bez bezpośredniego połączenia USB"
 
+#. TRANSLATORS: a line of the row of an update that was not installed because
+#. the device refused to create the folder its file goes to, without a full stop
+#: openexpress/gui/updates_page.py
+#, python-brace-format
+msgid "The device did not let openExpress create its folder"
+msgstr "Urządzenie nie pozwoliło utworzyć jej folderu"
+
 #: openexpress/gui/updates_page.py
 #, python-brace-format
 msgid "Files copied to the device."
@@ -15498,6 +15505,16 @@ msgstr[2] "Nie zainstalowano {count} aktualizacji:"
 msgctxt "update not installed"
 msgid "{name} {version}: {why}"
 msgstr "{name} {version}: {why}"
+
+#. TRANSLATORS: several updates not installed for one reason: the first by its name
+#. and version, {count}: how many others, {why}: the error's words
+#: openexpress/updates.py
+#, python-brace-format
+msgid "{name} {version} and {count} more: {why}"
+msgid_plural "{name} {version} and {count} more: {why}"
+msgstr[0] "{name} {version} i {count} inna: {why}"
+msgstr[1] "{name} {version} i {count} inne: {why}"
+msgstr[2] "{name} {version} i {count} innych: {why}"
 
 #. TRANSLATORS: `openexpress updates`: the device keeps its software in a folder openExpress
 #. cannot see over MTP; {folder}: e.g. .System

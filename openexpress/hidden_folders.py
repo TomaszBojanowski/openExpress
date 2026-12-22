@@ -135,6 +135,9 @@ _kept: dict[tuple, Listing] = {}
 # openExpress reads by itself in a session: these folders and the satellite data (satellite.py).
 _busy: dict[tuple, int] = {}
 BUSY_TRIES = 3
+# The folders a device did not let openExpress make (write), by the connection, in lower case:
+# not asked of it again until the user asks again (forget).
+_refused: dict[tuple, set[str]] = {}
 
 
 def kept(storage: Storage) -> Listing | None:
@@ -144,9 +147,15 @@ def kept(storage: Storage) -> Listing | None:
 
 def forget(storage: Storage) -> None:
     """The next look at the device reads its hidden folders anew ("Check Again"), also after
-    readings refused as busy."""
+    readings refused as busy, and a folder it refused may be asked of it again."""
     _kept.pop(connection(storage), None)
     _busy.pop(connection(storage), None)
+    _refused.pop(connection(storage), None)
+
+
+def folder_refused(storage: Storage, folder: str) -> bool:
+    """Whether the device did not let openExpress make `folder` in this connection."""
+    return _key(folder) in _refused.get(connection(storage), ())
 
 
 def busy_failures(storage: Storage) -> int:
@@ -629,7 +638,11 @@ def write(storage: Storage, path: str, local: Path, md5: str | None, name: str, 
              applog.size(size), folder)
     say_to(progress)(reading_text([folder]))
     with opener as session:
-        store, parent, real = _folder_in(session, folder, make_as)
+        try:
+            store, parent, real = _folder_in(session, folder, make_as)
+        except FolderRefused:
+            _refused.setdefault(connection(storage), set()).add(_key(folder))
+            raise
         items = _children(session, store, parent.handle)
         old = named_in_any_case([i for i in items if not i.is_dir], filename)
         free = session.free_space(store)

@@ -190,3 +190,163 @@ def test_a_write_not_told_to_make_folders_makes_none(watch, tmp_path):
     with pytest.raises(hidden_folders.WriteRefused, match="does not create folders there"):
         hidden_folders.write(storage, "Garmin/ASR/Updates/x.bin", local, None, "X", margin=0)
     assert fake.steps == []
+
+
+# --- the device refuses the folder: said once, not asked of it again -----------------------------
+
+
+@pytest.fixture
+def refusing(watch):
+    storage, fake = watch
+    fake.refuse_names["Updates"] = ptp.ACCESS_DENIED
+    return storage, fake
+
+
+def test_after_a_refusal_the_others_into_that_folder_are_not_tried(refusing, downloads):
+    storage, fake = refusing
+    report = updates.install(list(_offered(storage).values()), storage)
+    assert fake.steps == ["make ASR", "make Updates"]
+    assert [u.part_number for u in report.written] == ["006-B0000-00"]
+    assert [(u.part_number, why) for u, why in report.failed] == [(p, REFUSED) for p in MODELS]
+    assert not (storage.root / "GARMIN" / "UpdateMetadata").exists()
+
+
+def test_those_not_installed_for_one_reason_are_said_in_one_line(refusing, downloads):
+    storage, _fake = refusing
+    report = updates.install(list(_offered(storage).values()), storage)
+    assert updates.failed_text(report) == (
+        "3 updates were not installed:\nMade-up Model, English 1.24 and 2 more: " + REFUSED)
+
+
+def test_the_log_says_the_refusal_once_and_counts_the_rest(refusing, downloads, caplog):
+    storage, _fake = refusing
+    with caplog.at_level("INFO"):
+        updates.install(list(_offered(storage).values()), storage)
+    assert len(_log(caplog, "hidden folders: the device refused")) == 1
+    assert _log(caplog, "software update: 006-D0101") == [
+        "software update: 006-D0101-00 1.24 not installed (UpdateError), the others go on"]
+    assert _log(caplog, "software update: 2 more") == [
+        ("software update: 2 more into Garmin/ASR/Updates not tried and 3 -META entries left "
+         "out: the device refused the folder")]
+
+
+def test_the_folder_alone_refused_is_one_error_with_the_sentence(refusing, downloads):
+    storage, _fake = refusing
+    by = _offered(storage)
+    with pytest.raises(updates.UpdateError) as refused:
+        updates.install([by[p] for p in MODELS], storage)
+    assert str(refused.value) == REFUSED
+
+
+def test_every_update_into_the_folder_refused_is_marked_not_only_the_one_chosen(refusing,
+                                                                                 downloads):
+    storage, _fake = refusing
+    by = _offered(storage)
+    with pytest.raises(updates.UpdateError):
+        updates.install([by["006-D0101-00"]], storage, offered=list(by.values()))
+    assert [u.part_number for u in by.values() if u.folder_refused] == list(MODELS)
+    assert [u.part_number for u in updates.installable(list(by.values()))
+            if not u.is_metadata] == ["006-B0000-00"]
+
+
+def test_a_folder_refused_is_not_asked_of_the_device_again_in_this_connection(refusing,
+                                                                               downloads):
+    storage, fake = refusing
+    with pytest.raises(updates.UpdateError):
+        updates.install([_offered(storage)["006-D0101-00"]], storage)
+    asked = list(fake.steps)
+    again = _offered(storage)  # the next check of this connection
+    assert all(again[p].folder_refused for p in MODELS)
+    with pytest.raises(updates.UpdateError) as refused:
+        updates.install([again["006-D0101-01"]], storage)
+    assert str(refused.value) == ("1 update was not installed:\nMade-up Model, French 1.24: "
+                                  + REFUSED)
+    assert fake.steps == asked
+
+
+def test_checked_again_the_folder_is_asked_of_the_device_anew(refusing, downloads):
+    storage, fake = refusing
+    with pytest.raises(updates.UpdateError):
+        updates.install([_offered(storage)["006-D0101-00"]], storage)
+    hidden_folders.forget(storage)  # Check Again, Refresh
+    del fake.refuse_names["Updates"]
+    again = _offered(storage)
+    assert not any(u.folder_refused for u in again.values())
+    updates.install([again["006-D0101-00"]], storage)
+    assert fake.file("GARMIN/ASR/Updates/en_US.srd") == MODELS["006-D0101-00"][2]
+
+
+@pytest.mark.parametrize(("others", "said"), [
+    (1, "A 1.0 i\u00a01 inna: why"), (2, "A 1.0 i\u00a02 inne: why"),
+    (5, "A 1.0 i\u00a05 innych: why"), (16, "A 1.0 i\u00a016 innych: why"),
+    (22, "A 1.0 i\u00a022 inne: why")])
+def test_the_line_of_several_in_polish_by_count(others, said):
+    from fakes import in_language
+
+    report = updates.InstallReport()
+    report.failed = [(types.SimpleNamespace(title="A", version="1.0"), "why")] * (others + 1)
+    with in_language("pl"):
+        assert updates.failed_text(report).splitlines()[1] == said
+
+
+# --- the window ----------------------------------------------------------------------------------
+
+ROW_LINE = "The device did not let openExpress create its folder"
+
+
+def _model_rows(win):
+    from gi.repository import Adw
+
+    titles = {name for name, _filename, _data in MODELS.values()}
+    return [r for g in win.sections["updates"].groups for r in g.rows
+            if isinstance(r, Adw.ActionRow) and r.get_title() in titles]
+
+
+def _buttons_on(rows) -> list[bool]:
+    from fakes import descendants
+    from gi.repository import Gtk
+
+    return [w.get_sensitive() for row in rows for w in descendants(row)
+            if isinstance(w, Gtk.Button)]
+
+
+@pytest.mark.needs_display
+def test_after_a_refusal_the_rows_of_the_folder_say_why_with_their_buttons_off(
+        refusing, downloads, in_the_window):
+    from fakes import updates_window
+
+    from openexpress.gui.updates_page import _install_task
+
+    said = []
+    in_the_window("inform", lambda win, name, heading, body, **kw: said.append(body))
+    storage, _fake = refusing
+    by = _offered(storage)
+    win, s = updates_window(storage, list(by.values()))
+    assert _buttons_on(_model_rows(win)) == [True, True, True]
+    work, done, _failed = _install_task(win, s, list(by.values()))
+    done(work())
+    rows = _model_rows(win)
+    assert [r.get_subtitle().splitlines()[-1] for r in rows] == [ROW_LINE] * 3
+    assert _buttons_on(rows) == [False, False, False]
+    assert not [g.description for g in win.sections["updates"].groups if g.description]
+    assert "Made-up Model, English 1.24 and 2 more: " + REFUSED in said[0]
+
+
+@pytest.mark.needs_display
+def test_a_refusal_with_nothing_written_is_an_error_and_the_rows_lose_their_buttons(
+        refusing, downloads):
+    from fakes import updates_window
+
+    from openexpress.gui.updates_page import _install_task
+
+    storage, _fake = refusing
+    by = _offered(storage)
+    win, s = updates_window(storage, list(by.values()))
+    errors = []
+    win.error = lambda heading, body: errors.append((heading, body))
+    work, _done, failed = _install_task(win, s, [by["006-D0101-00"]])
+    with pytest.raises(updates.UpdateError) as refused:
+        work()
+    assert failed(refused.value) is True
+    assert errors == [("Update Not Installed", REFUSED)]
+    assert _buttons_on(_model_rows(win)) == [False, False, False]

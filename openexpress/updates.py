@@ -210,6 +210,9 @@ class SoftwareUpdate:
     # before anything is downloaded (refused_inside).
     hidden_inside: str | None = None
     folder_writable: bool = False
+    # The device did not let openExpress make that folder in this connection
+    # (hidden_folders.folder_refused): not installed until the device is checked again.
+    folder_refused: bool = False
     # Whether the device hides folders its GarminDevice.xml names inside folders that are seen
     # (mark_present: hidden_inside found some): a device that hides something where updates go.
     device_hides: bool = False
@@ -752,6 +755,7 @@ def _compare_with_reading(storage: Storage, updates: list[SoftwareUpdate],
     (completed)."""
     offered = [u for u in updates if u.is_offer]
     listing = hidden_folders.kept(storage)  # what this connection read of folders not seen
+    _mark_folders_refused(storage, updates)
     for u in updates:
         u.hidden_session = (listing.state_of(posixpath.dirname(u.device_path))
                             if u.hidden_folder is not None and listing is not None else None)
@@ -786,6 +790,14 @@ def _compare_with_reading(storage: Storage, updates: list[SoftwareUpdate],
                                           if _place_key(u) in taken else f)
     _log_offered(storage, updates, offered, found, components, writable)
     return updates
+
+
+def _mark_folders_refused(storage: Storage, updates: list[SoftwareUpdate]) -> None:
+    """Which of `updates` go to a folder the device did not let openExpress make in this
+    connection (folder_refused)."""
+    for u in updates:
+        u.folder_refused = (u.hidden_inside is not None
+                            and hidden_folders.folder_refused(storage, u.hidden_inside))
 
 
 def _in_session(listing: hidden_folders.Listing | None, u: SoftwareUpdate,
@@ -992,13 +1004,25 @@ def hidden_inside_reason(u: SoftwareUpdate) -> str:
 
 def failed_text(report: InstallReport) -> str:
     """The updates not installed and why, the others having been (InstallReport.failed): in the
-    window's message and on the command line."""
+    window's message and on the command line. Those not installed for one reason are said in
+    one line."""
     # TRANSLATORS: after updates were copied: the head of the list of those that were not
     head = ngettext("{count} update was not installed:", "{count} updates were not installed:",
                     len(report.failed)).format(count=len(report.failed))
-    # TRANSLATORS: an update not installed and why ({why}: the error's words)
-    lines = [pgettext("update not installed", "{name} {version}: {why}").format(
-        name=u.title, version=u.version, why=why) for u, why in report.failed]
+    by_reason: dict[str, list[SoftwareUpdate]] = {}
+    for u, why in report.failed:
+        by_reason.setdefault(why, []).append(u)
+    lines = []
+    for why, (u, *others) in by_reason.items():
+        if not others:
+            # TRANSLATORS: an update not installed and why ({why}: the error's words)
+            line = pgettext("update not installed", "{name} {version}: {why}")
+        else:
+            # TRANSLATORS: several updates not installed for one reason: the first by its name
+            # and version, {count}: how many others, {why}: the error's words
+            line = ngettext("{name} {version} and {count} more: {why}",
+                            "{name} {version} and {count} more: {why}", len(others))
+        lines.append(line.format(name=u.title, version=u.version, count=len(others), why=why))
     return "\n".join([head, *lines])
 
 
@@ -1041,9 +1065,11 @@ def add_ons_text(count: int) -> str:
 
 def installable(updates: list[SoftwareUpdate]) -> list[SoftwareUpdate]:
     """Those that may be written: none whose top folder ordinary MTP does not show, unless that
-    folder was read through openExpress's own session (hidden_folders), and none whose folder
-    the device hides inside a folder that is seen (hidden_inside)."""
-    return [u for u in updates if not u.hidden_unread and not u.refused_inside]
+    folder was read through openExpress's own session (hidden_folders), none whose folder
+    the device hides inside a folder that is seen (hidden_inside), and none whose folder the
+    device did not let openExpress make in this connection (folder_refused)."""
+    return [u for u in updates
+            if not u.hidden_unread and not u.refused_inside and not u.folder_refused]
 
 
 def add_ons(updates: list[SoftwareUpdate]) -> list[SoftwareUpdate]:
@@ -1436,7 +1462,9 @@ def _install(
     """`progress`: each update by its name, in bytes ("Downloading … · 1.2 MB of 3.4 MB",
     "Copying … to the device · …"); the files are the server's and the device's own. Into a
     folder of the top level the device hides only once openExpress's own session has read it
-    (_write_hidden). Two updates for one file: one of them is copied (one_per_file). `report`
+    (_write_hidden). Two updates for one file: one of them is copied (one_per_file). A folder
+    the device does not let openExpress make is asked of it once: the others that go there are
+    not tried, and the rest go on. `report`
     is filled as it goes: what was written before a failure is in it. `hidden_trial`: a folder
     on this computer; then an update whose folder the device hides inside a folder that is seen
     (hidden_inside) is written there through openExpress's own session, as into a folder of the
@@ -1477,6 +1505,8 @@ def _install(
     local_files: dict[str, Path] = {}
     say = say_to(progress)
     for u in updates:
+        if u.folder_refused:
+            continue
         if not u.url:
             raise UpdateError(_("{part}: the server did not provide a download URL")
                               .format(part=u.part_number))
@@ -1502,7 +1532,13 @@ def _install(
         ordered = sort_for_install(updates)
         ordered.sort(key=lambda u: u.hidden_inside is None)
         not_written = set()
+        no_folder: dict[str, list[str]] = {}  # a folder the device refused: the parts for it
         for u in ordered:
+            if u.folder_refused:
+                report.failed.append((u, hidden_folders.folder_refused_text(u.hidden_inside)))
+                not_written.add(u.part_number.upper())
+                no_folder.setdefault(u.hidden_inside, []).append(u.part_number.upper())
+                continue
             if u.hidden_folder is not None:
                 # Through openExpress's own session, as Garmin Express writes there: the
                 # device's own software after the rest, and the first failure stops all that
@@ -1515,8 +1551,9 @@ def _install(
                               keep_copy=hidden_trial / f"{u.part_number}-{u.version}-{name}")
                 continue
             if u.is_metadata and u.part_key in not_written:
-                log.info("software update: %s left out, its update was not installed",
-                         u.part_number)
+                if not any(u.part_key in parts for parts in no_folder.values()):
+                    log.info("software update: %s left out, its update was not installed",
+                             u.part_number)
                 continue
             try:
                 if u.hidden_inside is not None:
@@ -1538,6 +1575,13 @@ def _install(
                 report.failed.append((u, applog.error_text(e)))
                 refused.append(e)
                 not_written.add(u.part_number.upper())
+                if isinstance(e.__cause__, hidden_folders.FolderRefused):
+                    no_folder[u.hidden_inside] = [u.part_number.upper()]
+                    _mark_folders_refused(storage, ordered)
+        for folder, parts in no_folder.items():
+            log.info("software update: %d more into %s not tried and %d -META entries left "
+                     "out: the device refused the folder", len(parts) - 1, folder,
+                     sum(1 for m in ordered if m.is_metadata and m.part_key in parts))
     if report.failed and not report.written:
         if refused:
             raise refused[0]  # nothing written: the copy failed with this, its own advice too
@@ -1723,7 +1767,8 @@ def install(*args, unit_id: int | None = None, offered: list[SoftwareUpdate] | N
     `unit_id` is asked anew next time (answers), also after a copy that failed (a part may
     be there); what was copied is kept with the device (known_devices), until the server
     offers it no more (mark_copied). `offered`: all the server offered, for the line of the
-    log that says what was chosen of it (choice_text)."""
+    log that says what was chosen of it (choice_text); those of it that go to a folder the
+    device refused meanwhile are marked (folder_refused)."""
     if offered is not None and args:
         log.info("software update: %s", choice_text(offered, args[0]))
     report = InstallReport()
@@ -1735,6 +1780,8 @@ def install(*args, unit_id: int | None = None, offered: list[SoftwareUpdate] | N
         # Also what was written before a failure; never a test drive's, which carries a real
         # device's unit ID.
         storage = next((a for a in (*args, *kwargs.values()) if isinstance(a, Storage)), None)
+        if offered is not None and storage is not None:
+            _mark_folders_refused(storage, offered)  # the rows not chosen that go there too
         if unit_id and report.copied and not is_test_drive(storage):
             try:
                 known_devices.note_copied(unit_id, report.copied)
