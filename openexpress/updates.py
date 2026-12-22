@@ -1148,11 +1148,49 @@ def offered(storage: Storage, response: dict, device,
     drive carries a real device's unit ID: what was copied to that device is not its. The
     device is read as one reading (Storage.one_reading)."""
     with storage.one_reading():
-        items = mark_present(storage, parse_updates(response, device), component_count(device),
+        parsed = parse_updates(response, device)
+        _log_answer(storage, response, parsed)
+        items = mark_present(storage, parsed, component_count(device),
                              inside=hidden_inside(storage, device),
                              writable=hidden_folders.session_possible(storage),
                              progress=progress)
     return _with_copies(storage, device, items, forget_installed)
+
+
+def _log_answer(storage: Storage, response: dict, parsed: list[SoftwareUpdate]) -> None:
+    """What the server's answer holds, once a connection and when it changes: how many of its
+    items are offers, reinstalls and -META entries, how many were left out for want of a file
+    name, each offer with the version the device lists of it (GarminDevice.xml; the device's own
+    software: its SoftwareVersion), and the reinstalls counted against the versions it lists.
+    Part numbers and versions only."""
+    offers = [u for u in parsed if u.is_offer]
+    reinstalls = [u for u in parsed if u.is_reinstall and not u.is_metadata]
+    items = len(response.get("updates") or [])
+    said = [(("updates: the answer has %d items: %d offers, %d reinstalls, %d -META entries, "
+              "%d without a file name"), items, len(offers), len(reinstalls),
+             sum(1 for u in parsed if u.is_metadata), items - len(parsed))]
+    if offers:
+        named = ", ".join(
+            f"{u.part_number} {u.version} "
+            + (f"(listed {u.installed_version})" if u.installed_version else "(not listed)")
+            for u in offers[:LOG_ITEMS])
+        if len(offers) > LOG_ITEMS:
+            named += f", … and {len(offers) - LOG_ITEMS} more"
+        said.append(("updates: the offers and the version the device lists: %s", named))
+    if reinstalls:
+        pairs = [(version_number(u.installed_version), version_number(u.version))
+                 for u in reinstalls]
+        known = [(listed, offered) for listed, offered in pairs
+                 if listed is not None and offered is not None]
+        said.append((("updates: the reinstalls against the version the device lists: %d the "
+                      "same, %d offered higher, %d offered lower, %d not listed"),
+                     sum(1 for listed, offered in known if listed == offered),
+                     sum(1 for listed, offered in known if listed < offered),
+                     sum(1 for listed, offered in known if listed > offered),
+                     len(pairs) - len(known)))
+    if not applog.unchanged("updates answer", connection(storage), said):
+        for line in said:
+            log.info(*line)
 
 
 def completed(storage: Storage, updates: list[SoftwareUpdate], device,

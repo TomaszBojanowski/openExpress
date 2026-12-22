@@ -298,7 +298,7 @@ def read(storage: Storage, folders: Iterable[str], why: str,
     say_to(progress)(reading_text(wanted))
     try:
         with opener as session:
-            _read_in(session, wanted, listing)
+            lacking = _read_in(session, wanted, listing)
             if also is not None:
                 also(session)
     except RemountFailed:
@@ -324,7 +324,7 @@ def read(storage: Storage, folders: Iterable[str], why: str,
                 known_devices.note_hidden_tops(unit_id, listing.tops())
         log.info("hidden folders: %s", "; ".join([
             *(f"{real}: {len(entries)} entries" for real, entries in listing.folders.values()),
-            *(f"{m}: not on the device"
+            *(f"{m}: not on the device ({lacking[m.casefold()]})"
               for m in sorted(listing.missing.values(), key=str.casefold))]))
         listing = _added(_kept.get(connection(storage)), listing)
     _kept[connection(storage)] = listing
@@ -396,9 +396,12 @@ def _descend(children, store: int, top, parts: list[str]):
     return current, real
 
 
-def _read_in(session, wanted: list[str], listing: Listing) -> None:
+def _read_in(session, wanted: list[str], listing: Listing) -> dict[str, str]:
     """Each folder of `wanted`, looked up from the top level of the storage that has its
-    folder of the top level (the first one), into `listing`. Names and sizes only."""
+    folder of the top level (the first one), into `listing`. Names and sizes only. For the log:
+    of each one not there (by its path in lower case), the first part of its path that is
+    missing and where."""
+    lacking = {}
     tops = {}  # the top level of each storage, listed once
     listed: dict[tuple[int, int], list] = {}
 
@@ -420,6 +423,7 @@ def _read_in(session, wanted: list[str], listing: Listing) -> None:
                 break
         if place is None:
             listing.missing[folder.casefold()] = folder
+            lacking[folder.casefold()] = f"no {parts[0]} at the top level"
             continue
         store, top = place
         if top.hidden:
@@ -427,10 +431,12 @@ def _read_in(session, wanted: list[str], listing: Listing) -> None:
         current, real = _descend(children, store, top, parts[1:])
         if current is None:
             listing.missing[folder.casefold()] = folder
+            lacking[folder.casefold()] = f"no {parts[len(real)]} in {'/'.join(real)}"
             continue
         entries = [Entry(i.name, i.is_dir, 0 if i.is_dir else i.size)
                    for i in children(store, current.handle)]
         listing.folders[folder.casefold()] = ("/".join(real), entries)
+    return lacking
 
 
 # --- writing one file there (updates._write_hidden) -------------------------------------------

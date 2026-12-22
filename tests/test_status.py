@@ -232,7 +232,7 @@ def test_status_online_asks_the_account_and_the_update_server(monkeypatch, capsy
     asked = []
     client = types.SimpleNamespace(
         account_devices=lambda fresh=False: asked.append("account") or [{"unitid": OTHER_UNIT}],
-        software_updates=lambda raw: asked.append("updates") or "answer")
+        software_updates=lambda raw: asked.append("updates") or {"updates": [{}]})
     monkeypatch.setattr(cli, "make_client", lambda settings, need_auth=False: client)
     monkeypatch.setattr(cli, "GarminClient", lambda settings: client)
     monkeypatch.setattr(upd, "parse_updates", lambda answer, device=None: [MAP_GROUPING_UPDATE])
@@ -252,6 +252,7 @@ def test_status_online_asks_the_account_and_the_update_server(monkeypatch, capsy
 
 OTHER_UNIT = 3000000099
 MAP_GROUPING_UPDATE = types.SimpleNamespace(
+    part_number="006-D9267-00", installed_version=None,
     title="Map Region Grouping file", version="2.31", is_system=False,
     installs_when_disconnected=False, is_reinstall=False, is_metadata=False, is_offer=True,
     on_device=False, copied_at=None, changed_on_device=False, unplugged_since_copy=False,
