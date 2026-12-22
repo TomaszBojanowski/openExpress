@@ -120,6 +120,8 @@
           <li><em>Easier to read.</em> The banner of the one-time setup is shorter and fits a narrow window whole.
           Rows of a device that is not connected are no longer greyed out, a tile shows its whole caption, and
           the activity map shows the keyboard focus.</li>
+          <li><em>Updates into a folder the device does not have yet.</em> openExpress now creates the folder
+          instead of refusing the update.</li>
           <li><em>Translations.</em> Updated Czech, French, German, Polish and Spanish translations.</li>
         </ul>
       </description>
