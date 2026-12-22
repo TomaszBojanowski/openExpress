@@ -447,7 +447,8 @@ class Preferences:
         return row
 
     def show_preferences(self) -> None:
-        dialog = Adw.PreferencesDialog()
+        # libadwaita's own title is in the system's language, not the program's.
+        dialog = Adw.PreferencesDialog(title=_("Preferences"))
         # TRANSLATORS: title of the main page of the preferences and of the section in the keyboard
         # shortcuts window
         page = Adw.PreferencesPage(title=_("General"), icon_name="preferences-system-symbolic")
