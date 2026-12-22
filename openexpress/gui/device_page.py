@@ -242,6 +242,8 @@ def status_row(win, group=None) -> None:
     "Reading…" until then. Its words are put right in the row as it stands, so that the rows
     under it stay where they are; the row is made in `group` when the device page is built
     anew (Refresh, the next device opened)."""
+    if group is None and win.status_row is None:
+        return  # no device page built yet
     t = win.session.told if win.session is not None else None
     if t is not None:
         subtitle = status_summary(t.crashes, t.errors_known, t.free, t.capacity,
@@ -249,8 +251,7 @@ def status_row(win, group=None) -> None:
     else:
         subtitle = space_text(None, reading=True)
     if group is None:
-        if win.status_row is not None:
-            win.status_row.set_subtitle(GLib.markup_escape_text(subtitle))
+        win.status_row.set_subtitle(GLib.markup_escape_text(subtitle))
         return
     if win.status_row is not None:
         # From the group it went into: a new page's group never had it.
