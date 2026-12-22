@@ -8,7 +8,7 @@ msgstr ""
 "Project-Id-Version: openexpress 0.18.0\n"
 "Report-Msgid-Bugs-To: \n"
 "POT-Creation-Date: 2026-12-20 21:50+0100\n"
-"PO-Revision-Date: 2026-12-14 14:38+0000\n"
+"PO-Revision-Date: 2026-12-21 20:34+0000\n"
 "Last-Translator: 李奕寯 <eeeee@users.noreply.hosted.weblate.org>\n"
 "Language-Team: Chinese (Traditional Han script) <https://hosted.weblate.org/"
 "projects/openexpress/openexpress/zh_Hant/>\n"
@@ -4440,7 +4440,7 @@ msgstr ""
 #: openexpress/cli.py
 #, python-brace-format
 msgid "install a map"
-msgstr ""
+msgstr "安裝地圖"
 
 #: openexpress/cli.py
 #, python-brace-format
@@ -4463,12 +4463,12 @@ msgstr ""
 #: openexpress/cli.py
 #, python-brace-format
 msgid "update installed maps"
-msgstr ""
+msgstr "更新已安裝的地圖"
 
 #: openexpress/cli.py
 #, python-brace-format
 msgid "download the updates and write them to the device"
-msgstr ""
+msgstr "下載更新並寫入裝置"
 
 #: openexpress/cli.py
 #, python-brace-format
@@ -4516,12 +4516,12 @@ msgstr ""
 #: openexpress/cli.py
 #, python-brace-format
 msgid "copy the map to the device"
-msgstr ""
+msgstr "將地圖複製到裝置"
 
 #: openexpress/cli.py
 #, python-brace-format
 msgid "show the primary training device of the Garmin account"
-msgstr ""
+msgstr "顯示 Garmin 帳戶的主要訓練裝置"
 
 #: openexpress/cli.py
 #, python-brace-format
@@ -4533,7 +4533,7 @@ msgstr ""
 #: openexpress/cli.py
 #, python-brace-format
 msgid "make the connected device the primary training device"
-msgstr ""
+msgstr "將已連結的裝置設爲主要訓練裝置"
 
 #: openexpress/cli.py
 #, python-brace-format
@@ -8822,7 +8822,7 @@ msgstr ""
 #: openexpress/gui/report_dialog.py
 #, python-brace-format
 msgid "Open on GitHub"
-msgstr ""
+msgstr "到 GitHub 上報告"
 
 #. TRANSLATORS: toast after the problem report was copied to the clipboard
 #: openexpress/gui/report_dialog.py
@@ -8850,13 +8850,13 @@ msgstr ""
 #: openexpress/gui/report_dialog.py
 #, python-brace-format
 msgid "Source Code"
-msgstr ""
+msgstr "原始碼"
 
 #. TRANSLATORS: a link in "About openExpress" to the page where one can support it
 #: openexpress/gui/report_dialog.py
 #, python-brace-format
 msgid "Support the Project"
-msgstr ""
+msgstr "支援本專案"
 
 #. TRANSLATORS: replace with your name(s) in the translated version
 #: openexpress/gui/report_dialog.py
@@ -8965,7 +8965,7 @@ msgstr ""
 #, python-brace-format
 msgctxt "chip"
 msgid "Synced"
-msgstr ""
+msgstr "已同步"
 
 #. TRANSLATORS: heading above the tiles of the devices connected now
 #: openexpress/gui/start.py
@@ -14291,13 +14291,13 @@ msgstr ""
 #: openexpress/watch.py
 #, python-brace-format
 msgid "{device} synced"
-msgstr ""
+msgstr "{device} 已同步"
 
 #. TRANSLATORS: title of a notification of the background sync, over why
 #: openexpress/watch.py
 #, python-brace-format
 msgid "{device} not synced"
-msgstr ""
+msgstr "{device} 未同步"
 
 #: openexpress/data/io.github.tomaszbojanowski.OpenExpress.metainfo.xml.in
 msgid "Manage your Garmin device on Linux"
