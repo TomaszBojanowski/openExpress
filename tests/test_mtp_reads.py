@@ -831,17 +831,36 @@ def test_a_device_plugged_in_again_has_no_mount_time_of_before(device, fast, mon
     assert said and all(line.endswith("not known when it was mounted") for line in said), said
 
 
+# Folders a device names in its GarminDevice.xml beside those of the tests' watch.
+DECLARED = ("<DataType><Name>MEDIA_TRACK</Name><File><Location><Path>Music</Path>"
+            "<FileExtension>MP3</FileExtension></Location>"
+            "<TransferDirection>InputOutput</TransferDirection></File></DataType>"
+            "<DataType><Name>IQLogs</Name><File><Location><Path>GARMIN/Apps/LOGS</Path>"
+            "<FileExtension>TXT</FileExtension></Location>"
+            "<TransferDirection>OutputFromUnit</TransferDirection></File></DataType>")
+
+
 @pytest.mark.parametrize(("folder", "step"), [
     ("GARMIN/Activity", "a listing of GARMIN/Activity"), ("GARMIN", "a listing of GARMIN"),
-    ("GARMIN/Activity/Made-up", "a listing"), ("Music/Made-up Artist", "a listing"),
+    ("GARMIN/Apps/LOGS", "a listing of GARMIN/Apps/LOGS"),
+    ("GARMIN/Activity/Made-up", "a listing in GARMIN/Activity"),
+    ("Music/Made-up Artist", "a listing in Music"), ("Made-up/Folder", "a listing"),
     ("", "a listing")])
 def test_a_slow_step_logs_one_line(device, fast, monkeypatch, caplog, folder, step):
-    """More than SLOW_STEP_S without an answer, within the limit: what it was and how long, the
-    folder of a listing only when it is the device's own (GARMIN and a folder right in it), never
-    one the user may have named."""
+    """More than SLOW_STEP_S without an answer, within the limit: what it was and how long. A
+    listing names its folder when it is the device's own (GARMIN, a folder right in it, a folder
+    its GarminDevice.xml names), else only the device's own folder it is in, never one the user
+    may have named."""
+    from conftest import DEVICE_XML
+
+    from openexpress import service
+
     monkeypatch.setattr(gio_storage, "SLOW_STEP_S", 0.05, raising=False)
-    st, _files = device({f"{folder}/x.fit".lstrip("/"): a_file(10)},
-                        plan={("portion", 1): GioOp("before", delay_s=0.1)})
+    xml = DEVICE_XML.replace("</MassStorageMode>", DECLARED + "</MassStorageMode>").encode()
+    st, files = device({"GARMIN/GarminDevice.xml": xml, f"{folder}/x.fit".lstrip("/"): a_file(10)})
+    service.read_device(st, found_now=False)
+    files.plan = {(kind, n + files.calls.count(kind)): GioOp("before", delay_s=0.1)
+                  for kind, n in (("portion", 1),)}
     with caplog.at_level(logging.DEBUG, logger=LOGGER):
         run_in("worker", lambda: st._list(folder))
     said = logged(caplog)

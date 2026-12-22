@@ -3285,6 +3285,25 @@ def test_the_bar_takes_the_whole_width_of_the_content(narrow_window, language, w
 
 @pytest.mark.parametrize("width", [NARROWEST, 1400])
 @pytest.mark.parametrize("language", LANGUAGES)
+def test_the_bar_while_the_storage_is_counted_fits(narrow_window, language, width):
+    """The bar at the bottom right after a device is connected, while the space each category of
+    file takes is counted: its words whole."""
+    import threading
+
+    from openexpress.gui.window_tasks import show_log_reading
+
+    win = _bar_of(narrow_window, language, width)
+    win.set_busy(False)
+    win.session.diagnostics, win.session.diagnostics_reading = None, threading.Event()
+    win.session.storage_counting = True
+    show_log_reading(win)
+    _iterate(0.2)
+    assert win.progress_label.get_text() == _("Counting Storage by Category…")
+    _assert_drawn_whole(win.action_bar, win, width)
+
+
+@pytest.mark.parametrize("width", [NARROWEST, 1400])
+@pytest.mark.parametrize("language", LANGUAGES)
 def test_the_caption_of_a_page_waiting_for_another_operation_fits(narrow_window, language, width):
     """A page waiting for the task on the bar says so under its name, whole."""
     from gi.repository import Gtk

@@ -78,6 +78,9 @@ class DeviceSession:
     # device waits for it); None: not started.
     diagnostics: object | None = None
     diagnostics_reading: threading.Event | None = field(default=None, repr=False)
+    # That reading counts the space each kind of file takes (history.count, at the first opening
+    # of a connection): the bar at the bottom says so.
+    storage_counting: bool = False
     # The kinds of file and the space counted again after the window wrote to the device or
     # removed files from it (status.recount): the page Device Status shows them instead of the
     # count of the connection; None: not counted again yet.
@@ -285,6 +288,7 @@ def read_device(storage: Storage, found_now: bool, refuse=None) -> GarminDevice:
     keys a drive gives said in the log without them, and the device remembered with them
     (known_devices.seen)."""
     device = parse(storage.read("GARMIN/GarminDevice.xml"))
+    storage.own_folders = own_folders(device)
     usb = getattr(storage, "usb", None)
     applog.hide_device(device, usb)
     if refuse is not None:
@@ -300,6 +304,15 @@ def read_device(storage: Storage, found_now: bool, refuse=None) -> GarminDevice:
 
         updates.log_components(device)
     return device
+
+
+def own_folders(device: GarminDevice) -> frozenset[str]:
+    """The folders the device names in its GarminDevice.xml (its data types, its update files),
+    in lower case: Garmin's names, never one the user gave."""
+    return frozenset(
+        folder.casefold() for path in [*(f.path for f in device.files),
+                                       *(u.path for u in device.update_files)]
+        if (folder := (path or "").replace("\\", "/").strip("/")))
 
 
 def drive_keys(usb) -> dict:

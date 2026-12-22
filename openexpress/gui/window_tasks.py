@@ -517,9 +517,18 @@ def show_log_reading(win) -> None:
         return  # the bar is the task's; asked again once it ends (set_busy)
     reading = diagnostics_state(win.session) == "reading"
     win.action_bar.set_reveal_child(reading)
-    # TRANSLATORS: on the bar at the bottom of a device's view, for a few seconds after it is
-    # connected: the program reads from the device the crashes it logged
-    show_label(win, _("Reading the Error Logs…") if reading else "")
+    if not reading:
+        words = ""
+    elif getattr(win.session, "storage_counting", False):
+        # TRANSLATORS: on the bar at the bottom of a device's view, once after it is connected:
+        # the program adds up how much space each category of file takes on the device (the
+        # categories of the page Device Status)
+        words = _("Counting Storage by Category…")
+    else:
+        # TRANSLATORS: on the bar at the bottom of a device's view, for a few seconds after it
+        # is connected: the program reads from the device the crashes it logged
+        words = _("Reading the Error Logs…")
+    show_label(win, words)
     win.unplug_label.set_visible(reading)
     win.busy_spinner.set_visible(reading)
 

@@ -329,9 +329,11 @@ def _crash_fields(crash) -> dict:
 
 
 def _line(device: GarminDevice, storage: Storage, found, now: datetime, key: str,
-          via: str) -> dict:
+          via: str, counting=None) -> dict:
     from openexpress import diagnostics
 
+    if counting is not None:
+        counting()
     kinds, capacity, free = storage_by_kind(device, storage)
     if found is not None:
         entries = found.entries if found.errors_known else None
@@ -424,13 +426,14 @@ def connection_key(device: GarminDevice, storage: Storage) -> str:
 
 
 def note_connection(device: GarminDevice, storage: Storage | None, found=None,
-                    now: datetime | None = None) -> bool:
+                    now: datetime | None = None, counting=None) -> bool:
     """The line of this connection added to the device's log, unless it has one already (an
     opening before, by this process or another). `found`: what the window read of the error
     logs (diagnostics.AtOpen), not read again. A device that stopped responding raises
     (DeviceNotResponding); any other failure, also one not foreseen, is a line in the program's
-    log, never a failed opening (nor the window's reading of the error logs lost with it). True
-    when a line was written."""
+    log, never a failed opening (nor the window's reading of the error logs lost with it).
+    `counting`: told right before the space of each kind of file is counted, which only a line
+    written needs. True when a line was written."""
     if storage is None or not getattr(device, "unit_id", None):
         return False
     via = _via(storage)
@@ -443,7 +446,7 @@ def note_connection(device: GarminDevice, storage: Storage | None, found=None,
             _noted.add((str(where), key))
             return False
         now = now or datetime.now()
-        line = _line(device, storage, found, now, key, via)
+        line = _line(device, storage, found, now, key, via, counting)
         written = _append(where, line)
     except DeviceNotResponding:
         raise

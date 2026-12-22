@@ -499,11 +499,15 @@ def read_diagnostics(win) -> None:
     s.satellite_deciding = True
     show_log_reading(win)
 
+    def counting() -> None:
+        s.storage_counting = True
+        GLib.idle_add(lambda: show_log_reading(win) if win.session is s else None)
+
     def work():
         try:
             found = diagnostics.at_open(s.device, s.storage)
             # The line of this connection in the device log, with what was just read.
-            history.note_connection(s.device, s.storage, found=found)
+            history.note_connection(s.device, s.storage, found=found, counting=counting)
             # In the session before anyone learns that the reading is done: the page Device
             # Status reads them then (status.read).
             s.diagnostics = found
