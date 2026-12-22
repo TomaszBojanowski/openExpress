@@ -140,6 +140,11 @@ label.oe-chip.dimmed {
 image.oe-placeholder {
   color: alpha(currentColor, 0.5);
 }
+row label.subtitle.warning {
+  /* libadwaita dims the subtitle of every row: dimmed, the colour of a warning is fainter
+     than the words of the rows beside it. */
+  opacity: 1;
+}
 row.oe-lap-chosen {
   background-color: alpha(@accent_bg_color, 0.15);
 }

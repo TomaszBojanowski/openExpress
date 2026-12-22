@@ -9,7 +9,16 @@ import types
 
 import pytest
 from fakes import children as _children
-from fakes import descendants, device_session, in_language, page_window
+from fakes import (
+    colours_of,
+    contrast,
+    descendants,
+    device_session,
+    drawn_node,
+    in_language,
+    page_window,
+    program_style,
+)
 from fakes import edge_tile as _tile
 from test_updates_system import beta_answer
 
@@ -172,6 +181,63 @@ def test_a_copied_update_is_ready_and_none_found_or_a_failed_check_shows_no_chip
     win.update_state = "failed"
     win._render_update_state()
     assert shown() == (0, 1, False)
+
+
+def _words_against_their_row(pixels, label, toplevel) -> float:
+    """The contrast of the words of `label`, at their strongest, with the row under them (what
+    most of its place shows)."""
+    import collections
+
+    _ok, bounds = label.compute_bounds(toplevel)
+    left, top = round(bounds.get_x()), round(bounds.get_y())
+    place = ["#" + "".join(f"{c:02x}" for c in pixels[y][x])
+             for y in range(top, top + round(bounds.get_height()))
+             for x in range(left, left + round(bounds.get_width()))]
+    ((ground, _count),) = collections.Counter(place).most_common(1)
+    return max(contrast(colour, ground) for colour in place)
+
+
+@pytest.mark.needs_display
+@pytest.mark.parametrize("dark", [False, True])
+def test_the_words_of_an_update_to_install_are_no_fainter_than_those_of_another_row(dark):
+    """The subtitle of "Device Software" in the warning colour stands out: against its row it
+    has at least the contrast the subtitle of any other row of the page has, in the light
+    style and the dark one."""
+    from gi.repository import Adw, Gtk
+
+    style = Adw.StyleManager.get_default()
+    style.set_color_scheme(Adw.ColorScheme.FORCE_DARK if dark else Adw.ColorScheme.FORCE_LIGHT)
+    try:
+        program_style()
+        win, section = _device_page()
+        win._set_update_state(updates.pending(_offered()), [])
+        section.show("content")
+        win.toplevel.set_default_size(700, 1100)
+        win.toplevel.present()
+
+        def picture():
+            snapshot = Gtk.Snapshot()
+            Gtk.WidgetPaintable.new(win.toplevel).snapshot(
+                snapshot, win.toplevel.get_width(), win.toplevel.get_height())
+            return snapshot.to_node()
+
+        drawn_node(win.toplevel, picture, "the device page")
+        pixels = colours_of(win.toplevel)
+        def in_the_picture(label) -> bool:
+            _ok, bounds = label.compute_bounds(win.toplevel)
+            return bounds.get_y() + bounds.get_height() <= len(pixels)
+
+        warning = _subtitle(win.update_row)
+        others = [w for w in descendants(section.page) if isinstance(w, Gtk.Label)
+                  and w.has_css_class("subtitle") and w is not warning and w.get_label()
+                  and in_the_picture(w)]
+        assert in_the_picture(warning) and len(others) >= 2
+        found = _words_against_their_row(pixels, warning, win.toplevel)
+        usual = max(_words_against_their_row(pixels, w, win.toplevel) for w in others)
+    finally:
+        style.set_color_scheme(Adw.ColorScheme.DEFAULT)
+        win.toplevel.destroy()
+    assert usual > 2.5 and found >= usual, (found, usual)
 
 
 @pytest.mark.needs_display
