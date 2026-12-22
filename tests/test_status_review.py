@@ -1015,6 +1015,30 @@ def test_the_first_connection_says_the_version_written_within_its_second(review,
     assert said == [f"2026-10-21 12:00\u00a0· software {s.device.software_version_str}"]
 
 
+def test_the_rows_of_updates_of_a_device_not_connected_are_read_like_any_row(review, x_input):
+    """The view of a device not connected: "Device Software" and "Maps" say to connect the
+    device as plainly as any row says its words (not greyed out), have no arrow, and a click on
+    them does nothing."""
+    from gi.repository import Gtk
+
+    from openexpress import known_devices
+
+    r = review("en", WIDE)
+    known_devices.remember(3000000199, "Made-up Old Watch", "006-B0000-00", "1.00", "mtp")
+    remembered(r, 3000000199, records=False)
+    view, activated = r.win.remembered, []
+    for row in (view.update_row, view.map_row):
+        assert row.get_subtitle() == "Connect the device to check"
+        assert row.get_sensitive() and not row.get_activatable()
+        assert not [w for w in descendants(row)
+                    if isinstance(w, Gtk.Image) and w.get_icon_name() == "go-next-symbolic"]
+        row.connect("activated", lambda row: activated.append(row.get_title()))
+        x_input.move(*on_screen(row, row.get_width() / 2, row.get_height() / 2))
+        x_input.click()
+    assert activated == [] and not r.win.busy
+    assert r.win.navigation.get_visible_page() is view.page
+
+
 # --- the Maps page: a map refused -------------------------------------------------------------
 
 # The made-up watch names Garmin/RegionMaps for its own files (REGION_COMPONENT) and its listing

@@ -772,10 +772,10 @@ class RememberedPage:
 
         group = Adw.PreferencesGroup(title=pgettext("tab", "Updates"))
         check = _("Connect the device to check")
-        self.update_row = Adw.ActionRow(title=_("Device Software"), subtitle=check,
-                                        sensitive=False)
-        self.map_row = Adw.ActionRow(title=pgettext("tab", "Maps"), subtitle=check,
-                                     sensitive=False)
+        # They lead nowhere, without an arrow; not greyed out, which leaves their words hard
+        # to read.
+        self.update_row = Adw.ActionRow(title=_("Device Software"), subtitle=check)
+        self.map_row = Adw.ActionRow(title=pgettext("tab", "Maps"), subtitle=check)
         group.add(self.update_row)
         group.add(self.map_row)
         content.add(group)
