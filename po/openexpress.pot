@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: openexpress 0.20.1\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-20 21:50+0100\n"
+"POT-Creation-Date: 2026-12-22 06:11+0100\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -5937,6 +5937,13 @@ msgstr ""
 msgid "Checking…"
 msgstr ""
 
+#. TRANSLATORS: subtitle of the row Account Sensors when the Garmin account has no
+#. sensor (a heart rate strap, a Varia, a power meter…)
+#: openexpress/gui/account_readings.py
+#, python-brace-format
+msgid "No sensors on the account"
+msgstr ""
+
 #. TRANSLATORS: subtitle of "Primary Training Device" when the account could not be asked
 #: openexpress/gui/account_readings.py openexpress/gui/device_page.py
 #, python-brace-format
@@ -8775,6 +8782,24 @@ msgstr ""
 msgid "Signed out"
 msgstr ""
 
+#: openexpress/gui/report_dialog.py openexpress/gui/status_page.py
+#, python-brace-format
+msgid "Report a Device or Problem"
+msgstr ""
+
+#. TRANSLATORS: button of the problem report dialog: opens a new issue form on GitHub with
+#. the report filled in
+#: openexpress/gui/report_dialog.py
+#, python-brace-format
+msgid "Open on GitHub"
+msgstr ""
+
+#. TRANSLATORS: toast after the problem report was copied to the clipboard
+#: openexpress/gui/report_dialog.py
+#, python-brace-format
+msgid "Report copied"
+msgstr ""
+
 #: openexpress/gui/report_dialog.py
 #, python-brace-format
 msgid "Attach the last log"
@@ -8805,24 +8830,6 @@ msgstr ""
 #: openexpress/gui/report_dialog.py
 #, python-brace-format
 msgid "No device is open: the report says what is connected over USB."
-msgstr ""
-
-#: openexpress/gui/report_dialog.py openexpress/gui/status_page.py
-#, python-brace-format
-msgid "Report a Device or Problem"
-msgstr ""
-
-#. TRANSLATORS: button of the problem report dialog: opens a new issue form on GitHub with
-#. the report filled in
-#: openexpress/gui/report_dialog.py
-#, python-brace-format
-msgid "Open on GitHub"
-msgstr ""
-
-#. TRANSLATORS: toast after the problem report was copied to the clipboard
-#: openexpress/gui/report_dialog.py
-#, python-brace-format
-msgid "Report copied"
 msgstr ""
 
 #: openexpress/gui/report_dialog.py
