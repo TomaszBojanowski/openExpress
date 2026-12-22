@@ -567,6 +567,12 @@ def _fill(win, page: str) -> str:
         MainWindow.show_apps(win, _apps())
     elif key == "music":
         MainWindow.show_music(win, _music(), free=win.session.storage.free_space())
+        # The rows of the files are made when "Files" is opened: measured with them.
+        from gi.repository import Adw
+
+        for row in descendants(win.sections[key].page):
+            if isinstance(row, Adw.ExpanderRow):
+                row.set_expanded(True)
     elif key == "activities":
         MainWindow.show_activities(win, _activities())
     elif key == "courses":

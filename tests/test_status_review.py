@@ -1647,6 +1647,34 @@ def test_the_music_page_lists_each_folder_once(over_gvfs, monkeypatch):
     assert "Music/Made-up Artist" in reading[0] and _asked_again(reading) == [], reading
 
 
+def _rows_of_songs(section) -> list[str]:
+    from gi.repository import Adw
+
+    return [w.get_title() for w in descendants(section.page)
+            if isinstance(w, Adw.ActionRow) and w.get_title().endswith(".mp3")]
+
+
+def test_the_rows_of_the_music_files_are_made_when_files_is_first_opened(over_gvfs, x_input):
+    """A row with its trash for every file slows the whole window for as long as it exists, and
+    "Files" is closed when the page comes: the page has none of them until "Files" is clicked,
+    and each once however often it is closed and opened."""
+    from gi.repository import Adw
+
+    win, _s = _opened_with_texts_and_music(over_gvfs)
+    sec = win.sections["music"]
+    win.select_section("music")
+    wait(lambda: sec.loaded and not win.busy, "Music read")
+    (files,) = [w for w in descendants(sec.page) if isinstance(w, Adw.ExpanderRow)]
+    assert _rows_of_songs(sec) == []
+    x_input.move(*on_screen(files, files.get_width() / 2, 20))
+    x_input.click()
+    wait(files.get_expanded, "Files opened by the click")
+    assert _rows_of_songs(sec) == ["Made-up Song.mp3"] * 2
+    files.set_expanded(False)
+    files.set_expanded(True)
+    assert _rows_of_songs(sec) == ["Made-up Song.mp3"] * 2
+
+
 SID_ON_DEVICE = b"a newer map support file, " * 400
 SID_OFFERED = b"an older one " * 300
 

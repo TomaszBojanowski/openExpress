@@ -49,8 +49,13 @@ def page(in_the_window, monkeypatch):
 
 
 def trash(section, tooltip: str):
-    from gi.repository import Gtk
+    """The trash of a playlist, or of a file under "Files", opened as it is before a file's
+    trash can be clicked."""
+    from gi.repository import Adw, Gtk
 
+    for row in descendants(section.page):
+        if isinstance(row, Adw.ExpanderRow):
+            row.set_expanded(True)
     (button,) = [w for w in descendants(section.page)
                  if isinstance(w, Gtk.Button) and w.get_tooltip_text() == tooltip]
     return button
