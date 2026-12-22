@@ -785,15 +785,15 @@ def test_no_crash_logs_found_takes_the_button_away(monkeypatch):
     copy_crash_logs(win)
     assert win.toasts == ["The device has no hidden crash logs"]
     assert not found.hidden_logs  # the page Device Status offers no Copy Crash Logs
-    assert win.status_row is not None  # drawn again
+    told = win.session.told
+    assert told is not None  # the row told anew
     monkeypatch.setattr(diagnostics, "copy_crash_logs",
                         lambda device, storage, progress=None: diagnostics.Copied(
                             new=2, saved=True))
-    win.status_row = None
     copy_crash_logs(win)
     assert win.toasts[-1] == "Crash logs copied to this computer"
-    # The row drawn again (its crashes counted anew with the copies kept now: status.told).
-    assert win.status_row is not None
+    # The row told anew (its crashes counted with the copies kept now: status.told).
+    assert win.session.told is not told
 
 
 @pytest.mark.needs_display

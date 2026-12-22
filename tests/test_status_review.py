@@ -937,6 +937,28 @@ def test_the_row_device_status_follows_the_device_without_its_log_read_on_the_wi
     assert reads == []
 
 
+def test_the_row_device_status_stays_in_its_place_when_its_summary_comes(review, monkeypatch):
+    """The row says "Reading…" until the error logs are read, then its summary, between the
+    same rows of its group: the rows under it do not move up and back."""
+    from gi.repository import Adw
+
+    from openexpress import diagnostics
+
+    def rows() -> list[str]:
+        return [w.get_title() for w in descendants(r.win.status_row_group)
+                if isinstance(w, Adw.ActionRow)]
+
+    errors_read = _held(monkeypatch, diagnostics, "at_open")
+    r = review("en", WIDE)
+    plug(r, "watch")
+    assert turn_until(lambda: errors_read.entered.is_set() and not r.win.busy, 30)
+    before = rows()
+    assert _row_says(r) == "Reading…" and before[-1] != "Device Status", before
+    errors_read.set()
+    wait(lambda: _row_says(r) == "6 crashes in the last 30 days", "the row's summary")
+    assert rows() == before
+
+
 def test_the_page_chosen_while_another_task_runs_reads_the_device_log_off_the_window_s_thread(
         review, monkeypatch):
     import threading

@@ -239,25 +239,26 @@ def status_row(win, group=None) -> None:
     """The row "Device Status" under "Backup": the title of the summary of the page Device
     Status (words.status_summary), which it leads to, as the page tells it (also when the
     reading of the error logs failed), from what the session keeps of it (told_now);
-    "Reading…" until then. Drawn again in its place, or in `group` when the device page is
-    built anew (Refresh, the next device opened)."""
-    old, old_group = win.status_row, win.status_row_group
-    group = group or old_group
-    win.status_row, win.status_row_group = None, group
-    if old is not None:
-        old_group.remove(old)  # from the group it went into: a new page's group never had it
-    if group is None:
-        return
+    "Reading…" until then. Its words are put right in the row as it stands, so that the rows
+    under it stay where they are; the row is made in `group` when the device page is built
+    anew (Refresh, the next device opened)."""
     t = win.session.told if win.session is not None else None
     if t is not None:
         subtitle = status_summary(t.crashes, t.errors_known, t.free, t.capacity,
                                   datetime.now(), t.has_diagnostics).row
     else:
         subtitle = space_text(None, reading=True)
+    if group is None:
+        if win.status_row is not None:
+            win.status_row.set_subtitle(GLib.markup_escape_text(subtitle))
+        return
+    if win.status_row is not None:
+        # From the group it went into: a new page's group never had it.
+        win.status_row_group.remove(win.status_row)
     row = section_row(win, pgettext("tab", "Device Status"), "status",
                       subtitle=GLib.markup_escape_text(subtitle))
     group.add(row)
-    win.status_row = row
+    win.status_row, win.status_row_group = row, group
 
 
 def show_loaded(win, key: str, show, result) -> None:
