@@ -3241,6 +3241,29 @@ def test_chips_never_change_how_many_tiles_share_a_line(narrow_window, monkeypat
         assert [c.get_label() for c in chips if c.get_layout().is_ellipsized()] == []
 
 
+@pytest.mark.parametrize("language", LANGUAGES)
+def test_the_words_under_the_name_of_a_tile_are_whole_with_three_tiles_a_line(narrow_window,
+                                                                              language):
+    """A window 1000 px wide, three tiles a line: the words under the name of each tile are seen
+    whole, also those of a device known from the account alone (its version, where it comes
+    from and that this computer has not seen it), and the tiles of a line are as tall as each
+    other."""
+    from gi.repository import Gtk
+
+    win = narrow_window(language)
+    _resize(win, 1000, 800)
+    entries = _tiles()
+    win.start.show(entries, False)
+    _iterate(0.5)
+    tiles = win.start.tiles()
+    assert _tiles_per_line(win.start) == 3
+    assert len({tile.get_height() for tile in tiles[:3]}) == 1
+    said = [w for tile in tiles for w in descendants(tile)
+            if isinstance(w, Gtk.Label) and w.has_css_class("caption")]
+    assert [w.get_label() for w in said] == [how for _tile, how in entries]
+    assert [w.get_label() for w in said if w.get_layout().is_ellipsized()] == []
+
+
 def _bar_of(narrow_window, language, width):
     """The bar at the bottom of a device's view of a window `width` px wide, its task running."""
     win = narrow_window(language, width=width)

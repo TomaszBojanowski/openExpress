@@ -78,11 +78,11 @@ SMALL_DEVICE_ICON = f"{APP_ID}-device-small-symbolic"
 # section), from the width of the page: as many tiles on a line as fit at least
 # MIN_TILE_WIDTH each, TILE_SPACING between them, sharing the line out; three in a window
 # 1000 px wide (where Adw.Clamp gives the page about 760 px), one filling the line in a
-# narrow window. A longer name is cut short; the line under it takes at most two lines.
+# narrow window. A longer name is cut short; the words under it take at most three lines.
 MIN_TILE_WIDTH = 220
 MAX_TILE_WIDTH = 300  # in a wide window: the tiles do not grow past it, the block is centred
 TILE_SPACING = 12
-SUBTITLE_LINES = 2
+SUBTITLE_LINES = 3
 
 # The program's own style (loaded once per display). The tiles of the start page: a quiet
 # 1px edge around the tile of a connected device; the accent only under the pointer or with
