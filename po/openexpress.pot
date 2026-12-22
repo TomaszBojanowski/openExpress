@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: openexpress 0.20.2\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-22 09:46+0100\n"
+"POT-Creation-Date: 2026-12-22 21:33+0100\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -12080,6 +12080,13 @@ msgstr ""
 msgid ""
 "Not enough space for {name}: {needed} needed, {free} free with its old file "
 "counted. openExpress removes nothing else to make room."
+msgstr ""
+
+#. TRANSLATORS: why an update was not installed; {folder}: a folder the device names for
+#. its own files but does not have yet, e.g. Garmin/ASR/Updates
+#: openexpress/hidden_folders.py
+#, python-brace-format
+msgid "The device did not let openExpress create the folder {folder}."
 msgstr ""
 
 #. TRANSLATORS: {folder}: e.g. .System/Map

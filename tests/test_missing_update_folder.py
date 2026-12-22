@@ -1,0 +1,192 @@
+"""An update into a folder the device names for its components but does not have yet: the
+folder is made through openExpress's own USB session, as Garmin Express makes it, and the file
+written there. A made-up watch whose GarminDevice.xml names Garmin/ASR/Updates for three speech
+models; neither its ordinary listing nor Garmin's shows that folder. All devices, files and
+answers here are made up."""
+
+import types
+
+import pytest
+from fakes import offered_update, ptp_opened, xml_with
+from ptp_fake import FakeDevice
+
+from openexpress import download, hidden_folders, updates
+from openexpress.connect import lower_keys
+from openexpress.device import ptp
+from openexpress.device.storage import LocalStorage
+
+SOFTWARE = b"made-up watch software"
+MODELS = {"006-D0101-00": ("Made-up Model, English", "en_US.srd", b"made-up English model"),
+          "006-D0101-01": ("Made-up Model, French", "fr_FR.srd", b"made-up French model"),
+          "006-D0101-02": ("Made-up Model, Polish", "pl_PL.srd", b"made-up Polish model")}
+META = b"made-up information about a model"
+FOLDER = "Garmin/ASR/Updates"
+
+# The folder the watch names for its speech models, at the version before the one offered.
+COMPONENTS = "".join(
+    f"""  <UpdateFile><PartNumber>{part}</PartNumber><Version><Major>1</Major>
+   <Minor>22</Minor></Version><Path>{FOLDER}</Path><FileName>{filename}</FileName>
+  </UpdateFile>
+""" for part, (_name, filename, _data) in MODELS.items())
+
+
+def server_answer():
+    return {"updates": [
+        offered_update("006-B0000-00", "Made-up Watch", "Garmin", "GUPDATE.GSP", SOFTWARE,
+                       version="23.40", primary=True),
+        *(offered_update(part, name, "Garmin\\ASR\\Updates", filename, data, version="1.24")
+          for part, (name, filename, data) in MODELS.items()),
+        # The information of each model, named by the server as the model itself.
+        *(offered_update(f"{part}-META", name, "Garmin\\UpdateMetadata", f"{part}.json", META,
+                         version="1.24") for part, (name, _filename, _data) in MODELS.items()),
+    ]}
+
+
+class _Watch(FakeDevice):
+    """The watch's own session; `steps`: the folders made and what changed or read a file, in
+    order."""
+
+    def __init__(self):
+        super().__init__()
+        self.steps = []
+        self.add("GARMIN/GarminDevice.xml", b"<Device/>")
+
+    def _handle(self, operation, params, data):
+        if operation == ptp.SEND_OBJECT_INFO:
+            described = ptp.parse_object_info(0, data)
+            self.steps.append(f"make {described.name}" if described.is_dir else "info")
+        elif operation in (ptp.SEND_OBJECT, ptp.GET_OBJECT, ptp.DELETE_OBJECT):
+            self.steps.append({ptp.SEND_OBJECT: "send", ptp.GET_OBJECT: "read",
+                               ptp.DELETE_OBJECT: "delete"}[operation])
+        return super()._handle(operation, params, data)
+
+    def file(self, path: str):
+        handle = self.handle(path)
+        return self.objects[handle].data if handle is not None else None
+
+
+class _OverUsb(LocalStorage):
+    """The made-up watch over MTP: ordinary MTP shows its folder; `fake` answers a session of
+    its own; `sessions` counts them."""
+
+    def __init__(self, root, fake):
+        super().__init__(root)
+        self.device_uri = "mtp://made-up-watch/"
+        self.usb = types.SimpleNamespace(bus=1, address=7, usb_id="091e:0000")
+        self.fake, self.sessions = fake, 0
+
+    def usb_blocked(self):
+        return False
+
+    def exclusive_ptp(self):
+        self.sessions += 1
+        return ptp_opened(self.fake)
+
+
+@pytest.fixture
+def watch(device_root):
+    xml_with(device_root, COMPONENTS)
+    fake = _Watch()
+    return _OverUsb(device_root, fake), fake
+
+
+@pytest.fixture
+def downloads(monkeypatch, tmp_path):
+    content = {"GUPDATE.GSP": SOFTWARE, **{f"{part}.json": META for part in MODELS},
+               **{filename: data for _name, filename, data in MODELS.values()}}
+
+    def fetch(urls, dest, size, md5, session=None, progress=None):
+        dest.parent.mkdir(parents=True, exist_ok=True)
+        dest.write_bytes(content[dest.name])
+        return dest
+
+    monkeypatch.setattr(updates, "cache_path", lambda u: tmp_path / "cache" / u.filename)
+    monkeypatch.setattr(download, "fetch", fetch)
+
+
+def _offered(storage):
+    from openexpress import service
+
+    device = service.read_device(storage, found_now=False)
+    items = updates.offered(storage, lower_keys(server_answer()), device, forget_installed=False)
+    return {u.part_number: u for u in items}
+
+
+REFUSED = "The device did not let openExpress create the folder Garmin/ASR/Updates."
+PROBE = ["info", "send", "read", "delete"]  # the test file written, read back, deleted
+FILE = ["info", "send", "read"]  # the file of an update written and read back
+
+
+def _log(caplog, start: str) -> list[str]:
+    return [r.getMessage() for r in caplog.records if r.getMessage().startswith(start)]
+
+
+# --- the folder is made, then the file written ---------------------------------------------------
+
+
+def test_a_folder_in_neither_listing_is_made_and_the_file_written(watch, downloads, caplog):
+    storage, fake = watch
+    by = _offered(storage)
+    assert by["006-D0101-00"].hidden_inside == FOLDER
+    with caplog.at_level("INFO"):
+        report = updates.install([by["006-D0101-00"]], storage)
+    assert fake.steps == ["make ASR", "make Updates", *PROBE, *FILE]
+    assert fake.file("GARMIN/ASR/Updates/en_US.srd") == MODELS["006-D0101-00"][2]
+    assert [u.part_number for u in report.written] == ["006-D0101-00"] and not report.failed
+    assert _log(caplog, "hidden folders: created") == [
+        "hidden folders: created ASR in GARMIN", "hidden folders: created Updates in GARMIN/ASR"]
+
+
+def test_the_new_folder_is_in_the_ordinary_listing_only(watch, downloads):
+    storage, fake = watch
+    updates.install([_offered(storage)["006-D0101-00"]], storage)
+    assert fake.names("GARMIN", hidden=False) == ["ASR", "GarminDevice.xml"]
+    assert fake.names("GARMIN", hidden=True) == [] and fake.names("GARMIN/ASR") == ["Updates"]
+
+
+def test_under_a_folder_the_device_hides_only_the_missing_part_is_made(watch, downloads):
+    storage, fake = watch
+    hidden = fake.add("GARMIN/asr", hidden=True)
+    updates.install([_offered(storage)["006-D0101-00"]], storage)
+    assert fake.steps == ["make Updates", *PROBE, *FILE]
+    assert fake.objects[fake.handle("GARMIN/asr/Updates")].parent == hidden
+    assert fake.file("GARMIN/asr/Updates/en_US.srd") == MODELS["006-D0101-00"][2]
+
+
+def test_several_files_into_the_new_folder_make_it_once(watch, downloads):
+    storage, fake = watch
+    by = _offered(storage)
+    report = updates.install(list(by.values()), storage)
+    assert [s for s in fake.steps if s.startswith("make")] == ["make ASR", "make Updates"]
+    assert fake.names("GARMIN/ASR/Updates") == ["en_US.srd", "fr_FR.srd", "pl_PL.srd"]
+    assert len(report.written) == 7 and not report.failed
+
+
+def test_a_folder_the_device_refuses_is_said_and_nothing_is_written(watch, downloads, caplog):
+    storage, fake = watch
+    fake.refuse_names["Updates"] = ptp.ACCESS_DENIED
+    with caplog.at_level("INFO"), pytest.raises(updates.UpdateError) as refused:
+        updates.install([_offered(storage)["006-D0101-00"]], storage)
+    assert str(refused.value) == REFUSED
+    assert fake.steps == ["make ASR", "make Updates"] and fake.names("GARMIN/ASR") == []
+    assert _log(caplog, "hidden folders: the device refused") == [
+        "hidden folders: the device refused to create Updates in GARMIN/ASR (AccessDenied)"]
+
+
+def test_a_file_at_the_place_of_a_part_of_the_path_is_a_refusal(watch, downloads):
+    storage, fake = watch
+    fake.add("GARMIN/ASR", b"a file, not a folder")
+    with pytest.raises(updates.UpdateError) as refused:
+        updates.install([_offered(storage)["006-D0101-00"]], storage)
+    assert str(refused.value) == ("The folder Garmin/ASR/Updates is not on the device, and "
+                                  "openExpress does not create folders there.")
+    assert fake.steps == []
+
+
+def test_a_write_not_told_to_make_folders_makes_none(watch, tmp_path):
+    storage, fake = watch
+    local = tmp_path / "x.bin"
+    local.write_bytes(b"x")
+    with pytest.raises(hidden_folders.WriteRefused, match="does not create folders there"):
+        hidden_folders.write(storage, "Garmin/ASR/Updates/x.bin", local, None, "X", margin=0)
+    assert fake.steps == []

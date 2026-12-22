@@ -1621,14 +1621,16 @@ def _write_hidden(storage: Storage, u: SoftwareUpdate, local: Path, progress,
                   drop_copy: bool = False) -> None:
     """The file of `u` into the folder of the top level the device hides (hidden_folders.write);
     an UpdateError that says what is on the device when it was not written whole, or could not
-    be read back (it then stays, counted as written)."""
+    be read back (it then stays, counted as written). A folder the device names for its own
+    components inside a folder that is seen (hidden_inside) and does not have yet is made
+    first."""
     try:
         written = hidden_folders.write(storage, u.device_path, local,
                                        download.normalize_md5(u.md5), u.title,
                                        space_margin(storage), progress=progress,
                                        copying=copying_step(u),
                                        checking=checking_step(u), keep_copy=keep_copy,
-                                       drop_copy=drop_copy)
+                                       drop_copy=drop_copy, make_as=u.hidden_inside)
     except hidden_folders.ContentsNotRead as e:
         report.written.append(u)
         raise UpdateError(str(e)) from e

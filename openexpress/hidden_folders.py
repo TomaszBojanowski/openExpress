@@ -466,6 +466,17 @@ def no_space_text(name: str, needed: int, free: int) -> str:
         name=name, needed=human_size(needed), free=human_size(free))
 
 
+class FolderRefused(WriteRefused):
+    """The device did not let a folder be made; nothing was written."""
+
+
+def folder_refused_text(folder: str) -> str:
+    # TRANSLATORS: why an update was not installed; {folder}: a folder the device names for
+    # its own files but does not have yet, e.g. Garmin/ASR/Updates
+    return _("The device did not let openExpress create the folder {folder}.").format(
+        folder=folder)
+
+
 def no_folder_text(folder: str) -> str:
     # TRANSLATORS: {folder}: e.g. .System/Map
     return _("The folder {folder} is not on the device, and openExpress does not create "
@@ -580,7 +591,8 @@ def _pace(size: int, seconds: float) -> str:
 def write(storage: Storage, path: str, local: Path, md5: str | None, name: str, margin: int,
           progress: Callable[[str], None] | None = None, copying: str | None = None,
           checking: str | None = None, check: str = FULL,
-          keep_copy: Path | None = None, drop_copy: bool = False) -> Written:
+          keep_copy: Path | None = None, drop_copy: bool = False,
+          make_as: str | None = None) -> Written:
     """Write the file `local` (on the computer) as the file at `path` in a folder of the top
     level ordinary MTP does not show, as Garmin Express writes there, in a session of its own:
     the folder listed afresh (the ordinary listing and Garmin's together), the space checked
@@ -590,8 +602,12 @@ def write(storage: Storage, path: str, local: Path, md5: str | None, name: str, 
     its size as the device gives it, and the file read back (`check`: FULL, the whole file
     against `local` and `md5`; SAMPLED, blocks of it against `local`, see FULL_CHECK_UP_TO). A
     file not written whole, or read back otherwise, is deleted at once (NotWritten, which says
-    what is on the device); one the device does not give back stays (ContentsNotRead). No folder
-    is ever made; nothing else is touched. A file written whole is added to what this
+    what is on the device); one the device does not give back stays (ContentsNotRead). A folder
+    is made only with `make_as`: the folder of `path` as the device's GarminDevice.xml names it
+    for its own components, below a folder of the top level ordinary MTP shows; then its parts
+    that are in neither listing are made first, one after the other, as Garmin Express makes
+    them (FolderRefused when the device does not let one be made). Nothing else is touched. A
+    file written whole is added to what this
     connection read (_note_written); after a file not written or not read back the folders
     are read anew (forget). The time of the copy and of the check are logged
     apart. `name`: of the update, for the words; `copying` and `checking`: the heads of the
@@ -613,7 +629,7 @@ def write(storage: Storage, path: str, local: Path, md5: str | None, name: str, 
              applog.size(size), folder)
     say_to(progress)(reading_text([folder]))
     with opener as session:
-        store, parent, real = _folder_in(session, folder)
+        store, parent, real = _folder_in(session, folder, make_as)
         items = _children(session, store, parent.handle)
         old = named_in_any_case([i for i in items if not i.is_dir], filename)
         free = session.free_space(store)
@@ -1081,17 +1097,44 @@ def _compare_samples(session, handle: int, local: Path | bytes, size: int,
     return f"{len(offsets)} blocks, {applog.size(total)} of {applog.size(size)}"
 
 
-def _folder_in(session, folder: str):
+def _folder_in(session, folder: str, make_as: str | None = None):
     """(store, the folder's object, its path in the device's letter case), looked up afresh
-    from the top level through both listings; WriteRefused when it is not there."""
-    parts = folder.split("/")
+    from the top level through both listings; WriteRefused when it is not there. With `make_as`
+    (write) what is missing of it below its folder of the top level is made (_made_below)."""
+    parts = (make_as or folder).split("/")
     for store in session.storages():
         top = named_in_any_case(
             [i for i in _children(session, store, ptp.ROOT) if i.is_dir], parts[0])
         if top is None:
             continue
+        if make_as is not None:
+            return (store, *_made_below(session, store, top, parts[1:], make_as))
         current, real = _descend(lambda s, p: _children(session, s, p), store, top, parts[1:])
         if current is not None:
             return store, current, "/".join(real)
     raise WriteRefused(no_folder_text(folder))
+
+
+def _made_below(session, store: int, top, parts: list[str], folder: str):
+    """(the folder `parts` below `top`, its path as the device spells it), each part that is in
+    neither listing made in the one before it, so spelled; one that is there is taken as it is,
+    hidden or not. A file at the place of a part: WriteRefused; a folder the device does not let
+    be made: FolderRefused, and what was made before it stays."""
+    current, real = top, [top.name]
+    for part in parts:
+        items = _children(session, store, current.handle)
+        found = named_in_any_case([i for i in items if i.is_dir], part)
+        if found is None:
+            if named_in_any_case(items, part) is not None:
+                raise WriteRefused(no_folder_text(folder))
+            try:
+                found = session.info(session.make_folder(store, current.handle, part))
+            except ptp.PtpRefused as e:
+                log.info("hidden folders: the device refused to create %s in %s (%s)", part,
+                         "/".join(real), ptp.response_name(e.code))
+                raise FolderRefused(folder_refused_text(folder)) from e
+            log.info("hidden folders: created %s in %s", part, "/".join(real))
+        current = found
+        real.append(found.name)
+    return current, "/".join(real)
 
