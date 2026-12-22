@@ -193,14 +193,15 @@ def _row(title: str, subtitle: str, remove: Gtk.Widget,
 def _empty(win, sec) -> None:
     """No course and no file waiting: the page's icon, that there is none, and Add Course…"""
     box = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=8, halign=Gtk.Align.CENTER,
-                  margin_top=48, margin_bottom=24)
-    box.append(Gtk.Image(icon_name=PAGE_ICON, pixel_size=64, css_classes=["dim-label"]))
+                  margin_top=24, margin_bottom=24)
+    box.append(Gtk.Image(icon_name=PAGE_ICON, pixel_size=64))
     box.append(Gtk.Label(label=_("No Courses on the Device"), wrap=True,
                          justify=Gtk.Justification.CENTER, css_classes=["title-2"]))
     box.append(Gtk.Label(
         label=_("Copy a GPX file with a track or a route\u00a0– the device turns it into a "
                 "course"),
-        wrap=True, justify=Gtk.Justification.CENTER, max_width_chars=48))
+        wrap=True, justify=Gtk.Justification.CENTER, max_width_chars=48,
+        css_classes=["dim-label"]))
     add = win._button(_("Add Course…"), win.choose_course)
     add.set_halign(Gtk.Align.CENTER)
     add.add_css_class("suggested-action")
@@ -220,14 +221,17 @@ def _saved_locations(sec, seen) -> None:
     # TRANSLATORS: group of the Courses page: the device's saved locations
     g = sec.group(pgettext("courses", "Saved Locations"))
     # TRANSLATORS: the row of the saved locations kept on the device
-    row = Adw.ActionRow(title=pgettext("saved locations", "On the Device"),
-                        subtitle=_("Waypoints from GPX files and locations saved on the device"))
-    row.add_suffix(Gtk.Label(
-        label=(str(seen.locations) if seen.locations is not None
-               # TRANSLATORS: in place of how many saved locations the device keeps, when its
-               # locations file does not read whole
-               else pgettext("saved locations", "Could not be counted")),
-        wrap=True, justify=Gtk.Justification.RIGHT, css_classes=["dim-label"]))
+    row = Adw.ActionRow(title=pgettext("saved locations", "On the Device"))
+    about = _("Waypoints from GPX files and locations saved on the device")
+    if seen.locations is not None:
+        row.set_subtitle(about)
+        row.add_suffix(Gtk.Label(label=str(seen.locations), css_classes=["dim-label"]))
+    else:
+        # Under the title, where they wrap in the row's width: at the row's end they stand a
+        # word a line in the narrowest window.
+        # TRANSLATORS: in place of how many saved locations the device keeps, when its
+        # locations file does not read whole
+        row.set_subtitle(caption(about, pgettext("saved locations", "Could not be counted")))
     g.add(row)
 
 

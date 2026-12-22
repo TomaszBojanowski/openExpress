@@ -237,28 +237,29 @@ def section_row(win, title: str, key: str, *suffixes, **props) -> Adw.ActionRow:
 
 def status_row(win, group=None) -> None:
     """The row "Device Status" under "Backup": the title of the summary of the page Device
-    Status (status.told, words.status_summary), which it leads to, as the page tells it (also
-    when the reading of the error logs failed); "Reading…" until the window has read them.
-    Drawn again in its place, or in `group` when the device page is built anew (Refresh, the
-    next device opened)."""
-    old, old_group = win.status_row, win.status_row_group
-    group = group or old_group
-    win.status_row, win.status_row_group = None, group
-    if old is not None:
-        old_group.remove(old)  # from the group it went into: a new page's group never had it
-    if group is None:
-        return
-    s = win.session
-    if diagnostics_state(s) == "read":
-        t = status.told(s)  # as the page's summary (also when the reading failed)
+    Status (words.status_summary), which it leads to, as the page tells it (also when the
+    reading of the error logs failed), from what the session keeps of it (told_now);
+    "Reading…" until then. Its words are put right in the row as it stands, so that the rows
+    under it stay where they are; the row is made in `group` when the device page is built
+    anew (Refresh, the next device opened)."""
+    if group is None and win.status_row is None:
+        return  # no device page built yet
+    t = win.session.told if win.session is not None else None
+    if t is not None:
         subtitle = status_summary(t.crashes, t.errors_known, t.free, t.capacity,
                                   datetime.now(), t.has_diagnostics).row
     else:
         subtitle = space_text(None, reading=True)
+    if group is None:
+        win.status_row.set_subtitle(GLib.markup_escape_text(subtitle))
+        return
+    if win.status_row is not None:
+        # From the group it went into: a new page's group never had it.
+        win.status_row_group.remove(win.status_row)
     row = section_row(win, pgettext("tab", "Device Status"), "status",
                       subtitle=GLib.markup_escape_text(subtitle))
     group.add(row)
-    win.status_row = row
+    win.status_row, win.status_row_group = row, group
 
 
 def show_loaded(win, key: str, show, result) -> None:
@@ -286,12 +287,40 @@ def show_loaded(win, key: str, show, result) -> None:
     sec.show(shown or "content")
 
 
+def told_now(win) -> None:
+    """The row "Device Status" with the summary of now (status.told), once the error logs are
+    read. A summary is counted from the device log, which takes a tenth of a second to read
+    when it is long: off the window's thread, kept in the session for the row to draw."""
+    s = win.session
+    if s is None or diagnostics_state(s) != "read":
+        status_row(win)
+        return
+    asked = s.told_asked = object()
+
+    def counted(t) -> None:
+        if s.told_asked is not asked:
+            return  # a later change is being counted: its summary is the one to show
+        s.told = t
+        if win.session is s:
+            status_row(win)
+
+    win.in_background(lambda: status.told(s), counted)
+
+
 def status_changed(win) -> None:
     """The row "Device Status" and, when it was shown or waits for the reading of the error
     logs, the page Device Status read again with what changed (the reading done, a copy made,
     the crash logs found absent, a file written to the device or removed): at once while it is
     shown, else when it is chosen."""
-    status_row(win)
+    page_read_again(win)
+    # The row after the page: a thread that counts its summary holds the interpreter, and a
+    # task begun on the window's thread meanwhile takes many times longer.
+    told_now(win)
+
+
+def page_read_again(win) -> None:
+    """The page Device Status, when it was shown or waits: read at once while it is shown, else
+    when it is chosen."""
     sec = win.sections.get("status")
     if sec is None:
         return
@@ -835,8 +864,9 @@ class Section:
         self._reading_on_screen = False
         self.busy_words = Gtk.Label(label=device_busy_text(), wrap=True,
                                     justify=Gtk.Justification.CENTER,
-                                    css_classes=["dim-label", "caption"], visible=False)
+                                    css_classes=["dim-label", "caption"])
         self.loading.set_child(self.busy_words)
+        self._say_busy(False)
         # A page waiting for the window's task (in its queue, or for the error logs read): under
         # its name, not the title of a reading that has not begun.
         self.waiting = Adw.StatusPage(title=title)
@@ -912,10 +942,17 @@ class Section:
         self._on_screen(True)
         self._busy_timer = GLib.timeout_add(BUSY_LOOK_MS, self._busy_look)
 
+    def _say_busy(self, said: bool) -> None:
+        """The words of a busy device seen, or not. They keep their place under the title
+        either way: coming and going, they would move the spinner and the title above them."""
+        self._busy_said = said
+        self.busy_words.set_opacity(1 if said else 0)
+        self.busy_words.update_state([Gtk.AccessibleState.HIDDEN], [not said])
+
     def _busy_look(self) -> bool:
-        if (not self.busy_words.get_visible() and device_busy(self.stack.get_root())
+        if (not self._busy_said and device_busy(self.stack.get_root())
                 and gio_storage._clock() - self._reading_began >= BUSY_SAID_AFTER_S):
-            self.busy_words.set_visible(True)
+            self._say_busy(True)
             log.info("%s: the device is busy, said under the title of the reading", self.key)
         return True
 
@@ -926,7 +963,7 @@ class Section:
             self._reading_on_screen = shown
             if not shown:
                 log.info("%s: a reading is no longer shown", self.key)
-            elif self.busy_words.get_visible():
+            elif self._busy_said:
                 log.info("%s: a reading is shown, the busy words under its title", self.key)
             else:
                 log.info("%s: a reading is shown", self.key)
@@ -942,8 +979,8 @@ class Section:
         """The reading ended: no more looks, and its words go."""
         self._busy_stop()
         self._reading_began = None
-        if self.busy_words.get_visible():
-            self.busy_words.set_visible(False)
+        if self._busy_said:
+            self._say_busy(False)
 
     def show_info(self, text: str, child: Gtk.Widget | None = None) -> None:
         """A page whose device has none of what it shows, or that needs a step first (signing
@@ -1159,9 +1196,12 @@ class DevicePage:
             # updates and maps need.
             self.banner.set_revealed(False)
         elif s is not None and s.client.consumer is None:
-            self.banner.set_title(_("One-time setup: choose the Garmin Express installer for "
-                                    "Windows (GarminExpress.exe from garmin.com). openExpress "
-                                    "only reads it."))
+            # TRANSLATORS: banner of the device page until the one-time setup is done.
+            # GarminExpress.exe is the file name of the Garmin Express installer for Windows:
+            # keep it as it is. The banner has three lines in the narrowest window: keep the
+            # translation about as short.
+            self.banner.set_title(_("One-time setup: choose GarminExpress.exe from garmin.com. "
+                                    "openExpress only reads it."))
             self.banner.set_button_label(_("Choose Installer…"))
             self._banner_kind = "setup"
             self.banner.set_revealed(True)
@@ -1325,9 +1365,9 @@ class DevicePage:
         self.software_label.add_css_class("dim-label")
         box.append(self.software_label)
         # An update to install: the chip of the device's tile, under its version
-        # (_highlight_update).
-        self.update_chip = chip(start.update_available(), "warning", halign=Gtk.Align.CENTER,
-                                visible=False)
+        # (_highlight_update). Until then without words or colour, as on a tile without
+        # chips: its place is kept, so the rows do not move down when a check finds one.
+        self.update_chip = chip("", halign=Gtk.Align.CENTER)
         box.append(self.update_chip)
         hero.add(box)
         self._show_device_picture()
@@ -1639,9 +1679,11 @@ class DevicePage:
         chip under the version with these words ("Update available" as on its tile, "Update
         ready") and the subtitle of "Device Software" in the warning colour. Otherwise (none,
         checking, failed: None) as the other rows. The side panel stays as it is."""
+        self.update_chip.set_label(chip or "")
         if chip is not None:
-            self.update_chip.set_label(chip)
-        self.update_chip.set_visible(chip is not None)
+            self.update_chip.add_css_class("warning")
+        else:
+            self.update_chip.remove_css_class("warning")
         subtitle = row_label(self.update_row, "subtitle")
         if subtitle is None:
             return

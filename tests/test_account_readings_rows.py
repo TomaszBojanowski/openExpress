@@ -181,11 +181,21 @@ def test_five_sensors_closed_also_with_a_critical_battery(clock):
 
 
 @pytest.mark.needs_display
-def test_no_sensor_no_row_and_solar_charging_in_its_place(clock):
+def test_no_sensor_says_so_in_the_plain_row_which_stays(clock):
+    """The row says "Checking…" while the account is asked; an account without sensors: the row
+    stays and says so, and the rows under it do not move up."""
     win, section, _asked = _page(sensors=[])
-    assert sensors_of(win)[0] is False
-    titles = account_titles(section)
-    assert "Account Sensors" not in titles and titles[-1] == "Solar Charging"
+    assert sensors_of(win) == (True, "No sensors on the account", False, False, [])
+    assert account_titles(section)[-2:] == ["Account Sensors", "Solar Charging"]
+
+
+@pytest.mark.needs_display
+def test_no_sensor_in_polish(clock):
+    from fakes import in_language
+
+    with in_language("pl"):
+        win, _section, _asked = _page(sensors=[])
+        assert sensors_of(win)[1] == "Brak czujników na koncie"
 
 
 @pytest.mark.needs_display

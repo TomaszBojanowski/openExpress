@@ -918,11 +918,11 @@ def test_the_empty_page_says_where_the_other_diagnostic_files_are_counted(clock,
 
 @pytest.mark.needs_display
 def test_the_device_page_leads_to_the_page_with_its_summary(clock):
-    from fakes import window
+    from fakes import at_once, window
     from gi.repository import Adw
 
     from openexpress.diagnostics import AtOpen, ErrorEntry
-    from openexpress.gui.device_page import status_row
+    from openexpress.gui.device_page import status_row, told_now
 
     chosen = []
     entries = [ErrorEntry("RTL Trap", c.at, c.error, c.program_counter, c.screen, "err_log.txt")
@@ -930,9 +930,10 @@ def test_the_device_page_leads_to_the_page_with_its_summary(clock):
     found = AtOpen(entries, [], False, error_logs=1)
     win = window(session=device_session(diagnostics=found, device=None, storage=None,
                                         space=(12_400 * MB, 31_100 * MB)),
-                 select_section=chosen.append)
+                 select_section=chosen.append, in_background=at_once)
     group = Adw.PreferencesGroup()
     status_row(win, group)
+    told_now(win)
     row = win.status_row
     assert (row.get_title(), row.get_subtitle()) == ("Device Status",
                                                      "3 crashes in the last 30 days")
@@ -1113,6 +1114,27 @@ def test_the_page_waits_for_the_reading_without_a_task_then_reads(clock):
     status_changed(win)
     assert len(win.run_task.calls) == 1 and not win.session.page_waits
     assert win.status_facts.errors_known and len(win.status_facts.crashes) == 1
+
+
+@pytest.mark.needs_display
+def test_the_page_is_read_again_before_the_row_s_summary_is_counted():
+    """A change with the page shown: its reading is begun first, the summary of the row counted
+    in the background after it. A thread that counts holds the interpreter, and a task begun on
+    the window's thread meanwhile (every button made unavailable) would take many times
+    longer."""
+    import threading
+
+    from openexpress.gui.device_page import status_changed
+
+    win, section = page()
+    win.session.diagnostics_reading = threading.Event()
+    win.session.diagnostics_reading.set()
+    section.loaded = True  # read before, and shown
+    order = []
+    win.load_section = lambda key, force=False: order.append("the page read")
+    win.in_background = lambda work, done, failed=None: order.append("the summary counted")
+    status_changed(win)
+    assert order == ["the page read", "the summary counted"]
 
 
 @pytest.mark.needs_display
@@ -1695,7 +1717,7 @@ def test_the_page_chosen_during_another_task_shows_what_needs_no_device(clock, m
     page is read in full, without the banner."""
     import threading
 
-    from fakes import page_window
+    from fakes import at_once, page_window
 
     from openexpress.gui.app import MainWindow
 
@@ -1704,6 +1726,7 @@ def test_the_page_chosen_during_another_task_shows_what_needs_no_device(clock, m
                         freeing.Plan(dumps=None, dumps_plan=None, updates=[], waiting=[],
                                      why=None))
     win, section = page_window("status")
+    win.in_background = at_once
     reading = threading.Event()
     reading.set()  # the error logs were read at the opening, before the task began
     win.session = device_session(
@@ -1943,13 +1966,15 @@ def make_free_watch(tmp_path, free=4_000_000):
 
 
 def row_subtitle_for(session):
-    from fakes import window
+    """What the row says once its summary is counted, as the window counts it."""
+    from fakes import at_once, window
     from gi.repository import Adw
 
-    from openexpress.gui.device_page import status_row
+    from openexpress.gui.device_page import status_row, told_now
 
-    win = window(session=session, select_section=lambda key: None)
+    win = window(session=session, select_section=lambda key: None, in_background=at_once)
     status_row(win, Adw.PreferencesGroup())
+    told_now(win)
     return win.status_row.get_subtitle()
 
 

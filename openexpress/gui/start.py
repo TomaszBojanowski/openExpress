@@ -17,7 +17,7 @@ from gi.repository import Adw, GLib, Graphene, Gsk, Gtk, Pango  # noqa: E402
 
 from openexpress import devicelist, tile_facts  # noqa: E402
 from openexpress.devicelist import CONNECTED, LIST, ON_ACCOUNT, REMEMBERED  # noqa: E402
-from openexpress.gui import activities_since, sports  # noqa: E402
+from openexpress.gui import activities_since, focus, sports  # noqa: E402
 from openexpress.gui.window_tasks import chip, new_spinner, wrapping_line  # noqa: E402
 from openexpress.gui.words import (  # noqa: E402
     last_seen_tooltip,
@@ -78,11 +78,11 @@ SMALL_DEVICE_ICON = f"{APP_ID}-device-small-symbolic"
 # section), from the width of the page: as many tiles on a line as fit at least
 # MIN_TILE_WIDTH each, TILE_SPACING between them, sharing the line out; three in a window
 # 1000 px wide (where Adw.Clamp gives the page about 760 px), one filling the line in a
-# narrow window. A longer name is cut short; the line under it takes at most two lines.
+# narrow window. A longer name is cut short; the words under it take at most three lines.
 MIN_TILE_WIDTH = 220
 MAX_TILE_WIDTH = 300  # in a wide window: the tiles do not grow past it, the block is centred
 TILE_SPACING = 12
-SUBTITLE_LINES = 2
+SUBTITLE_LINES = 3
 
 # The program's own style (loaded once per display). The tiles of the start page: a quiet
 # 1px edge around the tile of a connected device; the accent only under the pointer or with
@@ -140,6 +140,11 @@ label.oe-chip.dimmed {
 image.oe-placeholder {
   color: alpha(currentColor, 0.5);
 }
+row label.subtitle.warning {
+  /* libadwaita dims the subtitle of every row: dimmed, the colour of a warning is fainter
+     than the words of the rows beside it. */
+  opacity: 1;
+}
 row.oe-lap-chosen {
   background-color: alpha(@accent_bg_color, 0.15);
 }
@@ -192,10 +197,10 @@ image.oe-status-icon.unknown {
 
 
 def load_css(display) -> None:
-    """The program's style (CSS), the colours of the sports (gui/sports.py) and the look of
-    the Activities page (gui/activities_since.py)."""
+    """The program's style (CSS), the colours of the sports (gui/sports.py), the look of
+    the Activities page (gui/activities_since.py) and the frame of the focus (gui/focus.py)."""
     provider = Gtk.CssProvider()
-    style = CSS + sports.css() + activities_since.CSS
+    style = CSS + sports.css() + activities_since.CSS + focus.CSS
     if hasattr(provider, "load_from_string"):  # GTK 4.12
         provider.load_from_string(style)
     else:
@@ -772,10 +777,10 @@ class RememberedPage:
 
         group = Adw.PreferencesGroup(title=pgettext("tab", "Updates"))
         check = _("Connect the device to check")
-        self.update_row = Adw.ActionRow(title=_("Device Software"), subtitle=check,
-                                        sensitive=False)
-        self.map_row = Adw.ActionRow(title=pgettext("tab", "Maps"), subtitle=check,
-                                     sensitive=False)
+        # They lead nowhere, without an arrow; not greyed out, which leaves their words hard
+        # to read.
+        self.update_row = Adw.ActionRow(title=_("Device Software"), subtitle=check)
+        self.map_row = Adw.ActionRow(title=pgettext("tab", "Maps"), subtitle=check)
         group.add(self.update_row)
         group.add(self.map_row)
         content.add(group)

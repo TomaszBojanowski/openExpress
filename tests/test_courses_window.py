@@ -313,8 +313,8 @@ def test_saved_locations_that_could_not_be_counted(drive):
     win, section = courses_window(drive)
     win.load_courses()
     words = labels(section.groups[-1])
-    assert "Waypoints from GPX files and locations saved on the device" in words
-    assert "Could not be counted" in words and "14" not in words
+    assert ("Waypoints from GPX files and locations saved on the device\u00a0· "
+            "Could not be counted") in words and "14" not in words
 
 
 # --- removing ------------------------------------------------------------------------------------

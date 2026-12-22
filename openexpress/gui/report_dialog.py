@@ -40,6 +40,57 @@ def report_width(window_width: int) -> int:
     return max(0, min(REPORT_WIDTH, window_width - DIALOG_MARGINS))
 
 
+def present_report(win, s, body_text: str, text: str) -> None:
+    """The dialog of the report `body_text`, built for the session `s` (None: no device was
+    open), under the words `text`."""
+    from openexpress import report
+
+    log.info("report dialog opened (device connected: %s)", s is not None)
+    d = Adw.AlertDialog(heading=_("Report a Device or Problem"), body=text)
+    kept = {"log": None}  # the log shown, for the form's "Log" field (_report_view)
+    box, buffer = win._report_view(body_text, kept, report_width(win.get_width()))
+    d.set_extra_child(box)
+    d.add_response("copy", _("Copy"))
+    d.add_response("close", _("Close"))
+    # TRANSLATORS: button of the problem report dialog: opens a new issue form on GitHub with
+    # the report filled in
+    d.add_response("open", _("Open on GitHub"))
+    d.set_response_appearance("open", Adw.ResponseAppearance.SUGGESTED)
+    d.set_close_response("close")
+    # "Open on GitHub" with the log attached keeps the dialog to say where the log is:
+    # the dialog closes only when the answer lets it. A click says "close-attempt"
+    # before "response", Escape only "close-attempt": the closing waits for the answer,
+    # if any, in the main loop.
+    d.set_can_close(False)
+    stay = {"open": False}
+
+    def shown() -> str:
+        """Exactly what the preview shows."""
+        return buffer.get_text(buffer.get_start_iter(), buffer.get_end_iter(), False)
+
+    def settle(dialog) -> bool:
+        if not stay.pop("open", False):
+            dialog.force_close()
+        return False
+
+    def response(dialog, r):
+        if r == "copy":
+            win.get_clipboard().set(shown())
+            # TRANSLATORS: toast after the problem report was copied to the clipboard
+            win.toast(_("Report copied"))
+        elif r == "open":
+            attached = win._open_report_form(
+                body_text, shown(), kept["log"],
+                s.device.description if s is not None else report.model_on_usb())
+            if attached:
+                stay["open"] = True
+                report_log_note(dialog)
+
+    d.connect("close-attempt", lambda dialog: GLib.idle_add(settle, dialog))
+    d.connect("response", response)
+    d.present(win)
+
+
 class ReportDialog:
     @staticmethod
     def _report_and_log(report_text: str, attach_log: bool) -> tuple[str, str | None]:
@@ -101,57 +152,15 @@ class ReportDialog:
             # TRANSLATORS: in the problem report dialog when no device is open, before "Open on
             # GitHub starts a new issue…"
             text = f"{_('No device is open: the report says what is connected over USB.')} {about}"
-        else:
-            # The space the window read last, as the page has it: nothing is asked of the
-            # device here.
-            body_text = report.build(s.device, s.storage, s.logged_in,
-                                     space=s.space or (None, None),
-                                     found=s.diagnostics)
-            text = about
-        log.info("report dialog opened (device connected: %s)", s is not None)
-        d = Adw.AlertDialog(heading=_("Report a Device or Problem"), body=text)
-        kept = {"log": None}  # the log shown, for the form's "Log" field (_report_view)
-        box, buffer = self._report_view(body_text, kept, report_width(self.get_width()))
-        d.set_extra_child(box)
-        d.add_response("copy", _("Copy"))
-        d.add_response("close", _("Close"))
-        # TRANSLATORS: button of the problem report dialog: opens a new issue form on GitHub with
-        # the report filled in
-        d.add_response("open", _("Open on GitHub"))
-        d.set_response_appearance("open", Adw.ResponseAppearance.SUGGESTED)
-        d.set_close_response("close")
-        # "Open on GitHub" with the log attached keeps the dialog to say where the log is:
-        # the dialog closes only when the answer lets it. A click says "close-attempt"
-        # before "response", Escape only "close-attempt": the closing waits for the answer,
-        # if any, in the main loop.
-        d.set_can_close(False)
-        stay = {"open": False}
-
-        def shown() -> str:
-            """Exactly what the preview shows."""
-            return buffer.get_text(buffer.get_start_iter(), buffer.get_end_iter(), False)
-
-        def settle(dialog) -> bool:
-            if not stay.pop("open", False):
-                dialog.force_close()
-            return False
-
-        def response(dialog, r):
-            if r == "copy":
-                self.get_clipboard().set(shown())
-                # TRANSLATORS: toast after the problem report was copied to the clipboard
-                self.toast(_("Report copied"))
-            elif r == "open":
-                attached = self._open_report_form(
-                    body_text, shown(), kept["log"],
-                    s.device.description if s is not None else report.model_on_usb())
-                if attached:
-                    stay["open"] = True
-                    report_log_note(dialog)
-
-        d.connect("close-attempt", lambda dialog: GLib.idle_add(settle, dialog))
-        d.connect("response", response)
-        d.present(self)
+            present_report(self, s, body_text, text)
+            return
+        # The space the window read last, as the page has it: nothing is asked of the device.
+        # Its crashes are counted from the device log, a tenth of a second for a long one:
+        # off the window's thread.
+        self.in_background(
+            lambda: report.build(s.device, s.storage, s.logged_in,
+                                 space=s.space or (None, None), found=s.diagnostics),
+            lambda body_text: present_report(self, s, body_text, about))
 
     def _open_report_form(self, report_text: str, shown: str, log_for_form: str | None,
                           model: str | None) -> bool:

@@ -90,6 +90,11 @@ class DeviceSession:
     # The page Device Status waits to be read again (status_page): the device page's row
     # Device Status follows it.
     page_waits: bool = False
+    # What the row Device Status of the device page tells (status.told), counted off the
+    # window's thread each time it may have changed (None: not yet), and the last count asked
+    # for: an earlier one that ends later is not kept.
+    told: object | None = None
+    told_asked: object | None = field(default=None, repr=False)
     # Set to stop the wait of TrueUp (the window's Stop Waiting, the background service
     # quitting); cleared before each wait.
     stop_waiting: threading.Event = field(default_factory=threading.Event, repr=False)

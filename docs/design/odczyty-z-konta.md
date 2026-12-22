@@ -69,8 +69,9 @@ Account Sensors                             5 sensors · 1 with a low battery   
   `batteryStatus` in words), then when it was last connected (`relative_time`), joined by
   `caption()`. A low or critical battery takes the theme's warning colour, as an update does, and
   such sensors come first; the rest by the last connection, the newest first.
-- Only on the page of a device on the signed-in account (signed out: the row below); no sensor:
-  the row is not shown.
+- Only on the page of a device on the signed-in account (signed out: the row below).
+- **No sensor:** the plain row stays, with "No sensors on the account" / "Brak czujników na
+  koncie": a row that went once the account answered would move the rows under it up.
 - **Signed out:** a plain row, with no arrow, with "Sign in to see" (the words of the other rows of
   the account). **No answer and nothing kept:** "Could not check", in the plain row too. **No network, an answer kept:** the
   kept answer, as for the other readings of the account.
@@ -101,8 +102,7 @@ a device (it may have brought new batteries) and another sign-in forget it.
 ## 4. Solar charging
 
 **What the user sees** (device page, in the group of the account under Account Sensors, for the
-figure comes from the account, not from the device's storage; in the same place when the account
-has no sensor), only for a device that charges
+figure comes from the account, not from the device's storage), only for a device that charges
 from the sun (D4), its entry on the account found by its unit ID as the ownership check finds it;
 not signed in, or the account's list not known, a device whose own model's name says Solar has the
 row too (with "Sign in to see" or "Could not check"):

@@ -6424,8 +6424,8 @@ def test_the_relative_dates_are_drawn_again_only_while_shown_and_changed(monkeyp
 
 @pytest.mark.needs_display
 def test_the_read_only_view_offers_no_action():
-    """The read-only view: the banner says the device is not connected; Sync and the rows of
-    updates and maps cannot be used."""
+    """The read-only view: the banner says the device is not connected; Sync cannot be used and
+    the rows of updates and maps lead nowhere."""
     from openexpress.gui.start import RememberedPage
 
     view = RememberedPage()
@@ -6434,7 +6434,7 @@ def test_the_read_only_view_offers_no_action():
     assert view.banner.get_revealed()
     assert view.banner.get_title() == ("Device not connected\u00a0– connect it to sync or update")
     assert not view.sync_button.get_sensitive()
-    assert not view.update_row.get_sensitive() and not view.map_row.get_sensitive()
+    assert not view.update_row.get_activatable() and not view.map_row.get_activatable()
     assert view.page.get_title() == "Venu 2"
 
 

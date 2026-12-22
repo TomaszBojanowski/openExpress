@@ -955,6 +955,122 @@ def test_the_page_chosen_while_another_task_runs(review, shape, width, language)
         agree(r, s)
 
 
+def _log_reads_on_the_window_s_thread(monkeypatch) -> list[str]:
+    """Each reading of the device log made on the window's thread from now on, named by the
+    functions that led to it. One of two thousand lines takes a tenth of a second to read and
+    is read three times for one summary: the window stands still meanwhile."""
+    import threading
+    import traceback
+
+    from openexpress import history
+
+    real, found = history.read_file, []
+
+    def read_file(where):
+        if threading.current_thread() is threading.main_thread():
+            found.append(" < ".join(f.name for f in reversed(traceback.extract_stack(limit=8))))
+        return real(where)
+
+    monkeypatch.setattr(history, "read_file", read_file)
+    return found
+
+
+def _row_says(r) -> str | None:
+    row = r.win.status_row
+    return row.get_subtitle() if row is not None else None
+
+
+def test_the_row_device_status_follows_the_device_without_its_log_read_on_the_window_s_thread(
+        review, monkeypatch):
+    """The row tells its summary anew once the error logs are read, after a write (here one
+    that leaves little space) and after Refresh; the device log is read for each off the
+    window's thread."""
+    from openexpress.gui.tasks import writes_to_device
+
+    reads = _log_reads_on_the_window_s_thread(monkeypatch)
+    r = review("en", WIDE)
+    s = plug(r, "bike")
+    wait(lambda: _row_says(r) == "No problems found", "the row once the error logs are read")
+
+    def write():
+        with open(s.storage.root / "Garmin" / "Activity" / "filled.FIT", "wb") as f:
+            f.truncate(750_000_000)  # no bytes written: only its size counts
+
+    assert turn_until(lambda: not r.win.busy, 30), "the window not free for a write"
+    r.win.run_task("Writing", writes_to_device(write), lambda _result: None)
+    wait(lambda: _row_says(r) == "Little free space", "the row after the write")
+    again = session_of(r.root / "bike", SHAPES["bike"])
+    r.plugged["now"] = again
+    r.win.refresh_device()
+    wait(lambda: r.win.session is again and _row_says(r) == "Little free space",
+         "the row after Refresh")
+    assert reads == []
+
+
+def test_the_row_device_status_stays_in_its_place_when_its_summary_comes(review, monkeypatch):
+    """The row says "Reading…" until the error logs are read, then its summary, between the
+    same rows of its group: the rows under it do not move up and back."""
+    from gi.repository import Adw
+
+    from openexpress import diagnostics
+
+    def rows() -> list[str]:
+        return [w.get_title() for w in descendants(r.win.status_row_group)
+                if isinstance(w, Adw.ActionRow)]
+
+    errors_read = _held(monkeypatch, diagnostics, "at_open")
+    r = review("en", WIDE)
+    plug(r, "watch")
+    assert turn_until(lambda: errors_read.entered.is_set() and not r.win.busy, 30)
+    before = rows()
+    assert _row_says(r) == "Reading…" and before[-1] != "Device Status", before
+    errors_read.set()
+    wait(lambda: _row_says(r) == "6 crashes in the last 30 days", "the row's summary")
+    assert rows() == before
+
+
+def test_the_page_chosen_while_another_task_runs_reads_the_device_log_off_the_window_s_thread(
+        review, monkeypatch):
+    import threading
+
+    reads = _log_reads_on_the_window_s_thread(monkeypatch)
+    gate = threading.Event()
+    r = review("en", WIDE)
+    plug(r, "bike")
+    sec = r.win.sections["status"]
+    assert turn_until(lambda: not r.win.busy, 30), "the window not free for another task"
+    r.win.run_task("Syncing…", lambda: gate.wait(10), lambda _result: None)
+    wait(lambda: r.win.busy, "the task")
+    r.win.select_section("status")
+    wait(lambda: sec.loaded and sec.stack.get_visible_child_name() == "content",
+         "the page while the task runs")
+    assert r.win.status_facts.task_running and r.win.busy
+    gate.set()
+    wait(lambda: not r.win.busy and not r.win.status_facts.task_running and sec.loaded
+         and sec.stack.get_visible_child_name() == "content", "the page after the task")
+    assert reads == []
+
+
+def test_the_report_of_the_open_device_is_built_off_the_window_s_thread(review, monkeypatch):
+    """Report… with a device open: the report counts its crashes from the device log, off the
+    window's thread; the dialog comes with the report of this device."""
+    from gi.repository import Gtk
+
+    reads = _log_reads_on_the_window_s_thread(monkeypatch)
+    r = review("en", WIDE)
+    plug(r, "bike")
+    wait(lambda: _row_says(r) == "No problems found", "the row once the error logs are read")
+    r.win.show_report()
+    wait(lambda: r.win.get_visible_dialog() is not None, "the report")
+    dialog = r.win.get_visible_dialog()
+    (view,) = [w for w in descendants(dialog) if isinstance(w, Gtk.TextView)]
+    buffer = view.get_buffer()
+    text = buffer.get_text(buffer.get_start_iter(), buffer.get_end_iter(), False)
+    dialog.force_close()
+    assert "Made-up Bike Computer" in text
+    assert reads == []
+
+
 def test_the_first_connection_says_the_version_written_within_its_second(review, clock):
     """A watch connected here for the first time, part of a second past noon; its line of the
     device log, written at once, has whole seconds. Its first connection says its version."""
@@ -967,6 +1083,30 @@ def test_the_first_connection_says_the_version_written_within_its_second(review,
     said = [row.get_subtitle() for row in descendants(shown_page(r))
             if isinstance(row, Adw.ActionRow) and row.get_title() == "First Connected Here"]
     assert said == [f"2026-10-21 12:00\u00a0· software {s.device.software_version_str}"]
+
+
+def test_the_rows_of_updates_of_a_device_not_connected_are_read_like_any_row(review, x_input):
+    """The view of a device not connected: "Device Software" and "Maps" say to connect the
+    device as plainly as any row says its words (not greyed out), have no arrow, and a click on
+    them does nothing."""
+    from gi.repository import Gtk
+
+    from openexpress import known_devices
+
+    r = review("en", WIDE)
+    known_devices.remember(3000000199, "Made-up Old Watch", "006-B0000-00", "1.00", "mtp")
+    remembered(r, 3000000199, records=False)
+    view, activated = r.win.remembered, []
+    for row in (view.update_row, view.map_row):
+        assert row.get_subtitle() == "Connect the device to check"
+        assert row.get_sensitive() and not row.get_activatable()
+        assert not [w for w in descendants(row)
+                    if isinstance(w, Gtk.Image) and w.get_icon_name() == "go-next-symbolic"]
+        row.connect("activated", lambda row: activated.append(row.get_title()))
+        x_input.move(*on_screen(row, row.get_width() / 2, row.get_height() / 2))
+        x_input.click()
+    assert activated == [] and not r.win.busy
+    assert r.win.navigation.get_visible_page() is view.page
 
 
 # --- the Maps page: a map refused -------------------------------------------------------------
@@ -1717,6 +1857,34 @@ def test_the_music_page_lists_each_folder_once(over_gvfs, monkeypatch):
     assert "Music/Made-up Artist" in reading[0] and _asked_again(reading) == [], reading
 
 
+def _rows_of_songs(section) -> list[str]:
+    from gi.repository import Adw
+
+    return [w.get_title() for w in descendants(section.page)
+            if isinstance(w, Adw.ActionRow) and w.get_title().endswith(".mp3")]
+
+
+def test_the_rows_of_the_music_files_are_made_when_files_is_first_opened(over_gvfs, x_input):
+    """A row with its trash for every file slows the whole window for as long as it exists, and
+    "Files" is closed when the page comes: the page has none of them until "Files" is clicked,
+    and each once however often it is closed and opened."""
+    from gi.repository import Adw
+
+    win, _s = _opened_with_texts_and_music(over_gvfs)
+    sec = win.sections["music"]
+    win.select_section("music")
+    wait(lambda: sec.loaded and not win.busy, "Music read")
+    (files,) = [w for w in descendants(sec.page) if isinstance(w, Adw.ExpanderRow)]
+    assert _rows_of_songs(sec) == []
+    x_input.move(*on_screen(files, files.get_width() / 2, 20))
+    x_input.click()
+    wait(files.get_expanded, "Files opened by the click")
+    assert _rows_of_songs(sec) == ["Made-up Song.mp3"] * 2
+    files.set_expanded(False)
+    files.set_expanded(True)
+    assert _rows_of_songs(sec) == ["Made-up Song.mp3"] * 2
+
+
 SID_ON_DEVICE = b"a newer map support file, " * 400
 SID_OFFERED = b"an older one " * 300
 
@@ -1763,7 +1931,7 @@ def test_an_older_offer_for_a_file_the_device_does_not_list_is_no_update(review,
     wait(lambda: r.win.session is s and not r.win.busy and r.win.update_state is not None,
          "the watch opened and its check answered")
     assert r.win.update_state == "current", r.win.update_row.get_subtitle()
-    assert not r.win.update_chip.get_visible()
+    assert r.win.update_chip.get_label() == ""
     heading, _under = _updates_heading(r)
     assert heading == update_state_text("current")
     assert "Map support file" not in _labels_of_rows(r.win.sections["updates"].stack)
@@ -1799,10 +1967,10 @@ def _sensor() -> dict:
                           SENSOR_FIRMWARE, version="3.10")
 
 
-def _offered_to_the_watch(r, monkeypatch, offers: list[dict]):
+def _offered_to_the_watch(r, monkeypatch, offers: list[dict], answered: bool = True):
     """The made-up watch plugged in, Garmin's server offering it `offers` (their files not on the
     device, their components new to it): opened as the user plugs it in, until its check of
-    updates has answered."""
+    updates has answered (not `answered`: until it is open)."""
     from openexpress.gui.app import MainWindow
     from openexpress.gui.device_page import DevicePage
 
@@ -1819,7 +1987,8 @@ def _offered_to_the_watch(r, monkeypatch, offers: list[dict]):
     })
     r.plugged["now"] = s
     r.win.refresh_device()
-    wait(lambda: r.win.session is s and not r.win.busy and r.win.update_state is not None,
+    wait(lambda: r.win.session is s and not r.win.busy
+         and (r.win.update_state is not None or not answered),
          "the watch opened and its check answered")
     return shape
 
@@ -1827,7 +1996,31 @@ def _offered_to_the_watch(r, monkeypatch, offers: list[dict]):
 def _device_page_said(r) -> tuple[str, str | None]:
     """The row Device Software and the chip under the version (None: no chip)."""
     chip = r.win.update_chip
-    return r.win.update_row.get_subtitle(), chip.get_label() if chip.get_visible() else None
+    return r.win.update_row.get_subtitle(), chip.get_label() or None
+
+
+@pytest.mark.parametrize("width", [NARROWEST, WIDE])
+@pytest.mark.parametrize("language", ["en", "pl", "de"])
+def test_an_update_found_by_the_check_moves_no_row_of_the_device_page(review, monkeypatch, width,
+                                                                      language):
+    """The check of updates answers seconds after the page is shown: the chip under the version
+    comes into the place kept for it, and the rows under it stay where they were."""
+    from openexpress import updates
+
+    def top_of_the_rows() -> float:
+        return r.win.update_row.compute_bounds(r.win)[1].get_y()
+
+    check = _held(monkeypatch, updates, "offered")
+    r = review(language, width)
+    _offered_to_the_watch(r, monkeypatch, [_map_support()], answered=False)
+    r.win.select_section("watch")
+    wait(lambda: check.entered.is_set() and r.win.update_row.get_mapped(),
+         "the device page while its check of updates is under way")
+    before = top_of_the_rows()
+    check.set()
+    wait(lambda: r.win.update_state == "available" and r.win.update_chip.get_mapped(),
+         "the chip of the update")
+    assert _device_page_said(r)[1] and top_of_the_rows() == before
 
 
 def _unplugged_tile_chips(r, shape) -> list[str]:

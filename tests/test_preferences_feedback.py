@@ -54,6 +54,7 @@ BACKGROUND = {True: {"en": "Background sync enabled", "pl": "Włączono synchron
               False: {"en": "Background sync disabled",
                       "pl": "Wyłączono synchronizację w\u00a0tle"}}
 LANGUAGE_ROW = {"en": "Interface Language", "pl": "Język interfejsu"}
+PREFERENCES = {"en": "Preferences", "pl": "Preferencje"}
 
 
 @pytest.fixture(params=["en", "pl"])
@@ -415,3 +416,19 @@ def test_a_language_not_saved_says_why_in_the_systems_words(real_window, monkeyp
                 if isinstance(w, Adw.ComboRow) and w.get_title() == LANGUAGE_ROW[r.language]]
     combo.set_selected(1 if combo.get_selected() != 1 else 2)
     assert said == ["Permission denied"]
+
+
+def test_the_preferences_are_titled_in_the_program_s_language(real_window):
+    """libadwaita names the dialog itself, in the language of the system: over a window in
+    another language the title would be the one word not in the program's. The system's
+    messages here are C, in which libadwaita says "Preferences" on every computer."""
+    import locale
+
+    r = real_window
+    system = locale.setlocale(locale.LC_MESSAGES)
+    locale.setlocale(locale.LC_MESSAGES, "C")
+    try:
+        preferences_open(r)
+        assert r.win._preferences.get_title() == PREFERENCES[r.language]
+    finally:
+        locale.setlocale(locale.LC_MESSAGES, system)

@@ -200,16 +200,24 @@ class StatusPage:
             s.page_waits = True
             self.sections["status"].show("waiting")
             return
-        s.page_waits = False
         if self.busy:
-            # Another task runs (a sync: TrueUp waits for minutes): the page at once from what
-            # needs nothing of the device, read in full once the task ends.
-            show_loaded(self, "status", self.show_status, status.read(s, ask_device=False))
-            # In full when its turn comes (read_next_page): at once while it is shown, else
-            # when it is chosen (status_changed).
+            # Another task runs (a sync: TrueUp waits for minutes): the page from what needs
+            # nothing of the device, read off the window's thread (the device log, long, takes
+            # a tenth of a second), in full once the task ends.
+            def show(facts) -> None:
+                # Not once the page's turn has come: it is read in full then.
+                if self.session is s and "status" in self._page_queue:
+                    show_loaded(self, "status", self.show_status, facts)
+
+            # In full when its turn comes (read_next_page), also when that is before the
+            # reading below ends: at once while it is shown, else when it is chosen
+            # (status_changed).
+            s.page_waits = True
             self._page_queue["status"] = (
                 lambda: status_changed(self) if self.session is s else None)
+            self.in_background(lambda: status.read(s, ask_device=False), show)
             return
+        s.page_waits = False
         # TRANSLATORS: while the page Device Status reads what it shows
         self._load("status", _("Reading the Device…"), lambda: read_page(s),
                    self.show_status, device=False)

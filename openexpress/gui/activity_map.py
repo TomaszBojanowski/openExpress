@@ -1009,6 +1009,7 @@ class MapView(Gtk.Box):
     def __init__(self, height: int):
         super().__init__(orientation=Gtk.Orientation.VERTICAL, spacing=8)
         self.map = Shumate.Map(height_request=height, hexpand=True)
+        self.map.add_css_class("oe-focus-frame")  # a stop of Tab, as the drawings under it
         viewport = self.map.get_viewport()
         self.source = _map_source()
         viewport.set_reference_map_source(self.source)

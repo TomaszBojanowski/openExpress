@@ -39,8 +39,8 @@ def account_entry(s) -> dict | None:
 
 def add_rows(win, s, group) -> None:
     """The readings of the account, under the rows of the account in `group`: Account Sensors,
-    then Solar Charging (in the same place when the account has no sensor). Neither on the page
-    of a device off the account: they are the account's, of its devices."""
+    then Solar Charging. Neither on the page of a device off the account: they are the
+    account's, of its devices."""
     win.sensors_row = win.sensors_list = win.solar_row = None  # those of the page before
     if off_the_account(s):
         return
@@ -60,8 +60,9 @@ def off_the_account(s) -> bool:
 def sensors_rows(win, s) -> tuple[Adw.ActionRow, Adw.ExpanderRow]:
     """The row Account Sensors, as two rows in one place, one of them shown: a plain row, with
     nothing to open, while not signed in ("Sign in to see"), while the account is asked
-    ("Checking…") or when it could not be ("Could not check"); and, once the sensors come, a row
-    that opens on them, closed (its subtitle tells of a low battery). No sensor: neither."""
+    ("Checking…"), when it could not be ("Could not check") or has no sensor (it says so: a row
+    that went would move those under it up); and, once the sensors come, a row that opens on
+    them, closed (its subtitle tells of a low battery)."""
     # TRANSLATORS: row in the group of the Garmin account on the device page, which opens on the
     # sensors on the account (a heart rate strap, a Varia, a power meter…) and their batteries
     title = _("Account Sensors")
@@ -76,9 +77,15 @@ def sensors_rows(win, s) -> tuple[Adw.ActionRow, Adw.ExpanderRow]:
         return readings.in_order(s.client.account_sensors())
 
     def done(sensors):
-        if win.sensors_list is listed:
+        if win.sensors_list is not listed:
+            return
+        if sensors:
             row.set_visible(False)
             show_sensors(listed, sensors)
+        else:
+            # TRANSLATORS: subtitle of the row Account Sensors when the Garmin account has no
+            # sensor (a heart rate strap, a Varia, a power meter…)
+            row.set_subtitle(_("No sensors on the account"))
 
     def failed(_e):
         if win.sensors_row is row:
@@ -91,9 +98,7 @@ def sensors_rows(win, s) -> tuple[Adw.ActionRow, Adw.ExpanderRow]:
 def show_sensors(row: Adw.ExpanderRow, sensors: list[dict]) -> None:
     """The sensors under the row, in the order given, and the row shown, closed; how many and
     how many with a low battery in its subtitle; a low or critical battery in the warning
-    colour. No sensor: the row stays hidden."""
-    if not sensors:
-        return
+    colour."""
     low = sum(1 for sensor in sensors if readings.is_low(sensor))
     # TRANSLATORS: subtitle of the row Account Sensors: how many sensors the account has
     parts = [npgettext("account sensors", "{count} sensor", "{count} sensors",

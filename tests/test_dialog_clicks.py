@@ -7,7 +7,7 @@ import types
 import uuid
 
 import pytest
-from fakes import RunNow, device_session, software_update, turn_until
+from fakes import RunNow, at_once, device_session, software_update, turn_until
 from fakes import window as stand_in
 from test_forget_window import _button_labelled
 
@@ -282,7 +282,7 @@ def test_open_on_github_keeps_the_report_open_only_with_the_log(click, device_ro
     opened = []
     win = _window(session=session, _report_view=MainWindow._report_view,
                   _open_report_form=lambda *a: opened.append(a) or attached,
-                  get_width=lambda: 1000)
+                  get_width=lambda: 1000, in_background=at_once)
     MainWindow.show_report(win)
     dialog = click.shown[-1]
     if attached:  # it stays to say where the log is, and Escape closes it then
@@ -874,7 +874,7 @@ def test_dialogs_with_the_user_s_names_are_private_in_the_log():
 HELPERS = {("window_tasks.py", "confirm"), ("window_tasks.py", "inform")}
 # The report stays open for Copy and for Open on GitHub with the log: no question of confirm()
 # fits it. Its Escape is in test_escape_in_every_dialog_does_nothing.
-REPORT = ("report_dialog.py", "show_report")
+REPORT = ("report_dialog.py", "present_report")
 
 
 def _calls_in_the_window():

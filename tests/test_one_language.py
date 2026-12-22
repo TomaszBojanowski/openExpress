@@ -105,6 +105,15 @@ def test_the_free_space_in_one_caption():
     assert words.space_text(None, reading=True) == "Reading…"
 
 
+def test_in_polish_the_free_space_stays_with_its_word():
+    """ "Wolne:" and the size after it wrap as one: a caption never ends a line with the word
+    alone."""
+    from openexpress.gui import words
+
+    with in_language("pl"):
+        assert words.space_text(12_400_000_000) == f"Wolne:{NB}12,4{NB}GB"
+
+
 def _storage_row(space):
     from gi.repository import Adw, Gtk
 

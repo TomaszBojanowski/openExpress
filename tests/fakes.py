@@ -881,14 +881,15 @@ def on_the_device(monkeypatch, root, map_update_type: str = "Universal") -> None
 
 def busy_words(section) -> str:
     """The words a page of the device view says under its title while it reads a busy device,
-    as the user sees them (a label shown on its loading page); "" when it says none."""
+    as the user sees them (a label seen on its loading page, where it keeps its place unseen
+    until then); "" when it says none."""
     from gi.repository import Gtk
 
     from openexpress.gui.words import device_busy_text
 
     said = device_busy_text()
     return said if any(isinstance(w, Gtk.Label) and w.get_label() == said and w.is_visible()
-                       for w in descendants(section.loading)) else ""
+                       and w.get_opacity() > 0 for w in descendants(section.loading)) else ""
 
 
 def busy_looks(monkeypatch, busy=None):
@@ -1056,6 +1057,12 @@ def window_methods(win, names):
     assert not missing, ("MainWindow has no method " + ", ".join(missing)
                          + " (renamed or removed?): change the stand-in to what the window has")
     return win
+
+
+def at_once(work, done, failed=None) -> None:
+    """in_background of a stand-in window: the work run, and its end told, within the call; a
+    failure of the work is the test's."""
+    done(work())
 
 
 def tasks_at_once(monkeypatch):

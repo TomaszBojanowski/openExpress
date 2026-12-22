@@ -41,6 +41,19 @@ def note_music_count(win, count: int | None, size: int | None) -> None:
             count=count, size=human_size(size or 0)))) if count is not None else "")
 
 
+def list_files(expander, _expanded, win, files: list) -> None:
+    """The rows of the files under "Files", made when it is first opened: a row with its trash
+    for each of a thousand files holds the window for half a second as the page comes, and
+    slows every layout of the window for as long as the rows exist."""
+    for f in files:
+        row = Adw.ActionRow(title=GLib.markup_escape_text(f.path.split("/")[-1]),
+                            subtitle=GLib.markup_escape_text(f.path))
+        row.add_suffix(win._trash(_("Remove {name}").format(name=f.path.split("/")[-1]),
+                                  lambda f=f: win.confirm_remove_music(f.path, f.size)))
+        expander.add_row(row)
+    files.clear()
+
+
 class MusicPage:
     """The Music page and its tasks."""
 
@@ -99,12 +112,7 @@ class MusicPage:
             # the device (its group says how many and their size)
             exp = Adw.ExpanderRow(title=pgettext("music", "Files"))
             g.add(exp)
-            for f in files:
-                row = Adw.ActionRow(title=GLib.markup_escape_text(f.path.split("/")[-1]),
-                                    subtitle=GLib.markup_escape_text(f.path))
-                row.add_suffix(self._trash(_("Remove {name}").format(name=f.path.split("/")[-1]),
-                                           lambda f=f: self.confirm_remove_music(f.path, f.size)))
-                exp.add_row(row)
+            exp.connect("notify::expanded", list_files, self, files)
         if music.supports_playlists(self.session.device):
             g = sec.group(_("Playlists"))
             g.set_header_suffix(self._button(_("Add Playlist…"), self.choose_playlist))

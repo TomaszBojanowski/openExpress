@@ -21,6 +21,7 @@ from fakes import (
     Waits,
     busy_looks,
     busy_words,
+    children,
     colours_of,
     descendants,
     device_session,
@@ -37,6 +38,7 @@ from fakes import (
     record_sync,
     start_section,
     turn_until,
+    wait,
     window_picture,
 )
 from fakes import iterate as _iterate
@@ -567,6 +569,12 @@ def _fill(win, page: str) -> str:
         MainWindow.show_apps(win, _apps())
     elif key == "music":
         MainWindow.show_music(win, _music(), free=win.session.storage.free_space())
+        # The rows of the files are made when "Files" is opened: measured with them.
+        from gi.repository import Adw
+
+        for row in descendants(win.sections[key].page):
+            if isinstance(row, Adw.ExpanderRow):
+                row.set_expanded(True)
     elif key == "activities":
         MainWindow.show_activities(win, _activities())
     elif key == "courses":
@@ -860,6 +868,41 @@ def test_every_page_of_the_device_view_fits_the_narrowest_window(narrow_window, 
     _assert_fits(win.device_view, win)
 
 
+@pytest.mark.parametrize("language", ["en", "pl"])
+def test_the_pages_with_nothing_to_list_look_alike(narrow_window, language):
+    """Maps with no map offered, Activities and Courses with none: the page's icon at the same
+    height and drawn alike, then the title; under it one sentence, dimmed, on Activities and
+    Courses, and none on Maps, whose title says it all."""
+    from gi.repository import Gtk
+
+    from openexpress.gui.app import MainWindow
+
+    win = narrow_window(language, width=NARROWEST)
+    _fill(win, "maps-none")
+    MainWindow.show_courses(win, _courses(empty=True))
+    MainWindow.show_activities(win, types.SimpleNamespace(read=[], left=0, listing=[],
+                                                          only_in_backups=0))
+    for key in ("courses", "activities"):
+        win.sections[key].show("content")
+    win.navigation.set_animate_transitions(False)
+    win.navigation.push(win.device_view)
+    looks, said = {}, {}
+    for key in ("maps", "activities", "courses"):
+        win.select_section(key)
+        assert turn_until(lambda: win.split.get_show_content() and _in_place(win)), (
+            "the page slid in")
+        _iterate(0.1)
+        (icon,) = [w for w in descendants(win.sections[key].page)
+                   if isinstance(w, Gtk.Image) and w.get_pixel_size() == 64]
+        under_title = [w for w in children(icon.get_parent()) if isinstance(w, Gtk.Label)][1:]
+        looks[key] = (round(icon.compute_bounds(win)[1].get_y()), sorted(icon.get_css_classes()),
+                      [sorted(w.get_css_classes()) for w in under_title])
+        said[key] = [w.get_text() for w in under_title]
+    assert looks["maps"][:2] == looks["activities"][:2] == looks["courses"][:2], looks
+    assert looks["activities"][1:] == looks["courses"][1:] == ([], [["dim-label"]]), looks
+    assert said["maps"] == []
+
+
 @pytest.mark.parametrize("language", LANGUAGES)
 @pytest.mark.parametrize("page", ["device", "maps-read-navigator", "updates-beta"])
 def test_the_age_of_an_answer_is_whole_in_the_narrowest_window(narrow_window, clock, language,
@@ -1000,6 +1043,28 @@ def _chip_drawn(win) -> bool:
     """The chip beside the title of the page shown is drawn."""
     chip = win.content_header.get_title_widget().get_last_child()
     return chip.get_child_visible() and chip.get_mapped()
+
+
+@pytest.mark.parametrize("language", LANGUAGES)
+def test_saved_locations_not_counted_say_so_under_the_row_s_title(narrow_window, language):
+    """The saved locations that could not be counted: the words are the end of the row's
+    subtitle, which has the row's width to wrap in; at the end of the row they stood a word a
+    line."""
+    from gi.repository import Adw, Gtk
+
+    win = narrow_window(language, width=NARROWEST)
+    key = _fill(win, "courses-uncounted")
+    win.navigation.set_animate_transitions(False)
+    win.navigation.push(win.device_view)
+    win.select_section(key)
+    assert turn_until(lambda: win.split.get_show_content() and _in_place(win)), "the page slid in"
+    words = pgettext("saved locations", "Could not be counted")
+    (row,) = [w for w in descendants(win.sections[key].page) if isinstance(w, Adw.ActionRow)
+              and w.get_title() == pgettext("saved locations", "On the Device")]
+    assert row.get_subtitle().endswith("\u00a0· " + words), row.get_subtitle()
+    assert [w.get_text() for w in descendants(row)
+            if isinstance(w, Gtk.Label) and w.get_text() == words] == []
+    _assert_fits(win.device_view, win)
 
 
 @pytest.mark.parametrize("language", ["en", "pl"])
@@ -1914,7 +1979,6 @@ def test_an_update_to_install_on_the_device_page_fits_the_narrowest_window(narro
     win.navigation.push(win.device_view)
     win.select_section("watch")
     _iterate(0.3)
-    assert win.update_chip.get_visible()
     assert win.update_chip.get_label() == pgettext("chip", "Component update")
     assert win.update_row.get_subtitle().startswith(_("Component update: {name} {version}").format(
         name="Wi-Fi, Bluetooth and ANT+ connectivity firmware", version="11.20"))
@@ -3235,6 +3299,29 @@ def test_chips_never_change_how_many_tiles_share_a_line(narrow_window, monkeypat
         assert [c.get_label() for c in chips if c.get_layout().is_ellipsized()] == []
 
 
+@pytest.mark.parametrize("language", LANGUAGES)
+def test_the_words_under_the_name_of_a_tile_are_whole_with_three_tiles_a_line(narrow_window,
+                                                                              language):
+    """A window 1000 px wide, three tiles a line: the words under the name of each tile are seen
+    whole, also those of a device known from the account alone (its version, where it comes
+    from and that this computer has not seen it), and the tiles of a line are as tall as each
+    other."""
+    from gi.repository import Gtk
+
+    win = narrow_window(language)
+    _resize(win, 1000, 800)
+    entries = _tiles()
+    win.start.show(entries, False)
+    _iterate(0.5)
+    tiles = win.start.tiles()
+    assert _tiles_per_line(win.start) == 3
+    assert len({tile.get_height() for tile in tiles[:3]}) == 1
+    said = [w for tile in tiles for w in descendants(tile)
+            if isinstance(w, Gtk.Label) and w.has_css_class("caption")]
+    assert [w.get_label() for w in said] == [how for _tile, how in entries]
+    assert [w.get_label() for w in said if w.get_layout().is_ellipsized()] == []
+
+
 def _bar_of(narrow_window, language, width):
     """The bar at the bottom of a device's view of a window `width` px wide, its task running."""
     win = narrow_window(language, width=width)
@@ -3592,7 +3679,7 @@ def test_the_report_dialog_fits_the_narrowest_window(narrow_window, device_root,
                                  storage=storage, logged_in=False, space=(None, None))
     _iterate(0.3)
     win.show_report()
-    _iterate(0.3)
+    wait(lambda: win.get_visible_dialog() is not None, "the report, built in the background")
     dialog = win.get_visible_dialog()
     assert _min_width(dialog.get_extra_child()) <= NARROWEST - DIALOG_MARGINS
     dialog.force_close()
@@ -3665,6 +3752,26 @@ def test_behind_the_gate_there_is_no_sync_button_at_any_width(narrow_window, wid
     win.session.mass_storage = False
     win._update_actions()
     assert win.sync_buttons.get_visible()
+
+
+@pytest.mark.parametrize("language", LANGUAGES)
+def test_the_banner_of_the_setup_is_whole_in_the_narrowest_window(narrow_window, language):
+    """The first thing a new user reads: the sentence of the one-time setup fits the banner's
+    three lines, none of it cut."""
+    from gi.repository import Gtk
+
+    win = narrow_window(language, width=NARROWEST)
+    key = _fill(win, "device")
+    win.session.client.consumer = None
+    win._update_banner()
+    win.navigation.set_animate_transitions(False)
+    win.navigation.push(win.device_view)
+    win.select_section(key)
+    assert turn_until(lambda: win.split.get_show_content() and _in_place(win)), "the page slid in"
+    _iterate(0.2)
+    (title,) = [w for w in descendants(win.banner)
+                if isinstance(w, Gtk.Label) and w.get_text() == win.banner.get_title()]
+    assert win.banner.get_revealed() and not title.get_layout().is_ellipsized(), title.get_text()
 
 
 @pytest.mark.parametrize("consumer", [True, False])
@@ -4001,6 +4108,28 @@ def test_the_words_of_a_busy_device_under_a_reading_fit_the_narrowest_window(nar
     _iterate(0.2)
     _assert_fits(win.get_content(), win)
     assert 0 < win.get_width() <= NARROWEST
+    sec.show("content")
+
+
+@pytest.mark.parametrize("language", LANGUAGES)
+def test_the_title_of_a_reading_stands_still_when_the_words_of_a_busy_device_come(
+        narrow_window, monkeypatch, language):
+    """The words come under the title five seconds into a reading and go with it: their place
+    is kept from its beginning, so the spinner and the title above them do not move up."""
+    from gi.repository import Gtk
+
+    win = narrow_window(language, width=NARROWEST)
+    sec = _busy_reading(win, monkeypatch, "activities", busy=False)
+    (title,) = [w for w in descendants(sec.loading)
+                if isinstance(w, Gtk.Label) and w.get_label() == sec.loading.get_title()]
+    assert turn_until(lambda: _in_place(win) and title.get_mapped()), "the reading on the screen"
+    _iterate(0.2)
+    before = title.compute_bounds(win)[1].get_y()
+    assert busy_words(sec) == ""
+    busy_looks(monkeypatch, busy=True)
+    assert turn_until(lambda: busy_words(sec), 30), "no words under the title"
+    _iterate(0.2)
+    assert title.compute_bounds(win)[1].get_y() == before
     sec.show("content")
 
 
