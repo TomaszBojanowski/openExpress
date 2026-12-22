@@ -7,7 +7,7 @@ msgstr ""
 "Project-Id-Version: openexpress\n"
 "Report-Msgid-Bugs-To: \n"
 "POT-Creation-Date: 2026-12-22 08:25+0100\n"
-"PO-Revision-Date: 2026-12-20 13:11+0000\n"
+"PO-Revision-Date: 2026-12-22 09:04+0000\n"
 "Last-Translator: Tomasz Bojanowski "
 "<tbojanowski@users.noreply.hosted.weblate.org>\n"
 "Language-Team: German <https://hosted.weblate.org/projects/openexpress/"
@@ -6549,10 +6549,9 @@ msgstr "Wird geprüft…"
 #. TRANSLATORS: subtitle of the row Account Sensors when the Garmin account has no
 #. sensor (a heart rate strap, a Varia, a power meter…)
 #: openexpress/gui/account_readings.py
-#, fuzzy, python-brace-format
-#| msgid "No sensors on this Garmin account."
+#, python-brace-format
 msgid "No sensors on the account"
-msgstr "Keine Sensoren in diesem Garmin-Konto."
+msgstr "Keine Sensoren im Konto"
 
 #. TRANSLATORS: subtitle of "Primary Training Device" when the account could not be asked
 #: openexpress/gui/account_readings.py openexpress/gui/device_page.py
@@ -8218,16 +8217,13 @@ msgstr ""
 #. keep it as it is. The banner has three lines in the narrowest window: keep the
 #. translation about as short.
 #: openexpress/gui/device_page.py
-#, fuzzy, python-brace-format
-#| msgid ""
-#| "One-time setup: choose the Garmin Express installer for Windows "
-#| "(GarminExpress.exe from garmin.com). openExpress only reads it."
+#, python-brace-format
 msgid ""
 "One-time setup: choose GarminExpress.exe from garmin.com. openExpress only "
 "reads it."
 msgstr ""
-"Einmalige Einrichtung: Wählen Sie den Garmin Express-Installer für Windows "
-"(GarminExpress.exe von garmin.com). openExpress liest ihn nur."
+"Einmalige Einrichtung: Wählen Sie GarminExpress.exe von garmin.com. "
+"openExpress liest die Datei nur."
 
 #: openexpress/gui/device_page.py openexpress/gui/preferences.py
 #, python-brace-format
@@ -11013,7 +11009,7 @@ msgstr "Gerät wird ausgeworfen…"
 #: openexpress/gui/window_tasks.py
 #, python-brace-format
 msgid "Counting Storage by Category…"
-msgstr ""
+msgstr "Speicher wird nach Kategorie gezählt…"
 
 #. TRANSLATORS: on the bar at the bottom of a device's view, for a few seconds after it
 #. is connected: the program reads from the device the crashes it logged
