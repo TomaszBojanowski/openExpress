@@ -1009,6 +1009,28 @@ def _chip_drawn(win) -> bool:
     return chip.get_child_visible() and chip.get_mapped()
 
 
+@pytest.mark.parametrize("language", LANGUAGES)
+def test_saved_locations_not_counted_say_so_under_the_row_s_title(narrow_window, language):
+    """The saved locations that could not be counted: the words are the end of the row's
+    subtitle, which has the row's width to wrap in; at the end of the row they stood a word a
+    line."""
+    from gi.repository import Adw, Gtk
+
+    win = narrow_window(language, width=NARROWEST)
+    key = _fill(win, "courses-uncounted")
+    win.navigation.set_animate_transitions(False)
+    win.navigation.push(win.device_view)
+    win.select_section(key)
+    assert turn_until(lambda: win.split.get_show_content() and _in_place(win)), "the page slid in"
+    words = pgettext("saved locations", "Could not be counted")
+    (row,) = [w for w in descendants(win.sections[key].page) if isinstance(w, Adw.ActionRow)
+              and w.get_title() == pgettext("saved locations", "On the Device")]
+    assert row.get_subtitle().endswith("\u00a0· " + words), row.get_subtitle()
+    assert [w.get_text() for w in descendants(row)
+            if isinstance(w, Gtk.Label) and w.get_text() == words] == []
+    _assert_fits(win.device_view, win)
+
+
 @pytest.mark.parametrize("language", ["en", "pl"])
 def test_the_title_of_courses_stands_where_the_bar_puts_a_title_when_its_chip_has_no_room(
         narrow_window, language):
