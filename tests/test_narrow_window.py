@@ -868,13 +868,11 @@ def test_every_page_of_the_device_view_fits_the_narrowest_window(narrow_window, 
     _assert_fits(win.device_view, win)
 
 
-@pytest.mark.parametrize(("language", "no_maps"), [
-    ("en", "No maps are available for this device"),
-    ("pl", "Dla tego urządzenia nie ma dostępnych map")])
-def test_the_pages_with_nothing_to_list_look_alike(narrow_window, language, no_maps):
+@pytest.mark.parametrize("language", ["en", "pl"])
+def test_the_pages_with_nothing_to_list_look_alike(narrow_window, language):
     """Maps with no map offered, Activities and Courses with none: the page's icon at the same
-    height and drawn alike, the title, and under it one sentence, dimmed on each; that of Maps
-    is what the row "Maps" of the device page says of it."""
+    height and drawn alike, then the title; under it one sentence, dimmed, on Activities and
+    Courses, and none on Maps, whose title says it all."""
     from gi.repository import Gtk
 
     from openexpress.gui.app import MainWindow
@@ -900,9 +898,9 @@ def test_the_pages_with_nothing_to_list_look_alike(narrow_window, language, no_m
         looks[key] = (round(icon.compute_bounds(win)[1].get_y()), sorted(icon.get_css_classes()),
                       [sorted(w.get_css_classes()) for w in under_title])
         said[key] = [w.get_text() for w in under_title]
-    assert looks["maps"] == looks["activities"] == looks["courses"], looks
-    assert looks["maps"][1:] == ([], [["dim-label"]]), looks
-    assert said["maps"] == [no_maps]
+    assert looks["maps"][:2] == looks["activities"][:2] == looks["courses"][:2], looks
+    assert looks["activities"][1:] == looks["courses"][1:] == ([], [["dim-label"]]), looks
+    assert said["maps"] == []
 
 
 @pytest.mark.parametrize("language", LANGUAGES)
