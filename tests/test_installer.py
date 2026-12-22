@@ -256,14 +256,14 @@ def test_the_words_in_polish(tmp_path):
 
 # --- which installer, said in full -------------------------------------------------------------
 # Every place that asks for the installer says which one: the one for Windows, a free download
-# from garmin.com, and that openExpress only reads it (no Windows needed).
+# from garmin.com, and that openExpress only reads it (no Windows needed). The banner has three
+# lines in the narrowest window: it names the file and where it comes from.
 
 NOT_SET_UP = ("openExpress is not set up yet. It needs the Garmin Express installer for Windows "
               "(GarminExpress.exe, a free download from garmin.com), and only reads it: it takes "
               "Garmin Express's application key from it, so no key needs to be created in Garmin "
               "Connect. First run: openexpress setup --from-installer /path/to/GarminExpress.exe")
-BANNER = ("One-time setup: choose the Garmin Express installer for Windows (GarminExpress.exe "
-          "from garmin.com). openExpress only reads it.")
+BANNER = ("One-time setup: choose GarminExpress.exe from garmin.com. openExpress only reads it.")
 
 
 def test_without_the_setup_it_says_which_installer_is_needed():
@@ -307,9 +307,8 @@ def test_the_banner_of_the_setup_says_which_installer():
 def test_the_banner_of_the_setup_in_polish():
     with in_language("pl"):
         said = _banner_of_the_setup()
-    assert said["title"] == (
-        "Jednorazowa konfiguracja: wybierz instalator Garmin Express dla Windows "
-        "(GarminExpress.exe z\u00a0garmin.com). openExpress tylko go odczytuje.")
+    assert said["title"] == ("Jednorazowa konfiguracja: wybierz GarminExpress.exe z\u00a0garmin.com. "
+                             "openExpress tylko go odczytuje.")
 
 
 def test_the_choice_of_the_file_says_which_installer(in_the_window):

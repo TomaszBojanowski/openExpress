@@ -1192,9 +1192,12 @@ class DevicePage:
             # updates and maps need.
             self.banner.set_revealed(False)
         elif s is not None and s.client.consumer is None:
-            self.banner.set_title(_("One-time setup: choose the Garmin Express installer for "
-                                    "Windows (GarminExpress.exe from garmin.com). openExpress "
-                                    "only reads it."))
+            # TRANSLATORS: banner of the device page until the one-time setup is done.
+            # GarminExpress.exe is the file name of the Garmin Express installer for Windows:
+            # keep it as it is. The banner has three lines in the narrowest window: keep the
+            # translation about as short.
+            self.banner.set_title(_("One-time setup: choose GarminExpress.exe from garmin.com. "
+                                    "openExpress only reads it."))
             self.banner.set_button_label(_("Choose Installer…"))
             self._banner_kind = "setup"
             self.banner.set_revealed(True)

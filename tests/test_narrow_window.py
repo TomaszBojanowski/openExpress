@@ -3737,6 +3737,26 @@ def test_behind_the_gate_there_is_no_sync_button_at_any_width(narrow_window, wid
     assert win.sync_buttons.get_visible()
 
 
+@pytest.mark.parametrize("language", LANGUAGES)
+def test_the_banner_of_the_setup_is_whole_in_the_narrowest_window(narrow_window, language):
+    """The first thing a new user reads: the sentence of the one-time setup fits the banner's
+    three lines, none of it cut."""
+    from gi.repository import Gtk
+
+    win = narrow_window(language, width=NARROWEST)
+    key = _fill(win, "device")
+    win.session.client.consumer = None
+    win._update_banner()
+    win.navigation.set_animate_transitions(False)
+    win.navigation.push(win.device_view)
+    win.select_section(key)
+    assert turn_until(lambda: win.split.get_show_content() and _in_place(win)), "the page slid in"
+    _iterate(0.2)
+    (title,) = [w for w in descendants(win.banner)
+                if isinstance(w, Gtk.Label) and w.get_text() == win.banner.get_title()]
+    assert win.banner.get_revealed() and not title.get_layout().is_ellipsized(), title.get_text()
+
+
 @pytest.mark.parametrize("consumer", [True, False])
 def test_behind_the_gate_no_sign_in_banner_the_setup_one_stays(narrow_window, consumer):
     from openexpress import service

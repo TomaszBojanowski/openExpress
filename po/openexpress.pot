@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: openexpress 0.20.1\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-22 06:16+0100\n"
+"POT-Creation-Date: 2026-12-22 07:10+0100\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -7502,11 +7502,15 @@ msgid ""
 "problem with the log attached."
 msgstr ""
 
+#. TRANSLATORS: banner of the device page until the one-time setup is done.
+#. GarminExpress.exe is the file name of the Garmin Express installer for Windows:
+#. keep it as it is. The banner has three lines in the narrowest window: keep the
+#. translation about as short.
 #: openexpress/gui/device_page.py
 #, python-brace-format
 msgid ""
-"One-time setup: choose the Garmin Express installer for Windows "
-"(GarminExpress.exe from garmin.com). openExpress only reads it."
+"One-time setup: choose GarminExpress.exe from garmin.com. openExpress only "
+"reads it."
 msgstr ""
 
 #: openexpress/gui/device_page.py openexpress/gui/preferences.py
