@@ -8,7 +8,7 @@ msgstr ""
 "Project-Id-Version: openexpress 0.10.4\n"
 "Report-Msgid-Bugs-To: \n"
 "POT-Creation-Date: 2026-12-22 08:25+0100\n"
-"PO-Revision-Date: 2026-12-20 13:11+0000\n"
+"PO-Revision-Date: 2026-12-22 09:04+0000\n"
 "Last-Translator: Tomasz Bojanowski "
 "<tbojanowski@users.noreply.hosted.weblate.org>\n"
 "Language-Team: French <https://hosted.weblate.org/projects/openexpress/"
@@ -6602,10 +6602,9 @@ msgstr "Vérification…"
 #. TRANSLATORS: subtitle of the row Account Sensors when the Garmin account has no
 #. sensor (a heart rate strap, a Varia, a power meter…)
 #: openexpress/gui/account_readings.py
-#, fuzzy, python-brace-format
-#| msgid "No sensors on this Garmin account."
+#, python-brace-format
 msgid "No sensors on the account"
-msgstr "Aucun capteur sur ce compte Garmin."
+msgstr "Aucun capteur sur le compte"
 
 #. TRANSLATORS: subtitle of "Primary Training Device" when the account could not be asked
 #: openexpress/gui/account_readings.py openexpress/gui/device_page.py
@@ -8281,16 +8280,13 @@ msgstr ""
 #. keep it as it is. The banner has three lines in the narrowest window: keep the
 #. translation about as short.
 #: openexpress/gui/device_page.py
-#, fuzzy, python-brace-format
-#| msgid ""
-#| "One-time setup: choose the Garmin Express installer for Windows "
-#| "(GarminExpress.exe from garmin.com). openExpress only reads it."
+#, python-brace-format
 msgid ""
 "One-time setup: choose GarminExpress.exe from garmin.com. openExpress only "
 "reads it."
 msgstr ""
-"Configuration unique : choisissez l’installateur Garmin Express pour Windows "
-"(GarminExpress.exe sur garmin.com). openExpress ne fait que le lire."
+"Configuration unique : choisissez GarminExpress.exe sur garmin.com. "
+"openExpress ne fait que le lire."
 
 #: openexpress/gui/device_page.py openexpress/gui/preferences.py
 #, python-brace-format
@@ -11071,7 +11067,7 @@ msgstr "Éjection de l’appareil…"
 #: openexpress/gui/window_tasks.py
 #, python-brace-format
 msgid "Counting Storage by Category…"
-msgstr ""
+msgstr "Calcul du stockage par catégorie…"
 
 #. TRANSLATORS: on the bar at the bottom of a device's view, for a few seconds after it
 #. is connected: the program reads from the device the crashes it logged
