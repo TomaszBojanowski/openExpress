@@ -851,8 +851,9 @@ class Section:
         self._reading_on_screen = False
         self.busy_words = Gtk.Label(label=device_busy_text(), wrap=True,
                                     justify=Gtk.Justification.CENTER,
-                                    css_classes=["dim-label", "caption"], visible=False)
+                                    css_classes=["dim-label", "caption"])
         self.loading.set_child(self.busy_words)
+        self._say_busy(False)
         # A page waiting for the window's task (in its queue, or for the error logs read): under
         # its name, not the title of a reading that has not begun.
         self.waiting = Adw.StatusPage(title=title)
@@ -928,10 +929,17 @@ class Section:
         self._on_screen(True)
         self._busy_timer = GLib.timeout_add(BUSY_LOOK_MS, self._busy_look)
 
+    def _say_busy(self, said: bool) -> None:
+        """The words of a busy device seen, or not. They keep their place under the title
+        either way: coming and going, they would move the spinner and the title above them."""
+        self._busy_said = said
+        self.busy_words.set_opacity(1 if said else 0)
+        self.busy_words.update_state([Gtk.AccessibleState.HIDDEN], [not said])
+
     def _busy_look(self) -> bool:
-        if (not self.busy_words.get_visible() and device_busy(self.stack.get_root())
+        if (not self._busy_said and device_busy(self.stack.get_root())
                 and gio_storage._clock() - self._reading_began >= BUSY_SAID_AFTER_S):
-            self.busy_words.set_visible(True)
+            self._say_busy(True)
             log.info("%s: the device is busy, said under the title of the reading", self.key)
         return True
 
@@ -942,7 +950,7 @@ class Section:
             self._reading_on_screen = shown
             if not shown:
                 log.info("%s: a reading is no longer shown", self.key)
-            elif self.busy_words.get_visible():
+            elif self._busy_said:
                 log.info("%s: a reading is shown, the busy words under its title", self.key)
             else:
                 log.info("%s: a reading is shown", self.key)
@@ -958,8 +966,8 @@ class Section:
         """The reading ended: no more looks, and its words go."""
         self._busy_stop()
         self._reading_began = None
-        if self.busy_words.get_visible():
-            self.busy_words.set_visible(False)
+        if self._busy_said:
+            self._say_busy(False)
 
     def show_info(self, text: str, child: Gtk.Widget | None = None) -> None:
         """A page whose device has none of what it shows, or that needs a step first (signing
@@ -1341,9 +1349,9 @@ class DevicePage:
         self.software_label.add_css_class("dim-label")
         box.append(self.software_label)
         # An update to install: the chip of the device's tile, under its version
-        # (_highlight_update).
-        self.update_chip = chip(start.update_available(), "warning", halign=Gtk.Align.CENTER,
-                                visible=False)
+        # (_highlight_update). Until then without words or colour, as on a tile without
+        # chips: its place is kept, so the rows do not move down when a check finds one.
+        self.update_chip = chip("", halign=Gtk.Align.CENTER)
         box.append(self.update_chip)
         hero.add(box)
         self._show_device_picture()
@@ -1655,9 +1663,11 @@ class DevicePage:
         chip under the version with these words ("Update available" as on its tile, "Update
         ready") and the subtitle of "Device Software" in the warning colour. Otherwise (none,
         checking, failed: None) as the other rows. The side panel stays as it is."""
+        self.update_chip.set_label(chip or "")
         if chip is not None:
-            self.update_chip.set_label(chip)
-        self.update_chip.set_visible(chip is not None)
+            self.update_chip.add_css_class("warning")
+        else:
+            self.update_chip.remove_css_class("warning")
         subtitle = row_label(self.update_row, "subtitle")
         if subtitle is None:
             return

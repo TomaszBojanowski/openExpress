@@ -73,8 +73,9 @@ def _visible(widget) -> bool:
 def _chips(widget):
     from gi.repository import Gtk
 
+    # A chip without words keeps the place of one, with nothing to see.
     return [w for w in descendants(widget) if isinstance(w, Gtk.Label)
-            and w.has_css_class("oe-chip") and _visible(w)]
+            and w.has_css_class("oe-chip") and _visible(w) and w.get_label()]
 
 
 def _subtitle(row):

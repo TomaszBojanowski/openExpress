@@ -1921,7 +1921,6 @@ def test_an_update_to_install_on_the_device_page_fits_the_narrowest_window(narro
     win.navigation.push(win.device_view)
     win.select_section("watch")
     _iterate(0.3)
-    assert win.update_chip.get_visible()
     assert win.update_chip.get_label() == pgettext("chip", "Component update")
     assert win.update_row.get_subtitle().startswith(_("Component update: {name} {version}").format(
         name="Wi-Fi, Bluetooth and ANT+ connectivity firmware", version="11.20"))
@@ -3989,6 +3988,28 @@ def test_the_words_of_a_busy_device_under_a_reading_fit_the_narrowest_window(nar
     _iterate(0.2)
     _assert_fits(win.get_content(), win)
     assert 0 < win.get_width() <= NARROWEST
+    sec.show("content")
+
+
+@pytest.mark.parametrize("language", LANGUAGES)
+def test_the_title_of_a_reading_stands_still_when_the_words_of_a_busy_device_come(
+        narrow_window, monkeypatch, language):
+    """The words come under the title five seconds into a reading and go with it: their place
+    is kept from its beginning, so the spinner and the title above them do not move up."""
+    from gi.repository import Gtk
+
+    win = narrow_window(language, width=NARROWEST)
+    sec = _busy_reading(win, monkeypatch, "activities", busy=False)
+    (title,) = [w for w in descendants(sec.loading)
+                if isinstance(w, Gtk.Label) and w.get_label() == sec.loading.get_title()]
+    assert turn_until(lambda: _in_place(win) and title.get_mapped()), "the reading on the screen"
+    _iterate(0.2)
+    before = title.compute_bounds(win)[1].get_y()
+    assert busy_words(sec) == ""
+    busy_looks(monkeypatch, busy=True)
+    assert turn_until(lambda: busy_words(sec), 30), "no words under the title"
+    _iterate(0.2)
+    assert title.compute_bounds(win)[1].get_y() == before
     sec.show("content")
 
 

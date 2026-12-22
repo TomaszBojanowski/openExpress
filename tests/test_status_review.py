@@ -1837,7 +1837,7 @@ def test_an_older_offer_for_a_file_the_device_does_not_list_is_no_update(review,
     wait(lambda: r.win.session is s and not r.win.busy and r.win.update_state is not None,
          "the watch opened and its check answered")
     assert r.win.update_state == "current", r.win.update_row.get_subtitle()
-    assert not r.win.update_chip.get_visible()
+    assert r.win.update_chip.get_label() == ""
     heading, _under = _updates_heading(r)
     assert heading == update_state_text("current")
     assert "Map support file" not in _labels_of_rows(r.win.sections["updates"].stack)
@@ -1873,10 +1873,10 @@ def _sensor() -> dict:
                           SENSOR_FIRMWARE, version="3.10")
 
 
-def _offered_to_the_watch(r, monkeypatch, offers: list[dict]):
+def _offered_to_the_watch(r, monkeypatch, offers: list[dict], answered: bool = True):
     """The made-up watch plugged in, Garmin's server offering it `offers` (their files not on the
     device, their components new to it): opened as the user plugs it in, until its check of
-    updates has answered."""
+    updates has answered (not `answered`: until it is open)."""
     from openexpress.gui.app import MainWindow
     from openexpress.gui.device_page import DevicePage
 
@@ -1893,7 +1893,8 @@ def _offered_to_the_watch(r, monkeypatch, offers: list[dict]):
     })
     r.plugged["now"] = s
     r.win.refresh_device()
-    wait(lambda: r.win.session is s and not r.win.busy and r.win.update_state is not None,
+    wait(lambda: r.win.session is s and not r.win.busy
+         and (r.win.update_state is not None or not answered),
          "the watch opened and its check answered")
     return shape
 
@@ -1901,7 +1902,31 @@ def _offered_to_the_watch(r, monkeypatch, offers: list[dict]):
 def _device_page_said(r) -> tuple[str, str | None]:
     """The row Device Software and the chip under the version (None: no chip)."""
     chip = r.win.update_chip
-    return r.win.update_row.get_subtitle(), chip.get_label() if chip.get_visible() else None
+    return r.win.update_row.get_subtitle(), chip.get_label() or None
+
+
+@pytest.mark.parametrize("width", [NARROWEST, WIDE])
+@pytest.mark.parametrize("language", ["en", "pl", "de"])
+def test_an_update_found_by_the_check_moves_no_row_of_the_device_page(review, monkeypatch, width,
+                                                                      language):
+    """The check of updates answers seconds after the page is shown: the chip under the version
+    comes into the place kept for it, and the rows under it stay where they were."""
+    from openexpress import updates
+
+    def top_of_the_rows() -> float:
+        return r.win.update_row.compute_bounds(r.win)[1].get_y()
+
+    check = _held(monkeypatch, updates, "offered")
+    r = review(language, width)
+    _offered_to_the_watch(r, monkeypatch, [_map_support()], answered=False)
+    r.win.select_section("watch")
+    wait(lambda: check.entered.is_set() and r.win.update_row.get_mapped(),
+         "the device page while its check of updates is under way")
+    before = top_of_the_rows()
+    check.set()
+    wait(lambda: r.win.update_state == "available" and r.win.update_chip.get_mapped(),
+         "the chip of the update")
+    assert _device_page_said(r)[1] and top_of_the_rows() == before
 
 
 def _unplugged_tile_chips(r, shape) -> list[str]:
