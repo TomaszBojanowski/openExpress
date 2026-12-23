@@ -106,7 +106,7 @@
   </supports>
   <content_rating type="oars-1.1"/>
   <releases>
-    <release version="0.20.2" date="2026-12-22">
+    <release version="0.20.2" date="2026-12-23">
       <description translate="no">
         <p>A maintenance release: the window runs more smoothly and is easier to read.</p>
         <ul>
@@ -123,7 +123,7 @@
           <li><em>Updates into a folder the device does not have yet.</em> openExpress now creates the folder
           instead of refusing the update.</li>
           <li><em>A busy device.</em> openExpress now waits longer for a busy device before it writes, instead
-          of refusing at once.</li>
+          of giving up after a moment.</li>
           <li><em>Translations.</em> Updated Czech, French, German, Polish and Spanish translations.</li>
         </ul>
       </description>
