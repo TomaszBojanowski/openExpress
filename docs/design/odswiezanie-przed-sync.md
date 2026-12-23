@@ -87,7 +87,9 @@ It existed already, for the PTP sessions that reach files gvfs does not show:
   keeps the session from meeting that refusal for the process's own operations, which may last
   longer than the tries below.
 - An unmount gvfs refuses as busy (another program reads or writes the device) is asked again,
-  5 times in all, 0.5 s apart; then the device stays mounted (`DeviceBusy`).
+  5 times within 2 s. While something shows that the device is at work, it is asked on until
+  10 s have passed since the first try (an unplug or the window's closing end the wait at once);
+  then the device stays mounted (`DeviceBusy`).
 - While a session waits or runs, a new operation of a worker thread waits until the device is
   mounted again, at most 30 s (an unplug or the window's closing end the wait at once), then goes
   on whatever it finds. The main thread and the session's own thread never wait.

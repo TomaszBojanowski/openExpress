@@ -2847,6 +2847,11 @@ OWN_USE_WAIT_S = 10.0
 UNMOUNT_PAUSES_S = (0.35, 0.45, 0.55, 0.65)
 # "At once": an idle Venu 2 answered in 0.002 s.
 ANSWER_WITHIN_S = 0.1
+# gvfs also refuses while the desktop looks at a device just mounted, as it is right after a
+# session of our own: an Edge 1050 was let go 1.5 s after the mount, and once not within the tries
+# above. So with a doubt the unmount is asked on, never by force, until this long after the first
+# try.
+BUSY_WAIT_S = 10.0
 # An operation of a worker thread that meets a session of our own waits for the device to be
 # mounted again at most this long: as long as a step may take before the device counts as
 # stopped (STALL_S). That is more than the session's wait for the operations under way, its
@@ -3264,13 +3269,31 @@ def _not_answered(storage: Storage) -> str | None:
     return None if time.monotonic() - started <= ANSWER_WITHIN_S else late
 
 
+def _cut_short(pause: float, usb: GarminUsb | None) -> str:
+    """A pause of the wait for gvfs to let the device go, ended at once when the device is
+    unplugged or the window closes (looked for every UNPLUG_POLL_S): then what ended it, as the
+    log says it; else ""."""
+    while True:
+        if _stop_waiting.is_set():
+            return ": the window closes"
+        if usb_place(usb) is not None and not usb_still_there(usb):
+            return ": the device was unplugged"
+        if pause <= 0:
+            return ""
+        time.sleep(min(pause, UNPLUG_POLL_S))
+        pause -= UNPLUG_POLL_S
+
+
 def _unmount_when_free(uri: str, what: str, storage: Storage) -> None:
     """_unmount, asked again while gvfs refuses it as busy, after each of UNMOUNT_PAUSES_S. Refused
     to the last, the device is unmounted by force when nothing shows that somebody works on it: it
     answered a small question at once after every refusal, and no program has a file of it open.
-    Any doubt counts as work: then DeviceBusy with busy_text and the words of gvfs as its cause,
-    the device left mounted."""
+    Any doubt counts as work: the unmount is then asked on after the same pauses in turn, never
+    by force, until gvfs lets the device go, BUSY_WAIT_S have passed since the first try, the
+    device is unplugged or the window closes. Then DeviceBusy with busy_text and the words of gvfs
+    as its cause, the device left mounted."""
     tries = len(UNMOUNT_PAUSES_S) + 1
+    started = _clock()
     work = None  # why somebody may work on it
     for tried in range(1, tries + 1):
         last = tried == tries
@@ -3299,6 +3322,7 @@ def _unmount_when_free(uri: str, what: str, storage: Storage) -> None:
             log.info("%s: gvfs says the device is busy, tried again in %.1f s (%d of %d)",
                      what, pause, tried + 1, tries)
             time.sleep(pause)
+    ended = ""
     if work is None:
         log.info("%s: unmounting the device by force: gvfs refused %d times as busy, but no "
                  "program has a file of it open and it answered %d of %d small questions at once",
@@ -3310,7 +3334,21 @@ def _unmount_when_free(uri: str, what: str, storage: Storage) -> None:
             refused = e
     else:
         log.info("%s: not unmounted by force: %s", what, work)
-    log.info("%s: gvfs said the device is busy %d times; not unmounted", what, tries)
+        while _clock() - started < BUSY_WAIT_S:
+            ended = _cut_short(UNMOUNT_PAUSES_S[(tries - 1) % len(UNMOUNT_PAUSES_S)], storage.usb)
+            if ended:
+                break
+            tries += 1
+            try:
+                _unmount(uri)
+            except DeviceBusy as e:
+                refused = e
+            else:
+                log.info("%s: gvfs let the device go after %.1f s (try %d)", what,
+                         _clock() - started, tries)
+                return
+    log.info("%s: gvfs said the device is busy %d times in %.1f s; not unmounted%s", what, tries,
+             _clock() - started, ended)
     raise DeviceBusy(busy_text()) from refused
 
 

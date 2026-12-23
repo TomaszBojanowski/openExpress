@@ -10,6 +10,7 @@ only while it is read (real gvfs: while an operation is under way), and not duri
 
 import contextlib
 import logging
+import re
 import threading
 import time
 import types
@@ -40,7 +41,7 @@ def made(monkeypatch):
                         ("CANCEL_WAIT_S", 0.2), ("SETTLED_S", 0.2), ("SETTLE_POLL_S", 0.01),
                         ("SETTLE_LIMIT_S", 2.0), ("REMOUNT_READY_S", 1),
                         ("OWN_USE_WAIT_S", 2.0), ("UNMOUNT_PAUSES_S", (0.01,) * 4),
-                        ("ANSWER_WITHIN_S", 5.0),
+                        ("ANSWER_WITHIN_S", 5.0), ("BUSY_WAIT_S", 0.0),
                         ("MOUNT_WAIT_S", 5.0), ("UNPLUG_POLL_S", 0.02)):
         monkeypatch.setattr(gio_storage, name, value, raising=False)
     monkeypatch.setattr(gio_storage, "_quiet_until", {})
@@ -98,6 +99,12 @@ def ended(*threads) -> None:
 
 def lines(caplog) -> list[str]:
     return [r.getMessage() for r in caplog.records if r.name == LOGGER]
+
+
+def not_unmounted(caplog) -> str:
+    """The one line of an unmount given up, its time (the computer's) left out."""
+    (line,) = [line for line in lines(caplog) if "; not unmounted" in line]
+    return re.sub(r" in \d+\.\d s;", ";", line)
 
 
 # --- the operations of this process end first ------------------------------------------------
@@ -222,7 +229,7 @@ def test_a_device_busy_at_every_try_stays_mounted(made, monkeypatch, caplog):
     assert str(refused.__cause__) == BUSY  # the words of gvfs, for the log
     assert device.unmounts_asked == 5 and device.events == [] and device.mounted
     assert not session_mark.active(PLACE)
-    assert "PTP: gvfs said the device is busy 5 times; not unmounted" in lines(caplog)
+    assert not_unmounted(caplog) == "PTP: gvfs said the device is busy 5 times; not unmounted"
 
 
 # --- gvfs refuses it as busy although nothing is done on the device ---------------------------
@@ -288,7 +295,7 @@ def left_mounted(device, refused, caplog, why) -> None:
     assert device.forced == 0 and device.events == [] and device.mounted
     said = lines(caplog)
     assert [line for line in said if "by force" in line] == [f"PTP: not unmounted by force: {why}"]
-    assert "PTP: gvfs said the device is busy 5 times; not unmounted" in said
+    assert not_unmounted(caplog) == "PTP: gvfs said the device is busy 5 times; not unmounted"
 
 
 NOT_AT_ONCE = "the device did not answer a small question at once (something is done on it)"
@@ -354,6 +361,74 @@ def test_the_work_of_another_program_that_ends_is_not_cut(made, caplog):
     assert a_session(opened_by_gvfs(st)) == "done"
     assert device.forced == 0 and device.events == ["unmounted", "mounted"]
     assert not any("by force" in line for line in lines(caplog))
+
+
+# --- somebody works on the device: the unmount is asked on until that ends ---------------------
+
+OWN_WAIT_S = getattr(gio_storage, "BUSY_WAIT_S", None)
+
+
+@pytest.fixture
+def at_work(made, monkeypatch):
+    """make(refusals, clock=None): a device that does not answer the first small question at
+    once (something is done on it), its unmount refused `refusals` times, plugged in while
+    `plugged["in"]`; the wait is the program's own, by the test's clock: half a second from one
+    unmount asked to the next, or `clock`. (device, its storage, plugged)."""
+    def make(refusals, clock=None):
+        device, _files, st = made(plan={("query", 1): GioOp("on cancel")},
+                                  busy_refusals=refusals)
+        plugged = {"in": True}
+        monkeypatch.setattr(gio_storage, "ANSWER_WITHIN_S", 0.3)
+        monkeypatch.setattr(gio_storage, "BUSY_WAIT_S", OWN_WAIT_S, raising=False)
+        monkeypatch.setattr(gio_storage, "_clock",
+                            clock or (lambda: 1000 + 0.5 * device.unmounts_asked))
+        monkeypatch.setattr(gio_storage, "usb_still_there", lambda usb: plugged["in"])
+        return device, opened_by_gvfs(st), plugged
+
+    return make
+
+
+def test_a_device_at_work_longer_than_the_five_tries_is_waited_for(at_work, caplog):
+    caplog.set_level(logging.INFO, logger=LOGGER)
+    device, st, _plugged = at_work(refusals=7)
+    assert a_session(st) == "done"
+    assert device.unmounts_asked == 8 and device.forced == 0
+    assert device.events == ["unmounted", "mounted"]
+    assert "PTP: gvfs let the device go after 4.0 s (try 8)" in lines(caplog)
+
+
+def test_a_device_still_at_work_after_ten_seconds_is_refused_as_busy(at_work, caplog):
+    caplog.set_level(logging.INFO, logger=LOGGER)
+    device, st, _plugged = at_work(refusals=99)
+    refused = a_session(st)
+    assert isinstance(refused, gio_storage.DeviceBusy) and str(refused) == BUSY_TEXT
+    assert str(refused.__cause__) == BUSY
+    assert device.unmounts_asked == 20 and device.forced == 0
+    assert device.events == [] and device.mounted
+    assert ("PTP: gvfs said the device is busy 20 times in 10.0 s; not unmounted"
+            in lines(caplog))
+
+
+@pytest.mark.parametrize("ends", ["unplugged", "window closed"])
+def test_the_wait_for_a_device_at_work_ends_at_an_unplug_or_the_window_closing(
+        at_work, caplog, ends):
+    """The clock stands: nothing but the unplug or the closing ends the wait."""
+    caplog.set_level(logging.INFO, logger=LOGGER)
+    device, st, plugged = at_work(refusals=10 ** 6, clock=lambda: 1000.0)
+    task, session = in_a_worker(lambda: a_session(st), "task")
+    until(lambda: device.unmounts_asked > 7)
+    begun = time.monotonic()
+    if ends == "unplugged":
+        plugged["in"] = False
+    else:
+        gio_storage.stop_waiting()
+    ended(task)
+    assert time.monotonic() - begun < 1.0
+    assert isinstance(session["value"], gio_storage.DeviceBusy)
+    assert str(session["value"]) == BUSY_TEXT
+    assert device.forced == 0 and device.events == [] and device.mounted
+    why = {"unplugged": "the device was unplugged", "window closed": "the window closes"}
+    assert not_unmounted(caplog).endswith(f" times; not unmounted: {why[ends]}")
 
 
 def test_the_program_knows_the_file_to_ask_about_once_the_device_is_opened(made, monkeypatch):
