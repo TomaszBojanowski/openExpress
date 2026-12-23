@@ -659,6 +659,7 @@ def usb_nodes(tmp_path, monkeypatch) -> Path:
 
     monkeypatch.setattr(hidden_folders, "_kept", {})
     monkeypatch.setattr(hidden_folders, "_busy", {})
+    monkeypatch.setattr(hidden_folders, "_refused", {})
     # Nor the lines an earlier test logged for a connection (applog.unchanged).
     from openexpress import applog
 

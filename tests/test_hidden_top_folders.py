@@ -1474,8 +1474,8 @@ def test_the_log_names_a_folder_not_on_the_device_as_it_was_asked(navigator, cap
         listing = hidden_folders.read(storage, [".System", ".System/MD2", ".System/GPX/Archive"],
                                       "test")
     (read,) = [line for line in _hidden_folders_log(caplog) if "entries" in line]
-    assert ".System/GPX/Archive: not on the device" in read
-    assert ".System/MD2: not on the device" in read
+    assert ".System/GPX/Archive: not on the device (no GPX in .System)" in read
+    assert ".System/MD2: not on the device (no MD2 in .System)" in read
     # Looked up in any letter case.
     assert listing.knows(".system/md2") and listing.state_of(".SYSTEM/MD2") == hidden_folders.READ
 
@@ -1484,8 +1484,16 @@ def test_the_log_starts_with_the_folder_when_none_asked_for_is_there(navigator, 
     storage = OverUsb(navigator, navigator_session())
     with caplog.at_level(logging.INFO, logger="openexpress.hidden_folders"):
         hidden_folders.read(storage, [".System/MD2", ".System/GPX/Archive"], "test")
-    assert ("hidden folders: .System/GPX/Archive: not on the device; "
-            ".System/MD2: not on the device") in _hidden_folders_log(caplog)
+    assert ("hidden folders: .System/GPX/Archive: not on the device (no GPX in .System); "
+            ".System/MD2: not on the device (no MD2 in .System)") in _hidden_folders_log(caplog)
+
+
+def test_the_log_says_when_the_folder_of_the_top_level_is_the_one_not_there(navigator, caplog):
+    storage = OverUsb(navigator, navigator_session())
+    with caplog.at_level(logging.INFO, logger="openexpress.hidden_folders"):
+        hidden_folders.read(storage, ["Made-up/Inside"], "test")
+    assert ("hidden folders: Made-up/Inside: not on the device (no Made-up at the top level)"
+            in _hidden_folders_log(caplog))
 
 
 def test_the_updates_and_maps_are_logged_in_full_once_a_connection(navigator, caplog):

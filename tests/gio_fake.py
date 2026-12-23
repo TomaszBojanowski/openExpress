@@ -615,8 +615,8 @@ def mounted_by_gvfs(monkeypatch, storage, fake, answers=None, **device) -> GvfsD
     session of openExpress's own can take: the unmount and the mount are gio_storage's own, on a
     GvfsDevice (`device`: its words), the session is with `fake` (ptp_fake.FakeDevice).
     `answers`: how the small questions to the device through gvfs are answered (a plan of MtpFiles,
-    FilesCopied); None: at once. The pauses between the tries are short, and an answer at once is
-    in time on a slow computer too."""
+    FilesCopied); None: at once. The pauses between the tries are short, a device at work is not
+    waited for, and an answer at once is in time on a slow computer too."""
     import types
 
     from fakes import ptp_opened
@@ -627,7 +627,7 @@ def mounted_by_gvfs(monkeypatch, storage, fake, answers=None, **device) -> GvfsD
     gvfs = GvfsDevice(uri, unmount_takes_s=0.01, **device)
     files = MtpFiles({"GARMIN/GarminDevice.xml": b"<Device/>"}, device=gvfs)
     files.plan = answers or {}
-    for name, value in (("UNMOUNT_PAUSES_S", (0.01,) * 4), ("UNMOUNT_BUSY_PAUSE_S", 0.01),
+    for name, value in (("UNMOUNT_PAUSES_S", (0.01,) * 4), ("BUSY_WAIT_S", 0.0),
                         ("ANSWER_WITHIN_S", 5.0 if answers is None else 0.05),
                         ("REMOUNT_READY_S", 5)):
         monkeypatch.setattr(gio_storage, name, value, raising=False)

@@ -106,6 +106,28 @@
   </supports>
   <content_rating type="oars-1.1"/>
   <releases>
+    <release version="0.20.2" date="2026-12-23">
+      <description translate="no">
+        <p>A maintenance release: the window runs more smoothly and is easier to read.</p>
+        <ul>
+          <li><em>Smoother pages.</em> The Music page no longer freezes the window on a device with many files;
+          its files are listed when you open “Files”. The window also no longer stops for a moment when the
+          Device Status row is updated.</li>
+          <li><em>A device page that stays in place.</em> Its rows no longer move or disappear as the answers
+          come in.</li>
+          <li><em>The bar at the bottom.</em> After a device is plugged in, it now says when openExpress counts
+          the storage by category.</li>
+          <li><em>Easier to read.</em> The banner of the one-time setup is shorter and fits a narrow window whole.
+          Rows of a device that is not connected are no longer greyed out, a tile shows its whole caption, and
+          the activity map shows the keyboard focus.</li>
+          <li><em>Updates into a folder the device does not have yet.</em> openExpress now creates the folder
+          instead of refusing the update.</li>
+          <li><em>A busy device.</em> openExpress now waits longer for a busy device before it writes, instead
+          of giving up after a moment.</li>
+          <li><em>Translations.</em> Updated Czech, French, German, Polish and Spanish translations.</li>
+        </ul>
+      </description>
+    </release>
     <release version="0.20.1" date="2026-12-21">
       <description translate="no">
         <p>A maintenance release: openExpress reads the device faster.</p>

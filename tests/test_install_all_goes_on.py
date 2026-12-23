@@ -7,8 +7,7 @@ support file. All devices, files and answers here are made up."""
 import types
 
 import pytest
-from fakes import Section, offered_update, window_methods, xml_with
-from fakes import window as stand_in
+from fakes import offered_update, updates_window, xml_with
 
 from openexpress import download, updates
 from openexpress.cli import main
@@ -222,22 +221,6 @@ def test_a_file_refused_on_the_command_line_is_said_with_why(offered_to, downloa
 # --- the window ----------------------------------------------------------------------------------
 
 
-def _window_of(storage, offered):
-    s = types.SimpleNamespace(storage=storage, client=types.SimpleNamespace(http=None),
-                              device=types.SimpleNamespace(unit_id=None,
-                                                           description="Made-up Watch",
-                                                           software_version_str="2.12"),
-                              mass_storage=False)
-    win = stand_in(session=s, updates_cache=offered, updates_beta=False, progress=None,
-                   sections={"updates": Section()}, busy=False, _action_buttons=[],
-                   _set_update_state=lambda new, staged=(), not_installed=(): None,
-                   confirm_update=lambda u: None, load_section=lambda *a, **kw: None)
-    window_methods(win, ["_update_row", "_updates_status", "_button", "show_updates",
-                         "_show_installed"])
-    win.show_updates(offered)
-    return win, s
-
-
 ROW_LINE = "Cannot be installed without a direct USB connection"
 GROUP_NOTE = ("1 of these cannot be installed: the device keeps it in a folder it hides from the "
               "file manager, and openExpress cannot open a direct USB connection to this device "
@@ -251,7 +234,7 @@ def test_the_row_of_the_hidden_one_has_its_button_off_and_the_group_says_why(wat
     from gi.repository import Adw, Gtk
 
     storage, by = _offered(watch)
-    win, _s = _window_of(storage, list(by.values()))
+    win, _s = updates_window(storage, list(by.values()))
     rows = [r for g in win.sections["updates"].groups for r in g.rows
             if isinstance(r, Adw.ActionRow) and r.get_title() == "Made-up Prompt Bundle"]
     (row,) = rows
@@ -269,7 +252,7 @@ def test_done_after_install_all_says_what_was_not_installed(watch, downloads, in
     in_the_window("inform", lambda win, name, heading, body, **kw:
                   said.append((name, heading, body)))
     storage, by = _offered(watch)
-    win, s = _window_of(storage, list(by.values()))
+    win, s = updates_window(storage, list(by.values()))
     work, done, _failed = _install_task(win, s, list(by.values()))
     done(work())
     ((name, heading, body),) = said

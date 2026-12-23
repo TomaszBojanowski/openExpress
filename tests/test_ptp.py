@@ -453,15 +453,30 @@ def test_wrong_size_after_writing(device):
     assert error.value.handle is not None and "not written correctly" in str(error.value)
 
 
-def test_the_device_refuses_new_folders(device):
-    """The module never tries; this pins the fake to what the fēnix 8 does."""
+def test_a_new_folder_is_announced_alone_and_shown_by_the_ordinary_listing(device):
+    apps = device.handle("GARMIN/Apps")
     with ptp.Session(device) as session:
-        dataset = bytearray(ptp.object_info_dataset("MEDIA", 0))
-        struct.pack_into("<H", dataset, 4, ptp.FORMAT_FOLDER)
-        code, _data, _params = session.transact(
-            ptp.SEND_OBJECT_INFO, STORAGE, device.handle("GARMIN/Apps"), data_out=bytes(dataset))
-    assert code == ptp.ACCESS_DENIED
-    assert not hasattr(ptp.Session, "make_dir")
+        handle = session.make_folder(STORAGE, apps, "New")
+        made = next(i for i in session.children(STORAGE, apps) if i.handle == handle)
+        hidden = [i.name for i in session.hidden_children(STORAGE, apps)]
+    assert (made.name, made.is_dir, made.parent) == ("New", True, apps) and "New" not in hidden
+    assert device.sent(ptp.SEND_OBJECT_INFO) == 1 and device.sent(ptp.SEND_OBJECT) == 0
+
+
+def test_the_description_of_a_new_folder_names_its_parent_and_its_storage(device):
+    dataset = ptp.folder_info_dataset("New", STORAGE, 7)
+    described = ptp.parse_object_info(0, dataset)
+    assert (described.name, described.is_dir, described.size, described.protection,
+            described.parent, described.storage) == ("New", True, 0, 0, 7, STORAGE)
+    assert struct.unpack_from("<H", dataset, 42)[0] == 1  # a plain folder
+
+
+def test_a_folder_the_device_refuses_is_a_refusal_with_its_code(device):
+    device.refuse_names["New"] = ptp.ACCESS_DENIED
+    with ptp.Session(device) as session, pytest.raises(ptp.PtpRefused) as refused:
+        session.make_folder(STORAGE, device.handle("GARMIN/Apps"), "New")
+    assert refused.value.code == ptp.ACCESS_DENIED
+    assert "New" not in device.names("GARMIN/Apps")
 
 
 # --- files larger than memory: sent from a file, read back in pieces ----------------------

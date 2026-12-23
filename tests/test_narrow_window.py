@@ -188,6 +188,21 @@ def _updates(copied: bool):
     return items
 
 
+def _folder_refused_updates():
+    """A watch's software, a map support file and three speech models whose folder the watch did
+    not let openExpress create: their rows say so, their buttons off."""
+    items = [_update("Made-up Watch Software Bundle", "24.20", "Garmin/GUPDATE.GSP", 61_800_000,
+                     system=True),
+             _update("Map support file", "2.70", "Garmin/SID/D0000300.sid", 65_100),
+             *(_update(f"Made-up Speech Model, {language}", "1.24",
+                       f"Garmin/ASR/Updates/{code}.srd", 1_957_000)
+               for language, code in (("English (US)", "en_US"), ("French", "fr_FR"),
+                                      ("Polish", "pl_PL")))]
+    for u in items[2:]:
+        u.hidden_inside, u.folder_writable, u.folder_refused = "Garmin/ASR/Updates", True, True
+    return items
+
+
 def _hidden_inside_updates(writable=False):
     """A watch's software, a map support file and several updates whose folders the watch hides
     inside a folder that is seen, some of them among the components to reinstall: not installed
@@ -553,6 +568,8 @@ def _fill(win, page: str) -> str:
         MainWindow.show_updates(win, _edge_reinstalls())
     elif page == "updates-hidden-inside":
         MainWindow.show_updates(win, _hidden_inside_updates())
+    elif page == "updates-folder-refused":
+        MainWindow.show_updates(win, _folder_refused_updates())
     elif page == "updates-hidden-writable":
         MainWindow.show_updates(win, _hidden_inside_updates(writable=True))
     elif key == "updates":
@@ -4030,6 +4047,69 @@ def test_done_says_what_was_not_installed_and_why(narrow_window, language, width
         assert dialog.measure(Gtk.Orientation.HORIZONTAL, -1)[0] <= NARROWEST
     if HIDDEN_INSIDE_SHOTS:
         window_picture(win, Path(HIDDEN_INSIDE_SHOTS) / f"gotowe-{language}-{width}.png")
+    dialog.force_close()
+
+
+@pytest.mark.parametrize("language", LANGUAGES)
+@pytest.mark.parametrize("width", [NARROWEST, 900], ids=["360", "900"])
+def test_a_folder_the_device_refused_is_said_in_the_rows_and_once_in_done(narrow_window,
+                                                                         language, width):
+    """Rows of updates whose folder the device did not let openExpress create say so, their
+    buttons there and off, no note in their group; the message after Install All names them in
+    one line with the reason; when nothing was written, the error says the reason alone. All
+    fit the narrowest window. With OPENEXPRESS_HIDDEN_INSIDE_SHOTS, a picture of each."""
+    from pathlib import Path
+
+    from gi.repository import Adw, Gtk
+
+    from openexpress import hidden_folders, updates
+    from openexpress.gui.updates_page import tell_update_done
+
+    win = narrow_window(language, width=width)
+    key = _fill(win, "updates-folder-refused")
+    win.navigation.set_animate_transitions(False)
+    win.navigation.push(win.device_view)
+    win.select_section(key)
+    _iterate(0.3)
+    items = _folder_refused_updates()
+    refused = [u for u in items if u.folder_refused]
+    widgets = list(descendants(win.sections[key].stack))
+    assert not [w for w in widgets
+                if isinstance(w, Adw.PreferencesGroup) and w.get_description()]
+    rows = [w for w in widgets
+            if isinstance(w, Adw.ActionRow) and w.get_title() in {u.title for u in refused}]
+    assert [r.get_subtitle().splitlines()[-1] for r in rows] == [
+        _("The device did not allow creating the folder")] * 3
+    assert [b.get_sensitive() for r in rows for b in descendants(r)
+            if isinstance(b, Gtk.Button)] == [False] * 3
+    if width == NARROWEST:
+        _assert_fits(win.sections[key].stack, win)
+    if HIDDEN_INSIDE_SHOTS:
+        window_picture(win, Path(HIDDEN_INSIDE_SHOTS) / f"odmowa-wiersze-{language}-{width}.png")
+    why = hidden_folders.folder_refused_text("Garmin/ASR/Updates")
+    report = updates.InstallReport(written=[items[0]])
+    report.failed = [(u, why) for u in refused]
+    tell_update_done(win, types.SimpleNamespace(device=win.session.device), report)
+    _iterate(0.5)
+    dialog = win.get_visible_dialog()
+    assert isinstance(dialog, Adw.AlertDialog)
+    assert ngettext("{name} {version} and {count} more: {why}",
+                    "{name} {version} and {count} more: {why}", 2).format(
+        name=refused[0].title, version="1.24", count=2, why=why) in dialog.get_body()
+    if width == NARROWEST:
+        assert dialog.measure(Gtk.Orientation.HORIZONTAL, -1)[0] <= NARROWEST
+    if HIDDEN_INSIDE_SHOTS:
+        window_picture(win, Path(HIDDEN_INSIDE_SHOTS) / f"odmowa-gotowe-{language}-{width}.png")
+    dialog.force_close()
+    # Nothing written at all: an error with the one reason, no steps to finish an installation.
+    win.error(_("Update Not Installed"), why)
+    _iterate(0.5)
+    dialog = win.get_visible_dialog()
+    assert isinstance(dialog, Adw.AlertDialog) and dialog.get_body() == why
+    if width == NARROWEST:
+        assert dialog.measure(Gtk.Orientation.HORIZONTAL, -1)[0] <= NARROWEST
+    if HIDDEN_INSIDE_SHOTS:
+        window_picture(win, Path(HIDDEN_INSIDE_SHOTS) / f"odmowa-blad-{language}-{width}.png")
     dialog.force_close()
 
 

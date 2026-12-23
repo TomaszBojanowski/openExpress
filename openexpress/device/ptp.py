@@ -231,6 +231,18 @@ def object_info_dataset(name: str, size: int) -> bytes:
     return head + rest + ptp_string(name) + ptp_string("") + ptp_string("") + ptp_string("")
 
 
+GENERIC_FOLDER = 0x0001  # the association type of a plain folder
+
+
+def folder_info_dataset(name: str, storage: int, parent: int) -> bytes:
+    """The description of a folder to make, the way the open libmtp, which Garmin Express for
+    macOS uses, makes one: format "association", kind "generic folder", no size, its storage
+    and its parent named here as in the parameters of `SendObjectInfo`."""
+    head = struct.pack("<IHHI", storage, FORMAT_FOLDER, 0, 0)
+    rest = struct.pack("<HIIIIIIIHII", 0, 0, 0, 0, 0, 0, 0, parent, GENERIC_FOLDER, 0, 0)
+    return head + rest + ptp_string(name) + ptp_string("") + ptp_string("") + ptp_string("")
+
+
 @dataclass(frozen=True)
 class ObjectInfo:
     handle: int
@@ -860,6 +872,17 @@ class Session:
         except PtpError as e:
             raise PtpWriteError(str(e), handle) from e
         return handle
+
+    def make_folder(self, storage: int, parent: int, name: str) -> int:
+        """A new empty folder `name` in the folder `parent`: SendObjectInfo alone, no SendObject
+        after it (a fēnix 8, an Edge 1050 and a Venu 2 then show the folder in the ordinary
+        listing); its handle. Nothing is checked here."""
+        _data, answer = self._ok(SEND_OBJECT_INFO, storage, parent,
+                                 data_out=folder_info_dataset(name, storage, parent))
+        if len(answer) < 3:
+            raise PtpWriteError(
+                _("The device did not say where it put “{name}”.").format(name=name))
+        return answer[2]
 
     def delete(self, handle: int, size: int | None = None) -> None:
         """Delete an object; `size`: its, when known (a large one may take longer)."""
