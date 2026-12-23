@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: openexpress 0.10.4\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-22 08:25+0100\n"
+"POT-Creation-Date: 2026-12-22 21:44+0100\n"
 "PO-Revision-Date: 2026-12-22 09:04+0000\n"
 "Last-Translator: Tomasz Bojanowski "
 "<tbojanowski@users.noreply.hosted.weblate.org>\n"
@@ -10994,6 +10994,15 @@ msgstr "Garmin propose un logiciel bêta pour cet appareil"
 msgid "Cannot be installed without a direct USB connection"
 msgstr "Ne peut pas être installée sans connexion USB directe"
 
+#. TRANSLATORS: a line of the row of an update that was not installed because
+#. the device refused to create the folder its file goes to, without a full stop
+#: openexpress/gui/updates_page.py
+#, fuzzy, python-brace-format
+#| msgid "The device did not remove the file."
+#| msgid_plural "The device did not remove the {count} files."
+msgid "The device did not allow creating the folder"
+msgstr "L’appareil n’a pas supprimé le fichier."
+
 #: openexpress/gui/updates_page.py
 #, python-brace-format
 msgid "Files copied to the device."
@@ -13090,6 +13099,14 @@ msgstr ""
 "Pas assez d’espace pour {name} : {needed} nécessaires, {free} libres en "
 "comptant son ancien fichier. openExpress ne supprime rien d’autre pour faire "
 "de la place."
+
+#. TRANSLATORS: why an update was not installed; {folder}: a folder the device names for
+#. its own files but does not have yet, e.g. Garmin/ASR/Updates
+#: openexpress/hidden_folders.py
+#, fuzzy, python-brace-format
+#| msgid "The device has no folder {folder}."
+msgid "The device did not let openExpress create the folder {folder}."
+msgstr "L’appareil n’a pas de dossier {folder}."
 
 #. TRANSLATORS: {folder}: e.g. .System/Map
 #: openexpress/hidden_folders.py
@@ -15477,6 +15494,17 @@ msgstr[1] "{count} mises à jour n’ont pas été installées :"
 msgctxt "update not installed"
 msgid "{name} {version}: {why}"
 msgstr "{name} {version} : {why}"
+
+#. TRANSLATORS: several updates not installed for one reason: the first by its name
+#. and version, {count}: how many others, {why}: the error's words
+#: openexpress/updates.py
+#, fuzzy, python-brace-format
+#| msgctxt "update not installed"
+#| msgid "{name} {version}: {why}"
+msgid "{name} {version} and {count} more: {why}"
+msgid_plural "{name} {version} and {count} more: {why}"
+msgstr[0] "{name} {version} : {why}"
+msgstr[1] "{name} {version} : {why}"
 
 #. TRANSLATORS: `openexpress updates`: the device keeps its software in a folder openExpress
 #. cannot see over MTP; {folder}: e.g. .System
