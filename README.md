@@ -59,8 +59,8 @@ connect over USB (MTP) should work too – reports are welcome.
   has not been tested on a real car navigator yet; [details](docs/cli.md#safety-cameras)).
 - Installs, updates and removes Connect IQ apps, turns them on or off and puts them back in
   order – also on watches that hide their app folder, such as the fēnix 8.
-- Copies music, podcasts and audiobooks to the device, with playlists, and removes the files you no
-  longer want there.
+- Copies music, podcasts and audiobooks to the device, with playlists, and removes files when you
+  ask.
 - Shows the activities of the device and of its backups and, with an activity journal kept on
   this computer after your yes, what is new since the last connection. Each activity has its own
   page in the units of the device: its numbers, the track on a map coloured by heart rate,
