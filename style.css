@@ -548,6 +548,7 @@ dialog.lightbox::backdrop { background: transparent; }
 /* The models users reported in columns, by family, so that one is found at a glance. */
 .models { columns: 4 12rem; column-gap: 28px; margin: 10px 0 14px; padding: 0; list-style: none; }
 .models li { break-inside: avoid; padding: 2px 0; }
+@media (max-width: 640px) { .models { columns: 2; column-gap: 16px; } }   /* a phone: two columns */
 /* What is experimental: an introduction, then a card for each. */
 .experimental > p { max-width: 46rem; margin: 0 0 16px; }
 /* The short facts that end what the program does. */
