@@ -537,11 +537,9 @@ dialog.lightbox::backdrop { background: transparent; }
 /* The page for a first visit: the second button and the needs under the hero, the lists of devices, the three steps and the questions, in the page’s own variables. */
 .needs-line { margin: 6px auto 0; max-width: 34rem; color: var(--hero-dim); font-size: 0.95rem; text-wrap: balance; }
 .needs-line a { color: inherit; text-decoration: underline; text-underline-offset: 3px; }
-/* The models in columns, by family, so that one is found at a glance; the developer's own marked. */
+/* The models users reported in columns, by family, so that one is found at a glance. */
 .models { columns: 4 12rem; column-gap: 28px; margin: 10px 0 14px; padding: 0; list-style: none; }
 .models li { break-inside: avoid; padding: 2px 0; }
-.models .mine { font-weight: 600; }
-.models span { font-weight: 400; font-size: 0.82rem; color: var(--dim); }
 /* What is experimental: an introduction, then a card for each. */
 .experimental > p { max-width: 46rem; margin: 0 0 16px; }
 .devices p + p { margin-top: 12px; }
