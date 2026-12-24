@@ -121,8 +121,8 @@
           rest.</li>
           <li><em>A copy first.</em> Before anything is written, openExpress copies the device's safety
           camera folder to this computer. openexpress safety-cameras restore --apply writes those files
-          back. An activation stays on Garmin's server and cannot be undone, and whether the old files
-          of a region still work after it is not known.</li>
+          back. An activation stays on Garmin's server and can't be undone. We don't know yet whether a
+          region's old files still work after that.</li>
           <li><em>Thanks.</em> Thanks to richardbeavers for the request and for reading the list on a
           DriveSmart 76 (#127).</li>
         </ul>
