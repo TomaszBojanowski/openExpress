@@ -470,12 +470,12 @@ BEFORE = {
 }
 NOTICE = [
     "This is an experimental feature.",
-    ("It has not been tested on a real car navigator yet. openExpress first copies the folder "
-     "POI of the device to this computer, and `openexpress safety-cameras restore` writes those "
-     "files back. An activation stays on Garmin's server."),
+    ("It has not been tested on a real car navigator yet. openExpress first copies the device's "
+     "POI folder to this computer, and `openexpress safety-cameras restore` writes those files "
+     "back. An activation stays on Garmin's server."),
 ]
-MORE = ("{} more regions have an update. Once the safety cameras openExpress updated work on the "
-        "device, update the rest: openexpress safety-cameras update --all")
+MORE = ("{} more regions have an update. Check on the device that the updated region works. "
+        "Then update the rest: openexpress safety-cameras update --all")
 UNPLUG = "Unplug the device and check that its safety cameras work."
 
 
@@ -660,7 +660,7 @@ def test_a_folder_the_file_manager_does_not_show_is_never_written_to(navigator, 
     folder = navigator(server)
     assert _apply() == 1
     assert capsys.readouterr().err.splitlines()[-1] == (
-        "Error: The folder POI of the device is hidden from the file manager or not there yet: "
+        "Error: The device's POI folder is hidden from the file manager or not there yet: "
         "openExpress does not write safety cameras there.")
     assert server.asked == ["list"] and not folder.exists()
 

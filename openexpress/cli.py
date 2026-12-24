@@ -2827,8 +2827,8 @@ def _safety_cameras_update(args, st, dev, client, found, regions) -> int:
     # TRANSLATORS: `openexpress safety-cameras update`, before anything is done; {folder}: the
     # device's folder of safety cameras, e.g. POI; keep the command
     print(_("It has not been tested on a real car navigator yet. openExpress first copies the "
-            "folder {folder} of the device to this computer, and `openexpress safety-cameras "
-            "restore` writes those files back. An activation stays on Garmin's server.")
+            "device's {folder} folder to this computer, and `openexpress safety-cameras restore` "
+            "writes those files back. An activation stays on Garmin's server.")
           .format(folder=sc.folder_of(dev)))
     print(ngettext("Updating safety cameras: {count} region, download {size}",
                    "Updating safety cameras: {count} regions, download {size}", len(chosen))
@@ -2839,10 +2839,10 @@ def _safety_cameras_update(args, st, dev, client, found, regions) -> int:
     left = sum(1 for r in regions if r.state == sc.TO_UPDATE and r not in chosen)
     more = ngettext(
         # TRANSLATORS: `openexpress safety-cameras update`; keep the command
-        "{count} more region has an update. Once the safety cameras openExpress updated work "
-        "on the device, update the rest: openexpress safety-cameras update --all",
-        "{count} more regions have an update. Once the safety cameras openExpress updated work "
-        "on the device, update the rest: openexpress safety-cameras update --all",
+        "{count} more region has an update. Check on the device that the updated region "
+        "works. Then update the rest: openexpress safety-cameras update --all",
+        "{count} more regions have an update. Check on the device that the updated region "
+        "works. Then update the rest: openexpress safety-cameras update --all",
         left).format(count=left)
     licenses = [s.license_url for s in found
                 if s.license_url and any(r.region.subscription == s.part_number for r in chosen)]

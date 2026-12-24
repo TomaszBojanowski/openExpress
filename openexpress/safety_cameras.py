@@ -559,8 +559,8 @@ def update(storage: Storage, device: GarminDevice, regions: list[Listed], *, htt
     folder = folder_of(device)
     if hidden_folders.top_not_seen(folder, hidden_folders.top_folders(storage)) is not None:
         raise SafetyCameraError(_(
-            "The folder {folder} of the device is hidden from the file manager or not there "
-            "yet: openExpress does not write safety cameras there.").format(folder=folder))
+            "The device's {folder} folder is hidden from the file manager or not there yet: "
+            "openExpress does not write safety cameras there.").format(folder=folder))
     storage.require_space(sum(r.region.size for r in regions), SPACE_MARGIN,
                           error=SafetyCameraError)
     say = say_to(progress)
