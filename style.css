@@ -20,7 +20,6 @@
   --install-fg: #fff3eb;
   --command-bg: rgb(255 255 255 / 70%);
   --command-border: rgb(43 47 54 / 18%);
-  --unofficial-bg: rgb(43 47 54 / 7%);
   --shot-shadow: rgb(43 47 54 / 22%);
   /* Icons and small labels in the icon's orange. */
   --chip-bg: #ffd2bb;
@@ -53,7 +52,6 @@
     --install-fg: #2b1205;
     --command-bg: rgb(0 0 0 / 30%);
     --command-border: rgb(255 241 232 / 16%);
-    --unofficial-bg: rgb(255 241 232 / 8%);
     --shot-shadow: rgb(0 0 0 / 55%);
     --chip-bg: rgb(255 150 91 / 15%);
     --chip-fg: #ffa96b;
@@ -128,48 +126,40 @@ code, pre {
   font-weight: 700;
 }
 
+/* What it does, in one sentence under the line of the name. */
 .lead {
-  max-width: 46rem;
+  max-width: 40rem;
+  margin: 8px auto 0;
+  color: var(--hero-dim);
   text-wrap: balance;
+}
+
+/* Under Install, as plain text: the other two links, what is needed, that openExpress is not
+   Garmin's, and what is new, a link to the part of the page about it. */
+.more-links, .unofficial, .new {
+  max-width: 34rem;
   margin: 10px auto 0;
   color: var(--hero-dim);
-}
-
-/* What is new: a label under what it does, to the section of it. */
-.new { margin: 16px 0 0; }
-
-.new a {
-  display: inline-block;
-  max-width: 100%;
-  padding: 5px 16px;
-  border-radius: 9999px;
-  background: var(--chip-bg);
-  color: var(--chip-fg);
-  font-weight: 600;
-  text-decoration: none;
-}
-
-.new a:hover { text-decoration: underline; }
-
-/* That openExpress is not Garmin's: said at once, under what it does. */
-.unofficial {
-  display: inline-block;
-  max-width: 100%;
-  margin: 16px auto 0;
-  padding: 4px 14px;
-  border-radius: 9999px;
-  background: var(--unofficial-bg);
-  color: var(--hero-dim);
-  font-size: 0.9rem;
+  font-size: 0.95rem;
   text-wrap: balance;
 }
+
+.more-links a, .new a {
+  color: inherit;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.more-links a { display: inline-block; padding: 10px 4px; }
+.more-links { margin-top: 4px; }
+.new a { color: var(--chip-fg); font-weight: 600; }
 
 .actions {
   display: flex;
   flex-wrap: wrap;
   justify-content: center;
   gap: 12px;
-  margin: 28px 0 0;
+  margin: 22px 0 0;
 }
 
 .button {
@@ -189,22 +179,7 @@ code, pre {
   padding: 10px 40px;
 }
 
-.source {
-  color: var(--hero-fg);
-  border: 2px solid var(--command-border);
-}
-
-.install:hover, .source:hover { filter: brightness(1.12); }
-
-/* Where the devices it was tried on are listed: one line under the buttons. */
-.check { margin: 14px 0 0; }
-.check a { color: inherit; text-decoration: underline; text-underline-offset: 3px; }
-
-.hint {
-  margin: 14px 0 8px;
-  font-size: 0.92rem;
-  color: var(--hero-dim);
-}
+.install:hover { filter: brightness(1.12); }
 
 /* A command on one line: it scrolls sideways where it does not fit, and one click selects all
    of it, ready to copy. */
@@ -275,7 +250,6 @@ main > .shots { padding-top: 0; }
 
 .main-shot img { filter: drop-shadow(0 14px 30px var(--shot-shadow)); }
 
-.shot-row img { filter: drop-shadow(0 8px 18px var(--shot-shadow)); }
 
 figcaption {
   margin-top: 6px;
@@ -283,45 +257,8 @@ figcaption {
   color: var(--dim);
 }
 
-/* The row: each picture as wide as its shape asks, so that all are as high (the narrow
-   window smaller) and their captions on one line. */
-.shot-row {
-  --gap: 18px;
-  display: flex;
-  gap: var(--gap);
-  margin-top: 26px;
-}
-
-/* A row of two: as wide as two pictures of a row of three and their gap, so that a picture is
-   as large in every row; with a narrow window beside them, as wide as it takes besides
-   (0.3602 of a picture: 600 × 1233 as high as 1400 × 1036). */
-.shot-row.pair, .shot-row.pair-and-narrow, .shot-row.single { margin-inline: auto; }
-/* One picture alone: as wide as one of a row of three. */
-.shot-row.single { max-width: calc((100% - 2 * var(--gap)) / 3); }
-.shot-row.pair { max-width: calc((100% - 2 * var(--gap)) * 2 / 3 + var(--gap)); }
-.shot-row.pair-and-narrow { max-width: calc((100% - 2 * var(--gap)) * 2.3602 / 3 + 2 * var(--gap)); }
-
-.shot-row > .shot { flex: var(--ratio, 1.351) 1 0; min-width: 0; }   /* 1400 × 1036 */
-.shot-row > .narrow-shot { flex: 0.4866 1 0; }          /* 600 × 1233 */
-
-/* A picture of a row is a multiple of 4 px wide and high, which is a whole number of the
-   screen's pixels at the scales 1, 1.25, 1.5 and 2: a row that starts between two pixels is
-   then not drawn a pixel smaller than the others. Size and shape stay within 2 px (cover). */
-@media (min-width: 641px) {   /* side by side; one under the other below */
-  .shot-row > .shot { container-type: inline-size; }
-  .shot-row > .shot img {
-    width: round(nearest, 100cqw, 4px);
-    height: round(nearest, round(nearest, 100cqw, 4px) * 1036 / 1400, 4px);
-    margin-inline: auto;
-    object-fit: cover;
-  }
-  .shot-row > .narrow-shot img {
-    width: 100%;
-    height: round(nearest, 100cqw * 1233 / 600, 4px);  /* as high as the others */
-  }
-}
-
-/* Connect IQ apps: the picture and the text side by side. */
+/* A part of the page with its picture: side by side, the picture on the left, or with .flip on
+   the right; two of them in one section one under the other. */
 .spotlight {
   display: grid;
   grid-template-columns: 3fr 2fr;
@@ -330,10 +267,18 @@ figcaption {
   align-items: center;
 }
 
-.spotlight-text { grid-area: text; }
-.spotlight-text p { margin: 0; }
+.spotlight.flip {
+  grid-template-columns: 2fr 3fr;
+  grid-template-areas: "text image";
+}
 
-.spotlight-image { grid-area: image; }
+.spotlight + .spotlight { margin-top: 36px; }
+
+.spotlight-text { grid-area: text; min-width: 0; }
+.spotlight-text p { margin: 0; }
+.spotlight-text p + p { margin-top: 14px; }
+
+.spotlight-image { grid-area: image; min-width: 0; }
 
 .spotlight-image img {
   display: block;
@@ -372,17 +317,6 @@ figcaption {
 }
 
 .card p, .needs p { margin: 0; color: var(--dim); }
-
-.chip {
-  flex: none;
-  display: grid;
-  place-items: center;
-  width: 40px;
-  height: 40px;
-  border-radius: 12px;
-  background: var(--chip-bg);
-  color: var(--chip-fg);
-}
 
 .badges {
   display: flex;
@@ -484,6 +418,16 @@ footer p { margin: 0 0 12px; }
 
 
 
+/* Where a picture beside its text would leave the text a narrow strip: the picture under its text,
+   as wide as the page. */
+@media (max-width: 820px) {
+  .spotlight, .spotlight.flip {
+    grid-template-columns: 1fr;
+    grid-template-areas: "text" "image";
+    gap: 18px;
+  }
+}
+
 /* Phones: everything in one column. */
 @media (max-width: 640px) {
   body { font-size: 16px; }
@@ -491,17 +435,7 @@ footer p { margin: 0 0 12px; }
   .app-icon { width: 104px; height: 104px; }
   .hero h1 { font-size: 2.2rem; }
   .summary { font-size: 1.18rem; }
-  .shot-row { flex-direction: column; }
-  .shot-row > .shot { flex: none; }
-  /* 360 of a window of 1000 px: as large as the others, one under the other */
-  .shot-row > .narrow-shot { width: 36%; margin: 0 auto; }
-  .shot-row.pair, .shot-row.pair-and-narrow, .shot-row.single { max-width: none; }  /* one under the other */
   main > section { padding-top: 40px; }
-  .spotlight {
-    grid-template-columns: 1fr;
-    grid-template-areas: "text" "image";
-    gap: 18px;
-  }
   .cards { grid-template-columns: 1fr; grid-auto-rows: auto; }
   .needs { grid-template-columns: 1fr; }
 }
@@ -513,35 +447,6 @@ a.zoom {
   display: block;
   cursor: zoom-in;
   border-radius: 12px;
-}
-
-/* On the one picture a section shows, how many more its gallery opens with the arrows: on the
-   window's lower right corner, partly outside it on the right, so that it covers only that corner
-   and the empty margin beside it, and never the caption under the picture; in the colours of the
-   page's text and background turned round, ringed with the page's background, so that it stands
-   out on a light and on a dark window. Not read by a screen reader: the picture's own text names
-   it. */
-.more {
-  position: absolute;
-  right: -8px;
-  bottom: 0;
-  padding: 0 6px;
-  border-radius: 999px;
-  background: var(--fg);
-  color: var(--bg);
-  box-shadow: 0 0 0 2px var(--bg);
-  font-size: 0.72rem;
-  font-weight: 700;
-  line-height: 1.5;
-}
-
-/* Without a script, the pictures of a section's gallery as links to their files. */
-.gallery-links {
-  margin: 10px 0 0;
-  padding: 0;
-  list-style: none;
-  text-align: center;
-  font-size: 0.9rem;
 }
 
 html.lightbox-open { overflow: hidden; }
@@ -638,11 +543,21 @@ dialog.lightbox::backdrop { background: transparent; }
 @keyframes lightbox-in { from { opacity: 0; } }
 
 /* The page for a first visit: the second button and the needs under the hero, the lists of devices, the three steps and the questions, in the page’s own variables. */
-.hero .actions .secondary { background: transparent; color: var(--hero-fg); border: 1px solid var(--command-border); }
-.needs-line { margin: 14px auto 0; max-width: 34rem; color: var(--hero-dim); font-size: 0.95rem; }
+.needs-line { margin: 6px auto 0; max-width: 34rem; color: var(--hero-dim); font-size: 0.95rem; text-wrap: balance; }
 .needs-line a { color: inherit; text-decoration: underline; text-underline-offset: 3px; }
-.device-lists { margin: 0 0 12px; padding-left: 1.2em; max-width: 46rem; }
-.device-lists li { margin: 4px 0; }
+/* The models users reported in columns, by family, so that one is found at a glance. */
+.models { columns: 4 12rem; column-gap: 28px; margin: 10px 0 14px; padding: 0; list-style: none; }
+.models li { break-inside: avoid; padding: 2px 0; }
+@media (max-width: 640px) { .models { columns: 2; column-gap: 16px; } }   /* a phone: two columns */
+/* What is experimental: an introduction, then a card for each. */
+.experimental > p { max-width: 46rem; margin: 0 0 16px; }
+/* The short facts that end what the program does. */
+main > .also { padding-top: 28px; }
+.also .badges { margin-top: 0; }
+/* The button that copies the command above it. */
+.copy { margin-top: 8px; min-height: 32px; padding: 4px 14px; border: 1px solid var(--border); border-radius: 9999px;
+  background: var(--card); color: var(--fg); font: inherit; font-size: 0.86rem; font-weight: 600; cursor: pointer; }
+.copy:hover { background: var(--badge-bg); }
 .devices p + p { margin-top: 12px; }
 .actions.left { justify-content: flex-start; margin: 14px 0 0; }
 .report { background: var(--install-bg); color: var(--install-fg); }
@@ -657,27 +572,21 @@ dialog.lightbox::backdrop { background: transparent; }
 .steps p + p, .steps .command, .steps .repository { margin-top: 10px; }
 .steps .command { text-align: left; }
 .faq details { background: var(--card); border: 1px solid var(--border); border-radius: 14px; padding: 14px 18px;
-  margin: 0 0 10px; max-width: 46rem; }
+  margin: 0 0 10px; }
 .faq summary { font-weight: 600; cursor: pointer; }
 .faq details p { margin: 10px 0 0; color: var(--dim); }
 @media (max-width: 640px) { .needs { grid-template-columns: 1fr; } }
-main > .more-shots { padding-top: 8px; }
-/* Opened from the contents, its first pictures stand as far from the top as the heading of any other section,
-   56 px (40 px in a narrow window): they are 34 px under its top, its 8 px of padding and the 26 px of their row. */
-main > .more-shots { scroll-margin-top: 22px; }
-@media (max-width: 640px) { main > .more-shots { scroll-margin-top: 6px; } }
 /* What's new: the last three releases, each in a sentence. */
-.releases { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; max-width: 46rem; }
+.releases { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; }
 .releases li { background: var(--card); border: 1px solid var(--border); border-radius: 14px; padding: 14px 18px; }
 .releases p { margin: 0; color: var(--dim); }
 .releases .release { margin-bottom: 4px; color: var(--fg); font-weight: 600; }
 /* Contents: links to the parts of the page at the foot of the header, above the part the first screenshot covers;
-   in the style of the badges, each a touch target of 44 px, wrapped and centred in a narrow window. */
+   plain text, each a touch target of 44 px, wrapped and centred in a narrow window. */
 .contents { padding: 24px 12px 0; }
 .contents ul { display: flex; flex-wrap: wrap; justify-content: center; gap: 6px; max-width: 64rem; margin: 0 auto;
   padding: 0; list-style: none; }
 .contents a { display: inline-flex; align-items: center; box-sizing: border-box; min-height: 44px; padding: 0 12px;
-  border-radius: 9999px; background: var(--badge-bg); border: 1px solid var(--badge-border); color: var(--badge-fg);
-  font-size: 0.92rem; font-weight: 600; text-decoration: none; }
+  border-radius: 9999px; color: var(--hero-fg); font-size: 0.92rem; font-weight: 600; text-decoration: none; }
 .contents a:hover { text-decoration: underline; text-underline-offset: 3px; }
 .contents a:focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; }
