@@ -7,7 +7,7 @@ msgstr ""
 "Project-Id-Version: openexpress\n"
 "Report-Msgid-Bugs-To: \n"
 "POT-Creation-Date: 2026-12-24 11:19+0100\n"
-"PO-Revision-Date: 2026-12-23 05:47+0000\n"
+"PO-Revision-Date: 2026-12-24 18:00+0000\n"
 "Last-Translator: Tomasz Bojanowski "
 "<tbojanowski@users.noreply.hosted.weblate.org>\n"
 "Language-Team: German <https://hosted.weblate.org/projects/openexpress/"
@@ -3289,64 +3289,54 @@ msgstr "Die Karte wird geladen, nachdem das Gerät getrennt wurde."
 #. TRANSLATORS: `openexpress --path DIR safety-cameras restore --apply` and the like;
 #. --path is an option, not translated
 #: openexpress/cli.py
-#, fuzzy, python-brace-format
-#| msgid ""
-#| "With --path, maps are only checked; install or change them on the "
-#| "connected device."
+#, python-brace-format
 msgid ""
 "With --path, safety cameras are only listed; update or restore them on the "
 "connected device."
 msgstr ""
-"Mit --path werden Karten nur geprüft; installieren oder ändern Sie sie auf "
-"dem angeschlossenen Gerät."
+"Mit --path werden Radarkameras nur aufgelistet; aktualisieren Sie sie auf "
+"dem angeschlossenen Gerät oder stellen Sie sie dort wieder her."
 
 #: openexpress/cli.py
-#, fuzzy, python-brace-format
-#| msgid "This device has no folder for maps."
+#, python-brace-format
 msgid "This device takes no safety cameras from Garmin."
-msgstr "Dieses Gerät hat keinen Ordner für Karten."
+msgstr "Dieses Gerät nimmt keine Radarkameras von Garmin an."
 
 #: openexpress/cli.py
-#, fuzzy, python-brace-format
-#| msgid "Garmin offers beta software for this device."
+#, python-brace-format
 msgid "Garmin's server lists no safety camera subscription for this device."
-msgstr "Garmin bietet Beta-Software für dieses Gerät an."
+msgstr "Garmins Server führt für dieses Gerät kein Radarkamera-Abonnement auf."
 
 #: openexpress/cli.py
-#, fuzzy, python-brace-format
-#| msgid "Maps for {device} (all):"
+#, python-brace-format
 msgid "Safety cameras for {device}:"
-msgstr "Karten für {device} (alle):"
+msgstr "Radarkameras für {device}:"
 
 #. TRANSLATORS: `openexpress safety-cameras`: a region of a subscription by its
 #. number; Garmin gives a region no name
 #: openexpress/cli.py
-#, fuzzy, python-brace-format
-#| msgid "screen {number}"
+#, python-brace-format
 msgid "region {number}"
-msgstr "Bildschirm {number}"
+msgstr "Region {number}"
 
 #: openexpress/cli.py
-#, fuzzy, python-brace-format
-#| msgid "in the folder of the device under {folder}"
+#, python-brace-format
 msgid "Folder on the device: {folder}"
-msgstr "im Ordner des Geräts unter {folder}"
+msgstr "Ordner auf dem Gerät: {folder}"
 
 #. TRANSLATORS: `openexpress safety-cameras`, under the list; {size}: of their files together
 #: openexpress/cli.py
-#, fuzzy, python-brace-format
-#| msgid "{count} file to copy ({size})"
-#| msgid_plural "{count} files to copy ({size})"
+#, python-brace-format
 msgid "{count} region to update, {size}."
 msgid_plural "{count} regions to update, {size}."
-msgstr[0] "{count} Datei zu kopieren ({size})"
-msgstr[1] "{count} Dateien zu kopieren ({size})"
+msgstr[0] "{count} Region zu aktualisieren, {size}."
+msgstr[1] "{count} Regionen zu aktualisieren, {size}."
 
 #. TRANSLATORS: `openexpress safety-cameras update --apply`, after each region
 #: openexpress/cli.py
 #, python-brace-format
 msgid "Region {number}: updated."
-msgstr ""
+msgstr "Region {number}: aktualisiert."
 
 #: openexpress/cli.py
 #, python-brace-format
@@ -3354,17 +3344,19 @@ msgid ""
 "Region {number} was activated before and its files wait on this computer: "
 "they are written without another activation."
 msgstr ""
+"Region {number} wurde bereits aktiviert und ihre Dateien warten auf diesem "
+"Computer: Sie werden ohne weitere Aktivierung geschrieben."
 
 #: openexpress/cli.py
-#, fuzzy, python-brace-format
-#| msgid "Unplug the device and plug it in again"
+#, python-brace-format
 msgid "Unplug the device and check that its safety cameras work."
-msgstr "Trennen Sie das Gerät und schließen Sie es wieder an"
+msgstr ""
+"Trennen Sie das Gerät und prüfen Sie, ob seine Radarkameras funktionieren."
 
 #: openexpress/cli.py
 #, python-brace-format
 msgid "No region has an update."
-msgstr ""
+msgstr "Für keine Region gibt es ein Update."
 
 #: openexpress/cli.py
 #, python-brace-format
@@ -3381,13 +3373,17 @@ msgid ""
 "cameras restore` writes those files back. An activation stays on Garmin's "
 "server."
 msgstr ""
+"Das wurde noch nicht auf einem echten Kfz-Navigationsgerät getestet. "
+"openExpress kopiert zuerst den Ordner {folder} des Geräts auf diesen "
+"Computer, und `openexpress safety-cameras restore` schreibt diese Dateien "
+"zurück. Eine Aktivierung bleibt auf Garmins Server bestehen."
 
 #: openexpress/cli.py
 #, python-brace-format
 msgid "Updating safety cameras: {count} region, download {size}"
 msgid_plural "Updating safety cameras: {count} regions, download {size}"
-msgstr[0] ""
-msgstr[1] ""
+msgstr[0] "Radarkameras werden aktualisiert: {count} Region, Download {size}"
+msgstr[1] "Radarkameras werden aktualisiert: {count} Regionen, Download {size}"
 
 #. TRANSLATORS: `openexpress safety-cameras update`; keep the command
 #: openexpress/cli.py
@@ -3399,19 +3395,22 @@ msgid_plural ""
 "{count} more regions have an update. Check on the device that the updated "
 "region works. Then update the rest: openexpress safety-cameras update --all"
 msgstr[0] ""
+"Für {count} weitere Region gibt es ein Update. Prüfen Sie auf dem Gerät, ob "
+"die aktualisierte Region funktioniert. Aktualisieren Sie dann die übrigen: "
+"openexpress safety-cameras update --all"
 msgstr[1] ""
+"Für {count} weitere Regionen gibt es ein Update. Prüfen Sie auf dem Gerät, "
+"ob die aktualisierte Region funktioniert. Aktualisieren Sie dann die "
+"übrigen: openexpress safety-cameras update --all"
 
 #: openexpress/cli.py
-#, fuzzy, python-brace-format
-#| msgid ""
-#| "Dry run: nothing was downloaded or written. Add --apply (this means you "
-#| "accept the licenses above)."
+#, python-brace-format
 msgid ""
 "Dry run: nothing was downloaded, activated or written. Add --apply, and --"
 "accept-license to accept the license above."
 msgstr ""
-"Probelauf: Nichts wurde heruntergeladen oder geschrieben. Fügen Sie --apply "
-"hinzu (damit akzeptieren Sie die obigen Lizenzen)."
+"Probelauf: Nichts wurde heruntergeladen, aktiviert oder geschrieben. Fügen "
+"Sie --apply hinzu und --accept-license, um die obige Lizenz zu akzeptieren."
 
 #: openexpress/cli.py
 #, python-brace-format
@@ -3419,6 +3418,9 @@ msgid ""
 "The license was not accepted, so nothing was downloaded, copied or "
 "activated. Read it at the address above, then add --accept-license."
 msgstr ""
+"Die Lizenz wurde nicht akzeptiert, daher wurde nichts heruntergeladen, "
+"kopiert oder aktiviert. Lesen Sie sie unter der obigen Adresse und fügen Sie "
+"dann --accept-license hinzu."
 
 #: openexpress/cli.py
 #, python-brace-format
@@ -3426,17 +3428,17 @@ msgid ""
 "This computer has no copy of the device's safety camera files: openExpress "
 "has not updated them."
 msgstr ""
+"Auf diesem Computer gibt es keine Kopie der Radarkamera-Dateien des Geräts: "
+"openExpress hat sie nicht aktualisiert."
 
 #. TRANSLATORS: `openexpress safety-cameras restore`, above the files; {date}: when the
 #. copy was made
 #: openexpress/cli.py
-#, fuzzy, python-brace-format
-#| msgid "Removing map {name}: {count} file"
-#| msgid_plural "Removing map {name}: {count} files"
+#, python-brace-format
 msgid "Restoring from the copy of {date}: {count} file"
 msgid_plural "Restoring from the copy of {date}: {count} files"
-msgstr[0] "Karte {name} wird entfernt: {count} Datei"
-msgstr[1] "Karte {name} wird entfernt: {count} Dateien"
+msgstr[0] "Wiederherstellen aus der Kopie vom {date}: {count} Datei"
+msgstr[1] "Wiederherstellen aus der Kopie vom {date}: {count} Dateien"
 
 #. TRANSLATORS: `openexpress safety-cameras restore`; {date}: when the copy was made
 #: openexpress/cli.py
@@ -3445,6 +3447,8 @@ msgid ""
 "The safety camera files on the device are as in the copy of {date}: nothing "
 "to restore."
 msgstr ""
+"Die Radarkamera-Dateien auf dem Gerät sind wie in der Kopie vom {date}: "
+"nichts wiederherzustellen."
 
 #. TRANSLATORS: `openexpress safety-cameras restore`, above the names of files in the
 #. device's folder that restore does not touch
@@ -3456,16 +3460,17 @@ msgid_plural ""
 "Neither in the copy nor written by the update, left as they are: {count} "
 "files"
 msgstr[0] ""
+"Weder in der Kopie noch vom Update geschrieben, bleibt, wie sie ist: {count} "
+"Datei"
 msgstr[1] ""
+"Weder in der Kopie noch vom Update geschrieben, bleiben, wie sie sind: "
+"{count} Dateien"
 
 #. TRANSLATORS: `openexpress safety-cameras restore --apply`, at the end
 #: openexpress/cli.py
-#, fuzzy, python-brace-format
-#| msgid "The file that was there before was put back and read back the same."
+#, python-brace-format
 msgid "The files are as they were before the update."
-msgstr ""
-"Die Datei, die vorher dort lag, wurde zurückgeschrieben und war beim "
-"Zurücklesen identisch."
+msgstr "Die Dateien sind so, wie sie vor dem Update waren."
 
 #: openexpress/cli.py
 #, python-brace-format
@@ -5113,6 +5118,8 @@ msgid ""
 "Garmin's safety cameras on the device, by subscription and region "
 "(experimental)"
 msgstr ""
+"Garmins Radarkameras auf dem Gerät, nach Abonnement und Region "
+"(experimentell)"
 
 #: openexpress/cli.py
 #, python-brace-format
@@ -5120,12 +5127,13 @@ msgid ""
 "update the safety cameras: the smallest region that has an update, unless an "
 "option names others"
 msgstr ""
+"die Radarkameras aktualisieren: die kleinste Region, für die es ein Update "
+"gibt, sofern keine Option andere nennt"
 
 #: openexpress/cli.py
-#, fuzzy, python-brace-format
-#| msgid "update {version}"
+#, python-brace-format
 msgid "update region N"
-msgstr "Update {version}"
+msgstr "Region N aktualisieren"
 
 #: openexpress/cli.py
 #, python-brace-format
@@ -5133,6 +5141,8 @@ msgid ""
 "update every region that has an update; only once openExpress has updated "
 "one region on this device"
 msgstr ""
+"jede Region aktualisieren, für die es ein Update gibt; erst nachdem "
+"openExpress eine Region auf diesem Gerät aktualisiert hat"
 
 #: openexpress/cli.py
 #, python-brace-format
@@ -5140,6 +5150,8 @@ msgid ""
 "update region N although its activation was sent before and its outcome is "
 "not known"
 msgstr ""
+"Region N aktualisieren, obwohl ihre Aktivierung bereits gesendet wurde und "
+"deren Ergebnis nicht bekannt ist"
 
 #: openexpress/cli.py
 #, python-brace-format
@@ -5147,12 +5159,13 @@ msgid ""
 "accept the license of the subscription, whose address the command shows; "
 "without it nothing is updated"
 msgstr ""
+"die Lizenz des Abonnements akzeptieren, deren Adresse der Befehl anzeigt; "
+"ohne diese Option wird nichts aktualisiert"
 
 #: openexpress/cli.py
-#, fuzzy, python-brace-format
-#| msgid "download the updates and write them to the device"
+#, python-brace-format
 msgid "activate the regions on Garmin's server and write them to the device"
-msgstr "die Updates herunterladen und auf das Gerät schreiben"
+msgstr "die Regionen auf Garmins Server aktivieren und auf das Gerät schreiben"
 
 #: openexpress/cli.py
 #, python-brace-format
@@ -5160,12 +5173,13 @@ msgid ""
 "write back the safety camera files copied to this computer before the last "
 "update"
 msgstr ""
+"die vor dem letzten Update auf diesen Computer kopierten Radarkamera-Dateien "
+"zurückschreiben"
 
 #: openexpress/cli.py
-#, fuzzy, python-brace-format
-#| msgid "copy the map to the device"
+#, python-brace-format
 msgid "write them back to the device"
-msgstr "die Karte auf das Gerät kopieren"
+msgstr "sie auf das Gerät zurückschreiben"
 
 #: openexpress/cli.py
 #, python-brace-format
@@ -5677,18 +5691,16 @@ msgstr "Kartenaktivierung"
 #. TRANSLATORS: name of a server request (looking for updates of Garmin's safety
 #. cameras), shown before an error
 #: openexpress/connect.py openexpress/safety_cameras.py
-#, fuzzy, python-brace-format
-#| msgid "Software update check"
+#, python-brace-format
 msgid "Safety camera check"
-msgstr "Suche nach Software-Updates"
+msgstr "Radarkamera-Prüfung"
 
 #. TRANSLATORS: name of a server request (activating a region of Garmin's safety
 #. cameras for the device), shown before an error
 #: openexpress/connect.py
-#, fuzzy, python-brace-format
-#| msgid "Map activation"
+#, python-brace-format
 msgid "Safety camera activation"
-msgstr "Kartenaktivierung"
+msgstr "Radarkamera-Aktivierung"
 
 #. TRANSLATORS: name of a server request (the devices on the Garmin account), shown
 #. before an error
@@ -14510,15 +14522,14 @@ msgstr "zuletzt verbunden {when}"
 #: openexpress/safety_cameras.py
 #, python-brace-format
 msgid "marked to reinstall; left out"
-msgstr ""
+msgstr "zur Neuinstallation markiert; ausgelassen"
 
 #. TRANSLATORS: state of a region of safety cameras in `openexpress safety-cameras`: the
 #. device has no folder for this kind of file
 #: openexpress/safety_cameras.py
-#, fuzzy, python-brace-format
-#| msgid "this device"
+#, python-brace-format
 msgid "not for this device"
-msgstr "dieses Gerät"
+msgstr "nicht für dieses Gerät"
 
 #. TRANSLATORS: state of a region of safety cameras in `openexpress safety-cameras`:
 #. Garmin's server activated it, but its files were not written to the device, or not
@@ -14526,7 +14537,7 @@ msgstr "dieses Gerät"
 #: openexpress/safety_cameras.py
 #, python-brace-format
 msgid "activated, waits to be written"
-msgstr ""
+msgstr "aktiviert, wartet auf das Schreiben"
 
 #. TRANSLATORS: state of a region of safety cameras in `openexpress safety-cameras`: its
 #. activation was sent to Garmin's server and no answer came that the program could
@@ -14534,31 +14545,27 @@ msgstr ""
 #: openexpress/safety_cameras.py
 #, python-brace-format
 msgid "activation sent before, outcome not known; left out"
-msgstr ""
+msgstr "Aktivierung bereits gesendet, Ergebnis unbekannt; ausgelassen"
 
 #. TRANSLATORS: a step of an update of safety cameras ("… · 1.2 MB of 3.4 MB")
 #: openexpress/safety_cameras.py
-#, fuzzy, python-brace-format
-#| msgid "Downloading {name}"
+#, python-brace-format
 msgid "Downloading safety cameras"
-msgstr "{name} wird heruntergeladen"
+msgstr "Radarkameras werden heruntergeladen"
 
 #. TRANSLATORS: a step of an update of safety cameras: the device's folder ({folder}, e.g.
 #. POI) is copied to this computer before anything is written ("… · 3 of 43")
 #: openexpress/safety_cameras.py
-#, fuzzy, python-brace-format
-#| msgid "Copying the old {name} to this computer"
+#, python-brace-format
 msgid "Copying the folder {folder} to this computer"
-msgstr "Altes {name} wird auf diesen Computer kopiert"
+msgstr "Ordner {folder} wird auf diesen Computer kopiert"
 
 #. TRANSLATORS: why the copy of the device's folder failed; fills {error} of "The
 #. folder {folder} could not be copied to this computer ({error})…"
 #: openexpress/safety_cameras.py
-#, fuzzy, python-brace-format
-#| msgid "{count} file could not be uploaded"
-#| msgid_plural "{count} files could not be uploaded"
+#, python-brace-format
 msgid "one of its files could not be read whole"
-msgstr "{count} Datei konnte nicht hochgeladen werden"
+msgstr "eine seiner Dateien konnte nicht vollständig gelesen werden"
 
 #: openexpress/safety_cameras.py
 #, python-brace-format
@@ -14566,12 +14573,14 @@ msgid ""
 "The folder {folder} could not be copied to this computer ({error}). Nothing "
 "was activated or written."
 msgstr ""
+"Der Ordner {folder} konnte nicht auf diesen Computer kopiert werden ({error})"
+". Nichts wurde aktiviert oder geschrieben."
 
 #. TRANSLATORS: a step of `openexpress safety-cameras restore` ("… · 2 of 3")
 #: openexpress/safety_cameras.py
 #, python-brace-format
 msgid "Restoring the previous safety camera files"
-msgstr ""
+msgstr "Vorherige Radarkamera-Dateien werden wiederhergestellt"
 
 #: openexpress/safety_cameras.py
 #, python-brace-format
@@ -14579,6 +14588,8 @@ msgid ""
 "Not every file could be put back ({error}). Run the command again: it goes "
 "on where it stopped."
 msgstr ""
+"Nicht jede Datei konnte zurückgeschrieben werden ({error}). Führen Sie den "
+"Befehl erneut aus: Er macht dort weiter, wo er aufgehört hat."
 
 #: openexpress/safety_cameras.py
 #, python-brace-format
@@ -14586,11 +14597,13 @@ msgid ""
 "openExpress has not updated safety cameras on this device yet, and the first "
 "time it updates one region only: leave out --all."
 msgstr ""
+"openExpress hat auf diesem Gerät noch keine Radarkameras aktualisiert und "
+"aktualisiert beim ersten Mal nur eine Region: Lassen Sie --all weg."
 
 #: openexpress/safety_cameras.py
 #, python-brace-format
 msgid "The subscriptions of this device have no region {number}."
-msgstr ""
+msgstr "Die Abonnements dieses Geräts haben keine Region {number}."
 
 #: openexpress/safety_cameras.py
 #, python-brace-format
@@ -14599,13 +14612,16 @@ msgid ""
 "known: Garmin's server may have counted it. To send it again: openexpress "
 "safety-cameras update --activate-again {number}"
 msgstr ""
+"Die Aktivierung von Region {number} wurde bereits gesendet und ihr Ergebnis "
+"ist nicht bekannt: Garmins Server hat sie möglicherweise gezählt. Um sie "
+"erneut zu senden: openexpress safety-cameras update --activate-again {number}"
 
 #. TRANSLATORS: `openexpress safety-cameras update --region N`; {state}: the state of the
 #. region as the list gives it, e.g. "up to date"
 #: openexpress/safety_cameras.py
 #, python-brace-format
 msgid "Region {number} is not updated: {state}."
-msgstr ""
+msgstr "Region {number} wird nicht aktualisiert: {state}."
 
 #: openexpress/safety_cameras.py
 #, python-brace-format
@@ -14613,6 +14629,8 @@ msgid ""
 "Garmin's server refused to activate region {number} (HTTP {status}). Nothing "
 "of it was written to the device."
 msgstr ""
+"Garmins Server hat die Aktivierung von Region {number} abgelehnt (HTTP "
+"{status}). Nichts davon wurde auf das Gerät geschrieben."
 
 #: openexpress/safety_cameras.py
 #, python-brace-format
@@ -14622,28 +14640,30 @@ msgid ""
 "it was written to the device, and openExpress does not send it again on its "
 "own."
 msgstr ""
+"Die Aktivierung von Region {number} hat keine Antwort erhalten, die "
+"openExpress verwenden kann ({error}), daher ist nicht bekannt, ob Garmins "
+"Server sie gezählt hat. Nichts davon wurde auf das Gerät geschrieben, und "
+"openExpress sendet sie nicht von selbst erneut."
 
 #. TRANSLATORS: why an activation's answer cannot be used; fills {error} of "The
 #. activation of region {number} got no answer openExpress can use ({error})…"
 #: openexpress/safety_cameras.py
 #, python-brace-format
 msgid "the answer holds no unlock"
-msgstr ""
+msgstr "die Antwort enthält keine Freischaltung"
 
 #. TRANSLATORS: a step of an update of safety cameras ("… · 2 of 10")
 #: openexpress/safety_cameras.py
-#, fuzzy, python-brace-format
-#| msgid "Writing {name} to the device"
+#, python-brace-format
 msgid "Writing region {number} to the device"
-msgstr "{name} wird auf das Gerät geschrieben"
+msgstr "Region {number} wird auf das Gerät geschrieben"
 
 #. TRANSLATORS: a step of an update of safety cameras: the files written are read back
 #. from the device and compared ("… · 2 of 10")
 #: openexpress/safety_cameras.py
-#, fuzzy, python-brace-format
-#| msgid "Checking {name} on the device"
+#, python-brace-format
 msgid "Checking region {number} on the device"
-msgstr "{name} wird auf dem Gerät geprüft"
+msgstr "Region {number} wird auf dem Gerät geprüft"
 
 #: openexpress/safety_cameras.py
 #, python-brace-format
@@ -14653,26 +14673,26 @@ msgid ""
 "activation, or put the previous files back: openexpress safety-cameras "
 "restore --apply"
 msgstr ""
+"Region {number} konnte nicht geschrieben werden ({error}). Ihre Dateien auf "
+"dem Gerät sind möglicherweise unvollständig. Führen Sie den Befehl erneut "
+"aus, um sie ohne weitere Aktivierung zu schreiben, oder schreiben Sie die "
+"vorherigen Dateien zurück: openexpress safety-cameras restore --apply"
 
 #: openexpress/safety_cameras.py
-#, fuzzy, python-brace-format
-#| msgid ""
-#| "The device hides the folder {folder} from the file manager; openExpress "
-#| "does not install maps there yet"
+#, python-brace-format
 msgid ""
 "The device's {folder} folder is hidden from the file manager or not there "
 "yet: openExpress does not write safety cameras there."
 msgstr ""
-"Das Gerät verbirgt den Ordner {folder} vor der Dateiverwaltung; openExpress "
-"installiert dort noch keine Karten"
+"Der Ordner {folder} des Geräts ist vor der Dateiverwaltung verborgen oder "
+"noch nicht vorhanden: openExpress schreibt keine Radarkameras dorthin."
 
 #. TRANSLATORS: a step of an update of safety cameras: Garmin's server is asked
 #. for the unlock of a region ("… · 2 of 10")
 #: openexpress/safety_cameras.py
-#, fuzzy, python-brace-format
-#| msgid "screen {number}"
+#, python-brace-format
 msgid "Activating region {number}"
-msgstr "Bildschirm {number}"
+msgstr "Region {number} wird aktiviert"
 
 #: openexpress/service.py
 #, python-brace-format
