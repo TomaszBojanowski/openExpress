@@ -106,6 +106,28 @@
   </supports>
   <content_rating type="oars-1.1"/>
   <releases>
+    <release version="0.21.0" date="2026-12-24">
+      <description translate="no">
+        <p>openExpress can now update Garmin's safety cameras on a car navigator from the command line.
+        This is experimental: it has not been tested on a real car navigator yet.</p>
+        <ul>
+          <li><em>Safety cameras (experimental).</em> openexpress safety-cameras lists the safety camera
+          subscriptions Garmin's server has for the connected navigator and the state of each region. It
+          needs no Garmin account. openexpress safety-cameras update shows what it would do. It changes
+          the device only with --apply and --accept-license, which accepts the license of the
+          subscription at the address the command shows.</li>
+          <li><em>One region first.</em> The first update of a device takes one region, the smallest
+          that has an update. Once you have checked on the device that it works, --all updates the
+          rest.</li>
+          <li><em>A copy first.</em> Before anything is written, openExpress copies the device's safety
+          camera folder to this computer. openexpress safety-cameras restore --apply writes those files
+          back. An activation stays on Garmin's server and cannot be undone, and whether the old files
+          of a region still work after it is not known.</li>
+          <li><em>Thanks.</em> Thanks to richardbeavers for the request and for reading the list on a
+          DriveSmart 76 (#127).</li>
+        </ul>
+      </description>
+    </release>
     <release version="0.20.2" date="2026-12-23">
       <description translate="no">
         <p>A maintenance release: the window runs more smoothly and is easier to read.</p>
