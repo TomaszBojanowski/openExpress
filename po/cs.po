@@ -7,8 +7,8 @@ msgid ""
 msgstr ""
 "Project-Id-Version: openexpress 0.9.1\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-22 08:25+0100\n"
-"PO-Revision-Date: 2026-12-22 06:09+0000\n"
+"POT-Creation-Date: 2026-12-22 21:44+0100\n"
+"PO-Revision-Date: 2026-12-23 14:58+0000\n"
 "Last-Translator: prajzner <prajzner@users.noreply.hosted.weblate.org>\n"
 "Language-Team: Czech <https://hosted.weblate.org/projects/openexpress/"
 "openexpress/cs/>\n"
@@ -6586,10 +6586,9 @@ msgstr "Ověřování…"
 #. TRANSLATORS: subtitle of the row Account Sensors when the Garmin account has no
 #. sensor (a heart rate strap, a Varia, a power meter…)
 #: openexpress/gui/account_readings.py
-#, fuzzy, python-brace-format
-#| msgid "No sensors on this Garmin account."
+#, python-brace-format
 msgid "No sensors on the account"
-msgstr "K tomuto účtu Garmin nejsou přiřazeny žádné senzory."
+msgstr "K účtu nejsou přiřazeny žádné senzory"
 
 #. TRANSLATORS: subtitle of "Primary Training Device" when the account could not be asked
 #: openexpress/gui/account_readings.py openexpress/gui/device_page.py
@@ -8256,16 +8255,13 @@ msgstr ""
 #. keep it as it is. The banner has three lines in the narrowest window: keep the
 #. translation about as short.
 #: openexpress/gui/device_page.py
-#, fuzzy, python-brace-format
-#| msgid ""
-#| "One-time setup: choose the Garmin Express installer for Windows "
-#| "(GarminExpress.exe from garmin.com). openExpress only reads it."
+#, python-brace-format
 msgid ""
 "One-time setup: choose GarminExpress.exe from garmin.com. openExpress only "
 "reads it."
 msgstr ""
-"Jednorázové nastavení: vyberte instalační soubor Garmin Express pro Windows "
-"(GarminExpress.exe z garmin.com). openExpress ho pouze načte."
+"Jednorázové nastavení: vyberte GarminExpress.exe z garmin.com. openExpress "
+"jej pouze načte."
 
 #: openexpress/gui/device_page.py openexpress/gui/preferences.py
 #, python-brace-format
@@ -11007,6 +11003,13 @@ msgstr "Garmin pro toto zařízení nabízí beta verzi softwaru"
 msgid "Cannot be installed without a direct USB connection"
 msgstr "Nelze nainstalovat bez přímého USB spojení"
 
+#. TRANSLATORS: a line of the row of an update that was not installed because
+#. the device refused to create the folder its file goes to, without a full stop
+#: openexpress/gui/updates_page.py
+#, python-brace-format
+msgid "The device did not allow creating the folder"
+msgstr "Zařízení neumožnilo vytvořit složku"
+
 #: openexpress/gui/updates_page.py
 #, python-brace-format
 msgid "Files copied to the device."
@@ -11080,7 +11083,7 @@ msgstr "Bezpečné odebírání zařízení…"
 #: openexpress/gui/window_tasks.py
 #, python-brace-format
 msgid "Counting Storage by Category…"
-msgstr ""
+msgstr "Výpočet využití úložiště podle kategorií…"
 
 #. TRANSLATORS: on the bar at the bottom of a device's view, for a few seconds after it
 #. is connected: the program reads from the device the crashes it logged
@@ -13123,6 +13126,13 @@ msgstr ""
 "Nedostatek místa pro aktualizaci {name}: je potřeba {needed}, k dispozici je "
 "{free} (včetně místa uvolněného odstraněním původního souboru). openExpress "
 "nebude kvůli uvolnění místa odstraňovat žádné další soubory."
+
+#. TRANSLATORS: why an update was not installed; {folder}: a folder the device names for
+#. its own files but does not have yet, e.g. Garmin/ASR/Updates
+#: openexpress/hidden_folders.py
+#, python-brace-format
+msgid "The device did not let openExpress create the folder {folder}."
+msgstr "Zařízení neumožnilo aplikaci openExpress vytvořit složku {folder}."
 
 #. TRANSLATORS: {folder}: e.g. .System/Map
 #: openexpress/hidden_folders.py
@@ -15510,6 +15520,16 @@ msgstr[2] "{count} aktualizací nebylo nainstalováno:"
 msgctxt "update not installed"
 msgid "{name} {version}: {why}"
 msgstr "{name} {version}: {why}"
+
+#. TRANSLATORS: several updates not installed for one reason: the first by its name
+#. and version, {count}: how many others, {why}: the error's words
+#: openexpress/updates.py
+#, python-brace-format
+msgid "{name} {version} and {count} more: {why}"
+msgid_plural "{name} {version} and {count} more: {why}"
+msgstr[0] "{name} {version} a {count} další aktualizace: {why}"
+msgstr[1] "{name} {version} a {count} další aktualizace: {why}"
+msgstr[2] "{name} {version} a {count} dalších aktualizací: {why}"
 
 #. TRANSLATORS: `openexpress updates`: the device keeps its software in a folder openExpress
 #. cannot see over MTP; {folder}: e.g. .System
