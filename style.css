@@ -275,7 +275,9 @@ main > .shots { padding-top: 0; }
 
 .main-shot img { filter: drop-shadow(0 14px 30px var(--shot-shadow)); }
 
-.shot-row img { filter: drop-shadow(0 8px 18px var(--shot-shadow)); }
+/* The devices: one picture as wide as the text of the page. */
+.wide-shot { margin-top: 26px; }
+.wide-shot img { filter: drop-shadow(0 8px 18px var(--shot-shadow)); }
 
 figcaption {
   margin-top: 6px;
@@ -283,45 +285,8 @@ figcaption {
   color: var(--dim);
 }
 
-/* The row: each picture as wide as its shape asks, so that all are as high (the narrow
-   window smaller) and their captions on one line. */
-.shot-row {
-  --gap: 18px;
-  display: flex;
-  gap: var(--gap);
-  margin-top: 26px;
-}
-
-/* A row of two: as wide as two pictures of a row of three and their gap, so that a picture is
-   as large in every row; with a narrow window beside them, as wide as it takes besides
-   (0.3602 of a picture: 600 × 1233 as high as 1400 × 1036). */
-.shot-row.pair, .shot-row.pair-and-narrow, .shot-row.single { margin-inline: auto; }
-/* One picture alone: as wide as one of a row of three. */
-.shot-row.single { max-width: calc((100% - 2 * var(--gap)) / 3); }
-.shot-row.pair { max-width: calc((100% - 2 * var(--gap)) * 2 / 3 + var(--gap)); }
-.shot-row.pair-and-narrow { max-width: calc((100% - 2 * var(--gap)) * 2.3602 / 3 + 2 * var(--gap)); }
-
-.shot-row > .shot { flex: var(--ratio, 1.351) 1 0; min-width: 0; }   /* 1400 × 1036 */
-.shot-row > .narrow-shot { flex: 0.4866 1 0; }          /* 600 × 1233 */
-
-/* A picture of a row is a multiple of 4 px wide and high, which is a whole number of the
-   screen's pixels at the scales 1, 1.25, 1.5 and 2: a row that starts between two pixels is
-   then not drawn a pixel smaller than the others. Size and shape stay within 2 px (cover). */
-@media (min-width: 641px) {   /* side by side; one under the other below */
-  .shot-row > .shot { container-type: inline-size; }
-  .shot-row > .shot img {
-    width: round(nearest, 100cqw, 4px);
-    height: round(nearest, round(nearest, 100cqw, 4px) * 1036 / 1400, 4px);
-    margin-inline: auto;
-    object-fit: cover;
-  }
-  .shot-row > .narrow-shot img {
-    width: 100%;
-    height: round(nearest, 100cqw * 1233 / 600, 4px);  /* as high as the others */
-  }
-}
-
-/* Connect IQ apps: the picture and the text side by side. */
+/* A part of the page with its picture: side by side, the picture on the left, or with .flip on
+   the right; two of them in one section one under the other. */
 .spotlight {
   display: grid;
   grid-template-columns: 3fr 2fr;
@@ -330,10 +295,18 @@ figcaption {
   align-items: center;
 }
 
-.spotlight-text { grid-area: text; }
-.spotlight-text p { margin: 0; }
+.spotlight.flip {
+  grid-template-columns: 2fr 3fr;
+  grid-template-areas: "text image";
+}
 
-.spotlight-image { grid-area: image; }
+.spotlight + .spotlight { margin-top: 36px; }
+
+.spotlight-text { grid-area: text; min-width: 0; }
+.spotlight-text p { margin: 0; }
+.spotlight-text p + p { margin-top: 14px; }
+
+.spotlight-image { grid-area: image; min-width: 0; }
 
 .spotlight-image img {
   display: block;
@@ -491,13 +464,8 @@ footer p { margin: 0 0 12px; }
   .app-icon { width: 104px; height: 104px; }
   .hero h1 { font-size: 2.2rem; }
   .summary { font-size: 1.18rem; }
-  .shot-row { flex-direction: column; }
-  .shot-row > .shot { flex: none; }
-  /* 360 of a window of 1000 px: as large as the others, one under the other */
-  .shot-row > .narrow-shot { width: 36%; margin: 0 auto; }
-  .shot-row.pair, .shot-row.pair-and-narrow, .shot-row.single { max-width: none; }  /* one under the other */
   main > section { padding-top: 40px; }
-  .spotlight {
+  .spotlight, .spotlight.flip {   /* the picture under its text, as wide as the page */
     grid-template-columns: 1fr;
     grid-template-areas: "text" "image";
     gap: 18px;
@@ -513,35 +481,6 @@ a.zoom {
   display: block;
   cursor: zoom-in;
   border-radius: 12px;
-}
-
-/* On the one picture a section shows, how many more its gallery opens with the arrows: on the
-   window's lower right corner, partly outside it on the right, so that it covers only that corner
-   and the empty margin beside it, and never the caption under the picture; in the colours of the
-   page's text and background turned round, ringed with the page's background, so that it stands
-   out on a light and on a dark window. Not read by a screen reader: the picture's own text names
-   it. */
-.more {
-  position: absolute;
-  right: -8px;
-  bottom: 0;
-  padding: 0 6px;
-  border-radius: 999px;
-  background: var(--fg);
-  color: var(--bg);
-  box-shadow: 0 0 0 2px var(--bg);
-  font-size: 0.72rem;
-  font-weight: 700;
-  line-height: 1.5;
-}
-
-/* Without a script, the pictures of a section's gallery as links to their files. */
-.gallery-links {
-  margin: 10px 0 0;
-  padding: 0;
-  list-style: none;
-  text-align: center;
-  font-size: 0.9rem;
 }
 
 html.lightbox-open { overflow: hidden; }
@@ -662,8 +601,8 @@ dialog.lightbox::backdrop { background: transparent; }
 .faq details p { margin: 10px 0 0; color: var(--dim); }
 @media (max-width: 640px) { .needs { grid-template-columns: 1fr; } }
 main > .more-shots { padding-top: 8px; }
-/* Opened from the contents, its first pictures stand as far from the top as the heading of any other section,
-   56 px (40 px in a narrow window): they are 34 px under its top, its 8 px of padding and the 26 px of their row. */
+/* Opened from the contents, its picture stands as far from the top as the heading of any other section,
+   56 px (40 px in a narrow window): it is 34 px under its top, its 8 px of padding and its own 26 px. */
 main > .more-shots { scroll-margin-top: 22px; }
 @media (max-width: 640px) { main > .more-shots { scroll-margin-top: 6px; } }
 /* What's new: the last three releases, each in a sentence. */
