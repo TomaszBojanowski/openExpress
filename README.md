@@ -89,8 +89,8 @@ connect over USB (MTP) should work too – reports are welcome.
 </p>
 
 <p align="center">
-  <img src="docs/screenshots/devices.png" width="700"
-       alt="The Devices page: a fēnix 8 and an Edge 1050 connected, and three remembered devices">
+  <img src="docs/screenshots/start.png" width="700"
+       alt="The Devices page: a fēnix 8 with an update available and an Edge 1050, both connected, and a remembered Varia RTL515">
 </p>
 
 <p align="center">
@@ -105,7 +105,7 @@ connect over USB (MTP) should work too – reports are welcome.
 
 <p align="center">
   <img src="docs/screenshots/status.png" width="700"
-       alt="The Device Status page of a fēnix 8 watch: four crashes in the last 30 days, its storage by kind of file, maps the largest, and at the top of its history the software update from 23.39 to 24.20">
+       alt="The Device Status page of a fēnix 8 watch: four crashes in the last 30 days and its storage by kind of file, maps the largest">
 </p>
 
 ## openPath

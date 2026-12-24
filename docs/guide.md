@@ -8,7 +8,7 @@ the devices it was tried on: [Supported devices](devices.md).
 
 <p align="center">
   <img src="screenshots/updates.png" width="800"
-       alt="The Updates page of a fēnix 8: 3 updates available, the system software 23.39 → 24.20 (61.8 MB) with Install, Install All and Check Again, an audio prompt bundle and a map support file with Install, and Reinstall Components">
+       alt="The Updates page of a fēnix 8: 3 updates available, its software 23.39 → 24.20 (96.4 MB) with Install, Install All and Check Again, two components with Install, and Reinstall Components">
 </p>
 
 ## Setup
@@ -154,7 +154,7 @@ systemctl --user enable --now openexpress-watch.service
 
 <p align="center">
   <img src="screenshots/device.png" width="700"
-       alt="The device page of a fēnix 8: its software version, storage, the last sync and the updates, Satellite Data turned on">
+       alt="The device page of a fēnix 8: its software version with the label Update available, storage, the last sync and the updates of its software and maps">
 </p>
 
 ## Software updates
@@ -294,17 +294,17 @@ hidden from the file manager).
 
 <p align="center">
   <img src="screenshots/update-confirm.png" width="700"
-       alt="The confirmation dialog before the System Software Bundle 24.20 → 24.25 of a fēnix 8: both versions, the size, where the file goes on the device, the license link and a warning">
+       alt="The confirmation dialog before the software of a fēnix 8 goes from 23.39 to 24.20: both versions, the size, where the file goes on the device, the license link and a warning">
 </p>
 
 <p align="center">
   <img src="screenshots/update-installing.png" width="700"
-       alt="The Updates page of a fēnix 8 while the System Software Bundle is copied to it: a progress bar, 41.4 MB of 61.8 MB, and Do not unplug the device">
+       alt="The Updates page of a fēnix 8 while its software is copied to it: a progress bar, 64.3 MB of 96.4 MB, and Do not unplug the device">
 </p>
 
 <p align="center">
   <img src="screenshots/update-ready.png" width="700"
-       alt="The Updates page of a fēnix 8 after the system software was copied: Update Ready, Unplug the device to install it, 24.20 → 24.25, with Check Again, and Reinstall Components under Advanced">
+       alt="The Updates page of a fēnix 8 after its software was copied: Update Ready, Unplug the device to install it, 23.39 → 24.20, with Install All and Check Again, the two other updates, and Reinstall Components under Advanced">
 </p>
 
 ## Maps
@@ -422,7 +422,7 @@ is stored in the file.
   checks that the file is a Garmin map file, not what is in the map.
 
 <p align="center">
-  <img src="screenshots/maps.png" width="700" alt="Maps, with a map of your own">
+  <img src="screenshots/maps.png" width="700" alt="Maps, with maps of your own">
 </p>
 
 ## Courses
@@ -478,7 +478,7 @@ What courses from GPX files cannot do:
 
 <p align="center">
   <img src="screenshots/course-copy.png" width="700"
-       alt="The confirmation dialog before a GPX file is copied: the track on a map of OpenStreetMap, the course's name, what the file holds and its name on the device">
+       alt="The confirmation dialog before a GPX file is copied: the shape of the track, the course's name, what the file holds, its name on the device and the space left after copying">
 </p>
 
 ## Connect IQ apps
@@ -748,7 +748,7 @@ choose under Free Up Space.
 
 <p align="center">
   <img src="screenshots/status-history.png" width="700"
-       alt="The Device Status page of an Edge 1050 bike computer: its software updates from 33.20 to 33.21 and from 33.21 to 33.22, and its first connection to this computer; its diagnostic files (two copies on this computer, one memory dump) and Report a Problem">
+       alt="The Device Status page of a fēnix 8 further down: under Crashes and Updates a software update from 23.38 to 23.39 and four crashes, under Free Up Space the older memory dumps, and under Diagnostic Files the switch Keep Diagnostic Files and the copies on this computer">
 </p>
 
 The device page leads there from its rows **Device Storage** and **Device Status**.
