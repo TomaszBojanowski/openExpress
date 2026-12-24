@@ -153,6 +153,13 @@ def _files(folder) -> dict:
     return {p.name: p.read_bytes() for p in sorted(folder.iterdir()) if p.is_file()}
 
 
+def _put(folder, files: dict):
+    folder.mkdir(exist_ok=True)
+    for name, data in files.items():
+        (folder / name).write_bytes(data)
+    return folder
+
+
 # --- the list -----------------------------------------------------------------------------------
 
 
@@ -161,8 +168,8 @@ def test_the_list_names_each_region_with_its_state(navigator, capsys):
         region(1, b"new north " * 120), region(2, b"same south"),
         region(3, b"flagged", reinstall=True), region(4, b"other", datatype="Made_Up_Type")))
     folder.mkdir()
-    (folder / "006-D9001-00.gpi").write_bytes(b"old north")
-    (folder / "006-D9002-00.gpi").write_bytes(b"same south")
+    _put(folder, {"006-D9001-00.gpi": b"old north", "006-D9002-00.gpi": b"same south",
+                  "006-D9002-00.unl": b"code", "006-D9002-00.gma": b"unlock file"})
     assert main(["safety-cameras"]) == 0
     assert capsys.readouterr().out.splitlines() == [
         "Safety cameras for Test watch:",
@@ -175,6 +182,17 @@ def test_the_list_names_each_region_with_its_state(navigator, capsys):
         "1 region to update, 1.2 kB.",
         f"License (EULA): {LICENSE}",
     ]
+
+
+@pytest.mark.parametrize("missing", ["unl", "gma"])
+def test_a_region_of_garmin_s_size_without_one_of_its_unlock_files_is_not_up_to_date(
+        navigator, capsys, missing):
+    folder = navigator(CameraServer(region(2, b"same south")))
+    _put(folder, {"006-D9002-00.gpi": b"same south", "006-D9002-00.unl": b"code",
+                  "006-D9002-00.gma": b"unlock file"})
+    (folder / f"006-D9002-00.{missing}").unlink()
+    assert main(["safety-cameras"]) == 0
+    assert capsys.readouterr().out.splitlines()[2].endswith("update available")
 
 
 def test_the_list_in_polish(navigator, capsys):
@@ -274,13 +292,6 @@ def test_a_download_cut_by_the_network_names_only_the_host(navigator):
 
 OLD = {"006-D9001-00.gpi": b"old north", "006-D9001-00.unl": b"old code of the north",
        "Other.gpi": b"points of the user's own"}
-
-
-def _put(folder, files: dict):
-    folder.mkdir(exist_ok=True)
-    for name, data in files.items():
-        (folder / name).write_bytes(data)
-    return folder
 
 
 def _mode(path) -> int:

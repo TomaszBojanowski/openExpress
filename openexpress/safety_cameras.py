@@ -89,12 +89,13 @@ class Subscription:
 @dataclass(frozen=True)
 class Listed:
     """A region on a device: `path` of its file there (None: the device takes no such data),
-    the size that file has now (None: not there), and the update that came to it last, with
-    how far it got (`run`, `step`; None: none did)."""
+    the size that file has now (None: not there), whether both its unlock files are there, and
+    the update that came to it last, with how far it got (`run`, `step`; None: none did)."""
 
     region: Region
     path: str | None
     there: int | None
+    unlocked: bool
     run: Run | None = None
     step: str | None = None
 
@@ -108,8 +109,9 @@ class Listed:
             return UNANSWERED
         if self.region.reinstall:
             return REINSTALL
-        # Garmin gives no version of a region: the file of the same size is taken for the same.
-        return UP_TO_DATE if self.there == self.region.size else TO_UPDATE
+        # Garmin gives no version of a region: the file of its size, with both unlock files
+        # beside it, is taken for its file.
+        return UP_TO_DATE if self.there == self.region.size and self.unlocked else TO_UPDATE
 
 
 def _place(device: GarminDevice) -> tuple[str, str] | None:
@@ -170,6 +172,12 @@ def _path(device: GarminDevice, region: Region) -> str | None:
     return posixpath.join(folder, f"{region.part_number}.{extension}")
 
 
+def _files(path: str) -> list[str]:
+    """The file of a region at `path` and its unlock files, in the order they are written."""
+    stem = path.rpartition(".")[0]
+    return [path, *(f"{stem}.{extension}" for extension in UNLOCKS)]
+
+
 def listed(storage: Storage, device: GarminDevice,
            found: list[Subscription]) -> list[Listed]:
     """Every region of the subscriptions on this device, by its number. A region two
@@ -179,12 +187,20 @@ def listed(storage: Storage, device: GarminDevice,
         for region in subscription.regions:
             regions.setdefault(region.part_number, region)
     paths = {part: _path(device, region) for part, region in regions.items()}
-    sizes = storage.sizes([path for path in paths.values() if path is not None])
+    sizes = storage.sizes([file for path in paths.values() if path is not None
+                           for file in _files(path)])
     last = {part: (run, noted["step"]) for run in Run.all(device.unit_id)
             for part, noted in run.regions().items()}
-    return sorted((Listed(region, paths[part], sizes.get(paths[part]),
-                          *last.get(part, (None, None)))
-                   for part, region in regions.items()), key=lambda r: r.region.number)
+
+    def on_device(part: str, region: Region) -> Listed:
+        path = paths[part]
+        unlocks = [] if path is None else _files(path)[1:]
+        return Listed(region, path, sizes.get(path),
+                      all(sizes[file] is not None for file in unlocks),
+                      *last.get(part, (None, None)))
+
+    return sorted((on_device(part, region) for part, region in regions.items()),
+                  key=lambda r: r.region.number)
 
 
 def state_text(state: str) -> str:
@@ -346,12 +362,6 @@ def copy_folder(storage: Storage, folder: str, run: Run, progress=None) -> None:
 
 
 # --- putting back -------------------------------------------------------------------------------
-
-
-def _files(path: str) -> list[str]:
-    """The file of a region at `path` and its unlock files, in the order they are written."""
-    stem = path.rpartition(".")[0]
-    return [path, *(f"{stem}.{extension}" for extension in UNLOCKS)]
 
 
 @dataclass(frozen=True)

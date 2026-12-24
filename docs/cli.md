@@ -247,8 +247,8 @@ the device by its Unit ID.
 
 - A region is one file in the folder the device declares for safety cameras, named after the
   region's part number. Garmin gives a region a number, no name.
-- The state of a region: `update available` (its file on the device has another size than
-  Garmin's, or is not there), `up to date` (the same size), `marked to reinstall; left out`
+- The state of a region: `update available`, `up to date` (its file on the device has the size
+  of Garmin's, and both its unlock files are beside it), `marked to reinstall; left out`
   (Garmin offers it only for installing again), `not for this device`, or one of the two states
   an update that stopped leaves (below).
 - `safety-cameras update [--apply]` updates regions. This has not been tested on a real car
