@@ -55,8 +55,8 @@ connect over USB (MTP) should work too – reports are welcome.
 - Copies courses from GPX files to the device, which turns them into courses when it is
   unplugged, without Garmin Connect; lists and removes them (experimental).
 - Updates Garmin's safety cameras on a car navigator from the command line: it first copies the
-  device's safety camera files to this computer and can write them back (experimental; the update
-  has not been tested on a real car navigator yet; [details](docs/cli.md#safety-cameras)).
+  device's safety camera files to this computer and can write them back (experimental; a user has
+  updated ten regions on a DriveSmart 76; [details](docs/cli.md#safety-cameras)).
 - Installs, updates and removes Connect IQ apps, turns them on or off and puts them back in
   order – also on watches that hide their app folder, such as the fēnix 8.
 - Copies music, podcasts and audiobooks to the device, with playlists, and removes files when you
@@ -150,6 +150,7 @@ permissions](#flatpak-permissions)).
 | Edge 1040 | MTP | [#8](https://github.com/TomaszBojanowski/openExpress/issues/8), [#10](https://github.com/TomaszBojanowski/openExpress/issues/10) |
 | Edge 540 | MTP | [#18](https://github.com/TomaszBojanowski/openExpress/issues/18), [#28](https://github.com/TomaszBojanowski/openExpress/issues/28) |
 | Drive 53 EX | MTP | a user; [#42](https://github.com/TomaszBojanowski/openExpress/issues/42) |
+| DriveSmart 76 | MTP | [#127](https://github.com/TomaszBojanowski/openExpress/issues/127) |
 | Venu 2S | MTP | [#60](https://github.com/TomaszBojanowski/openExpress/issues/60) (read-only: another account) |
 | Venu X1 | MTP | [#70](https://github.com/TomaszBojanowski/openExpress/issues/70) |
 | Venu 3 | MTP | [#96](https://github.com/TomaszBojanowski/openExpress/issues/96) |
