@@ -550,14 +550,12 @@ def write(storage: Storage, run: Run, region: Listed, progress=None, n: int = 1,
 
 
 def update(storage: Storage, device: GarminDevice, regions: list[Listed], *, http, activate,
-           accepted: bool, progress=None, done=None) -> None:
+           progress=None, done=None) -> None:
     """The regions updated on the device, in this order: the file of each downloaded; the
     device's folder copied to this computer; then region by region, one activation
     (`activate(region)`: the answer of Garmin's server) and its files written and read back.
-    `accepted`: whether the user accepted the license of the subscription; `done(region)`: told
-    after each region. The first failure stops the rest; the regions done before it stay."""
-    if not accepted:
-        raise ValueError("the license of the subscription was not accepted")
+    `done(region)`: told after each region. The first failure stops the rest; the regions done
+    before it stay. The license of a subscription is the caller's to have accepted."""
     folder = folder_of(device)
     if hidden_folders.top_not_seen(folder, hidden_folders.top_folders(storage)) is not None:
         raise SafetyCameraError(_(

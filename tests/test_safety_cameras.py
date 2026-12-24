@@ -355,7 +355,7 @@ def updated(navigator, clock, capsys):
     then on."""
     server = CameraServer(region(1, NEW["006-D9001-00.gpi"]))
     folder = _put(navigator(server), OLD)
-    assert main(["safety-cameras", "update", "--apply"]) == 0
+    assert main(["safety-cameras", "update", "--apply", "--accept-license"]) == 0
     assert _files(folder) == OLD | NEW
     capsys.readouterr()
     server.sent.clear()
@@ -428,7 +428,7 @@ def test_restore_removes_only_a_file_the_update_wrote(navigator, clock, capsys):
     server = CameraServer(region(1, b"new north, longer"))
     server.activations[1] = {"Unlock": "the code alone", "Gma": None}
     folder = _put(navigator(server), OLD)
-    assert main(["safety-cameras", "update", "--apply"]) == 0
+    assert main(["safety-cameras", "update", "--apply", "--accept-license"]) == 0
     (folder / "006-D9001-00.gma").write_bytes(b"written by another program since")
     capsys.readouterr()
     assert main(["safety-cameras", "restore", "--apply"]) == 0
@@ -492,6 +492,11 @@ def _update(*options) -> int:
     return main(["safety-cameras", "update", *options])
 
 
+def _apply(*options) -> int:
+    """An update for real, the license accepted."""
+    return _update(*options, "--apply", "--accept-license")
+
+
 def _runs(xdg) -> list:
     return sorted((xdg / "data").rglob("safety-cameras/*"))
 
@@ -506,8 +511,8 @@ def test_update_without_apply_says_what_it_would_do_and_only_asks_for_the_list(c
         "  + POI/006-D9002-00.gpi  5 B  (region 2)",
         MORE.format(2),
         f"License (EULA): {LICENSE}",
-        ("Dry run: nothing was downloaded, activated or written. With --apply you accept the "
-         "license above."),
+        ("Dry run: nothing was downloaded, activated or written. Add --apply, and "
+         "--accept-license to accept the license above."),
     ]
     assert server.asked == ["list"] and _files(folder) == BEFORE and _runs(xdg) == []
 
@@ -519,7 +524,7 @@ def test_update_without_apply_in_polish(cameras, capsys):
     assert out[2] == "Aktualizacja fotoradarów: 1 region, pobieranie 5 B"
     assert out[3] == "  + POI/006-D9002-00.gpi  5 B  (region 2)"
     assert out[-1] == ("Tryb próbny: niczego nie pobrano, nie aktywowano ani nie zapisano. "
-                       "Z --apply akceptujesz powyższą licencję.")
+                       "Dodaj --apply oraz --accept-license, aby zaakceptować powyższą licencję.")
 
 
 # --- an update: what it does --------------------------------------------------------------------
@@ -527,7 +532,7 @@ def test_update_without_apply_in_polish(cameras, capsys):
 
 def test_the_first_update_on_a_device_takes_the_smallest_region_alone(cameras, capsys):
     folder, server = cameras
-    assert _update("--apply") == 0
+    assert _apply() == 0
     assert server.asked == ["list", "get 006-D9002-00", "activate 2"]
     assert _files(folder) == BEFORE | written(2, SOUTH)
     assert capsys.readouterr().out.splitlines()[-3:] == [
@@ -536,7 +541,7 @@ def test_the_first_update_on_a_device_takes_the_smallest_region_alone(cameras, c
 
 def test_all_is_refused_until_openexpress_has_updated_one_region_on_the_device(cameras, capsys):
     folder, server = cameras
-    assert _update("--all", "--apply") == 1
+    assert _apply("--all") == 1
     assert capsys.readouterr().err.splitlines()[-1] == (
         "Error: openExpress has not updated safety cameras on this device yet, and the first "
         "time it updates one region only: leave out --all.")
@@ -545,8 +550,8 @@ def test_all_is_refused_until_openexpress_has_updated_one_region_on_the_device(c
 
 def test_all_updates_every_other_region_each_activated_once(cameras, capsys):
     folder, server = cameras
-    assert _update("--apply") == 0
-    assert _update("--all", "--apply") == 0
+    assert _apply() == 0
+    assert _apply("--all") == 0
     assert server.asked == [
         "list", "get 006-D9002-00", "activate 2",
         "list", "get 006-D9003-00", "get 006-D9001-00", "activate 3", "activate 1"]
@@ -557,7 +562,7 @@ def test_all_updates_every_other_region_each_activated_once(cameras, capsys):
 
 def test_region_names_the_one_region_to_update(cameras):
     folder, server = cameras
-    assert _update("--region", "1", "--apply") == 0
+    assert _apply("--region", "1") == 0
     assert server.asked == ["list", "get 006-D9001-00", "activate 1"]
     assert _files(folder) == BEFORE | written(1, NORTH)
 
@@ -567,7 +572,7 @@ def test_an_activation_names_the_subscription_the_region_and_the_moment_as_windo
     _folder, server = cameras
     moment = datetime.fromtimestamp(clock.current.timestamp(), UTC).strftime(
         "%Y-%m-%dT%H:%M:%SZ")
-    assert _update("--apply") == 0
+    assert _apply() == 0
     (sent,) = [r for r in server.sent if r["method"] == "POST"]
     assert sent["url"] == (f"https://omt.garmin.com/Rce/ProtobufApi/units/{DEVICE_UNIT}/"
                            f"safetycameras/{SUBSCRIPTION}/activate/en-US")
@@ -579,7 +584,7 @@ def test_only_the_kind_of_unlock_the_answer_holds_is_written(cameras):
     """A code alone: the unlock file of the region stays the one the device had."""
     folder, server = cameras
     server.activations[2] = {"Unlock": "the code alone", "Gma": None}
-    assert _update("--apply") == 0
+    assert _apply() == 0
     assert _files(folder) == BEFORE | {"006-D9002-00.gpi": SOUTH,
                                        "006-D9002-00.unl": b"the code alone"}
 
@@ -587,25 +592,25 @@ def test_only_the_kind_of_unlock_the_answer_holds_is_written(cameras):
 def test_a_region_marked_to_reinstall_is_never_downloaded_or_activated(navigator, clock):
     server = CameraServer(region(1, NORTH), region(2, SOUTH, reinstall=True))
     folder = _put(navigator(server), BEFORE)
-    assert _update("--apply") == 0
-    assert _update("--all", "--apply") == 0
+    assert _apply() == 0
+    assert _apply("--all") == 0
     assert server.asked == ["list", "get 006-D9001-00", "activate 1", "list"]
     assert _files(folder) == BEFORE | written(1, NORTH)
-    assert _update("--region", "2", "--apply") == 1
+    assert _apply("--region", "2") == 1
 
 
 def test_no_region_is_activated_before_the_copy_of_the_folder_is_whole(cameras):
     folder, server = cameras
     copies = []
     server.before_activation = lambda: copies.append(_files(sc.Run.latest(DEVICE_UNIT).copy))
-    assert _update("--apply") == 0
+    assert _apply() == 0
     assert copies == [BEFORE]
 
 
 def test_a_copy_that_fails_activates_and_writes_nothing(cameras, navigator, xdg, capsys):
     folder, server = cameras
     navigator.device.breaks.add("read Other.gpi")
-    assert _update("--apply") == 1
+    assert _apply() == 1
     assert capsys.readouterr().err.splitlines()[-1] == (
         "Error: The folder POI could not be copied to this computer (the made-up connection "
         "broke). Nothing was activated or written.")
@@ -616,28 +621,35 @@ def test_a_copy_that_fails_activates_and_writes_nothing(cameras, navigator, xdg,
 def test_a_download_that_fails_copies_and_activates_nothing(cameras, xdg, capsys):
     folder, server = cameras
     server.files["006-D9002-00"] = b"cut"
-    assert _update("--apply") == 1
+    assert _apply() == 1
     assert "size 3 instead of 5" in capsys.readouterr().err
     assert server.asked == ["list", "get 006-D9002-00"]
     assert _files(folder) == BEFORE and _runs(xdg) == []
 
 
-def test_without_the_license_accepted_nothing_is_downloaded_or_activated(cameras, navigator):
-    _folder, server = cameras
-    regions = _regions(navigator.device, server)
-    server.asked.clear()
-    with pytest.raises(ValueError, match="license"):
-        sc.update(navigator.device, parse(navigator.device.read("GARMIN/GarminDevice.xml")),
-                  regions[1:2], http=server, activate=lambda region: unlock_of(region.number),
-                  accepted=False)
-    assert server.asked == []
+def test_apply_without_accept_license_shows_the_license_and_does_nothing(cameras, xdg, capsys):
+    folder, server = cameras
+    assert _update("--apply") == 1
+    said = capsys.readouterr()
+    assert said.out.splitlines()[-1] == f"License (EULA): {LICENSE}"
+    assert said.err.splitlines()[-1] == (
+        "Error: The license was not accepted, so nothing was downloaded, copied or activated. "
+        "Read it at the address above, then add --accept-license.")
+    assert server.asked == ["list"] and _files(folder) == BEFORE and _runs(xdg) == []
+
+
+def test_a_subscription_without_a_license_is_updated_with_apply_alone(cameras):
+    folder, server = cameras
+    server.subscriptions[0]["EulaUrl"] = ""
+    assert _update("--apply") == 0
+    assert _files(folder) == BEFORE | written(2, SOUTH)
 
 
 def test_a_device_without_room_for_the_regions_is_refused_before_the_copy(cameras, navigator,
                                                                          xdg, capsys):
     folder, server = cameras
     navigator.device.free = 1000
-    assert _update("--apply") == 1
+    assert _apply() == 1
     assert capsys.readouterr().err.splitlines()[-1].startswith(
         "Error: Not enough space on the device:")
     assert "activate 2" not in server.asked and _runs(xdg) == []
@@ -646,7 +658,7 @@ def test_a_device_without_room_for_the_regions_is_refused_before_the_copy(camera
 def test_a_folder_the_file_manager_does_not_show_is_never_written_to(navigator, clock, capsys):
     server = CameraServer(region(1, NORTH))
     folder = navigator(server)
-    assert _update("--apply") == 1
+    assert _apply() == 1
     assert capsys.readouterr().err.splitlines()[-1] == (
         "Error: The folder POI of the device is hidden from the file manager or not there yet: "
         "openExpress does not write safety cameras there.")
@@ -658,7 +670,7 @@ def test_a_folder_inside_a_folder_that_is_seen_is_made_for_the_first_region(
     xml = device_root / "GARMIN" / "GarminDevice.xml"
     xml.write_text(xml.read_text().replace("<Path>POI</Path>", "<Path>Garmin/POI</Path>"))
     navigator(CameraServer(region(1, NORTH)))
-    assert _update("--apply") == 0
+    assert _apply() == 0
     assert _files(device_root / "GARMIN" / "POI") == written(1, NORTH)
     assert main(["safety-cameras", "restore", "--apply"]) == 0
     assert _files(device_root / "GARMIN" / "POI") == {}
@@ -674,7 +686,7 @@ NO_USE = ("Error: The activation of region 2 got no answer openExpress can use (
 def test_a_refused_activation_is_sent_once_and_writes_nothing(cameras, xdg, capsys):
     folder, server = cameras
     server.activations[2] = 403
-    assert _update("--apply") == 1
+    assert _apply() == 1
     assert capsys.readouterr().err.splitlines()[-1] == (
         "Error: Garmin's server refused to activate region 2 (HTTP 403). Nothing of it was "
         "written to the device.")
@@ -691,30 +703,30 @@ def test_an_activation_without_a_usable_answer_is_never_sent_again_on_its_own(
         cameras, capsys, answer, reason):
     folder, server = cameras
     server.activations[2] = answer
-    assert _update("--apply") == 1
+    assert _apply() == 1
     assert capsys.readouterr().err.splitlines()[-1] == NO_USE.format(reason)
     assert _files(folder) == BEFORE
     assert main(["safety-cameras"]) == 0
     assert capsys.readouterr().out.splitlines()[3] == (
         "  region   2  006-D9002-00        5 B  activation sent before, outcome not known; "
         "left out")
-    assert _update("--apply") == 0  # the next smallest
+    assert _apply() == 0  # the next smallest
     assert server.asked.count("activate 2") == 1 and server.asked[-1] == "activate 3"
 
 
 def test_an_activation_is_sent_again_only_when_the_user_asks_for_just_that(cameras, capsys):
     folder, server = cameras
     server.activations[2] = requests.ReadTimeout("made-up: no answer in time")
-    assert _update("--apply") == 1
+    assert _apply() == 1
     del server.activations[2]
     capsys.readouterr()
-    assert _update("--region", "2", "--apply") == 1
+    assert _apply("--region", "2") == 1
     assert capsys.readouterr().err.splitlines()[-1] == (
         "Error: The activation of region 2 was sent before and its outcome is not known: "
         "Garmin's server may have counted it. To send it again: openexpress safety-cameras "
         "update --activate-again 2")
     assert server.asked.count("activate 2") == 1
-    assert _update("--activate-again", "2", "--apply") == 0
+    assert _apply("--activate-again", "2") == 0
     assert server.asked.count("activate 2") == 2
     assert _files(folder) == BEFORE | written(2, SOUTH)
 
@@ -737,7 +749,7 @@ def cut_update(cameras, navigator, capsys):
         folder, server = cameras
         (folder / "006-D9002-00.gma").unlink()  # so that its first read is the one after the write
         navigator.device.breaks.add(cut)
-        assert _update("--apply") == 1
+        assert _apply() == 1
         assert capsys.readouterr().err.splitlines()[-1] == NOT_WRITTEN.format(
             "the made-up connection broke")
         return cameras
@@ -775,7 +787,7 @@ def test_a_region_read_back_with_other_bytes_is_not_taken_for_updated(cameras, n
     folder, server = cameras
     (folder / "006-D9002-00.gma").unlink()  # so that the copy before reads none short
     navigator.device.cut.add("006-D9002-00.gma")
-    assert _update("--apply") == 1
+    assert _apply() == 1
     assert capsys.readouterr().err.splitlines()[-1].startswith("Error: Region 2 could not be")
     assert main(["safety-cameras"]) == 0
     assert capsys.readouterr().out.splitlines()[3].endswith("activated, waits to be written")
@@ -783,9 +795,9 @@ def test_a_region_read_back_with_other_bytes_is_not_taken_for_updated(cameras, n
 
 def test_a_cut_stops_the_regions_after_it(cameras, navigator):
     folder, server = cameras
-    assert _update("--apply") == 0
+    assert _apply() == 0
     navigator.device.breaks.add("write 006-D9003-00.unl")
-    assert _update("--all", "--apply") == 1
+    assert _apply("--all") == 1
     assert server.asked[-3:] == ["get 006-D9003-00", "get 006-D9001-00", "activate 3"]
     assert _files(folder) == BEFORE | written(2, SOUTH) | {"006-D9003-00.gpi": WEST}
     assert _files(sc.Run.latest(DEVICE_UNIT).new) == written(3, WEST)
@@ -793,9 +805,9 @@ def test_a_cut_stops_the_regions_after_it(cameras, navigator):
 
 def test_a_cut_keeps_the_regions_updated_before_it(cameras, navigator, capsys):
     folder, server = cameras
-    assert _update("--apply") == 0
+    assert _apply() == 0
     navigator.device.breaks.add("write 006-D9001-00.gpi")
-    assert _update("--all", "--apply") == 1
+    assert _apply("--all") == 1
     assert capsys.readouterr().out.splitlines()[-1] == "Region 3: updated."
     assert _files(folder) == BEFORE | written(2, SOUTH) | written(3, WEST)
 
@@ -805,12 +817,12 @@ def test_the_new_unlock_stays_on_this_computer_only_until_the_region_is_read_bac
     run = sc.Run.latest(DEVICE_UNIT)
     assert _files(run.new) == written(2, SOUTH)
     assert {_mode(run.new / f"006-D9002-00.{kind}") for kind in sc.UNLOCKS} == {0o600}
-    assert _update("--apply") == 0
+    assert _apply() == 0
     assert _files(run.new) == {}
 
 
 def test_an_update_shows_and_logs_no_unlock_no_address_and_no_unit_id(cameras, capsys, log_file):
-    assert _update("--apply") == 0
+    assert _apply() == 0
     said = capsys.readouterr()
     for text in (said.out, said.err, log_file.read_text()):
         assert "code of region" not in text and "unlock file of region" not in text

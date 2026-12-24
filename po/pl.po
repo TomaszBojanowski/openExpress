@@ -6,7 +6,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: openexpress\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-24 09:52+0100\n"
+"POT-Creation-Date: 2026-12-24 11:07+0100\n"
 "PO-Revision-Date: 2026-10-11 02:36+0200\n"
 "Last-Translator: Tomasz Bojanowski\n"
 "Language-Team: none\n"
@@ -3467,11 +3467,21 @@ msgstr[2] ""
 #: openexpress/cli.py
 #, python-brace-format
 msgid ""
-"Dry run: nothing was downloaded, activated or written. With --apply you "
-"accept the license above."
+"Dry run: nothing was downloaded, activated or written. Add --apply, and --"
+"accept-license to accept the license above."
 msgstr ""
-"Tryb próbny: niczego nie pobrano, nie aktywowano ani nie zapisano. Z --apply "
-"akceptujesz powyższą licencję."
+"Tryb próbny: niczego nie pobrano, nie aktywowano ani nie zapisano. Dodaj --"
+"apply oraz --accept-license, aby zaakceptować powyższą licencję."
+
+#: openexpress/cli.py
+#, python-brace-format
+msgid ""
+"The license was not accepted, so nothing was downloaded, copied or "
+"activated. Read it at the address above, then add --accept-license."
+msgstr ""
+"Licencja nie została zaakceptowana, więc niczego nie pobrano, nie skopiowano "
+"ani nie aktywowano. Przeczytaj ją pod powyższym adresem, a potem dodaj --"
+"accept-license."
 
 #: openexpress/cli.py
 #, python-brace-format
@@ -5235,11 +5245,16 @@ msgstr ""
 #: openexpress/cli.py
 #, python-brace-format
 msgid ""
-"accept the license, activate the regions on Garmin's server and write them "
-"to the device"
+"accept the license of the subscription, whose address the command shows; "
+"without it nothing is updated"
 msgstr ""
-"zaakceptuj licencję, aktywuj regiony na serwerze Garmina i zapisz je na "
-"urządzeniu"
+"zaakceptuj licencję subskrypcji, której adres pokazuje polecenie; bez tej "
+"opcji nic nie jest aktualizowane"
+
+#: openexpress/cli.py
+#, python-brace-format
+msgid "activate the regions on Garmin's server and write them to the device"
+msgstr "aktywuj regiony na serwerze Garmina i zapisz je na urządzeniu"
 
 #: openexpress/cli.py
 #, python-brace-format

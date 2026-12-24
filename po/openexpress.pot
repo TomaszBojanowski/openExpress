@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: openexpress 0.20.2\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-24 09:52+0100\n"
+"POT-Creation-Date: 2026-12-24 11:07+0100\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -3122,8 +3122,15 @@ msgstr[1] ""
 #: openexpress/cli.py
 #, python-brace-format
 msgid ""
-"Dry run: nothing was downloaded, activated or written. With --apply you "
-"accept the license above."
+"Dry run: nothing was downloaded, activated or written. Add --apply, and --"
+"accept-license to accept the license above."
+msgstr ""
+
+#: openexpress/cli.py
+#, python-brace-format
+msgid ""
+"The license was not accepted, so nothing was downloaded, copied or "
+"activated. Read it at the address above, then add --accept-license."
 msgstr ""
 
 #: openexpress/cli.py
@@ -4698,8 +4705,13 @@ msgstr ""
 #: openexpress/cli.py
 #, python-brace-format
 msgid ""
-"accept the license, activate the regions on Garmin's server and write them "
-"to the device"
+"accept the license of the subscription, whose address the command shows; "
+"without it nothing is updated"
+msgstr ""
+
+#: openexpress/cli.py
+#, python-brace-format
+msgid "activate the regions on Garmin's server and write them to the device"
 msgstr ""
 
 #: openexpress/cli.py

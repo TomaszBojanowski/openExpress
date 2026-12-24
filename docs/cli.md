@@ -37,7 +37,7 @@ the two are separate installations, see
 | `openexpress maps add FILE.img [--name NAME] [--apply]` | copy a map of your own (e.g. made from OpenStreetMap data) to the device; never overwrites a file |
 | `openexpress maps remove --own NAME [--apply]` | remove a map of your own that was copied with `maps add` |
 | `openexpress safety-cameras` | experimental: Garmin's safety cameras (Cyclops) on a navigator: the subscriptions Garmin's server lists for the device and the state of each region ([details](#safety-cameras)) |
-| `openexpress safety-cameras update [--region N \| --all \| --activate-again N] [--apply]` | experimental: update the safety cameras on the device: download, a copy of the device's folder on this computer, one activation on Garmin's server for each region, write and read back ([details](#safety-cameras)) |
+| `openexpress safety-cameras update [--region N \| --all \| --activate-again N] [--accept-license] [--apply]` | experimental: update the safety cameras on the device: download, a copy of the device's folder on this computer, one activation on Garmin's server for each region, write and read back ([details](#safety-cameras)) |
 | `openexpress safety-cameras restore [--apply]` | experimental: write back the safety camera files that openExpress copied to this computer before its last update of them ([details](#safety-cameras)) |
 | `openexpress apps [--builtin]` | Connect IQ apps on the device and in your Garmin account, available updates; `--builtin` also lists built-in activities |
 | `openexpress apps install NAME [--allow-permissions] [--apply]` | install an app from your Garmin account; `--allow-permissions` allows the new permissions it asks for |
@@ -253,7 +253,9 @@ the device by its Unit ID.
   an update that stopped leaves (below).
 - `safety-cameras update [--apply]` updates regions. This has not been tested on a real car
   navigator yet. The dry run says which regions it would take and shows the address of the
-  subscription's license; `--apply` accepts that license. In this order:
+  subscription's license. `--apply` alone does not accept it: without `--accept-license` the
+  command shows the address again and ends before anything is downloaded, copied or activated.
+  With both, in this order:
   1. the file of each region is downloaded and its size checked (Garmin gives no checksum);
   2. every file of the device's folder is copied to openExpress's data folder on this computer,
      with the size and the SHA-256 of each. The copy holds the device's unlock files, so it

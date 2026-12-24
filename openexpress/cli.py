@@ -2789,7 +2789,8 @@ def cmd_safety_cameras(args) -> int:
 def _safety_cameras_update(args, st, dev, client, found, regions) -> int:
     """`safety-cameras update`: the regions sc.choose takes downloaded, activated on Garmin's
     server, written and read back; first those an earlier update activated and did not finish,
-    alone, without another activation. A dry run without --apply."""
+    alone, without another activation. A dry run without --apply; a subscription with a
+    license is updated only with --accept-license besides."""
     from openexpress import safety_cameras as sc
 
     updated = []
@@ -2850,19 +2851,22 @@ def _safety_cameras_update(args, st, dev, client, found, regions) -> int:
             print(more)
         for url in licenses:
             print(_("License (EULA): {url}").format(url=url))
-        print(_("Dry run: nothing was downloaded, activated or written. With --apply you accept "
-                "the license above.") if licenses
+        print(_("Dry run: nothing was downloaded, activated or written. Add --apply, and "
+                "--accept-license to accept the license above.") if licenses
               else _("Dry run: nothing was downloaded or written. Add --apply."))
         return 0
     for url in licenses:
         print(_("License (EULA): {url}").format(url=url))
+    if licenses and not args.accept_license:
+        raise sc.SafetyCameraError(_(
+            "The license was not accepted, so nothing was downloaded, copied or activated. Read "
+            "it at the address above, then add --accept-license."))
     try:
         with _progress() as progress:
             sc.update(
                 st, dev, chosen, http=client.http, progress=progress, done=updated.append,
                 activate=lambda region: client.activate_safety_cameras(
-                    dev.unit_id, region.subscription, region.number),
-                accepted=True)  # --apply accepts the license the dry run shows
+                    dev.unit_id, region.subscription, region.number))
     finally:
         said()
     print(_("Unplug the device and check that its safety cameras work."))
@@ -4384,9 +4388,11 @@ def build_parser() -> argparse.ArgumentParser:
     which.add_argument("--activate-again", type=int, metavar="N",
                        help=_("update region N although its activation was sent before and "
                               "its outcome is not known"))
+    m.add_argument("--accept-license", action="store_true",
+                   help=_("accept the license of the subscription, whose address the command "
+                          "shows; without it nothing is updated"))
     m.add_argument("--apply", action="store_true",
-                   help=_("accept the license, activate the regions on Garmin's server and "
-                          "write them to the device"))
+                   help=_("activate the regions on Garmin's server and write them to the device"))
     m = csub.add_parser("restore", help=_("write back the safety camera files copied to this "
                                           "computer before the last update"))
     m.add_argument("--apply", action="store_true", help=_("write them back to the device"))
