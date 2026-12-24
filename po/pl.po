@@ -6,7 +6,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: openexpress\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-24 09:40+0100\n"
+"POT-Creation-Date: 2026-12-24 09:52+0100\n"
 "PO-Revision-Date: 2026-10-11 02:36+0200\n"
 "Last-Translator: Tomasz Bojanowski\n"
 "Language-Team: none\n"
@@ -3482,6 +3482,16 @@ msgstr ""
 "Na tym komputerze nie ma kopii plików fotoradarów tego urządzenia: "
 "openExpress ich nie aktualizował."
 
+#. TRANSLATORS: `openexpress safety-cameras restore`, above the files; {date}: when the
+#. copy was made
+#: openexpress/cli.py
+#, python-brace-format
+msgid "Restoring from the copy of {date}: {count} file"
+msgid_plural "Restoring from the copy of {date}: {count} files"
+msgstr[0] "Przywracanie z kopii z {date}: {count} plik"
+msgstr[1] "Przywracanie z kopii z {date}: {count} pliki"
+msgstr[2] "Przywracanie z kopii z {date}: {count} plików"
+
 #. TRANSLATORS: `openexpress safety-cameras restore`; {date}: when the copy was made
 #: openexpress/cli.py
 #, python-brace-format
@@ -3492,15 +3502,24 @@ msgstr ""
 "Pliki fotoradarów na urządzeniu są takie jak w kopii z {date}: nie ma czego "
 "przywracać."
 
-#. TRANSLATORS: `openexpress safety-cameras restore`, above the files; {date}: when the copy
-#. was made
+#. TRANSLATORS: `openexpress safety-cameras restore`, above the names of files in the
+#. device's folder that restore does not touch
 #: openexpress/cli.py
 #, python-brace-format
-msgid "Restoring from the copy of {date}: {count} file"
-msgid_plural "Restoring from the copy of {date}: {count} files"
-msgstr[0] "Przywracanie z kopii z {date}: {count} plik"
-msgstr[1] "Przywracanie z kopii z {date}: {count} pliki"
-msgstr[2] "Przywracanie z kopii z {date}: {count} plików"
+msgid ""
+"Neither in the copy nor written by the update, left as it is: {count} file"
+msgid_plural ""
+"Neither in the copy nor written by the update, left as they are: {count} "
+"files"
+msgstr[0] ""
+"Nie ma go w kopii i nie zapisała go aktualizacja, zostaje bez zmian: {count} "
+"plik"
+msgstr[1] ""
+"Nie ma ich w kopii i nie zapisała ich aktualizacja, zostają bez zmian: "
+"{count} pliki"
+msgstr[2] ""
+"Nie ma ich w kopii i nie zapisała ich aktualizacja, zostają bez zmian: "
+"{count} plików"
 
 #. TRANSLATORS: `openexpress safety-cameras restore --apply`, at the end
 #: openexpress/cli.py

@@ -217,7 +217,8 @@ class Run:
     in the program's data of the device, open to this user only: `copy`, every file of the
     device's folder as it was before the update, with COPY_LIST (name, size, SHA-256; written
     last, so a copy without it is not whole); `new`, the files to write; STATE, the regions the
-    update came to and how far each got. Nothing of it goes to the log or to a report."""
+    update came to, how far each got and which files it wrote. Nothing of it goes to the log or
+    to a report."""
 
     def __init__(self, where: Path):
         self.where = where
@@ -258,17 +259,30 @@ class Run:
 
     def regions(self) -> dict[str, dict]:
         """The regions the update came to, by part number: each with the `path` of its file
-        on the device and its `step`."""
+        on the device, its `step` and the paths the update has `written` there."""
         return (paths.read_json_object(self.where / STATE) or {}).get("regions", {})
+
+    def _keep(self, regions: dict) -> None:
+        paths.write_private(self.where / STATE, json.dumps({"regions": regions}, indent=1))
 
     def note(self, region: Listed, step: str | None) -> None:
         """How far the update came with the region; None: it did not come to it after all."""
-        regions = self.regions()
+        regions, part = self.regions(), region.region.part_number
         if step is None:
-            del regions[region.region.part_number]
+            del regions[part]
         else:
-            regions[region.region.part_number] = {"path": region.path, "step": step}
-        paths.write_private(self.where / STATE, json.dumps({"regions": regions}, indent=1))
+            regions[part] = {"path": region.path, "written": [], **regions.get(part, {}),
+                             "step": step}
+        self._keep(regions)
+
+    def writing(self, region: Listed, path: str) -> None:
+        """Noted before a file of the region goes to the device, so that a write that is cut
+        counts too: only what the update wrote there may `restore` remove."""
+        regions = self.regions()
+        written = regions[region.region.part_number]["written"]
+        if path not in written:
+            written.append(path)
+            self._keep(regions)
 
 
 def fetch(http, regions: list[Listed], run: Run, progress=None) -> None:
@@ -340,49 +354,64 @@ def _files(path: str) -> list[str]:
     return [path, *(f"{stem}.{extension}" for extension in UNLOCKS)]
 
 
-def to_restore(storage: Storage, run: Run) -> list[tuple[str, str | None]]:
-    """What is to put back: of the files of the regions `run` came to, those that differ on
-    the device from its copy, each with the name of its copy; None for a file the copy does not
-    have (the update wrote it: it is removed). No other file of the folder is looked at."""
-    files = run.copied()["files"]
+@dataclass(frozen=True)
+class Restoring:
+    """What `restore` does with the copy of an update (to_restore), by paths on the device:
+    `back`, the files of its regions that differ from the copy, each with the name of its copy;
+    `remove`, the files the update wrote that the copy does not have; `others`, the files now
+    in the folder that are neither in the copy nor written by the update: only named."""
+
+    back: list[tuple[str, str]]
+    remove: list[str]
+    others: list[str]
+
+
+def to_restore(storage: Storage, run: Run) -> Restoring:
+    """What is to put back of the regions `run` came to. Of the rest of the folder nothing is
+    read, only its names."""
+    copied = run.copied()
+    files, folder = copied["files"], copied["folder"]
     names = {name.casefold(): name for name in files}
-    differ = []
+    back, remove = [], []
     for region in run.regions().values():
         for path in _files(region["path"]):
             name = names.get(posixpath.basename(path).casefold())
             real = storage.resolve(path)
             if name is None:
-                if real is not None:
-                    differ.append((path, None))
+                if real is not None and path in region["written"]:
+                    remove.append(path)
             elif real is None or _sha256(_read(storage, real)) != files[name]["sha256"]:
-                differ.append((path, name))
-    return differ
+                back.append((path, name))
+    others = [path for entry in storage.listdir(folder) if not entry.is_dir
+              and entry.name.casefold() not in names
+              and (path := posixpath.join(folder, entry.name)) not in remove]
+    return Restoring(back, remove, sorted(others))
 
 
-def restore(storage: Storage, run: Run, plan: list[tuple[str, str | None]],
-            progress=None) -> None:
+def restore(storage: Storage, run: Run, plan: Restoring, progress=None) -> None:
     """The files of `plan` (to_restore) made as the copy of `run` has them, a region's old file
-    and its old unlock files together, each read back. After a failure a new plan goes on where
-    this one stopped; Garmin's server is not asked."""
+    and its old unlock files together, each read back; then what the update added removed.
+    After a failure a new plan goes on where this one stopped; Garmin's server is not asked."""
     say = say_to(progress)
     files = run.copied()["files"]
+    count = len(plan.back) + len(plan.remove)
     try:
-        for n, (path, name) in enumerate(plan, 1):
+        for n, (path, name) in enumerate(plan.back, 1):
             # TRANSLATORS: a step of `openexpress safety-cameras restore` ("… · 2 of 3")
-            say(Step(_("Restoring the previous safety camera files"), n, len(plan)))
-            if name is None:
-                storage.delete(path)
-                continue
+            say(Step(_("Restoring the previous safety camera files"), n, count))
             real = storage.write_file_checked(path, run.copy / name)
             if _sha256(_read(storage, real)) != files[name]["sha256"]:
                 raise DeviceError(_("Write verification of {path} failed").format(path=real))
+        for path in plan.remove:
+            storage.delete(path)
     except DeviceNotResponding:
         raise
     except DeviceError as e:
         raise SafetyCameraError(
             _("Not every file could be put back ({error}). Run the command again: it goes on "
               "where it stopped.").format(error=e)) from e
-    log.info("safety cameras: %d file(s) put back as in the copy", len(plan))
+    log.info("safety cameras: %d file(s) put back from the copy, %d removed", len(plan.back),
+             len(plan.remove))
 
 
 # --- an update ----------------------------------------------------------------------------------
@@ -486,7 +515,10 @@ def write(storage: Storage, run: Run, region: Listed, progress=None, n: int = 1,
     try:
         # TRANSLATORS: a step of an update of safety cameras ("… · 2 of 10")
         say(Step(_("Writing region {number} to the device").format(number=number), n, count))
-        there = [(storage.write_file_checked(path, file), file) for path, file in here]
+        there = []
+        for path, file in here:
+            run.writing(region, path)
+            there.append((storage.write_file_checked(path, file), file))
         # TRANSLATORS: a step of an update of safety cameras: the files written are read back
         # from the device and compared ("… · 2 of 10")
         say(Step(_("Checking region {number} on the device").format(number=number), n, count))

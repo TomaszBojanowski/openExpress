@@ -334,21 +334,19 @@ def test_a_copy_that_does_not_read_a_file_whole_is_not_a_copy(navigator, how):
 
 # --- putting the copied files back --------------------------------------------------------------
 
-NEW = {"006-D9001-00.gpi": b"new north, longer", "006-D9001-00.unl": b"new code of the north",
-       "006-D9001-00.gma": b"new unlock file"}
+NEW = written(1, b"new north, longer")
 
 
 @pytest.fixture
-def updated(navigator, clock):
+def updated(navigator, clock, capsys):
     """The device after an update of region 1 wrote NEW over OLD in its folder; the copy made
     before it is on this computer. Gives the folder and the server, which nothing asks from
     then on."""
     server = CameraServer(region(1, NEW["006-D9001-00.gpi"]))
     folder = _put(navigator(server), OLD)
-    run = sc.Run.begin(DEVICE_UNIT)
-    sc.copy_folder(navigator.device, "POI", run)
-    run.note(_regions(navigator.device, server)[0], "activated")
-    _put(folder, NEW)
+    assert main(["safety-cameras", "update", "--apply"]) == 0
+    assert _files(folder) == OLD | NEW
+    capsys.readouterr()
     server.sent.clear()
     return folder, server
 
@@ -400,13 +398,36 @@ def test_restore_cut_by_the_connection_goes_on_where_it_stopped(updated, navigat
     assert _files(folder) == OLD
 
 
-def test_restore_leaves_a_file_that_is_of_no_region_as_it_is_now(updated):
+def test_restore_leaves_a_file_that_is_of_no_region_as_it_is_now(updated, capsys):
+    """One the copy has, changed since, is not looked at; one the copy has not is named."""
     folder, _server = updated
     (folder / "Other.gpi").write_bytes(b"changed by the user since")
     (folder / "Added.gpi").write_bytes(b"added by the user since")
     assert main(["safety-cameras", "restore", "--apply"]) == 0
+    assert capsys.readouterr().out.splitlines()[4:6] == [
+        "Neither in the copy nor written by the update, left as it is: 1 file",
+        "  POI/Added.gpi"]
     assert _files(folder) == OLD | {"Other.gpi": b"changed by the user since",
                                     "Added.gpi": b"added by the user since"}
+
+
+def test_restore_removes_only_a_file_the_update_wrote(navigator, clock, capsys):
+    """The update wrote no unlock file of the region; one that came from elsewhere since, under
+    the region's name, stays and is named."""
+    server = CameraServer(region(1, b"new north, longer"))
+    server.activations[1] = {"Unlock": "the code alone", "Gma": None}
+    folder = _put(navigator(server), OLD)
+    assert main(["safety-cameras", "update", "--apply"]) == 0
+    (folder / "006-D9001-00.gma").write_bytes(b"written by another program since")
+    capsys.readouterr()
+    assert main(["safety-cameras", "restore", "--apply"]) == 0
+    assert capsys.readouterr().out.splitlines()[:5] == [
+        "Restoring from the copy of 2026-10-21 12:00: 2 files",
+        "  + POI/006-D9001-00.gpi",
+        "  + POI/006-D9001-00.unl",
+        "Neither in the copy nor written by the update, left as it is: 1 file",
+        "  POI/006-D9001-00.gma"]
+    assert _files(folder) == OLD | {"006-D9001-00.gma": b"written by another program since"}
 
 
 def test_restore_without_a_copy_on_this_computer_is_refused(navigator, capsys):

@@ -277,8 +277,9 @@ the device by its Unit ID.
   and touches no file other than those of the regions it updates.
 - `safety-cameras restore [--apply]` makes the files of the regions the last update came to as
   that copy has them: the old file of a region and its old unlock files together, each read
-  back; a file the update added is removed. No other file of the folder is touched and Garmin's
-  server is not asked. After a broken connection, run it again: it goes on where it stopped.
+  back. Of the files the copy does not have, only those the update itself wrote are removed; any
+  other one stays and is named. No other file of the folder is touched and Garmin's server is
+  not asked. After a broken connection, run it again: it goes on where it stopped.
 - With `--path` safety cameras are only listed.
 
 ### courses

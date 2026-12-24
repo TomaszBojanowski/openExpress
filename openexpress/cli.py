@@ -2882,18 +2882,32 @@ def _safety_cameras_restore(args, st, dev) -> int:
                                      "files: openExpress has not updated them."))
     when = time.strftime("%Y-%m-%d %H:%M", time.localtime(run.copied()["at"]))
     plan = sc.to_restore(st, run)
-    if not plan:
+    count = len(plan.back) + len(plan.remove)
+    if count:
+        # TRANSLATORS: `openexpress safety-cameras restore`, above the files; {date}: when the
+        # copy was made
+        print(ngettext("Restoring from the copy of {date}: {count} file",
+                       "Restoring from the copy of {date}: {count} files", count)
+              .format(date=when, count=count))
+        for path, _name in plan.back:
+            print(f"  + {path}")
+        for path in plan.remove:
+            print(f"  - {path}")
+    else:
         # TRANSLATORS: `openexpress safety-cameras restore`; {date}: when the copy was made
         print(_("The safety camera files on the device are as in the copy of {date}: nothing "
                 "to restore.").format(date=when))
+    if plan.others:
+        # TRANSLATORS: `openexpress safety-cameras restore`, above the names of files in the
+        # device's folder that restore does not touch
+        print(ngettext("Neither in the copy nor written by the update, left as it is: {count} "
+                       "file",
+                       "Neither in the copy nor written by the update, left as they are: {count} "
+                       "files", len(plan.others)).format(count=len(plan.others)))
+        for path in plan.others:
+            print(f"  {path}")
+    if not count:
         return 0
-    # TRANSLATORS: `openexpress safety-cameras restore`, above the files; {date}: when the copy
-    # was made
-    print(ngettext("Restoring from the copy of {date}: {count} file",
-                   "Restoring from the copy of {date}: {count} files", len(plan))
-          .format(date=when, count=len(plan)))
-    for path, name in plan:
-        print(f"  {'-' if name is None else '+'} {path}")
     if not args.apply:
         print(_("Dry run: nothing was changed. Add --apply."))
         return 0

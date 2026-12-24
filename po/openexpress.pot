@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: openexpress 0.20.2\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-24 09:40+0100\n"
+"POT-Creation-Date: 2026-12-24 09:52+0100\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -3133,6 +3133,15 @@ msgid ""
 "has not updated them."
 msgstr ""
 
+#. TRANSLATORS: `openexpress safety-cameras restore`, above the files; {date}: when the
+#. copy was made
+#: openexpress/cli.py
+#, python-brace-format
+msgid "Restoring from the copy of {date}: {count} file"
+msgid_plural "Restoring from the copy of {date}: {count} files"
+msgstr[0] ""
+msgstr[1] ""
+
 #. TRANSLATORS: `openexpress safety-cameras restore`; {date}: when the copy was made
 #: openexpress/cli.py
 #, python-brace-format
@@ -3141,12 +3150,15 @@ msgid ""
 "to restore."
 msgstr ""
 
-#. TRANSLATORS: `openexpress safety-cameras restore`, above the files; {date}: when the copy
-#. was made
+#. TRANSLATORS: `openexpress safety-cameras restore`, above the names of files in the
+#. device's folder that restore does not touch
 #: openexpress/cli.py
 #, python-brace-format
-msgid "Restoring from the copy of {date}: {count} file"
-msgid_plural "Restoring from the copy of {date}: {count} files"
+msgid ""
+"Neither in the copy nor written by the update, left as it is: {count} file"
+msgid_plural ""
+"Neither in the copy nor written by the update, left as they are: {count} "
+"files"
 msgstr[0] ""
 msgstr[1] ""
 

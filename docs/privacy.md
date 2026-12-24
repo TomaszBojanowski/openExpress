@@ -198,7 +198,8 @@ The map data is © OpenStreetMap contributors, under the Open Database License.
   server knows, its files as the device lists them), `maps cleanup` (files of older map versions
   that Garmin's server lists and no map on the device uses), `maps remove --own`,
   `music remove` (with the album and artist folders the removal leaves empty), `apps remove`,
-  `safety-cameras restore` (the files its last update of safety cameras added),
+  `safety-cameras restore` (the files its last update of safety cameras wrote that were not
+  there before it),
   `courses remove` and `diagnostics --free-space` (older memory dumps and the files of updates
   the device did not install; in the window **Free Up Space** →
   **Remove**, see [Device Status](guide.md#device-status)). On the command line this happens
