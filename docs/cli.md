@@ -304,7 +304,9 @@ Dry run: nothing was downloaded, activated or written. Add --apply, and --accept
   that copy has them: the old file of a region and its old unlock files together, each read
   back. Of the files the copy does not have, only those the update itself wrote are removed; any
   other one stays and is named. No other file of the folder is touched and Garmin's server is
-  not asked. After a broken connection, run it again: it goes on where it stopped.
+  not asked. After a broken connection, run it again: it goes on where it stopped. Whether the
+  old files of a region still work once Garmin's server has activated the region again is not
+  known.
 - With `--path` safety cameras are only listed.
 
 ### courses
