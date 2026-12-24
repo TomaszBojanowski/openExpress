@@ -6,7 +6,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: openexpress\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-22 21:44+0100\n"
+"POT-Creation-Date: 2026-12-23 05:50+0100\n"
 "PO-Revision-Date: 2026-10-11 02:36+0200\n"
 "Last-Translator: Tomasz Bojanowski\n"
 "Language-Team: none\n"
@@ -2438,7 +2438,7 @@ msgstr "aktualizacja skopiowana, urządzenie jej nie zainstalowało"
 
 #. TRANSLATORS: after "Device software:" in openexpress status
 #. TRANSLATORS: map status
-#: openexpress/cli.py openexpress/maps.py
+#: openexpress/cli.py openexpress/maps.py openexpress/safety_cameras.py
 #, python-brace-format
 msgid "up to date"
 msgstr "aktualna wersja"
@@ -3337,6 +3337,43 @@ msgstr "Zapisane pliki odblokowania: {count}"
 #, python-brace-format
 msgid "The map will be loaded after the device is unplugged."
 msgstr "Mapa zostanie wczytana po odłączeniu urządzenia."
+
+#: openexpress/cli.py
+#, python-brace-format
+msgid "This device takes no safety cameras from Garmin."
+msgstr "To urządzenie nie przyjmuje fotoradarów Garmina."
+
+#: openexpress/cli.py
+#, python-brace-format
+msgid "Garmin's server lists no safety camera subscription for this device."
+msgstr ""
+"Serwer Garmina nie podaje dla tego urządzenia żadnej subskrypcji fotoradarów."
+
+#: openexpress/cli.py
+#, python-brace-format
+msgid "Safety cameras for {device}:"
+msgstr "Fotoradary dla {device}:"
+
+#. TRANSLATORS: `openexpress safety-cameras`: a region of a subscription by its
+#. number; Garmin gives a region no name
+#: openexpress/cli.py
+#, python-brace-format
+msgid "region {number}"
+msgstr "region {number}"
+
+#: openexpress/cli.py
+#, python-brace-format
+msgid "Folder on the device: {folder}"
+msgstr "Folder na urządzeniu: {folder}"
+
+#. TRANSLATORS: `openexpress safety-cameras`, under the list; {size}: of their files together
+#: openexpress/cli.py
+#, python-brace-format
+msgid "{count} region to update, {size}."
+msgid_plural "{count} regions to update, {size}."
+msgstr[0] "{count} region do aktualizacji, {size}."
+msgstr[1] "{count} regiony do aktualizacji, {size}."
+msgstr[2] "{count} regionów do aktualizacji, {size}."
 
 #: openexpress/cli.py
 #, python-brace-format
@@ -5009,6 +5046,15 @@ msgstr "skopiuj mapę na urządzenie"
 
 #: openexpress/cli.py
 #, python-brace-format
+msgid ""
+"Garmin's safety cameras on the device, by subscription and region "
+"(experimental)"
+msgstr ""
+"fotoradary Garmina na urządzeniu, według subskrypcji i regionów "
+"(eksperymentalne)"
+
+#: openexpress/cli.py
+#, python-brace-format
 msgid "show the primary training device of the Garmin account"
 msgstr "pokaż podstawowe urządzenie treningowe konta Garmin"
 
@@ -5494,6 +5540,13 @@ msgstr "Sprawdzanie map"
 #, python-brace-format
 msgid "Map activation"
 msgstr "Aktywacja mapy"
+
+#. TRANSLATORS: name of a server request (looking for updates of Garmin's safety
+#. cameras), shown before an error
+#: openexpress/connect.py openexpress/safety_cameras.py
+#, python-brace-format
+msgid "Safety camera check"
+msgstr "Sprawdzanie fotoradarów"
 
 #. TRANSLATORS: name of a server request (the devices on the Garmin account), shown
 #. before an error
@@ -13430,7 +13483,7 @@ msgid "incomplete on the device"
 msgstr "niekompletna na urządzeniu"
 
 #. TRANSLATORS: map status
-#: openexpress/maps.py
+#: openexpress/maps.py openexpress/safety_cameras.py
 #, python-brace-format
 msgid "update available"
 msgstr "dostępna aktualizacja"
@@ -14307,6 +14360,20 @@ msgstr "Stan baterii nieznany"
 #, python-brace-format
 msgid "last connected {when}"
 msgstr "ostatnio połączony {when}"
+
+#. TRANSLATORS: state of a region of safety cameras in `openexpress safety-cameras`:
+#. Garmin's server offers it only for installing again, and openExpress does not update it
+#: openexpress/safety_cameras.py
+#, python-brace-format
+msgid "marked to reinstall; left out"
+msgstr "oznaczony do ponownej instalacji; pomijany"
+
+#. TRANSLATORS: state of a region of safety cameras in `openexpress safety-cameras`: the
+#. device has no folder for this kind of file
+#: openexpress/safety_cameras.py
+#, python-brace-format
+msgid "not for this device"
+msgstr "nie dla tego urządzenia"
 
 #: openexpress/service.py
 #, python-brace-format

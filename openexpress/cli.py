@@ -77,7 +77,8 @@ WORKS_ON_DEVICE = frozenset({"sync", "backup", "updates", "maps", "apps", "music
 # (_device_options).
 DEVICE_COMMANDS = frozenset({
     "report", "info", "files", "activities", "diagnostics", "upload-config", "sync", "baseline",
-    "backup", "updates", "maps", "primary", "register", "apps", "music", "courses"})
+    "backup", "updates", "maps", "safety-cameras", "primary", "register", "apps", "music",
+    "courses"})
 
 
 # Commands that do not apply to a Garmin device in mass storage mode (as in the window);
@@ -2737,6 +2738,44 @@ def cmd_maps(args) -> int:
     return code
 
 
+def cmd_safety_cameras(args) -> int:
+    """Garmin's safety cameras on the device: the subscriptions Garmin's server lists for it,
+    each region with its state there."""
+    from openexpress import safety_cameras as sc
+
+    st, dev = open_device(args)
+    if not sc.taken_by(dev):
+        print(_("This device takes no safety cameras from Garmin."))
+        return 0
+    found = sc.subscriptions(GarminClient(Settings.load()).safety_camera_updates(dev.unit_id))
+    if not found:
+        print(_("Garmin's server lists no safety camera subscription for this device."))
+        return 0
+    regions = sc.listed(st, dev, found)
+    print(_("Safety cameras for {device}:").format(device=dev.description))
+    for subscription in found:
+        print(f"{subscription.name} ({subscription.part_number})")
+        for r in regions:
+            if r.region.subscription == subscription.part_number:
+                # TRANSLATORS: `openexpress safety-cameras`: a region of a subscription by its
+                # number; Garmin gives a region no name
+                name = _("region {number}").format(number=f"{r.region.number:>3}")
+                print(f"  {name}  {r.region.part_number}  {human_size(r.region.size):>9}  "
+                      f"{sc.state_text(r.state)}")
+    folders = dict.fromkeys(posixpath.dirname(r.path) for r in regions if r.path is not None)
+    for folder in folders:
+        print(_("Folder on the device: {folder}").format(folder=folder))
+    waiting = [r.region for r in regions if r.state == sc.TO_UPDATE]
+    # TRANSLATORS: `openexpress safety-cameras`, under the list; {size}: of their files together
+    print(ngettext("{count} region to update, {size}.", "{count} regions to update, {size}.",
+                   len(waiting)).format(count=len(waiting),
+                                        size=human_size(sum(r.size for r in waiting))))
+    for subscription in found:
+        if subscription.license_url:
+            print(_("License (EULA): {url}").format(url=subscription.license_url))
+    return 0
+
+
 APP_TYPE_OPTIONS = {"app": 1, "widget": 2, "watch-face": 3, "data-field": 4, "music-app": 7,
                     "activity": 8}
 
@@ -4189,6 +4228,10 @@ def build_parser() -> argparse.ArgumentParser:
     m.add_argument("--name", help=_("the file name on the device (default: that of FILE)"))
     m.add_argument("--apply", action="store_true", help=_("copy the map to the device"))
     s.set_defaults(func=cmd_maps)
+
+    s = sub.add_parser("safety-cameras", help=_("Garmin's safety cameras on the device, by "
+                                                "subscription and region (experimental)"))
+    s.set_defaults(func=cmd_safety_cameras)
 
     s = sub.add_parser("primary",
                        help=_("show the primary training device of the Garmin account"))

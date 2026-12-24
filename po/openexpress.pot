@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: openexpress 0.20.2\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-22 21:44+0100\n"
+"POT-Creation-Date: 2026-12-23 05:50+0100\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -2231,7 +2231,7 @@ msgstr ""
 
 #. TRANSLATORS: after "Device software:" in openexpress status
 #. TRANSLATORS: map status
-#: openexpress/cli.py openexpress/maps.py
+#: openexpress/cli.py openexpress/maps.py openexpress/safety_cameras.py
 #, python-brace-format
 msgid "up to date"
 msgstr ""
@@ -3013,6 +3013,41 @@ msgstr ""
 #, python-brace-format
 msgid "The map will be loaded after the device is unplugged."
 msgstr ""
+
+#: openexpress/cli.py
+#, python-brace-format
+msgid "This device takes no safety cameras from Garmin."
+msgstr ""
+
+#: openexpress/cli.py
+#, python-brace-format
+msgid "Garmin's server lists no safety camera subscription for this device."
+msgstr ""
+
+#: openexpress/cli.py
+#, python-brace-format
+msgid "Safety cameras for {device}:"
+msgstr ""
+
+#. TRANSLATORS: `openexpress safety-cameras`: a region of a subscription by its
+#. number; Garmin gives a region no name
+#: openexpress/cli.py
+#, python-brace-format
+msgid "region {number}"
+msgstr ""
+
+#: openexpress/cli.py
+#, python-brace-format
+msgid "Folder on the device: {folder}"
+msgstr ""
+
+#. TRANSLATORS: `openexpress safety-cameras`, under the list; {size}: of their files together
+#: openexpress/cli.py
+#, python-brace-format
+msgid "{count} region to update, {size}."
+msgid_plural "{count} regions to update, {size}."
+msgstr[0] ""
+msgstr[1] ""
 
 #: openexpress/cli.py
 #, python-brace-format
@@ -4515,6 +4550,13 @@ msgstr ""
 
 #: openexpress/cli.py
 #, python-brace-format
+msgid ""
+"Garmin's safety cameras on the device, by subscription and region "
+"(experimental)"
+msgstr ""
+
+#: openexpress/cli.py
+#, python-brace-format
 msgid "show the primary training device of the Garmin account"
 msgstr ""
 
@@ -4959,6 +5001,13 @@ msgstr ""
 #: openexpress/connect.py
 #, python-brace-format
 msgid "Map activation"
+msgstr ""
+
+#. TRANSLATORS: name of a server request (looking for updates of Garmin's safety
+#. cameras), shown before an error
+#: openexpress/connect.py openexpress/safety_cameras.py
+#, python-brace-format
+msgid "Safety camera check"
 msgstr ""
 
 #. TRANSLATORS: name of a server request (the devices on the Garmin account), shown
@@ -12368,7 +12417,7 @@ msgid "incomplete on the device"
 msgstr ""
 
 #. TRANSLATORS: map status
-#: openexpress/maps.py
+#: openexpress/maps.py openexpress/safety_cameras.py
 #, python-brace-format
 msgid "update available"
 msgstr ""
@@ -13180,6 +13229,20 @@ msgstr ""
 #: openexpress/readings.py
 #, python-brace-format
 msgid "last connected {when}"
+msgstr ""
+
+#. TRANSLATORS: state of a region of safety cameras in `openexpress safety-cameras`:
+#. Garmin's server offers it only for installing again, and openExpress does not update it
+#: openexpress/safety_cameras.py
+#, python-brace-format
+msgid "marked to reinstall; left out"
+msgstr ""
+
+#. TRANSLATORS: state of a region of safety cameras in `openexpress safety-cameras`: the
+#. device has no folder for this kind of file
+#: openexpress/safety_cameras.py
+#, python-brace-format
+msgid "not for this device"
 msgstr ""
 
 #: openexpress/service.py

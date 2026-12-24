@@ -599,6 +599,19 @@ class GarminClient:
             json={"garminDeviceXml": device_xml.decode("utf-8"), "installedMaps": maps},
         )
 
+    def safety_camera_updates(self, unit_id: int) -> dict:
+        """The safety camera subscriptions of the device, each with the regions Garmin has for
+        it; needs no login. Never kept: the answer holds download addresses with a token."""
+        return self._omt(
+            "GET",
+            f"Rce/ProtobufApi/Units/{unit_id}/products/updates/"
+            f"{language_tag(self.settings.locale)}",
+            # TRANSLATORS: name of a server request (looking for updates of Garmin's safety
+            # cameras), shown before an error
+            _("Safety camera check"),
+            quiet=True,  # the path names the device
+        )
+
     # --- the account's devices --------------------------------------------------------
 
     def device_image_url(self, unit_id: int) -> str | None:

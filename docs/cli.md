@@ -36,6 +36,7 @@ the two are separate installations, see
 | `openexpress maps cleanup [--apply]` | old map files that Garmin lists to remove and no map on the device uses: what they take, and their removal |
 | `openexpress maps add FILE.img [--name NAME] [--apply]` | copy a map of your own (e.g. made from OpenStreetMap data) to the device; never overwrites a file |
 | `openexpress maps remove --own NAME [--apply]` | remove a map of your own that was copied with `maps add` |
+| `openexpress safety-cameras` | experimental: Garmin's safety cameras (Cyclops) on a navigator: the subscriptions Garmin's server lists for the device and the state of each region ([details](#safety-cameras)) |
 | `openexpress apps [--builtin]` | Connect IQ apps on the device and in your Garmin account, available updates; `--builtin` also lists built-in activities |
 | `openexpress apps install NAME [--allow-permissions] [--apply]` | install an app from your Garmin account; `--allow-permissions` allows the new permissions it asks for |
 | `openexpress apps update [--allow-permissions] [--apply]` | update every installed app that has an update |
@@ -235,6 +236,18 @@ install the update now or later, then restarts.
   this way: the old file of that name deleted first, the new one checked by its size and read back
   whole against its MD5. The device's other updates go first, its own software last, and the first
   failure stops the rest, saying what is on the device.
+
+### safety-cameras
+
+`openexpress safety-cameras` (experimental) lists the safety camera subscriptions Garmin's server
+has for the connected device, each with its regions. It needs no Garmin account: the server knows
+the device by its Unit ID.
+
+- A region is one file in the folder the device declares for safety cameras, named after the
+  region's part number. Garmin gives a region a number, no name.
+- The state of a region: `update available` (its file on the device has another size than
+  Garmin's, or is not there), `up to date` (the same size), `marked to reinstall; left out`
+  (Garmin offers it only for installing again) or `not for this device`.
 
 ### courses
 
