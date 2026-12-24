@@ -126,6 +126,14 @@ code, pre {
   font-weight: 700;
 }
 
+/* What it does, in one sentence under the line of the name. */
+.lead {
+  max-width: 40rem;
+  margin: 8px auto 0;
+  color: var(--hero-dim);
+  text-wrap: balance;
+}
+
 /* Under Install, as plain text: the other two links, what is needed, that openExpress is not
    Garmin's, and what is new, a link to the part of the page about it. */
 .more-links, .unofficial, .new {
@@ -542,6 +550,13 @@ dialog.lightbox::backdrop { background: transparent; }
 .models li { break-inside: avoid; padding: 2px 0; }
 /* What is experimental: an introduction, then a card for each. */
 .experimental > p { max-width: 46rem; margin: 0 0 16px; }
+/* The short facts that end what the program does. */
+main > .also { padding-top: 28px; }
+.also .badges { margin-top: 0; }
+/* The button that copies the command above it. */
+.copy { margin-top: 8px; min-height: 32px; padding: 4px 14px; border: 1px solid var(--border); border-radius: 9999px;
+  background: var(--card); color: var(--fg); font: inherit; font-size: 0.86rem; font-weight: 600; cursor: pointer; }
+.copy:hover { background: var(--badge-bg); }
 .devices p + p { margin-top: 12px; }
 .actions.left { justify-content: flex-start; margin: 14px 0 0; }
 .report { background: var(--install-bg); color: var(--install-fg); }
@@ -556,12 +571,12 @@ dialog.lightbox::backdrop { background: transparent; }
 .steps p + p, .steps .command, .steps .repository { margin-top: 10px; }
 .steps .command { text-align: left; }
 .faq details { background: var(--card); border: 1px solid var(--border); border-radius: 14px; padding: 14px 18px;
-  margin: 0 0 10px; max-width: 46rem; }
+  margin: 0 0 10px; }
 .faq summary { font-weight: 600; cursor: pointer; }
 .faq details p { margin: 10px 0 0; color: var(--dim); }
 @media (max-width: 640px) { .needs { grid-template-columns: 1fr; } }
 /* What's new: the last three releases, each in a sentence. */
-.releases { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; max-width: 46rem; }
+.releases { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; }
 .releases li { background: var(--card); border: 1px solid var(--border); border-radius: 14px; padding: 14px 18px; }
 .releases p { margin: 0; color: var(--dim); }
 .releases .release { margin-bottom: 4px; color: var(--fg); font-weight: 600; }
