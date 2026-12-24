@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: openexpress 0.20.2\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-23 05:50+0100\n"
+"POT-Creation-Date: 2026-12-24 09:15+0100\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -863,6 +863,7 @@ msgid ""
 msgstr ""
 
 #: openexpress/ciq.py openexpress/device/storage.py
+#: openexpress/safety_cameras.py
 #, python-brace-format
 msgid "Write verification of {path} failed"
 msgstr ""
@@ -3014,6 +3015,15 @@ msgstr ""
 msgid "The map will be loaded after the device is unplugged."
 msgstr ""
 
+#. TRANSLATORS: `openexpress --path DIR safety-cameras restore --apply` and the like;
+#. --path is an option, not translated
+#: openexpress/cli.py
+#, python-brace-format
+msgid ""
+"With --path, safety cameras are only listed; update or restore them on the "
+"connected device."
+msgstr ""
+
 #: openexpress/cli.py
 #, python-brace-format
 msgid "This device takes no safety cameras from Garmin."
@@ -3048,6 +3058,36 @@ msgid "{count} region to update, {size}."
 msgid_plural "{count} regions to update, {size}."
 msgstr[0] ""
 msgstr[1] ""
+
+#: openexpress/cli.py
+#, python-brace-format
+msgid ""
+"This computer has no copy of the device's safety camera files: openExpress "
+"has not updated them."
+msgstr ""
+
+#. TRANSLATORS: `openexpress safety-cameras restore`; {date}: when the copy was made
+#: openexpress/cli.py
+#, python-brace-format
+msgid ""
+"The safety camera files on the device are as in the copy of {date}: nothing "
+"to restore."
+msgstr ""
+
+#. TRANSLATORS: `openexpress safety-cameras restore`, above the files; {date}: when the copy
+#. was made
+#: openexpress/cli.py
+#, python-brace-format
+msgid "Restoring from the copy of {date}: {count} file"
+msgid_plural "Restoring from the copy of {date}: {count} files"
+msgstr[0] ""
+msgstr[1] ""
+
+#. TRANSLATORS: `openexpress safety-cameras restore --apply`, at the end
+#: openexpress/cli.py
+#, python-brace-format
+msgid "The files are as they were before the update."
+msgstr ""
 
 #: openexpress/cli.py
 #, python-brace-format
@@ -4553,6 +4593,18 @@ msgstr ""
 msgid ""
 "Garmin's safety cameras on the device, by subscription and region "
 "(experimental)"
+msgstr ""
+
+#: openexpress/cli.py
+#, python-brace-format
+msgid ""
+"write back the safety camera files copied to this computer before the last "
+"update"
+msgstr ""
+
+#: openexpress/cli.py
+#, python-brace-format
+msgid "write them back to the device"
 msgstr ""
 
 #: openexpress/cli.py
@@ -13243,6 +13295,46 @@ msgstr ""
 #: openexpress/safety_cameras.py
 #, python-brace-format
 msgid "not for this device"
+msgstr ""
+
+#. TRANSLATORS: a step of an update of safety cameras ("… · 1.2 MB of 3.4 MB")
+#: openexpress/safety_cameras.py
+#, python-brace-format
+msgid "Downloading safety cameras"
+msgstr ""
+
+#. TRANSLATORS: a step of an update of safety cameras: the device's folder ({folder}, e.g.
+#. POI) is copied to this computer before anything is written ("… · 3 of 43")
+#: openexpress/safety_cameras.py
+#, python-brace-format
+msgid "Copying the folder {folder} to this computer"
+msgstr ""
+
+#. TRANSLATORS: why the copy of the device's folder failed; fills {error} of "The
+#. folder {folder} could not be copied to this computer ({error})…"
+#: openexpress/safety_cameras.py
+#, python-brace-format
+msgid "one of its files could not be read whole"
+msgstr ""
+
+#: openexpress/safety_cameras.py
+#, python-brace-format
+msgid ""
+"The folder {folder} could not be copied to this computer ({error}). Nothing "
+"was activated or written."
+msgstr ""
+
+#. TRANSLATORS: a step of `openexpress safety-cameras restore` ("… · 2 of 3")
+#: openexpress/safety_cameras.py
+#, python-brace-format
+msgid "Restoring the previous safety camera files"
+msgstr ""
+
+#: openexpress/safety_cameras.py
+#, python-brace-format
+msgid ""
+"Not every file could be put back ({error}). Run the command again: it goes "
+"on where it stopped."
 msgstr ""
 
 #: openexpress/service.py

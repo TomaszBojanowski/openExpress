@@ -37,6 +37,7 @@ the two are separate installations, see
 | `openexpress maps add FILE.img [--name NAME] [--apply]` | copy a map of your own (e.g. made from OpenStreetMap data) to the device; never overwrites a file |
 | `openexpress maps remove --own NAME [--apply]` | remove a map of your own that was copied with `maps add` |
 | `openexpress safety-cameras` | experimental: Garmin's safety cameras (Cyclops) on a navigator: the subscriptions Garmin's server lists for the device and the state of each region ([details](#safety-cameras)) |
+| `openexpress safety-cameras restore [--apply]` | experimental: write back the safety camera files that openExpress copied to this computer before its last update of them ([details](#safety-cameras)) |
 | `openexpress apps [--builtin]` | Connect IQ apps on the device and in your Garmin account, available updates; `--builtin` also lists built-in activities |
 | `openexpress apps install NAME [--allow-permissions] [--apply]` | install an app from your Garmin account; `--allow-permissions` allows the new permissions it asks for |
 | `openexpress apps update [--allow-permissions] [--apply]` | update every installed app that has an update |
@@ -248,6 +249,14 @@ the device by its Unit ID.
 - The state of a region: `update available` (its file on the device has another size than
   Garmin's, or is not there), `up to date` (the same size), `marked to reinstall; left out`
   (Garmin offers it only for installing again) or `not for this device`.
+- Before an update writes anything, openExpress copies every file of that folder to its data
+  folder on this computer, with the size and the SHA-256 of each. The copy holds the device's
+  unlock files, so it stays on this computer, open to your user only, and is in no log or report.
+- `safety-cameras restore [--apply]` makes the files of the regions the last update came to as
+  that copy has them: the old file of a region and its old unlock files together, each read
+  back; a file the update added is removed. No other file of the folder is touched and Garmin's
+  server is not asked. After a broken connection, run it again: it goes on where it stopped.
+- With `--path` safety cameras are only listed.
 
 ### courses
 

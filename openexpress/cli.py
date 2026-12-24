@@ -70,7 +70,8 @@ FIRST_SYNC_CHOICE = 3
 
 
 # Commands that read or write many files on the device when they are not a dry run.
-WORKS_ON_DEVICE = frozenset({"sync", "backup", "updates", "maps", "apps", "music", "courses"})
+WORKS_ON_DEVICE = frozenset({"sync", "backup", "updates", "maps", "safety-cameras", "apps",
+                             "music", "courses"})
 
 
 # Commands that open a device: they take --path, --device-uri and --no-wait after them too
@@ -2743,7 +2744,14 @@ def cmd_safety_cameras(args) -> int:
     each region with its state there."""
     from openexpress import safety_cameras as sc
 
+    if args.path and getattr(args, "apply", False):
+        # TRANSLATORS: `openexpress --path DIR safety-cameras restore --apply` and the like;
+        # --path is an option, not translated
+        raise sc.SafetyCameraError(_("With --path, safety cameras are only listed; update or "
+                                     "restore them on the connected device."))
     st, dev = open_device(args)
+    if args.cameras_cmd == "restore":
+        return _safety_cameras_restore(args, st, dev)
     if not sc.taken_by(dev):
         print(_("This device takes no safety cameras from Garmin."))
         return 0
@@ -2773,6 +2781,39 @@ def cmd_safety_cameras(args) -> int:
     for subscription in found:
         if subscription.license_url:
             print(_("License (EULA): {url}").format(url=subscription.license_url))
+    return 0
+
+
+def _safety_cameras_restore(args, st, dev) -> int:
+    """`safety-cameras restore`: the files of the regions the last update came to as the copy
+    made before it has them; a dry run without --apply."""
+    from openexpress import safety_cameras as sc
+
+    run = sc.Run.latest(dev.unit_id)
+    if run is None:
+        raise sc.SafetyCameraError(_("This computer has no copy of the device's safety camera "
+                                     "files: openExpress has not updated them."))
+    when = time.strftime("%Y-%m-%d %H:%M", time.localtime(run.copied()["at"]))
+    plan = sc.to_restore(st, run)
+    if not plan:
+        # TRANSLATORS: `openexpress safety-cameras restore`; {date}: when the copy was made
+        print(_("The safety camera files on the device are as in the copy of {date}: nothing "
+                "to restore.").format(date=when))
+        return 0
+    # TRANSLATORS: `openexpress safety-cameras restore`, above the files; {date}: when the copy
+    # was made
+    print(ngettext("Restoring from the copy of {date}: {count} file",
+                   "Restoring from the copy of {date}: {count} files", len(plan))
+          .format(date=when, count=len(plan)))
+    for path, name in plan:
+        print(f"  {'-' if name is None else '+'} {path}")
+    if not args.apply:
+        print(_("Dry run: nothing was changed. Add --apply."))
+        return 0
+    with _progress() as progress:
+        sc.restore(st, run, progress=progress)
+    # TRANSLATORS: `openexpress safety-cameras restore --apply`, at the end
+    print(_("The files are as they were before the update."))
     return 0
 
 
@@ -4231,6 +4272,10 @@ def build_parser() -> argparse.ArgumentParser:
 
     s = sub.add_parser("safety-cameras", help=_("Garmin's safety cameras on the device, by "
                                                 "subscription and region (experimental)"))
+    csub = s.add_subparsers(dest="cameras_cmd", action=_Commands)
+    m = csub.add_parser("restore", help=_("write back the safety camera files copied to this "
+                                          "computer before the last update"))
+    m.add_argument("--apply", action="store_true", help=_("write them back to the device"))
     s.set_defaults(func=cmd_safety_cameras)
 
     s = sub.add_parser("primary",

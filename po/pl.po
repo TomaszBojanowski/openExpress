@@ -6,7 +6,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: openexpress\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-23 05:50+0100\n"
+"POT-Creation-Date: 2026-12-24 09:15+0100\n"
 "PO-Revision-Date: 2026-10-11 02:36+0200\n"
 "Last-Translator: Tomasz Bojanowski\n"
 "Language-Team: none\n"
@@ -946,6 +946,7 @@ msgstr ""
 "aplikacji czekające na urządzenie przepadły. Wprowadź je ponownie."
 
 #: openexpress/ciq.py openexpress/device/storage.py
+#: openexpress/safety_cameras.py
 #, python-brace-format
 msgid "Write verification of {path} failed"
 msgstr "Weryfikacja zapisu {path} się nie powiodła"
@@ -3338,6 +3339,17 @@ msgstr "Zapisane pliki odblokowania: {count}"
 msgid "The map will be loaded after the device is unplugged."
 msgstr "Mapa zostanie wczytana po odłączeniu urządzenia."
 
+#. TRANSLATORS: `openexpress --path DIR safety-cameras restore --apply` and the like;
+#. --path is an option, not translated
+#: openexpress/cli.py
+#, python-brace-format
+msgid ""
+"With --path, safety cameras are only listed; update or restore them on the "
+"connected device."
+msgstr ""
+"Z --path fotoradary są tylko wyświetlane; aktualizuj je i przywracaj na "
+"podłączonym urządzeniu."
+
 #: openexpress/cli.py
 #, python-brace-format
 msgid "This device takes no safety cameras from Garmin."
@@ -3374,6 +3386,41 @@ msgid_plural "{count} regions to update, {size}."
 msgstr[0] "{count} region do aktualizacji, {size}."
 msgstr[1] "{count} regiony do aktualizacji, {size}."
 msgstr[2] "{count} regionów do aktualizacji, {size}."
+
+#: openexpress/cli.py
+#, python-brace-format
+msgid ""
+"This computer has no copy of the device's safety camera files: openExpress "
+"has not updated them."
+msgstr ""
+"Na tym komputerze nie ma kopii plików fotoradarów tego urządzenia: "
+"openExpress ich nie aktualizował."
+
+#. TRANSLATORS: `openexpress safety-cameras restore`; {date}: when the copy was made
+#: openexpress/cli.py
+#, python-brace-format
+msgid ""
+"The safety camera files on the device are as in the copy of {date}: nothing "
+"to restore."
+msgstr ""
+"Pliki fotoradarów na urządzeniu są takie jak w kopii z {date}: nie ma czego "
+"przywracać."
+
+#. TRANSLATORS: `openexpress safety-cameras restore`, above the files; {date}: when the copy
+#. was made
+#: openexpress/cli.py
+#, python-brace-format
+msgid "Restoring from the copy of {date}: {count} file"
+msgid_plural "Restoring from the copy of {date}: {count} files"
+msgstr[0] "Przywracanie z kopii z {date}: {count} plik"
+msgstr[1] "Przywracanie z kopii z {date}: {count} pliki"
+msgstr[2] "Przywracanie z kopii z {date}: {count} plików"
+
+#. TRANSLATORS: `openexpress safety-cameras restore --apply`, at the end
+#: openexpress/cli.py
+#, python-brace-format
+msgid "The files are as they were before the update."
+msgstr "Pliki są takie jak przed aktualizacją."
 
 #: openexpress/cli.py
 #, python-brace-format
@@ -5052,6 +5099,20 @@ msgid ""
 msgstr ""
 "fotoradary Garmina na urządzeniu, według subskrypcji i regionów "
 "(eksperymentalne)"
+
+#: openexpress/cli.py
+#, python-brace-format
+msgid ""
+"write back the safety camera files copied to this computer before the last "
+"update"
+msgstr ""
+"zapisz z powrotem pliki fotoradarów skopiowane na ten komputer przed "
+"ostatnią aktualizacją"
+
+#: openexpress/cli.py
+#, python-brace-format
+msgid "write them back to the device"
+msgstr "zapisz je z powrotem na urządzenie"
 
 #: openexpress/cli.py
 #, python-brace-format
@@ -14374,6 +14435,50 @@ msgstr "oznaczony do ponownej instalacji; pomijany"
 #, python-brace-format
 msgid "not for this device"
 msgstr "nie dla tego urządzenia"
+
+#. TRANSLATORS: a step of an update of safety cameras ("… · 1.2 MB of 3.4 MB")
+#: openexpress/safety_cameras.py
+#, python-brace-format
+msgid "Downloading safety cameras"
+msgstr "Pobieranie fotoradarów"
+
+#. TRANSLATORS: a step of an update of safety cameras: the device's folder ({folder}, e.g.
+#. POI) is copied to this computer before anything is written ("… · 3 of 43")
+#: openexpress/safety_cameras.py
+#, python-brace-format
+msgid "Copying the folder {folder} to this computer"
+msgstr "Kopiowanie folderu {folder} na ten komputer"
+
+#. TRANSLATORS: why the copy of the device's folder failed; fills {error} of "The
+#. folder {folder} could not be copied to this computer ({error})…"
+#: openexpress/safety_cameras.py
+#, python-brace-format
+msgid "one of its files could not be read whole"
+msgstr "jednego z jego plików nie udało się odczytać w całości"
+
+#: openexpress/safety_cameras.py
+#, python-brace-format
+msgid ""
+"The folder {folder} could not be copied to this computer ({error}). Nothing "
+"was activated or written."
+msgstr ""
+"Nie udało się skopiować folderu {folder} na ten komputer ({error}). Niczego "
+"nie aktywowano ani nie zapisano."
+
+#. TRANSLATORS: a step of `openexpress safety-cameras restore` ("… · 2 of 3")
+#: openexpress/safety_cameras.py
+#, python-brace-format
+msgid "Restoring the previous safety camera files"
+msgstr "Przywracanie poprzednich plików fotoradarów"
+
+#: openexpress/safety_cameras.py
+#, python-brace-format
+msgid ""
+"Not every file could be put back ({error}). Run the command again: it goes "
+"on where it stopped."
+msgstr ""
+"Nie wszystkie pliki udało się przywrócić ({error}). Uruchom polecenie "
+"ponownie: dokończy od miejsca, w którym przerwało."
 
 #: openexpress/service.py
 #, python-brace-format

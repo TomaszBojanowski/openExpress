@@ -189,6 +189,32 @@ def fetch(
                         + "\n  ".join(dict.fromkeys(errors)))
 
 
+def fetch_sized(url: str, dest: Path, size: int, session: requests.Session | None = None,
+                progress: Callable[[int, int | None], None] | None = None) -> Path:
+    """Download to `dest` a file Garmin gives a size but no checksum for (a region of safety
+    cameras), from an HTTPS address (secure_url), asked once; a file of another size is not
+    kept. The address carries a token: the log and an error name only its host."""
+    host = urlsplit(url).netloc
+    part = dest.with_name(dest.name + ".part")
+    try:
+        _get(session or user_agent_session(), secure_url(url), part, size, progress)
+        got = part.stat().st_size
+    except (requests.RequestException, DownloadError, OSError) as e:
+        log.warning("Download failed (%s)", applog.network_error_detail(e), extra=applog.TOLD)
+        raise DownloadError(_("Could not download the file:")
+                            + f"\n  {host}: {applog.network_error_text(e)}") from e
+    if got != size:
+        part.unlink()
+        log.warning("download: %s from %s instead of %s", applog.size(got), host,
+                    applog.size(size), extra=applog.TOLD)
+        raise DownloadError(_("Could not download the file:") + "\n  "
+                            + _("{url}: size {got} instead of {size}")
+                            .format(url=host, got=got, size=size))
+    log.info("download: %s from %s, the size matches", applog.size(got), host)
+    part.replace(dest)
+    return dest
+
+
 def _short(url: str) -> str:
     return url.split("?")[0]
 
