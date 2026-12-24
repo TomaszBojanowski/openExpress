@@ -2741,7 +2741,8 @@ def cmd_maps(args) -> int:
 
 def cmd_safety_cameras(args) -> int:
     """Garmin's safety cameras on the device: the subscriptions Garmin's server lists for it,
-    each region with its state there."""
+    each region with its state there; `update` and `restore` (each a dry run without
+    --apply)."""
     from openexpress import safety_cameras as sc
 
     if args.path and getattr(args, "apply", False):
@@ -2755,11 +2756,14 @@ def cmd_safety_cameras(args) -> int:
     if not sc.taken_by(dev):
         print(_("This device takes no safety cameras from Garmin."))
         return 0
-    found = sc.subscriptions(GarminClient(Settings.load()).safety_camera_updates(dev.unit_id))
+    client = GarminClient(Settings.load())
+    found = sc.subscriptions(client.safety_camera_updates(dev.unit_id))
     if not found:
         print(_("Garmin's server lists no safety camera subscription for this device."))
         return 0
     regions = sc.listed(st, dev, found)
+    if args.cameras_cmd == "update":
+        return _safety_cameras_update(args, st, dev, client, found, regions)
     print(_("Safety cameras for {device}:").format(device=dev.description))
     for subscription in found:
         print(f"{subscription.name} ({subscription.part_number})")
@@ -2770,9 +2774,7 @@ def cmd_safety_cameras(args) -> int:
                 name = _("region {number}").format(number=f"{r.region.number:>3}")
                 print(f"  {name}  {r.region.part_number}  {human_size(r.region.size):>9}  "
                       f"{sc.state_text(r.state)}")
-    folders = dict.fromkeys(posixpath.dirname(r.path) for r in regions if r.path is not None)
-    for folder in folders:
-        print(_("Folder on the device: {folder}").format(folder=folder))
+    print(_("Folder on the device: {folder}").format(folder=sc.folder_of(dev)))
     waiting = [r.region for r in regions if r.state == sc.TO_UPDATE]
     # TRANSLATORS: `openexpress safety-cameras`, under the list; {size}: of their files together
     print(ngettext("{count} region to update, {size}.", "{count} regions to update, {size}.",
@@ -2781,6 +2783,91 @@ def cmd_safety_cameras(args) -> int:
     for subscription in found:
         if subscription.license_url:
             print(_("License (EULA): {url}").format(url=subscription.license_url))
+    return 0
+
+
+def _safety_cameras_update(args, st, dev, client, found, regions) -> int:
+    """`safety-cameras update`: the regions sc.choose takes downloaded, activated on Garmin's
+    server, written and read back; first those an earlier update activated and did not finish,
+    alone, without another activation. A dry run without --apply."""
+    from openexpress import safety_cameras as sc
+
+    updated = []
+
+    def said() -> None:
+        for r in updated:
+            # TRANSLATORS: `openexpress safety-cameras update --apply`, after each region
+            print(_("Region {number}: updated.").format(number=r.region.number))
+
+    waiting = [r for r in regions if r.state == sc.WAITS]
+    for r in waiting:
+        print(_("Region {number} was activated before and its files wait on this computer: "
+                "they are written without another activation.").format(number=r.region.number))
+    if waiting and not args.apply:
+        print(_("Dry run: nothing was changed. Add --apply."))
+        return 0
+    if waiting:
+        try:
+            with _progress() as progress:
+                for n, r in enumerate(waiting, 1):
+                    sc.write(st, r.run, r, progress, n, len(waiting))
+                    updated.append(r)
+        finally:
+            said()
+        print(_("Unplug the device and check that its safety cameras work."))
+        return 0
+
+    chosen = sc.choose(regions, dev.unit_id, number=args.region, everything=args.all,
+                       again=args.activate_again)
+    if not chosen:
+        print(_("No region has an update."))
+        return 0
+    print(_("This is an experimental feature."))
+    # TRANSLATORS: `openexpress safety-cameras update`, before anything is done; {folder}: the
+    # device's folder of safety cameras, e.g. POI; keep the command
+    print(_("It has not been tested on a real car navigator yet. openExpress first copies the "
+            "folder {folder} of the device to this computer, and `openexpress safety-cameras "
+            "restore` writes those files back. An activation stays on Garmin's server.")
+          .format(folder=sc.folder_of(dev)))
+    print(ngettext("Updating safety cameras: {count} region, download {size}",
+                   "Updating safety cameras: {count} regions, download {size}", len(chosen))
+          .format(count=len(chosen), size=human_size(sum(r.region.size for r in chosen))))
+    for r in chosen:
+        name = _("region {number}").format(number=r.region.number)
+        print(f"  + {r.path}  {human_size(r.region.size)}  ({name})")
+    left = sum(1 for r in regions if r.state == sc.TO_UPDATE and r not in chosen)
+    more = ngettext(
+        # TRANSLATORS: `openexpress safety-cameras update`; keep the command
+        "{count} more region has an update. Once the safety cameras openExpress updated work "
+        "on the device, update the rest: openexpress safety-cameras update --all",
+        "{count} more regions have an update. Once the safety cameras openExpress updated work "
+        "on the device, update the rest: openexpress safety-cameras update --all",
+        left).format(count=left)
+    licenses = [s.license_url for s in found
+                if s.license_url and any(r.region.subscription == s.part_number for r in chosen)]
+    if not args.apply:
+        if left:
+            print(more)
+        for url in licenses:
+            print(_("License (EULA): {url}").format(url=url))
+        print(_("Dry run: nothing was downloaded, activated or written. With --apply you accept "
+                "the license above.") if licenses
+              else _("Dry run: nothing was downloaded or written. Add --apply."))
+        return 0
+    for url in licenses:
+        print(_("License (EULA): {url}").format(url=url))
+    try:
+        with _progress() as progress:
+            sc.update(
+                st, dev, chosen, http=client.http, progress=progress, done=updated.append,
+                activate=lambda region: client.activate_safety_cameras(
+                    dev.unit_id, region.subscription, region.number),
+                accepted=True)  # --apply accepts the license the dry run shows
+    finally:
+        said()
+    print(_("Unplug the device and check that its safety cameras work."))
+    if left:
+        print(more)
     return 0
 
 
@@ -2811,7 +2898,7 @@ def _safety_cameras_restore(args, st, dev) -> int:
         print(_("Dry run: nothing was changed. Add --apply."))
         return 0
     with _progress() as progress:
-        sc.restore(st, run, progress=progress)
+        sc.restore(st, run, plan, progress=progress)
     # TRANSLATORS: `openexpress safety-cameras restore --apply`, at the end
     print(_("The files are as they were before the update."))
     return 0
@@ -4273,6 +4360,19 @@ def build_parser() -> argparse.ArgumentParser:
     s = sub.add_parser("safety-cameras", help=_("Garmin's safety cameras on the device, by "
                                                 "subscription and region (experimental)"))
     csub = s.add_subparsers(dest="cameras_cmd", action=_Commands)
+    m = csub.add_parser("update", help=_("update the safety cameras: the smallest region that "
+                                         "has an update, unless an option names others"))
+    which = m.add_mutually_exclusive_group()
+    which.add_argument("--region", type=int, metavar="N", help=_("update region N"))
+    which.add_argument("--all", action="store_true",
+                       help=_("update every region that has an update; only once openExpress "
+                              "has updated one region on this device"))
+    which.add_argument("--activate-again", type=int, metavar="N",
+                       help=_("update region N although its activation was sent before and "
+                              "its outcome is not known"))
+    m.add_argument("--apply", action="store_true",
+                   help=_("accept the license, activate the regions on Garmin's server and "
+                          "write them to the device"))
     m = csub.add_parser("restore", help=_("write back the safety camera files copied to this "
                                           "computer before the last update"))
     m.add_argument("--apply", action="store_true", help=_("write them back to the device"))

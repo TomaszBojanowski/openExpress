@@ -37,6 +37,7 @@ the two are separate installations, see
 | `openexpress maps add FILE.img [--name NAME] [--apply]` | copy a map of your own (e.g. made from OpenStreetMap data) to the device; never overwrites a file |
 | `openexpress maps remove --own NAME [--apply]` | remove a map of your own that was copied with `maps add` |
 | `openexpress safety-cameras` | experimental: Garmin's safety cameras (Cyclops) on a navigator: the subscriptions Garmin's server lists for the device and the state of each region ([details](#safety-cameras)) |
+| `openexpress safety-cameras update [--region N \| --all \| --activate-again N] [--apply]` | experimental: update the safety cameras on the device: download, a copy of the device's folder on this computer, one activation on Garmin's server for each region, write and read back ([details](#safety-cameras)) |
 | `openexpress safety-cameras restore [--apply]` | experimental: write back the safety camera files that openExpress copied to this computer before its last update of them ([details](#safety-cameras)) |
 | `openexpress apps [--builtin]` | Connect IQ apps on the device and in your Garmin account, available updates; `--builtin` also lists built-in activities |
 | `openexpress apps install NAME [--allow-permissions] [--apply]` | install an app from your Garmin account; `--allow-permissions` allows the new permissions it asks for |
@@ -248,10 +249,32 @@ the device by its Unit ID.
   region's part number. Garmin gives a region a number, no name.
 - The state of a region: `update available` (its file on the device has another size than
   Garmin's, or is not there), `up to date` (the same size), `marked to reinstall; left out`
-  (Garmin offers it only for installing again) or `not for this device`.
-- Before an update writes anything, openExpress copies every file of that folder to its data
-  folder on this computer, with the size and the SHA-256 of each. The copy holds the device's
-  unlock files, so it stays on this computer, open to your user only, and is in no log or report.
+  (Garmin offers it only for installing again), `not for this device`, or one of the two states
+  an update that stopped leaves (below).
+- `safety-cameras update [--apply]` updates regions. This has not been tested on a real car
+  navigator yet. The dry run says which regions it would take and shows the address of the
+  subscription's license; `--apply` accepts that license. In this order:
+  1. the file of each region is downloaded and its size checked (Garmin gives no checksum);
+  2. every file of the device's folder is copied to openExpress's data folder on this computer,
+     with the size and the SHA-256 of each. The copy holds the device's unlock files, so it
+     stays on this computer, open to your user only, and is in no log or report. Without a whole
+     copy nothing is activated or written;
+  3. region by region: one activation on Garmin's server, which answers with the unlock of the
+     region for this device; then the region's file and its unlock files (`.unl`, `.gma`) are
+     written and read back. The new unlock is kept on this computer only until then.
+- An activation stays on Garmin's server and cannot be undone; whether Garmin limits their
+  number is not known. So each is sent once. A refusal, or an answer that does not come, stops
+  the update, and openExpress never sends an activation again on its own. After an answer that
+  did not come the list says `activation sent before, outcome not known; left out`, and only
+  `--activate-again N` sends the activation of region N again.
+- The first update of a device takes one region: the smallest that has an update, or
+  `--region N`. Unplug the device and check that its safety cameras work; `--all` then updates
+  every other region that has an update.
+- A failure stops the regions after it; those done before stay. When a write is cut after the
+  activation (`activated, waits to be written`), run `safety-cameras update --apply` again: it
+  writes the region without another activation.
+- An update deletes nothing from the device, leaves a region `marked to reinstall` as it is
+  and touches no file other than those of the regions it updates.
 - `safety-cameras restore [--apply]` makes the files of the regions the last update came to as
   that copy has them: the old file of a region and its old unlock files together, each read
   back; a file the update added is removed. No other file of the folder is touched and Garmin's
