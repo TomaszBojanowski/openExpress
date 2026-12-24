@@ -22,6 +22,7 @@
 <meta property="og:image:height" content="630">
 <meta property="og:image:alt" content="The openExpress icon, and the numbers and track of a made-up trail run coloured by elevation">
 <meta name="twitter:card" content="summary_large_image">
+<script defer src="https://licznik.bojanowski.me/licz.js" data-website-id="3edc53c2-2775-477f-9f31-23a82fc843ce" data-domains="openexpress.bojanowski.me"></script>
 </head>
 <body>
 
@@ -32,10 +33,10 @@
     <p class="summary">Manage your Garmin device on Linux</p>
     <p class="lead">Sync with Garmin Connect, update software and maps, and manage apps and music over USB.</p>
     <p class="actions">
-      <a class="button install" href="https://flatpak.bojanowski.me/io.github.tomaszbojanowski.OpenExpress.flatpakref">Install</a>
+      <a class="button install" href="https://flatpak.bojanowski.me/io.github.tomaszbojanowski.OpenExpress.flatpakref" data-licz="instalacja">Install</a>
     </p>
-    <p class="more-links"><a href="#get-started">First start in 3 steps</a> · <a href="https://github.com/TomaszBojanowski/openExpress">Source on GitHub</a></p>
-    <p class="needs-line">You need a Garmin Connect account and the Garmin Express installer for Windows. No Windows needed: <a href="https://github.com/TomaszBojanowski/openExpress/blob/main/docs/guide.md#setup">how setup works</a>.</p>
+    <p class="more-links"><a href="#get-started">First start in 3 steps</a> · <a href="https://github.com/TomaszBojanowski/openExpress" data-licz="github">Source on GitHub</a></p>
+    <p class="needs-line">You need a Garmin Connect account and the Garmin Express installer for Windows. No Windows needed: <a href="https://github.com/TomaszBojanowski/openExpress/blob/main/docs/guide.md#setup" data-licz="github">how setup works</a>.</p>
     <p class="unofficial">Unofficial and independent: not affiliated with, endorsed by or supported by Garmin.</p>
     <p class="new"><a href="#experimental">New in 0.21.0: safety cameras on car navigators (experimental)</a></p>
   </div>
@@ -54,7 +55,7 @@
 <main>
   <section class="shots" aria-label="Screenshot">
     <figure class="shot main-shot">
-      <a class="zoom" href="screenshots/full/light-sync.webp" data-dark="screenshots/full/dark-sync.webp">
+      <a class="zoom" href="screenshots/full/light-sync.webp" data-dark="screenshots/full/dark-sync.webp" data-licz="obrazek-zegarek">
         <picture>
           <source media="(prefers-color-scheme: dark)" srcset="screenshots/dark-sync.webp">
           <img src="screenshots/light-sync.webp" width="1400" height="1042" alt="The device page of a fēnix 8 after a sync: its storage, the last sync just now with 8 files uploaded and 4 received, opened on what they were, and Background Sync">
@@ -102,8 +103,8 @@
       <li>zūmo 595LM</li>
       <li>Drive 53 EX</li>
     </ul>
-    <p>Other Garmin watches and bike computers that connect over USB as a media device (MTP) should work too. What works on each: <a href="https://github.com/TomaszBojanowski/openExpress/blob/main/docs/devices.md">Supported devices</a>.</p>
-    <p class="actions left"><a class="button report" href="https://github.com/TomaszBojanowski/openExpress/issues/new?template=device_report.yml">Report your device</a></p>
+    <p>Other Garmin watches and bike computers that connect over USB as a media device (MTP) should work too. What works on each: <a href="https://github.com/TomaszBojanowski/openExpress/blob/main/docs/devices.md" data-licz="github">Supported devices</a>.</p>
+    <p class="actions left"><a class="button report" href="https://github.com/TomaszBojanowski/openExpress/issues/new?template=device_report.yml" data-licz="github">Report your device</a></p>
     <p class="note">Reports help even when everything works: they tell others that their device works too.</p>
   </section>
 
@@ -112,10 +113,10 @@
       <span id="screenshots"></span><span id="sync"></span><h2 id="features-title">Sync with Garmin Connect</h2>
       <p>New activities, sleep, HRV and other data go up to Garmin Connect. Courses, workouts and Connect IQ apps queued there come down to the device.</p>
       <p>Click Sync, or turn on Background Sync to sync whenever the device is connected. Car navigators are not synced.</p>
-      <p class="note">More: <a href="https://github.com/TomaszBojanowski/openExpress/blob/main/docs/guide.md#sync-details">Sync details in the guide</a>.</p>
+      <p class="note">More: <a href="https://github.com/TomaszBojanowski/openExpress/blob/main/docs/guide.md#sync-details" data-licz="github">Sync details in the guide</a>.</p>
     </div>
     <figure class="shot spotlight-image">
-      <a class="zoom" href="screenshots/full/light-syncing.webp" data-dark="screenshots/full/dark-syncing.webp">
+      <a class="zoom" href="screenshots/full/light-syncing.webp" data-dark="screenshots/full/dark-syncing.webp" data-licz="obrazek-synchronizacja">
         <picture>
           <source media="(prefers-color-scheme: dark)" srcset="screenshots/dark-syncing.webp">
           <img src="screenshots/light-syncing.webp" width="1400" height="1004" loading="lazy" alt="The device page of an Edge 1050 bike computer while it syncs: its storage, the last sync, and at the bottom of the window the bar of the sync, Uploading activities, 3 of 8, with Do not unplug the device">
@@ -130,10 +131,10 @@
       <h2 id="updates-title">Software updates</h2>
       <p>Software updates come from Garmin and are checked before they are written to the device. You choose what to install; syncing never installs software updates.</p>
       <p>Some watches keep voice prompts, fonts and similar files in folders the file manager does not show; their updates go there through <a href="#openpath">openPath</a>. Car navigators get software updates too.</p>
-      <p class="note">What was confirmed on which device: <a href="https://github.com/TomaszBojanowski/openExpress/blob/main/docs/devices.md">Supported devices</a>. More: <a href="https://github.com/TomaszBojanowski/openExpress/blob/main/docs/guide.md#software-updates">Software updates in the guide</a>.</p>
+      <p class="note">What was confirmed on which device: <a href="https://github.com/TomaszBojanowski/openExpress/blob/main/docs/devices.md" data-licz="github">Supported devices</a>. More: <a href="https://github.com/TomaszBojanowski/openExpress/blob/main/docs/guide.md#software-updates" data-licz="github">Software updates in the guide</a>.</p>
     </div>
     <figure class="shot spotlight-image">
-      <a class="zoom" href="screenshots/full/light-updates.webp" data-dark="screenshots/full/dark-updates.webp">
+      <a class="zoom" href="screenshots/full/light-updates.webp" data-dark="screenshots/full/dark-updates.webp" data-licz="obrazek-aktualizacje">
         <picture>
           <source media="(prefers-color-scheme: dark)" srcset="screenshots/dark-updates.webp">
           <img src="screenshots/light-updates.webp" width="1400" height="1036" loading="lazy" alt="The Updates page of a fēnix 8: 2 updates available, its software from 23.39 to 24.20, 96.4 MB, with Install, Install All and Check Again, a Sensor Hub Software update with Install, and Reinstall Components under Advanced">
@@ -148,10 +149,10 @@
       <h2 id="maps-title">Maps</h2>
       <p>Install and update Garmin’s free maps, such as TopoActive, CourseView and Ski. Each download is checked by MD5 before it is written.</p>
       <p>Copy maps of your own to the device, for example from OpenStreetMap. openExpress shows files left over from older maps and removes them if you ask.</p>
-      <p class="note">Maps go to the device’s internal memory, not to a memory card. More: <a href="https://github.com/TomaszBojanowski/openExpress/blob/main/docs/guide.md#maps">Maps in the guide</a>.</p>
+      <p class="note">Maps go to the device’s internal memory, not to a memory card. More: <a href="https://github.com/TomaszBojanowski/openExpress/blob/main/docs/guide.md#maps" data-licz="github">Maps in the guide</a>.</p>
     </div>
     <figure class="shot spotlight-image">
-      <a class="zoom" href="screenshots/full/light-maps.webp" data-dark="screenshots/full/dark-maps.webp">
+      <a class="zoom" href="screenshots/full/light-maps.webp" data-dark="screenshots/full/dark-maps.webp" data-licz="obrazek-mapy">
         <picture>
           <source media="(prefers-color-scheme: dark)" srcset="screenshots/dark-maps.webp">
           <img src="screenshots/light-maps.webp" width="1400" height="1079" loading="lazy" alt="The Maps page: a map with an update to install, a map up to date and one waiting for the device to be unplugged, two maps of your own and two free maps to install">
@@ -165,10 +166,10 @@
     <div class="spotlight-text">
       <h2 id="apps-title">Connect IQ apps</h2>
       <p>Install, update and remove apps, turn them on or off and put them back in order – also on watches that hide their app folder, such as the fēnix 8. Apps you added in the Connect IQ Store wait on the same page.</p>
-      <p class="note">App settings cannot be changed in openExpress. More: <a href="https://github.com/TomaszBojanowski/openExpress/blob/main/docs/guide.md#connect-iq-apps">Connect IQ apps in the guide</a>.</p>
+      <p class="note">App settings cannot be changed in openExpress. More: <a href="https://github.com/TomaszBojanowski/openExpress/blob/main/docs/guide.md#connect-iq-apps" data-licz="github">Connect IQ apps in the guide</a>.</p>
     </div>
     <figure class="shot spotlight-image">
-      <a class="zoom" href="screenshots/full/light-apps.webp" data-dark="screenshots/full/dark-apps.webp">
+      <a class="zoom" href="screenshots/full/light-apps.webp" data-dark="screenshots/full/dark-apps.webp" data-licz="obrazek-aplikacje">
         <picture>
           <source media="(prefers-color-scheme: dark)" srcset="screenshots/dark-apps.webp">
           <img src="screenshots/light-apps.webp" width="1400" height="1114" loading="lazy" alt="The Apps page: four apps on the watch, one with an update, Update All, the order restored from a copy and an app of the account ready to install">
@@ -182,10 +183,10 @@
     <div class="spotlight-text">
       <h2 id="music-title">Music</h2>
       <p>Copy music, podcasts and audiobooks to the device, with playlists, and remove files when you ask.</p>
-      <p class="note">More: <a href="https://github.com/TomaszBojanowski/openExpress/blob/main/docs/guide.md#music">Music in the guide</a>.</p>
+      <p class="note">More: <a href="https://github.com/TomaszBojanowski/openExpress/blob/main/docs/guide.md#music" data-licz="github">Music in the guide</a>.</p>
     </div>
     <figure class="shot spotlight-image">
-      <a class="zoom" href="screenshots/full/light-music.webp" data-dark="screenshots/full/dark-music.webp">
+      <a class="zoom" href="screenshots/full/light-music.webp" data-dark="screenshots/full/dark-music.webp" data-licz="obrazek-muzyka">
         <picture>
           <source media="(prefers-color-scheme: dark)" srcset="screenshots/dark-music.webp">
           <img src="screenshots/light-music.webp" width="1400" height="1116" loading="lazy" alt="The Music page: buttons to add music, podcasts and audiobooks from folders or files, three tracks and a podcast episode on the device, each with a button to remove it">
@@ -202,7 +203,7 @@
         <p>Open an activity, from the device or from its backups, to see its numbers, its track on a map coloured by heart rate, elevation, pace or speed, its elevation along the distance with a cursor shared with the chart and the map, and its heart rate zones.</p>
       </div>
       <figure class="shot spotlight-image">
-      <a class="zoom" href="screenshots/full/light-activity-elevation.webp" data-dark="screenshots/full/dark-activity-elevation.webp">
+      <a class="zoom" href="screenshots/full/light-activity-elevation.webp" data-dark="screenshots/full/dark-activity-elevation.webp" data-licz="obrazek-aktywnosc">
             <picture>
               <source media="(prefers-color-scheme: dark)" srcset="screenshots/dark-activity-elevation.webp">
               <img src="screenshots/light-activity-elevation.webp" width="1400" height="1036" loading="lazy" alt="The page of a made-up trail run: its kind, date and device, its distance, time, pace and ascent, and its track on a plain grid coloured by elevation, chosen with the button under it, with the legend of the colours">
@@ -216,7 +217,7 @@
         <p>Turn on the activity journal, and the Activities page also shows what is new since the last connection, and your year: totals, a calendar and records. The journal stays on this computer; you can turn it off or delete it in Preferences.</p>
       </div>
       <figure class="shot spotlight-image">
-        <a class="zoom" href="screenshots/full/light-activities-new.webp" data-dark="screenshots/full/dark-activities-new.webp">
+        <a class="zoom" href="screenshots/full/light-activities-new.webp" data-dark="screenshots/full/dark-activities-new.webp" data-licz="obrazek-nowe-aktywnosci">
           <picture>
             <source media="(prefers-color-scheme: dark)" srcset="screenshots/dark-activities-new.webp">
             <img src="screenshots/light-activities-new.webp" width="1400" height="955" loading="lazy" alt="The Activities page of a made-up watch with its journal kept: three new activities since Friday, uploaded to Garmin Connect just now, their distance, time and total ascent in a card, the climb compared with the Burj Khalifa, and a tile for each: a hike, a road ride and a trail run, each with the shape of its track; under them the numbers of the year">
@@ -225,17 +226,17 @@
         <figcaption>What is new since the last connection</figcaption>
       </figure>
     </div>
-    <p class="note">The screenshots show made-up activities, drawn by the program from made-up data. More: <a href="https://github.com/TomaszBojanowski/openExpress/blob/main/docs/guide.md#activities">Activities in the guide</a>.</p>
+    <p class="note">The screenshots show made-up activities, drawn by the program from made-up data. More: <a href="https://github.com/TomaszBojanowski/openExpress/blob/main/docs/guide.md#activities" data-licz="github">Activities in the guide</a>.</p>
   </section>
 
   <section class="spotlight" id="device-status" aria-labelledby="status-title">
     <div class="spotlight-text">
       <h2 id="status-title">Device Status</h2>
       <p>What needs attention on the device: its crashes and software updates, what takes its space, and the files it no longer needs (older memory dumps and updates it did not install), removed only after a confirmation.</p>
-      <p class="note">More: <a href="https://github.com/TomaszBojanowski/openExpress/blob/main/docs/guide.md#device-status">Device Status in the guide</a>.</p>
+      <p class="note">More: <a href="https://github.com/TomaszBojanowski/openExpress/blob/main/docs/guide.md#device-status" data-licz="github">Device Status in the guide</a>.</p>
     </div>
     <figure class="shot spotlight-image">
-      <a class="zoom" href="screenshots/full/light-status.webp" data-dark="screenshots/full/dark-status.webp">
+      <a class="zoom" href="screenshots/full/light-status.webp" data-dark="screenshots/full/dark-status.webp" data-licz="obrazek-stan">
         <picture>
           <source media="(prefers-color-scheme: dark)" srcset="screenshots/dark-status.webp">
           <img src="screenshots/light-status.webp" width="1400" height="904" loading="lazy" alt="The Device Status page of a watch: four crashes in the last 30 days, its storage by kind of file, maps the largest, and Category Details">
@@ -249,10 +250,10 @@
     <div class="spotlight-text">
       <h2 id="backups-title">Backups</h2>
       <p>Back up the device to this computer. With Keep Diagnostic Files turned on, openExpress also keeps copies of the device’s diagnostic files.</p>
-      <p class="note">More: <a href="https://github.com/TomaszBojanowski/openExpress/blob/main/docs/privacy.md#backups">Backups in Privacy and security</a>.</p>
+      <p class="note">More: <a href="https://github.com/TomaszBojanowski/openExpress/blob/main/docs/privacy.md#backups" data-licz="github">Backups in Privacy and security</a>.</p>
     </div>
     <figure class="shot spotlight-image">
-      <a class="zoom" href="screenshots/full/light-backups.webp" data-dark="screenshots/full/dark-backups.webp">
+      <a class="zoom" href="screenshots/full/light-backups.webp" data-dark="screenshots/full/dark-backups.webp" data-licz="obrazek-kopie">
         <picture>
           <source media="(prefers-color-scheme: dark)" srcset="screenshots/dark-backups.webp">
           <img src="screenshots/light-backups.webp" width="1400" height="1113" loading="lazy" alt="The device page of a watch: its apps and music, the Garmin Connect account with its sensors and solar charging, and under Tools the row Backup, the last one on 2026-12-20 and 3 backups, with Create, and Device Status with 4 crashes in the last 30 days">
@@ -267,10 +268,10 @@
       <h2 id="courses-title">Courses</h2>
       <p>Experimental. Copy a GPX file to the watch or bike computer, and the device turns it into a course when you unplug it – no Garmin Connect needed. Before the copy you see the track on a map and the name it will get on the device. The points of a route are joined with straight lines, not roads.</p>
       <p>The Courses page lists the courses on the device and where each came from, the files waiting for it and how many locations it has saved.</p>
-      <p class="note">The courses in the screenshot are made up. More: <a href="https://github.com/TomaszBojanowski/openExpress/blob/main/docs/guide.md#courses">Courses in the guide</a>.</p>
+      <p class="note">The courses in the screenshot are made up. More: <a href="https://github.com/TomaszBojanowski/openExpress/blob/main/docs/guide.md#courses" data-licz="github">Courses in the guide</a>.</p>
     </div>
     <figure class="shot spotlight-image">
-      <a class="zoom" href="screenshots/full/light-courses.webp" data-dark="screenshots/full/dark-courses.webp">
+      <a class="zoom" href="screenshots/full/light-courses.webp" data-dark="screenshots/full/dark-courses.webp" data-licz="obrazek-trasy">
         <picture>
           <source media="(prefers-color-scheme: dark)" srcset="screenshots/dark-courses.webp">
           <img src="screenshots/light-courses.webp" width="1400" height="1036" loading="lazy" alt="The Courses page of a fēnix 8: four courses, two copied by openExpress and one from Garmin Connect, a GPX file waiting for the watch to be unplugged, and 14 saved locations">
@@ -287,7 +288,7 @@
       <p class="note">On the command line: <code>openexpress sensors</code> and <code>openexpress solar</code>.</p>
     </div>
     <figure class="shot spotlight-image">
-      <a class="zoom" href="screenshots/full/light-sensors.webp" data-dark="screenshots/full/dark-sensors.webp">
+      <a class="zoom" href="screenshots/full/light-sensors.webp" data-dark="screenshots/full/dark-sensors.webp" data-licz="obrazek-czujniki">
         <picture>
           <source media="(prefers-color-scheme: dark)" srcset="screenshots/dark-sensors.webp">
           <img src="screenshots/light-sensors.webp" width="1400" height="937" loading="lazy" alt="The device page of a watch: the Garmin Connect account with Account Sensors opened on five sensors, their batteries and last connections, one with a low battery, and Solar Charging: the activity time gained today and in the last 7 days">
@@ -301,7 +302,7 @@
     <h2 id="openpath-title">Reaches what the file manager cannot</h2>
     <p>Some Garmin watches keep voice prompts, fonts and some updates in folders the file manager does not show. openPath, openExpress’s own direct USB connection, reads and writes there, so those updates go where they belong.</p>
     <img class="openpath-picture" src="openpath/openpath-drogi.webp" width="2400" height="880" loading="lazy" alt="Two routes from the computer to the watch: the file manager takes a detour; openPath goes straight">
-    <p class="note">More: <a href="https://github.com/TomaszBojanowski/openExpress#openpath">openPath in the documentation</a>.</p>
+    <p class="note">More: <a href="https://github.com/TomaszBojanowski/openExpress#openpath" data-licz="github">openPath in the documentation</a>.</p>
   </section>
 
   <section class="also">
@@ -309,7 +310,7 @@
       <li>GTK 4 and libadwaita</li>
       <li>Command line</li>
       <li>Sync in the background</li>
-      <li>No telemetry</li>
+      <li>No telemetry in the app</li>
       <li>Light and dark style</li>
       <li>English, Polish, German, Czech, French and Spanish</li>
     </ul>
@@ -322,25 +323,25 @@
       <li class="card" id="satellite-data">
         <div>
           <h3 id="satellite-title">Satellite data</h3>
-          <p>Keeps the GPS satellite data on the device current when it syncs, or at the press of a button, without the phone, so that the device gets its first GPS fix sooner. Off by default. Tried on a Forerunner&nbsp;45, a fēnix&nbsp;8 and an Edge&nbsp;1050. <a href="https://github.com/TomaszBojanowski/openExpress/blob/main/docs/guide.md#satellite-data-experimental">Satellite data in the guide</a>.</p>
+          <p>Keeps the GPS satellite data on the device current when it syncs, or at the press of a button, without the phone, so that the device gets its first GPS fix sooner. Off by default. Tried on a Forerunner&nbsp;45, a fēnix&nbsp;8 and an Edge&nbsp;1050. <a href="https://github.com/TomaszBojanowski/openExpress/blob/main/docs/guide.md#satellite-data-experimental" data-licz="github">Satellite data in the guide</a>.</p>
         </div>
       </li>
       <li class="card" id="safety-cameras">
         <div>
           <h3>Safety cameras on car navigators</h3>
-          <p>Updates Garmin’s safety cameras from the command line. It copies the device’s safety camera files to this computer first and can write them back. Not tested on a real car navigator yet; an activation on Garmin’s server cannot be undone. <a href="https://github.com/TomaszBojanowski/openExpress/blob/main/docs/cli.md#safety-cameras">Safety cameras in the documentation</a>.</p>
+          <p>Updates Garmin’s safety cameras from the command line. It copies the device’s safety camera files to this computer first and can write them back. Not tested on a real car navigator yet; an activation on Garmin’s server cannot be undone. <a href="https://github.com/TomaszBojanowski/openExpress/blob/main/docs/cli.md#safety-cameras" data-licz="github">Safety cameras in the documentation</a>.</p>
         </div>
       </li>
       <li class="card">
         <div>
           <h3>Adding a device to your account</h3>
-          <p>A device that is not on your Garmin Connect account yet can be added to it from openExpress. <a href="https://github.com/TomaszBojanowski/openExpress/blob/main/docs/guide.md#sync-details">Sync details in the guide</a>.</p>
+          <p>A device that is not on your Garmin Connect account yet can be added to it from openExpress. <a href="https://github.com/TomaszBojanowski/openExpress/blob/main/docs/guide.md#sync-details" data-licz="github">Sync details in the guide</a>.</p>
         </div>
       </li>
       <li class="card">
         <div>
           <h3>Maps on a car navigator</h3>
-          <p>On a car navigator that hides its folder of software and maps, such as the Drive&nbsp;53&nbsp;EX, a map can be installed only as a trial from the command line. <a href="https://github.com/TomaszBojanowski/openExpress/blob/main/docs/guide.md#maps-on-a-car-navigator-a-trial">Maps on a car navigator in the guide</a>.</p>
+          <p>On a car navigator that hides its folder of software and maps, such as the Drive&nbsp;53&nbsp;EX, a map can be installed only as a trial from the command line. <a href="https://github.com/TomaszBojanowski/openExpress/blob/main/docs/guide.md#maps-on-a-car-navigator-a-trial" data-licz="github">Maps on a car navigator in the guide</a>.</p>
         </div>
       </li>
     </ul>
@@ -358,7 +359,7 @@
       <li>
         <div>
           <h3>System</h3>
-          <p>Linux with Flatpak. Devices that connect over MTP need gvfs with its MTP backend (gvfs-mtp). openPath needs Flatpak&nbsp;1.16 or newer. Details: <a href="https://github.com/TomaszBojanowski/openExpress#system-requirements">System requirements</a>.</p>
+          <p>Linux with Flatpak. Devices that connect over MTP need gvfs with its MTP backend (gvfs-mtp). openPath needs Flatpak&nbsp;1.16 or newer. Details: <a href="https://github.com/TomaszBojanowski/openExpress#system-requirements" data-licz="github">System requirements</a>.</p>
         </div>
       </li>
     </ul>
@@ -390,37 +391,37 @@ flatpak install --user bojanowski io.github.tomaszbojanowski.OpenExpress</code><
         </div>
       </li>
     </ol>
-    <p class="note">Step by step: <a href="https://github.com/TomaszBojanowski/openExpress/blob/main/docs/guide.md#setup">Usage</a>. Current version: <a href="https://github.com/TomaszBojanowski/openExpress/releases/tag/v0.21.0">0.21.0</a>. Without the repository, download the <code>.flatpak</code> bundle from <a href="https://github.com/TomaszBojanowski/openExpress/releases">Releases</a>; a bundle does not update itself. <a href="https://github.com/TomaszBojanowski/openExpress/blob/main/docs/install.md">Other ways to install</a>.</p>
+    <p class="note">Step by step: <a href="https://github.com/TomaszBojanowski/openExpress/blob/main/docs/guide.md#setup" data-licz="github">Usage</a>. Current version: <a href="https://github.com/TomaszBojanowski/openExpress/releases/tag/v0.21.0" data-licz="wydanie">0.21.0</a>. Without the repository, download the <code>.flatpak</code> bundle from <a href="https://github.com/TomaszBojanowski/openExpress/releases" data-licz="wydanie">Releases</a>; a bundle does not update itself. <a href="https://github.com/TomaszBojanowski/openExpress/blob/main/docs/install.md" data-licz="github">Other ways to install</a>.</p>
   </section>
 
   <section class="whats-new" id="whats-new" aria-labelledby="whats-new-title">
     <h2 id="whats-new-title">What’s new</h2>
     <ul class="releases">
       <li>
-        <p class="release"><a href="https://github.com/TomaszBojanowski/openExpress/releases/tag/v0.21.0">0.21.0</a> · <time datetime="2026-12-24">24 December 2026</time></p>
+        <p class="release"><a href="https://github.com/TomaszBojanowski/openExpress/releases/tag/v0.21.0" data-licz="wydanie">0.21.0</a> · <time datetime="2026-12-24">24 December 2026</time></p>
         <p>openExpress can now update Garmin's safety cameras on a car navigator from the command line (experimental).</p>
       </li>
       <li>
-        <p class="release"><a href="https://github.com/TomaszBojanowski/openExpress/releases/tag/v0.20.2">0.20.2</a> · <time datetime="2026-12-23">23 December 2026</time></p>
+        <p class="release"><a href="https://github.com/TomaszBojanowski/openExpress/releases/tag/v0.20.2" data-licz="wydanie">0.20.2</a> · <time datetime="2026-12-23">23 December 2026</time></p>
         <p>A maintenance release: the window runs more smoothly and is easier to read.</p>
       </li>
       <li>
-        <p class="release"><a href="https://github.com/TomaszBojanowski/openExpress/releases/tag/v0.20.1">0.20.1</a> · <time datetime="2026-12-21">21 December 2026</time></p>
+        <p class="release"><a href="https://github.com/TomaszBojanowski/openExpress/releases/tag/v0.20.1" data-licz="wydanie">0.20.1</a> · <time datetime="2026-12-21">21 December 2026</time></p>
         <p>A maintenance release: openExpress reads the device faster.</p>
       </li>
     </ul>
-    <p class="note"><a href="https://github.com/TomaszBojanowski/openExpress/releases">All releases</a></p>
+    <p class="note"><a href="https://github.com/TomaszBojanowski/openExpress/releases" data-licz="wydanie">All releases</a></p>
   </section>
 
   <section class="privacy" id="privacy" aria-labelledby="privacy-title">
     <h2 id="privacy-title">Privacy</h2>
     <ul class="points">
-      <li>No telemetry.</li>
+      <li>No telemetry in the app.</li>
       <li>Your password is typed only on Garmin's page.</li>
       <li>Sync never deletes your files from the device (with Satellite Data on, a sync and the button “Update Satellite Data Now” replace the satellite data files with Garmin’s newer ones), and every file written to it is checked.</li>
       <li>The map of an activity asks OpenStreetMap for its streets only after you turn them on.</li>
     </ul>
-    <p class="note">More: <a href="https://github.com/TomaszBojanowski/openExpress/blob/main/docs/privacy.md">Privacy and security</a>.</p>
+    <p class="note">More: <a href="https://github.com/TomaszBojanowski/openExpress/blob/main/docs/privacy.md" data-licz="github">Privacy and security</a>.</p>
   </section>
 
   <section class="faq" id="faq" aria-labelledby="faq-title">
@@ -439,11 +440,11 @@ flatpak install --user bojanowski io.github.tomaszbojanowski.OpenExpress</code><
     </details>
     <details>
       <summary>What does openExpress send to Garmin?</summary>
-      <p>A sync sends new activities, sleep, HRV and other data from the device to your Garmin Connect account. To check for software updates and maps, Garmin’s update server is sent the device’s description (its <code>GarminDevice.xml</code>, which holds its Unit ID), without your account. Your password is typed only on Garmin’s page. No telemetry: the device’s diagnostics are uploaded only when you ask for it on the command line. The map of an activity asks OpenStreetMap for its streets only after you turn them on. Request by request: <a href="https://github.com/TomaszBojanowski/openExpress/blob/main/docs/privacy.md">Privacy and security</a>.</p>
+      <p>A sync sends new activities, sleep, HRV and other data from the device to your Garmin Connect account. To check for software updates and maps, Garmin’s update server is sent the device’s description (its <code>GarminDevice.xml</code>, which holds its Unit ID), without your account. Your password is typed only on Garmin’s page. No telemetry: the device’s diagnostics are uploaded only when you ask for it on the command line. The map of an activity asks OpenStreetMap for its streets only after you turn them on. Request by request: <a href="https://github.com/TomaszBojanowski/openExpress/blob/main/docs/privacy.md" data-licz="github">Privacy and security</a>.</p>
     </details>
     <details>
       <summary>Where do I install it from?</summary>
-      <p>From its own Flatpak repository: the Install button, or the commands in the first step above. Updates then come with <code>flatpak update</code> or in GNOME Software. A <code>.flatpak</code> bundle of each version is on <a href="https://github.com/TomaszBojanowski/openExpress/releases">Releases</a> (it does not update itself), and openExpress also runs from source: <a href="https://github.com/TomaszBojanowski/openExpress/blob/main/docs/install.md">Other ways to install</a>. openExpress is not on Flathub.</p>
+      <p>From its own Flatpak repository: the Install button, or the commands in the first step above. Updates then come with <code>flatpak update</code> or in GNOME Software. A <code>.flatpak</code> bundle of each version is on <a href="https://github.com/TomaszBojanowski/openExpress/releases" data-licz="wydanie">Releases</a> (it does not update itself), and openExpress also runs from source: <a href="https://github.com/TomaszBojanowski/openExpress/blob/main/docs/install.md" data-licz="github">Other ways to install</a>. openExpress is not on Flathub.</p>
     </details>
     <details>
       <summary>My device is not on the list. Will it work?</summary>
@@ -464,15 +465,16 @@ flatpak install --user bojanowski io.github.tomaszbojanowski.OpenExpress</code><
   <div class="wrap">
     <p>openExpress is free software, released under the <a href="https://www.gnu.org/licenses/gpl-3.0.html">GNU General Public License, version 3 or later</a>.</p>
     <ul class="links">
-      <li><a href="https://github.com/TomaszBojanowski/openExpress">Source code</a></li>
-      <li><a href="https://github.com/TomaszBojanowski/openExpress/releases">Releases</a></li>
-      <li><a href="https://github.com/TomaszBojanowski/openExpress/issues">Report an issue</a></li>
-      <li><a href="https://github.com/TomaszBojanowski/openExpress#documentation">Documentation</a></li>
-      <li><a href="https://flatpak.bojanowski.me/">Flatpak repository</a></li>
+      <li><a href="https://github.com/TomaszBojanowski/openExpress" data-licz="github">Source code</a></li>
+      <li><a href="https://github.com/TomaszBojanowski/openExpress/releases" data-licz="wydanie">Releases</a></li>
+      <li><a href="https://github.com/TomaszBojanowski/openExpress/issues" data-licz="github">Report an issue</a></li>
+      <li><a href="https://github.com/TomaszBojanowski/openExpress#documentation" data-licz="github">Documentation</a></li>
+      <li><a href="https://flatpak.bojanowski.me/" data-licz="instalacja">Flatpak repository</a></li>
       <li><a href="https://buymeacoffee.com/sojer2005">Buy me a coffee</a></li>
     </ul>
     <p class="translate"><a href="https://hosted.weblate.org/projects/openexpress/"><img src="https://hosted.weblate.org/widget/openexpress/openexpress/svg-badge.svg" height="20" alt="Translation status on Hosted Weblate" loading="lazy" referrerpolicy="no-referrer"></a></p>
     <p class="disclaimer">openExpress is an independent project. It is not affiliated with, endorsed by or supported by Garmin Ltd. Garmin, fēnix, Garmin Connect and Garmin Express are trademarks of Garmin Ltd. or its subsidiaries.</p>
+    <p>This page counts visits with self-hosted Umami, without cookies.</p>
     <p>Made with substantial help from AI.</p>
     <p class="copyright">© 2026 the openExpress authors</p>
   </div>
@@ -574,6 +576,7 @@ flatpak install --user bojanowski io.github.tomaszbojanowski.OpenExpress</code><
       copy.className = "copy";
       copy.textContent = "Copy";
       copy.setAttribute("aria-label", "Copy the command");
+      copy.dataset.licz = "instalacja";
       copy.addEventListener("click", () => {
         navigator.clipboard.writeText(command.textContent).then(() => {
           copy.textContent = "Copied";
@@ -598,6 +601,13 @@ flatpak install --user bojanowski io.github.tomaszbojanowski.OpenExpress</code><
       });
     });
   })();
+</script>
+
+<script>
+document.addEventListener("click", (e) => {
+  const el = e.target.closest("[data-licz]");
+  if (el && window.umami) umami.track(el.dataset.licz);
+}, true);
 </script>
 
 </body>
