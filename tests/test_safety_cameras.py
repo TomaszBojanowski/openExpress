@@ -827,3 +827,45 @@ def test_an_update_shows_and_logs_no_unlock_no_address_and_no_unit_id(cameras, c
     for text in (said.out, said.err, log_file.read_text()):
         assert "code of region" not in text and "unlock file of region" not in text
         assert str(DEVICE_UNIT) not in text and "made-up-token" not in text
+
+
+SERIAL = "MADE-UP-SERIAL-7"
+
+
+def _out_of_reach() -> requests.ConnectionError:
+    """A request that reached no server, in words that name its address whole, as requests'
+    do: the device in its path, the token in its query."""
+    return requests.ConnectionError(
+        f"https://example.org/cameras/units/{DEVICE_UNIT}?token=made-up-token is out of reach")
+
+
+def _no_list(method, kw):
+    raise _out_of_reach()
+
+
+FAILURES = {
+    "no-list": lambda server, device: server.handlers.update({"/products/updates/": _no_list}),
+    "list-refused": lambda server, device: server.handlers.update(
+        {"/products/updates/": lambda method, kw: response(500, b"")}),
+    "no-download": lambda server, device: server.files.update({"006-D9002-00": _out_of_reach()}),
+    "no-activation": lambda server, device: server.activations.update({2: _out_of_reach()}),
+    "activation-refused": lambda server, device: server.activations.update({2: 403}),
+    "write-cut": lambda server, device: device.breaks.add("write 006-D9002-00.gpi"),
+}
+
+
+@pytest.mark.parametrize("fail", FAILURES.values(), ids=FAILURES)
+def test_an_update_that_fails_shows_no_serial_number_no_unit_id_and_no_address_with_a_token(
+        cameras, navigator, capsys, fail):
+    from openexpress.device.gio_storage import GarminUsb
+
+    _folder, server = cameras
+    device = navigator.device
+    device.usb = GarminUsb("5000", 1, 9, serial=SERIAL)
+    device.device_uri = f"mtp://Garmin_DriveSmart_76_{SERIAL}/"
+    fail(server, device)
+    _update()
+    assert _apply() == 1
+    said = capsys.readouterr()
+    for private in (SERIAL, str(DEVICE_UNIT), "made-up-token", "example.org/cameras"):
+        assert private not in said.out + said.err
