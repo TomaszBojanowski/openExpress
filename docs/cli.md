@@ -245,6 +245,29 @@ install the update now or later, then restarts.
 has for the connected device, each with its regions. It needs no Garmin account: the server knows
 the device by its Unit ID.
 
+The list and the dry run of an update, with made-up numbers:
+
+```
+$ openexpress safety-cameras
+Safety cameras for DriveSmart 76:
+Safety Cameras (010-D9000-00)
+  region   1  006-D9001-00   912.3 kB  update available
+  region   2  006-D9002-00    28.9 kB  update available
+  region   3  006-D9003-00   525.5 kB  marked to reinstall; left out
+Folder on the device: POI
+2 regions to update, 941.1 kB.
+License (EULA): https://example.org/license
+
+$ openexpress safety-cameras update
+This is an experimental feature.
+It has not been tested on a real car navigator yet. openExpress first copies the device's POI folder to this computer, and `openexpress safety-cameras restore` writes those files back. An activation stays on Garmin's server.
+Updating safety cameras: 1 region, download 28.9 kB
+  + POI/006-D9002-00.gpi  28.9 kB  (region 2)
+1 more region has an update. Check on the device that the updated region works. Then update the rest: openexpress safety-cameras update --all
+License (EULA): https://example.org/license
+Dry run: nothing was downloaded, activated or written. Add --apply, and --accept-license to accept the license above.
+```
+
 - A region is one file in the folder the device declares for safety cameras, named after the
   region's part number. Garmin gives a region a number, no name.
 - The state of a region: `update available`, `up to date` (its file on the device has the size
