@@ -274,7 +274,8 @@ Dry run: nothing was downloaded, activated or written. Add --apply, and --accept
   of Garmin's, and both its unlock files are beside it), `marked to reinstall; left out`
   (Garmin offers it only for installing again), `not for this device`, or one of the two states
   an update that stopped leaves (below).
-- `safety-cameras update [--apply]` updates regions. This has not been tested on a real car
+- `safety-cameras update [--apply]` updates regions. A user has updated ten regions on a
+  DriveSmart 76, and the navigator shows the new databases. Nobody has tried `restore` on a real
   navigator yet. The dry run says which regions it would take and shows the address of the
   subscription's license. `--apply` alone does not accept it: without `--accept-license` the
   command shows the address again and ends before anything is downloaded, copied or activated.
