@@ -53,6 +53,9 @@ was checked on other devices is in the table below. Other Garmin devices that co
   (experimental, off by default).
 - Copies courses from GPX files to the device, which turns them into courses when it is
   unplugged, without Garmin Connect; lists and removes them (experimental).
+- Updates Garmin's safety cameras on a car navigator from the command line: it first copies the
+  device's safety camera files to this computer and can write them back (experimental, not tested
+  on a real car navigator yet; [details](docs/cli.md#safety-cameras)).
 - Installs, updates and removes Connect IQ apps, turns them on or off and puts them back in
   order – also on watches that hide their app folder, such as the fēnix 8.
 - Copies music, podcasts and audiobooks, with playlists.

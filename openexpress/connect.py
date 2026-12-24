@@ -10,7 +10,7 @@ import logging
 import time
 import uuid
 from dataclasses import dataclass
-from datetime import date
+from datetime import UTC, date, datetime
 from typing import Any
 from urllib.parse import parse_qsl, urlencode, urljoin, urlsplit
 
@@ -597,6 +597,37 @@ class GarminClient:
             # device), shown before an error
             _("Map activation"),
             json={"garminDeviceXml": device_xml.decode("utf-8"), "installedMaps": maps},
+        )
+
+    def safety_camera_updates(self, unit_id: int) -> dict:
+        """The safety camera subscriptions of the device, each with the regions Garmin has for
+        it; needs no login. Never kept: the answer holds download addresses with a token."""
+        return self._omt(
+            "GET",
+            f"Rce/ProtobufApi/Units/{unit_id}/products/updates/"
+            f"{language_tag(self.settings.locale)}",
+            # TRANSLATORS: name of a server request (looking for updates of Garmin's safety
+            # cameras), shown before an error
+            _("Safety camera check"),
+            quiet=True,  # the path names the device
+        )
+
+    def activate_safety_cameras(self, unit_id: int, subscription: str, region: int) -> dict:
+        """A region of a safety camera subscription activated for the device: the unlock data of
+        its file. In the words Garmin Express for Windows sends: the region's number and the
+        moment, in UTC. Sent once; never kept."""
+        now = datetime.fromtimestamp(time.time(), UTC)
+        part = f".{now.microsecond:06d}".rstrip("0") if now.microsecond else ""
+        return self._omt(
+            "POST",
+            f"Rce/ProtobufApi/units/{unit_id}/safetycameras/{subscription}/activate/"
+            f"{language_tag(self.settings.locale)}",
+            # TRANSLATORS: name of a server request (activating a region of Garmin's safety
+            # cameras for the device), shown before an error
+            _("Safety camera activation"),
+            quiet=True,  # the path names the device
+            json={"regionId": region,
+                  "downloadDateTimeUtc": f"{now:%Y-%m-%dT%H:%M:%S}{part}Z"},
         )
 
     # --- the account's devices --------------------------------------------------------
