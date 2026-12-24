@@ -10,7 +10,7 @@
 <meta name="theme-color" content="#1c1f24" media="(prefers-color-scheme: dark)">
 <link rel="icon" type="image/png" href="favicon.png">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
-<link rel="stylesheet" href="style.css?v=3887b282">
+<link rel="stylesheet" href="style.css?v=79a78a88">
 <link rel="canonical" href="https://openexpress.bojanowski.me/">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="openExpress">
@@ -30,21 +30,19 @@
     <img class="app-icon" src="icon.png" width="128" height="128" alt="">
     <h1>openExpress</h1>
     <p class="summary">Manage your Garmin device on Linux</p>
-    <p class="lead">An unofficial app for Garmin watches and bike computers: sync with Garmin Connect, software updates, maps, Connect IQ apps and music, over USB.</p>
-    <p class="new"><a href="#features">New in 0.21.0: safety cameras on car navigators (experimental)</a></p>
-    <p class="unofficial">Unofficial and independent: not affiliated with, endorsed by or supported by Garmin.</p>
     <p class="actions">
       <a class="button install" href="https://flatpak.bojanowski.me/io.github.tomaszbojanowski.OpenExpress.flatpakref">Install</a>
-      <a class="button secondary" href="#get-started">First start in 3 steps</a>
-      <a class="button source" href="https://github.com/TomaszBojanowski/openExpress">Source on GitHub</a>
     </p>
+    <p class="more-links"><a href="#get-started">First start in 3 steps</a> · <a href="https://github.com/TomaszBojanowski/openExpress">Source on GitHub</a></p>
     <p class="needs-line">You need a Garmin Connect account and the Garmin Express installer for Windows. No Windows needed: <a href="https://github.com/TomaszBojanowski/openExpress/blob/main/docs/guide.md#setup">how setup works</a>.</p>
+    <p class="unofficial">Unofficial and independent: not affiliated with, endorsed by or supported by Garmin.</p>
+    <p class="new"><a href="#experimental">New in 0.21.0: safety cameras on car navigators (experimental)</a></p>
   </div>
   <nav class="contents" aria-label="Contents">
     <ul>
+      <li><a href="#screenshots">In detail</a></li>
       <li><a href="#devices">Devices</a></li>
       <li><a href="#get-started">Get started</a></li>
-      <li><a href="#screenshots">In detail</a></li>
       <li><a href="#whats-new">What’s new</a></li>
       <li><a href="#privacy">Privacy</a></li>
       <li><a href="#faq">Questions</a></li>
@@ -55,59 +53,226 @@
 <main>
   <section class="shots" aria-label="Screenshot">
     <figure class="shot main-shot">
-      <a class="zoom" href="screenshots/full/light-activity-elevation.webp" data-dark="screenshots/full/dark-activity-elevation.webp">
+      <a class="zoom" href="screenshots/full/light-sync.webp" data-dark="screenshots/full/dark-sync.webp">
         <picture>
-          <source media="(prefers-color-scheme: dark)" srcset="screenshots/dark-activity-elevation.webp">
-          <img src="screenshots/light-activity-elevation.webp" width="1400" height="1036" alt="The page of a made-up trail run: its kind, date and device, its distance, time, pace and ascent, and its track on a plain grid coloured by elevation, chosen with the button under it, with the legend of the colours">
+          <source media="(prefers-color-scheme: dark)" srcset="screenshots/dark-sync.webp">
+          <img src="screenshots/light-sync.webp" width="1400" height="1036" alt="The device page of a fēnix 8 after a sync: its storage, the last sync just now with 8 files uploaded and 4 received, opened on what they were, and Background Sync">
         </picture>
       </a>
-      <figcaption>A trail run: its numbers, and its track coloured by elevation</figcaption>
+      <figcaption>A watch after a sync: what went up to Garmin Connect and what came down</figcaption>
     </figure>
   </section>
 
-  <section class="features" id="features" aria-labelledby="features-title">
-    <h2 id="features-title">What it does</h2>
+  <section class="press" aria-label="In the press">
+    <p>The no. 1 indie developer app on <a href="https://the5krunner.com/2026/11/17/best-indie-fitness-apps/">the5krunner for Q4 2026</a>. Read the <a href="https://the5krunner.com/2026/10/17/openexpress-garmin-express-linux/">Indie Spotlight article</a>.</p>
+  </section>
+
+  <section class="spotlight flip" id="features" aria-labelledby="sync-title">
+    <div class="spotlight-text">
+      <span id="screenshots"></span><span id="sync"></span><h2 id="sync-title">Sync with Garmin Connect</h2>
+      <p>New activities, sleep, HRV and other data go up to Garmin Connect. Courses, workouts and Connect IQ apps queued there come down to the device.</p>
+      <p>Click Sync, or turn on Background Sync to sync whenever the device is connected. Car navigators are not synced.</p>
+      <p class="note">More: <a href="https://github.com/TomaszBojanowski/openExpress/blob/main/docs/guide.md#sync-details">Sync details in the guide</a>.</p>
+    </div>
+    <figure class="shot spotlight-image">
+      <a class="zoom" href="screenshots/full/light-device.webp" data-dark="screenshots/full/dark-device.webp">
+        <picture>
+          <source media="(prefers-color-scheme: dark)" srcset="screenshots/dark-device.webp">
+          <img src="screenshots/light-device.webp" width="1400" height="1036" loading="lazy" alt="The device page of an Edge 1050 bike computer: its storage, the last sync just now, Background Sync and its updates">
+        </picture>
+      </a>
+      <figcaption>A bike computer’s page: storage, sync and updates</figcaption>
+    </figure>
+  </section>
+
+  <section class="spotlight" id="updates" aria-labelledby="updates-title">
+    <div class="spotlight-text">
+      <h2 id="updates-title">Software updates</h2>
+      <p>Software updates come from Garmin and are checked before they are written to the device. You choose what to install: nothing is installed as part of a sync.</p>
+      <p>Some watches keep voice prompts, fonts and similar files in folders the file manager does not show; their updates go there through <a href="#openpath">openPath</a>. Car navigators get software updates too.</p>
+      <p class="note">What was confirmed on which device: <a href="https://github.com/TomaszBojanowski/openExpress/blob/main/docs/devices.md">Supported devices</a>. More: <a href="https://github.com/TomaszBojanowski/openExpress/blob/main/docs/guide.md#software-updates">Software updates in the guide</a>.</p>
+    </div>
+    <figure class="shot spotlight-image">
+      <a class="zoom" href="screenshots/full/light-updates.webp" data-dark="screenshots/full/dark-updates.webp">
+        <picture>
+          <source media="(prefers-color-scheme: dark)" srcset="screenshots/dark-updates.webp">
+          <img src="screenshots/light-updates.webp" width="1400" height="1036" loading="lazy" alt="The Updates page of a fēnix 8: 2 updates available, its software 21.20 as a beta of 96.4 MB with Install, Install All and Check Again, a Sensor Hub Software update with Install, and Reinstall Components under Advanced">
+        </picture>
+      </a>
+      <figcaption>The updates Garmin offers: their versions and their sizes</figcaption>
+    </figure>
+  </section>
+
+  <section class="spotlight flip" id="maps" aria-labelledby="maps-title">
+    <div class="spotlight-text">
+      <h2 id="maps-title">Maps</h2>
+      <p>Install and update Garmin’s free maps, such as TopoActive, CourseView and Ski. Each download is checked by MD5 before it is written.</p>
+      <p>Copy maps of your own to the device, for example from OpenStreetMap. Files left over from older maps are shown, and removed when you ask.</p>
+      <p class="note">Maps go to the device’s internal memory, not to a memory card. More: <a href="https://github.com/TomaszBojanowski/openExpress/blob/main/docs/guide.md#maps">Maps in the guide</a>.</p>
+    </div>
+    <figure class="shot spotlight-image">
+      <a class="zoom" href="screenshots/full/light-maps.webp" data-dark="screenshots/full/dark-maps.webp">
+        <picture>
+          <source media="(prefers-color-scheme: dark)" srcset="screenshots/dark-maps.webp">
+          <img src="screenshots/light-maps.webp" width="1400" height="1036" loading="lazy" alt="The Maps page: a map with an update to install, a map up to date and one waiting for the device to be unplugged, two maps of your own and two free maps to install">
+        </picture>
+      </a>
+      <figcaption>Maps: Garmin’s free maps and your own</figcaption>
+    </figure>
+  </section>
+
+  <section class="spotlight" id="apps" aria-labelledby="apps-title">
+    <div class="spotlight-text">
+      <h2 id="apps-title">Connect IQ apps</h2>
+      <p>Install, update and remove apps, turn them on or off and put them back in order – also on watches that hide their app folder, such as the fēnix 8. Apps you added in the Connect IQ Store wait on the same page.</p>
+      <p class="note">App settings cannot be changed in openExpress. More: <a href="https://github.com/TomaszBojanowski/openExpress/blob/main/docs/guide.md#connect-iq-apps">Connect IQ apps in the guide</a>.</p>
+    </div>
+    <figure class="shot spotlight-image">
+      <a class="zoom" href="screenshots/full/light-apps.webp" data-dark="screenshots/full/dark-apps.webp">
+        <picture>
+          <source media="(prefers-color-scheme: dark)" srcset="screenshots/dark-apps.webp">
+          <img src="screenshots/light-apps.webp" width="1400" height="1036" loading="lazy" alt="The Apps page: four apps on the watch, one with an update, Update All, the order restored from a copy and an app of the account ready to install">
+        </picture>
+      </a>
+      <figcaption>Connect IQ apps: install, update, remove and put back in order</figcaption>
+    </figure>
+  </section>
+
+  <section class="spotlight flip" id="music" aria-labelledby="music-title">
+    <div class="spotlight-text">
+      <h2 id="music-title">Music</h2>
+      <p>Copy music, podcasts and audiobooks to the device, with playlists, and remove the files you no longer want there.</p>
+      <p class="note">More: <a href="https://github.com/TomaszBojanowski/openExpress/blob/main/docs/guide.md#music">Music in the guide</a>.</p>
+    </div>
+    <figure class="shot spotlight-image">
+      <a class="zoom" href="screenshots/full/light-music.webp" data-dark="screenshots/full/dark-music.webp">
+        <picture>
+          <source media="(prefers-color-scheme: dark)" srcset="screenshots/dark-music.webp">
+          <img src="screenshots/light-music.webp" width="1400" height="1036" loading="lazy" alt="The Music page: buttons to add music, podcasts and audiobooks from folders or files, three tracks and a podcast episode on the device, each with a button to remove it">
+        </picture>
+      </a>
+      <figcaption>Music, podcasts and audiobooks on the device</figcaption>
+    </figure>
+  </section>
+
+  <section class="activities" id="activities" aria-labelledby="activities-title">
+    <div class="spotlight">
+      <div class="spotlight-text">
+        <h2 id="activities-title">Activities</h2>
+        <p>Open an activity, from the device or from its backups, to see its numbers, its track on a map coloured by heart rate, elevation, pace or speed, its elevation along the distance with a cursor shared with the chart and the map, and its heart rate zones.</p>
+      </div>
+      <figure class="shot spotlight-image">
+      <a class="zoom" href="screenshots/full/light-activity-elevation.webp" data-dark="screenshots/full/dark-activity-elevation.webp">
+            <picture>
+              <source media="(prefers-color-scheme: dark)" srcset="screenshots/dark-activity-elevation.webp">
+              <img src="screenshots/light-activity-elevation.webp" width="1400" height="1036" loading="lazy" alt="The page of a made-up trail run: its kind, date and device, its distance, time, pace and ascent, and its track on a plain grid coloured by elevation, chosen with the button under it, with the legend of the colours">
+            </picture>
+          </a>
+        <figcaption>A trail run: its numbers, and its track coloured by elevation</figcaption>
+      </figure>
+    </div>
+    <div class="spotlight flip">
+      <div class="spotlight-text">
+        <p>With an activity journal, which openExpress keeps on this computer only after your yes, the Activities page also shows what is new since the device’s last connection, and the year: its numbers, a calendar and records. The journal sends nothing anywhere; you can turn it off or delete it in Preferences.</p>
+      </div>
+      <figure class="shot spotlight-image">
+        <a class="zoom" href="screenshots/full/light-activities-new.webp" data-dark="screenshots/full/dark-activities-new.webp">
+          <picture>
+            <source media="(prefers-color-scheme: dark)" srcset="screenshots/dark-activities-new.webp">
+            <img src="screenshots/light-activities-new.webp" width="1400" height="1036" loading="lazy" alt="The Activities page of a made-up watch with its journal kept: three new activities since Friday, uploaded to Garmin Connect just now, their distance, time and total ascent in a card, the climb compared with the Burj Khalifa, and a tile for each: a hike, a road ride and a trail run, each with the shape of its track; under them the numbers of the year">
+          </picture>
+        </a>
+        <figcaption>What is new since the last connection</figcaption>
+      </figure>
+    </div>
+    <p class="note">The screenshots show made-up activities, drawn by the program from made-up data. More: <a href="https://github.com/TomaszBojanowski/openExpress/blob/main/docs/guide.md#activities">Activities in the guide</a>.</p>
+  </section>
+
+  <section class="spotlight" id="device-status" aria-labelledby="status-title">
+    <div class="spotlight-text">
+      <h2 id="status-title">Device Status</h2>
+      <p>What needs attention on the device: its crashes and software updates, what takes its space, and the files it no longer needs (older memory dumps and updates it did not install), removed only after a confirmation.</p>
+      <p class="note">More: <a href="https://github.com/TomaszBojanowski/openExpress/blob/main/docs/guide.md#device-status">Device Status in the guide</a>.</p>
+    </div>
+    <figure class="shot spotlight-image">
+      <a class="zoom" href="screenshots/full/light-status.webp" data-dark="screenshots/full/dark-status.webp">
+        <picture>
+          <source media="(prefers-color-scheme: dark)" srcset="screenshots/dark-status.webp">
+          <img src="screenshots/light-status.webp" width="1400" height="1036" loading="lazy" alt="The Device Status page of a watch: four crashes in the last 30 days, its storage by kind of file, maps the largest, and the start of its history">
+        </picture>
+      </a>
+      <figcaption>Crashes in the last 30 days and the storage by kind of file</figcaption>
+    </figure>
+  </section>
+
+  <section class="spotlight flip" id="courses" aria-labelledby="courses-title">
+    <div class="spotlight-text">
+      <h2 id="courses-title">Courses</h2>
+      <p>Experimental. Copy a GPX file to the watch or bike computer, and the device turns it into a course when you unplug it – no Garmin Connect needed. Before the copy you see the track on a map and the name it will get on the device. The points of a route are joined with straight lines, not roads.</p>
+      <p>The Courses page lists the courses on the device and where each came from, the files waiting for it and how many locations it has saved.</p>
+      <p class="note">The courses in the screenshot are made up. More: <a href="https://github.com/TomaszBojanowski/openExpress/blob/main/docs/guide.md#courses">Courses in the guide</a>.</p>
+    </div>
+    <figure class="shot spotlight-image">
+      <a class="zoom" href="screenshots/full/light-courses.webp" data-dark="screenshots/full/dark-courses.webp">
+        <picture>
+          <source media="(prefers-color-scheme: dark)" srcset="screenshots/dark-courses.webp">
+          <img src="screenshots/light-courses.webp" width="1400" height="1036" loading="lazy" alt="The Courses page of a fēnix 8: four courses, two copied by openExpress and one from Garmin Connect, a GPX file waiting for the watch to be unplugged, and 14 saved locations">
+        </picture>
+      </a>
+      <figcaption>The courses on the watch, and a file waiting for it</figcaption>
+    </figure>
+  </section>
+
+  <section class="spotlight" id="sensors" aria-labelledby="sensors-title">
+    <div class="spotlight-text">
+      <h2 id="sensors-title">Sensors and solar charging</h2>
+      <p>The device page lists the sensors on your Garmin Connect account with their batteries, low ones first, and when each was last connected. For a device that charges from the sun, Solar Charging says how much activity time the sun added today and in the last 7&nbsp;days. openExpress only reads them from your account.</p>
+      <p class="note">On the command line: <code>openexpress sensors</code> and <code>openexpress solar</code>.</p>
+    </div>
+    <figure class="shot spotlight-image">
+      <a class="zoom" href="screenshots/full/light-sensors.webp" data-dark="screenshots/full/dark-sensors.webp">
+        <picture>
+          <source media="(prefers-color-scheme: dark)" srcset="screenshots/dark-sensors.webp">
+          <img src="screenshots/light-sensors.webp" width="1400" height="1036" loading="lazy" alt="The device page of a watch: the Garmin Connect account with Account Sensors opened on five sensors, their batteries and last connections, one with a low battery, and Solar Charging: the activity time gained today and in the last 7 days">
+        </picture>
+      </a>
+      <figcaption>The account’s five sensors with their batteries, and solar charging</figcaption>
+    </figure>
+  </section>
+
+  <section class="openpath" id="openpath" aria-labelledby="openpath-title">
+    <h2 id="openpath-title">Reaches what the file manager cannot</h2>
+    <p>Some Garmin watches keep voice prompts, fonts and some updates in folders the file manager does not show. openPath, openExpress’s own direct USB connection, reads and writes there, so those updates go where they belong.</p>
+    <img class="openpath-picture" src="openpath/openpath-drogi.webp" width="2400" height="880" loading="lazy" alt="Two routes from the computer to the watch: the file manager takes a detour; openPath goes straight">
+    <p class="note">More: <a href="https://github.com/TomaszBojanowski/openExpress#openpath">openPath in the documentation</a>.</p>
+  </section>
+
+  <section class="experimental" id="experimental" aria-labelledby="experimental-title">
+    <h2 id="experimental-title">Experimental</h2>
+    <p>New, and tried on few devices so far; reports are welcome. Courses, above, are experimental too.</p>
     <ul class="cards">
-      <li class="card">
-        <span class="chip"><svg viewBox="0 0 16 16" width="20" height="20" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M13.2 6.2A5.4 5.4 0 0 0 3.4 4.6"/><path d="M3 1.9v2.9h2.9"/><path d="M2.8 9.8a5.4 5.4 0 0 0 9.8 1.6"/><path d="M13 14.1v-2.9h-2.9"/></svg></span>
+      <li class="card" id="satellite-data">
         <div>
-          <h3>Sync with Garmin Connect</h3>
-          <p>New activities, sleep, HRV and other data go up to Garmin Connect. Courses, workouts and Connect IQ apps queued there come down to the device.</p>
+          <h3>Satellite data</h3>
+          <p>Keeps the GPS satellite data on the device current when it syncs, or at the press of a button, without the phone, so that the device gets its first GPS fix sooner. Off by default. Tried on a Forerunner&nbsp;45, a fēnix&nbsp;8 and an Edge&nbsp;1050. <a href="https://github.com/TomaszBojanowski/openExpress/blob/main/docs/guide.md#satellite-data-experimental">Satellite data in the guide</a>.</p>
+        </div>
+      </li>
+      <li class="card" id="safety-cameras">
+        <div>
+          <h3>Safety cameras on car navigators</h3>
+          <p>Updates Garmin’s safety cameras from the command line. It copies the device’s safety camera files to this computer first and can write them back. Not tested on a real car navigator yet; an activation on Garmin’s server cannot be undone. <a href="https://github.com/TomaszBojanowski/openExpress/blob/main/docs/cli.md#safety-cameras">Safety cameras in the documentation</a>.</p>
         </div>
       </li>
       <li class="card">
-        <span class="chip"><svg viewBox="0 0 16 16" width="20" height="20" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M8 2v8"/><path d="M4.8 7 8 10.2 11.2 7"/><path d="M2.5 11.5V13a1 1 0 0 0 1 1h9a1 1 0 0 0 1-1v-1.5"/></svg></span>
         <div>
-          <h3>Software updates and maps</h3>
-          <p>Software updates of the device, and free maps such as TopoActive, CourseView and Ski, checked by MD5 before they are written; maps of your own too. Files left over from older maps are shown, and removed when you ask. On car navigators, Garmin's safety cameras too, from the command line (experimental).</p>
+          <h3>Adding a device to your account</h3>
+          <p>A device that is not on your Garmin Connect account yet can be added to it from openExpress. <a href="https://github.com/TomaszBojanowski/openExpress/blob/main/docs/guide.md#sync-details">Sync details in the guide</a>.</p>
         </div>
       </li>
       <li class="card">
-        <span class="chip"><svg viewBox="0 0 16 16" width="20" height="20" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="2" width="5" height="5" rx="1.2"/><rect x="9" y="2" width="5" height="5" rx="1.2"/><rect x="2" y="9" width="5" height="5" rx="1.2"/><rect x="9" y="9" width="5" height="5" rx="1.2"/></svg></span>
         <div>
-          <h3>Connect IQ apps</h3>
-          <p>Installs, updates and removes apps, turns them on or off and puts them in order – also on watches that hide their app folder.</p>
-        </div>
-      </li>
-      <li class="card">
-        <span class="chip"><svg viewBox="0 0 16 16" width="20" height="20" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M6 12.4V3.3l7-1.5v9.1"/><circle cx="4.2" cy="12.4" r="1.8"/><circle cx="11.2" cy="10.9" r="1.8"/></svg></span>
-        <div>
-          <h3>Music</h3>
-          <p>Music, podcasts and audiobooks, with playlists.</p>
-        </div>
-      </li>
-      <li class="card">
-        <span class="chip"><svg viewBox="0 0 16 16" width="20" height="20" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M1.8 3.6 5.6 2l4.8 2 3.8-1.6v10L10.4 14l-4.8-2-3.8 1.6z"/><path d="M5.6 2v10M10.4 4v10"/></svg></span>
-        <div>
-          <h3>Activities and courses</h3>
-          <p>The activities of the device and of its backups, each on a page of its own; courses from GPX files, copied to the device without Garmin Connect (experimental).</p>
-        </div>
-      </li>
-      <li class="card">
-        <span class="chip"><svg viewBox="0 0 16 16" width="20" height="20" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="2.5" width="12" height="3.5" rx="1"/><path d="M3 6v6.5a1 1 0 0 0 1 1h8a1 1 0 0 0 1-1V6"/><path d="M6.3 9h3.4"/></svg></span>
-        <div>
-          <h3>Backups and diagnostics</h3>
-          <p>Backups of the device and, with Keep Diagnostic Files turned on, copies of its diagnostic files, kept on your computer.</p>
+          <h3>Maps on a car navigator</h3>
+          <p>On a car navigator that hides its folder of software and maps, such as the Drive&nbsp;53&nbsp;EX, a map can be installed only as a trial from the command line. <a href="https://github.com/TomaszBojanowski/openExpress/blob/main/docs/guide.md#maps-on-a-car-navigator-a-trial">Maps on a car navigator in the guide</a>.</p>
         </div>
       </li>
     </ul>
@@ -119,17 +284,44 @@
       <li>Light and dark style</li>
       <li>English, Polish, German, Czech, French and Spanish</li>
     </ul>
-  </section>
-
-  <section class="press" aria-label="In the press">
-    <p>The no. 1 indie developer app on <a href="https://the5krunner.com/2026/11/17/best-indie-fitness-apps/">the5krunner for Q4 2026</a>. Read the <a href="https://the5krunner.com/2026/10/17/openexpress-garmin-express-linux/">Indie Spotlight article</a>.</p>
+    <p class="note">Backups of the device and, with Keep Diagnostic Files turned on, copies of its diagnostic files are kept on your computer.</p>
   </section>
 
   <section class="devices" id="devices" aria-labelledby="devices-title">
     <h2 id="devices-title">Does it work with my device?</h2>
-    <ul class="device-lists">
-      <li><strong>Tested by the developer:</strong> fēnix&nbsp;8, Edge&nbsp;1050, Varia&nbsp;RTL515.</li>
-      <li><strong>Reported by users:</strong> more fēnix models (8&nbsp;AMOLED, 7, 7X, 7S, 6&nbsp;Pro, 6S&nbsp;Pro, 5X), Instinct&nbsp;3 and Instinct&nbsp;2S&nbsp;Solar, Enduro&nbsp;3, Edge&nbsp;1040, 540 and 820, Forerunner&nbsp;970, 955, 920XT, 735XT, 170&nbsp;Music, 165, 55 and 45, Venu&nbsp;3, Venu&nbsp;X1 and Venu&nbsp;2S, vívoactive&nbsp;5, inReach&nbsp;Mini&nbsp;2, the zūmo&nbsp;595LM and the Drive&nbsp;53&nbsp;EX car navigator.</li>
+    <p>Tested by the developer or reported by users:</p>
+    <ul class="models">
+      <li class="mine">fēnix&nbsp;8 <span>tested by the developer</span></li>
+      <li>fēnix&nbsp;8&nbsp;AMOLED</li>
+      <li>fēnix&nbsp;7</li>
+      <li>fēnix&nbsp;7X</li>
+      <li>fēnix&nbsp;7S</li>
+      <li>fēnix&nbsp;6&nbsp;Pro</li>
+      <li>fēnix&nbsp;6S&nbsp;Pro</li>
+      <li>fēnix&nbsp;5X</li>
+      <li>Enduro&nbsp;3</li>
+      <li>Instinct&nbsp;3</li>
+      <li>Instinct&nbsp;2S&nbsp;Solar</li>
+      <li>Forerunner&nbsp;970</li>
+      <li>Forerunner&nbsp;955</li>
+      <li>Forerunner&nbsp;920XT</li>
+      <li>Forerunner&nbsp;735XT</li>
+      <li>Forerunner&nbsp;170&nbsp;Music</li>
+      <li>Forerunner&nbsp;165</li>
+      <li>Forerunner&nbsp;55</li>
+      <li>Forerunner&nbsp;45</li>
+      <li>Venu&nbsp;3</li>
+      <li>Venu&nbsp;X1</li>
+      <li>Venu&nbsp;2S</li>
+      <li>vívoactive&nbsp;5</li>
+      <li class="mine">Edge&nbsp;1050 <span>tested by the developer</span></li>
+      <li>Edge&nbsp;1040</li>
+      <li>Edge&nbsp;540</li>
+      <li>Edge&nbsp;820</li>
+      <li class="mine">Varia&nbsp;RTL515 <span>tested by the developer</span></li>
+      <li>inReach&nbsp;Mini&nbsp;2</li>
+      <li>zūmo&nbsp;595LM</li>
+      <li>Drive&nbsp;53&nbsp;EX</li>
     </ul>
     <p>Other Garmin watches and bike computers that connect over USB as a media device (MTP) should work too. What works on each: <a href="https://github.com/TomaszBojanowski/openExpress/blob/main/docs/devices.md">Supported devices</a>.</p>
     <p class="actions left"><a class="button report" href="https://github.com/TomaszBojanowski/openExpress/issues/new?template=device_report.yml">Report your device</a></p>
@@ -181,153 +373,6 @@ flatpak install --user bojanowski io.github.tomaszbojanowski.OpenExpress</code><
       </li>
     </ol>
     <p class="note">Step by step: <a href="https://github.com/TomaszBojanowski/openExpress/blob/main/docs/guide.md#setup">Usage</a>. Current version: <a href="https://github.com/TomaszBojanowski/openExpress/releases/tag/v0.21.0">0.21.0</a>. Without the repository, download the <code>.flatpak</code> bundle from <a href="https://github.com/TomaszBojanowski/openExpress/releases">Releases</a>; a bundle does not update itself. <a href="https://github.com/TomaszBojanowski/openExpress/blob/main/docs/install.md">Other ways to install</a>.</p>
-  </section>
-
-  <section class="shots more-shots" id="screenshots" aria-label="Screenshots">
-    <figure class="shot wide-shot">
-      <a class="zoom" href="screenshots/full/light-start.webp" data-dark="screenshots/full/dark-start.webp">
-        <picture>
-          <source media="(prefers-color-scheme: dark)" srcset="screenshots/dark-start.webp">
-          <img src="screenshots/light-start.webp" width="1400" height="1036" loading="lazy" alt="The page of devices: a fēnix 8 and an Edge 1050 connected, three devices remembered">
-        </picture>
-      </a>
-      <figcaption>The devices connected, and those remembered</figcaption>
-    </figure>
-  </section>
-
-  <section class="activities" id="activities" aria-labelledby="activities-title">
-    <h2 id="activities-title">Activities</h2>
-    <div class="spotlight flip">
-      <div class="spotlight-text">
-        <p>Open an activity, from the device or from its backups, to see its numbers, its track on a map coloured by heart rate, elevation, pace or speed, its elevation along the distance with a cursor shared with the chart and the map, and its heart rate zones.</p>
-      </div>
-      <figure class="shot spotlight-image">
-        <a class="zoom" href="screenshots/full/light-activity-hr.webp" data-dark="screenshots/full/dark-activity-hr.webp">
-          <picture>
-            <source media="(prefers-color-scheme: dark)" srcset="screenshots/full/dark-activity-hr.webp">
-            <img src="screenshots/full/light-activity-hr.webp" width="2000" height="1480" loading="lazy" alt="The chart of the trail run's heart rate over the bands of the zones, each labelled on the right with a colour square and the zone name, its cursor at 1:06:40 with 155 bpm, and its laps under it">
-          </picture>
-        </a>
-        <figcaption>The chart of heart rate over the zones</figcaption>
-      </figure>
-    </div>
-    <div class="spotlight">
-      <div class="spotlight-text">
-        <p>With an activity journal, which openExpress keeps on this computer only after your yes, the Activities page also shows what is new since the device’s last connection, and the year: its numbers, a calendar and records. The journal sends nothing anywhere; you can turn it off or delete it in Preferences.</p>
-      </div>
-      <figure class="shot spotlight-image">
-        <a class="zoom" href="screenshots/full/light-activities-new.webp" data-dark="screenshots/full/dark-activities-new.webp">
-          <picture>
-            <source media="(prefers-color-scheme: dark)" srcset="screenshots/dark-activities-new.webp">
-            <img src="screenshots/light-activities-new.webp" width="1400" height="1036" loading="lazy" alt="The Activities page of a made-up watch with its journal kept: three new activities since Friday, uploaded to Garmin Connect just now, their distance, time and total ascent in a card, the climb compared with the Burj Khalifa, and a tile for each: a hike, a road ride and a trail run, each with the shape of its track; under them the numbers of the year">
-          </picture>
-        </a>
-        <figcaption>What is new since the last connection</figcaption>
-      </figure>
-    </div>
-    <p class="note">The screenshots show made-up activities, drawn by the program from made-up data. More: <a href="https://github.com/TomaszBojanowski/openExpress/blob/main/docs/guide.md#activities">Activities in the guide</a>.</p>
-  </section>
-
-  <section class="spotlight flip" id="updates" aria-labelledby="updates-title">
-    <div class="spotlight-text">
-      <h2 id="updates-title">Software updates</h2>
-      <p>Updates for the device, downloaded from Garmin and checked before they are written to it. A car navigator whose folder of software and maps is hidden from the file manager, such as the Drive&nbsp;53&nbsp;EX, gets its software updates and its time zone map in that folder too, confirmed on one Drive&nbsp;53&nbsp;EX; its maps can be installed only as a command-line trial, which installed one map update there.</p>
-      <p>Some watches keep voice prompts, speech and keyboard models and fonts in folders hidden from the file manager: openExpress writes their updates there through <a href="#openpath">openPath</a> and checks each one after the copy; Install All goes on when one file is refused and says at the end what was not installed. Confirmed on one fēnix&nbsp;8 with the voice prompts and a font.</p>
-    </div>
-    <figure class="shot spotlight-image">
-      <a class="zoom" href="screenshots/full/light-updates.webp" data-dark="screenshots/full/dark-updates.webp">
-        <picture>
-          <source media="(prefers-color-scheme: dark)" srcset="screenshots/dark-updates.webp">
-          <img src="screenshots/light-updates.webp" width="1400" height="1036" loading="lazy" alt="The Updates page of a fēnix 8: 3 updates available, the system software 23.39 → 24.20 of 61.8 MB with Install, Install All and Check Again, an audio prompt bundle and a map support file with Install, and Reinstall Components under Advanced">
-        </picture>
-      </a>
-      <figcaption>The updates Garmin offers: their versions and their sizes</figcaption>
-    </figure>
-  </section>
-
-  <section class="spotlight" aria-labelledby="apps-title">
-    <div class="spotlight-text">
-      <h2 id="apps-title">Connect IQ apps</h2>
-      <p>Install, update and remove apps, turn them on or off and put them back in order – also on watches that hide their app folder, such as the fēnix 8. Apps you added in the Connect IQ Store wait on the same page.</p>
-    </div>
-    <a class="zoom spotlight-image" href="screenshots/full/light-apps.webp" data-dark="screenshots/full/dark-apps.webp" data-caption="Connect IQ apps: install, update, remove and put back in order">
-      <picture>
-        <source media="(prefers-color-scheme: dark)" srcset="screenshots/dark-apps.webp">
-        <img src="screenshots/light-apps.webp" width="1400" height="1036" loading="lazy" alt="The Apps page: an app with an update, Update All, the order restored from a copy and an app of the account ready to install">
-      </picture>
-    </a>
-  </section>
-
-  <section class="openpath" id="openpath" aria-labelledby="openpath-title">
-    <h2 id="openpath-title">Reaches what the file manager cannot</h2>
-    <p>Newer Garmin watches keep voice prompts, fonts and some updates in folders the file manager does not show. openPath, openExpress’s own direct USB connection, reads and writes there, so those updates go where they belong.</p>
-    <img class="openpath-picture" src="openpath/openpath-drogi.webp" width="2400" height="880" loading="lazy" alt="Two routes from the computer to the watch: the file manager takes a detour; openPath goes straight">
-    <p class="note">More: <a href="https://github.com/TomaszBojanowski/openExpress#openpath">openPath in the documentation</a>.</p>
-  </section>
-
-  <section class="spotlight flip" id="device-status" aria-labelledby="status-title">
-    <div class="spotlight-text">
-      <h2 id="status-title">Device Status</h2>
-      <p>What needs attention on the device: its crashes and software updates, what takes its space, and the files it no longer needs (older memory dumps and updates it did not install), removed only after a confirmation.</p>
-    </div>
-    <figure class="shot spotlight-image">
-      <a class="zoom" href="screenshots/full/light-status.webp" data-dark="screenshots/full/dark-status.webp">
-        <picture>
-          <source media="(prefers-color-scheme: dark)" srcset="screenshots/dark-status.webp">
-          <img src="screenshots/light-status.webp" width="1400" height="1036" loading="lazy" alt="The Device Status page of a fēnix 8 watch: four crashes in the last 30 days, its storage by kind of file, maps the largest, and at the top of its history the software update from 23.39 to 24.20">
-        </picture>
-      </a>
-      <figcaption>Crashes in the last 30 days and the storage by kind of file</figcaption>
-    </figure>
-  </section>
-
-  <section class="spotlight" id="courses" aria-labelledby="courses-title">
-    <div class="spotlight-text">
-      <h2 id="courses-title">Courses</h2>
-      <p>Experimental. Copy a GPX file to the watch or bike computer, and the device turns it into a course when you unplug the cable – no Garmin Connect needed. Before the copy, the file is shown on a map with its name on the device and what the device will do with it; the points of a route are joined with straight lines, not roads, and the confirmation dialog says so. The Courses page lists the courses on the device and where each came from, the files waiting for it and its saved locations. Tried on an Edge 1050 and a fēnix 8.</p>
-      <p class="note">The courses in the screenshots are made up, around Gdańsk, Sopot and Gdynia.</p>
-    </div>
-    <figure class="shot spotlight-image">
-      <a class="zoom" href="screenshots/full/light-courses.webp" data-dark="screenshots/full/dark-courses.webp">
-        <picture>
-          <source media="(prefers-color-scheme: dark)" srcset="screenshots/dark-courses.webp">
-          <img src="screenshots/light-courses.webp" width="1400" height="1036" loading="lazy" alt="The Courses page of a fēnix 8: four courses, two copied by openExpress and one from Garmin Connect, a GPX file waiting for the watch to be unplugged, and 14 saved locations">
-        </picture>
-      </a>
-      <figcaption>The courses on the watch, and a file waiting for it</figcaption>
-    </figure>
-  </section>
-
-  <section class="spotlight flip" id="sensors" aria-labelledby="sensors-title">
-    <div class="spotlight-text">
-      <h2 id="sensors-title">Sensors and solar charging</h2>
-      <p>On the device page, Account Sensors lists the sensors on your Garmin Connect account with their batteries and when each was last connected, low batteries first. For a watch or bike computer that charges from the sun, Solar Charging says how much activity time the sun added today and in the last 7&nbsp;days. openExpress only reads them from your account; on the command line: <code>openexpress sensors</code> and <code>openexpress solar</code>.</p>
-    </div>
-    <figure class="shot spotlight-image">
-      <a class="zoom" href="screenshots/full/light-account.webp" data-dark="screenshots/full/dark-account.webp">
-        <picture>
-          <source media="(prefers-color-scheme: dark)" srcset="screenshots/dark-account.webp">
-          <img src="screenshots/light-account.webp" width="1400" height="1036" loading="lazy" alt="The device page of a fēnix 8 Solar: the Garmin Connect account with Account Sensors expanded on five sensors, their batteries and last connections, and Solar Charging: under a minute in the last 7 days">
-        </picture>
-      </a>
-      <figcaption>The account's five sensors with their batteries, and solar charging</figcaption>
-    </figure>
-  </section>
-
-  <section class="spotlight" id="satellite-data" aria-labelledby="satellite-title">
-    <div class="spotlight-text">
-      <h2 id="satellite-title">Satellite data (experimental)</h2>
-      <p>Satellite data helps a device get its first GPS fix sooner after a break; usually the phone app keeps it current. With Satellite Data turned on, openExpress keeps it current when the device syncs, without the phone: it only refreshes the files the device already keeps, downloaded from Garmin's server without your account or any detail of the device. Off by default; tried on a Forerunner&nbsp;45, a fēnix&nbsp;8 and an Edge&nbsp;1050 bike computer. The row says how old the data on the device is, read when the device page is opened. On a watch that hides these files, such as the fēnix&nbsp;8, openExpress looks for them then too, so the row appears without a first sync. A button in the row updates the data at once, without a sync and without signing in, and uploads nothing.</p>
-    </div>
-    <figure class="shot spotlight-image">
-      <a class="zoom" href="screenshots/full/light-device.webp" data-dark="screenshots/full/dark-device.webp">
-        <picture>
-          <source media="(prefers-color-scheme: dark)" srcset="screenshots/dark-device.webp">
-          <img src="screenshots/light-device.webp" width="1400" height="1036" loading="lazy" alt="The device page of a fēnix 8 watch: under Updates, its software up to date, updates for its maps, and Satellite Data turned on, experimental, with the age of the data on the device">
-        </picture>
-      </a>
-      <figcaption>Turned on: how old the data on the watch is, read when its page opens</figcaption>
-    </figure>
   </section>
 
   <section class="whats-new" id="whats-new" aria-labelledby="whats-new-title">
