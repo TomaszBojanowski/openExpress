@@ -37,15 +37,16 @@ them. It contains no Garmin code; the application key, its secret and the value 
 addresses are read from **your own copy** of the official installer during setup.
 
 **Status:** beta. The main features are tested on the developer's fēnix 8 and Edge 1050; what
-was checked on other devices is in the table below. Other Garmin devices that connect over USB
-(MTP) should work too – reports are welcome.
+was checked on each device is in [Supported devices](docs/devices.md). Other Garmin devices that
+connect over USB (MTP) should work too – reports are welcome.
 
 - Syncs with Garmin Connect: new activities, sleep, HRV and other data go up; courses, workouts and
   Connect IQ apps queued in Garmin Connect come down to the device; TrueUp (the daily totals Garmin
   Connect adjusts when you own several devices). A device not yet on your account can be added from
   openExpress (experimental).
 - Installs and updates software and free maps (TopoActive, CourseView, Ski…), checked by MD5
-  before they are written, and copies maps of your own.
+  before they are written, and copies maps of your own. openExpress shows files left over from
+  older maps and removes them if you ask.
 - Keeps the GPS satellite data current when the device syncs, or at the press of a button without a
   sync, on devices that already keep it in a format openExpress knows (tried on the Forerunner 45,
   the fēnix 8 and the Edge 1050), without the phone: it only refreshes the files the device already
@@ -54,11 +55,12 @@ was checked on other devices is in the table below. Other Garmin devices that co
 - Copies courses from GPX files to the device, which turns them into courses when it is
   unplugged, without Garmin Connect; lists and removes them (experimental).
 - Updates Garmin's safety cameras on a car navigator from the command line: it first copies the
-  device's safety camera files to this computer and can write them back (experimental, not tested
-  on a real car navigator yet; [details](docs/cli.md#safety-cameras)).
+  device's safety camera files to this computer and can write them back (experimental; the update
+  has not been tested on a real car navigator yet; [details](docs/cli.md#safety-cameras)).
 - Installs, updates and removes Connect IQ apps, turns them on or off and puts them back in
   order – also on watches that hide their app folder, such as the fēnix 8.
-- Copies music, podcasts and audiobooks, with playlists.
+- Copies music, podcasts and audiobooks to the device, with playlists, and removes the files you no
+  longer want there.
 - Shows the activities of the device and of its backups and, with an activity journal kept on
   this computer after your yes, what is new since the last connection. Each activity has its own
   page in the units of the device: its numbers, the track on a map coloured by heart rate,
