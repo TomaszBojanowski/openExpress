@@ -6,7 +6,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: openexpress\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-25 11:56+0100\n"
+"POT-Creation-Date: 2026-12-25 12:02+0100\n"
 "PO-Revision-Date: 2026-10-11 02:36+0200\n"
 "Last-Translator: Tomasz Bojanowski\n"
 "Language-Team: none\n"
@@ -3046,6 +3046,77 @@ msgid "The file {name} replaced is kept at {path} (SHA-256 {sha256})."
 msgstr ""
 "Plik zastąpiony przez {name} jest zachowany w {path} (SHA-256 {sha256})."
 
+#. TRANSLATORS: `openexpress maps regions`: the state of a map as Garmin's server gives
+#. it, after the map's name and version ("City Navigator 2027.30: installed; …")
+#: openexpress/cli.py
+#, python-brace-format
+msgctxt "map state"
+msgid "not installed"
+msgstr "niezainstalowana"
+
+#. TRANSLATORS: `openexpress maps regions`: the state of a map as Garmin's server gives
+#. it
+#: openexpress/cli.py
+#, python-brace-format
+msgctxt "map state"
+msgid "installed"
+msgstr "zainstalowana"
+
+#. TRANSLATORS: `openexpress maps regions`: the state of a map as Garmin's server gives
+#. it: the device has a part of its files
+#: openexpress/cli.py
+#, python-brace-format
+msgctxt "map state"
+msgid "partly installed"
+msgstr "zainstalowana częściowo"
+
+#. TRANSLATORS: `openexpress maps regions`: the state of a map as Garmin's server gives
+#. it: the device has a newer version of it than the server
+#: openexpress/cli.py
+#, python-brace-format
+msgctxt "map state"
+msgid "installed, newer than the version Garmin's server has"
+msgstr "zainstalowana, nowsza niż wersja na serwerze Garmina"
+
+#: openexpress/cli.py
+#, python-brace-format
+msgid "Map regions for {device}, as Garmin's server lists them:"
+msgstr "Regiony map dla {device} według serwera Garmina:"
+
+#. TRANSLATORS: `openexpress maps regions`, after the state of a map: Garmin's answer
+#. says whether the map may be removed from the device
+#: openexpress/cli.py
+#, python-brace-format
+msgid "the server allows removing it"
+msgstr "serwer pozwala ją usunąć"
+
+#: openexpress/cli.py
+#, python-brace-format
+msgid "the server does not allow removing it"
+msgstr "serwer nie pozwala jej usunąć"
+
+#. TRANSLATORS: `openexpress maps regions`, after the size of a variant of a map:
+#. the size of the largest of its files
+#: openexpress/cli.py
+#, python-brace-format
+msgid "largest file {size}"
+msgstr "największy plik {size}"
+
+#. TRANSLATORS: `openexpress maps regions`: the variant of a map that Garmin's
+#. server marks as the preferred one
+#: openexpress/cli.py
+#, python-brace-format
+msgctxt "map variant"
+msgid "preferred"
+msgstr "preferowany"
+
+#. TRANSLATORS: `openexpress maps regions`: a variant of a map one of whose files
+#. is larger than 4 GiB
+#: openexpress/cli.py
+#, python-brace-format
+msgid "a file over 4 GiB"
+msgstr "plik ponad 4 GiB"
+
 #: openexpress/cli.py
 #, python-brace-format
 msgid "Download URL signing data is missing. Run: {command}"
@@ -5210,6 +5281,17 @@ msgid "remove old map files that Garmin lists and no map on the device uses"
 msgstr ""
 "usuwa stare pliki map, które podaje Garmin i których nie używa żadna mapa na "
 "urządzeniu"
+
+#: openexpress/cli.py
+#, python-brace-format
+msgid ""
+"every map with the variants Garmin's server lists for it (its regions): "
+"sizes, the largest file and the preferred one; nothing is read but the "
+"server's answer"
+msgstr ""
+"każda mapa z wariantami, które podaje dla niej serwer Garmina (jej "
+"regionami): rozmiary, największy plik i wariant preferowany; czytana jest "
+"tylko odpowiedź serwera"
 
 #: openexpress/cli.py
 #, python-brace-format

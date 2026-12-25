@@ -30,6 +30,7 @@ the two are separate installations, see
 | `openexpress updates --install PART…\|all [--apply]` | download with MD5 check and copy to the device, which installs the update once unplugged ([details](#updates)) |
 | `openexpress updates --install PART… --hidden-folder-trial [--apply]` | as `--install`, for updates whose folder a watch hides inside `GARMIN`, but the file it replaces is kept in `hidden-folder-trial/` in openExpress's data folder (its SHA-256 printed) and the first refusal ends it; part numbers only, not `all`; the window does not offer it |
 | `openexpress maps [--all]` | installed maps and maps of your own; `--all` also those available for download (TopoActive, base maps, CourseView, Ski) |
+| `openexpress maps regions` | every map with the variants Garmin's server lists for it (for a road map, its regions): their sizes, the largest file of each and the one the server prefers; read from the server's answer alone ([details](#maps-regions)) |
 | `openexpress maps install NAME [--apply]` | install a map assigned to the device (download, activation, write) |
 | `openexpress maps install NAME --hidden-folder-trial [--apply]` | a trial: install a map whose files go to a folder the device hides from the file manager (a car navigator's `.System`), over a direct USB connection; see [Maps on a car navigator](guide.md#maps-on-a-car-navigator-a-trial) |
 | `openexpress maps update [--apply]`, `maps remove NAME [--apply]` | update and remove maps |
@@ -238,6 +239,33 @@ install the update now or later, then restarts.
   this way: the old file of that name deleted first, the new one checked by its size and read back
   whole against its MD5. The device's other updates go first, its own software last, and the first
   failure stops the rest, saying what is on the device.
+
+### maps regions
+
+`openexpress maps regions` lists every map Garmin's server has for the connected device with all
+the variants the server offers for it; for a road map these are its regions. It reads the same
+answer as `openexpress maps`, which openExpress keeps for an hour, and nothing of the device but
+its `GarminDevice.xml`. So it also works for a map in a folder the device hides from the file
+manager (a car navigator's `.System`), which `maps` cannot read. Nothing is downloaded, activated
+or written.
+
+With made-up names and numbers:
+
+```
+$ openexpress maps regions
+Map regions for Made-up Navigator, as Garmin's server lists them:
+Made-up City Navigator 2027.30: installed; the server allows removing it
+  Made-up Full Continent                              9.0 GB  largest file 5.4 GB · a file over 4 GiB
+  Made-up Islands                                     1.3 GB  largest file 1.2 GB · preferred
+  Made-up Peninsula                                   2.5 GB  largest file 2.5 GB
+```
+
+- After the map's name and version comes its state as the server gives it (`not installed`,
+  `installed`, `partly installed`, or `installed, newer than the version Garmin's server has`)
+  and whether the server allows removing it.
+- `preferred` marks the variant the server prefers; `maps install` and `maps update` take that
+  one. openExpress cannot choose another variant yet.
+- `a file over 4 GiB` marks a variant that has such a file.
 
 ### safety-cameras
 

@@ -2382,6 +2382,62 @@ def _load_maps(args, client, own: bool):
     return st, dev, all_maps, listed
 
 
+def _maps_regions(args, client) -> int:
+    """`maps regions`: every map of Garmin's answer with all the variants the server lists for
+    it (its regions), each with its size and its largest file, and the one the server
+    prefers. Read from the answer of the map check alone, which is kept as for `maps`: nothing
+    of the device but its GarminDevice.xml, so also for a map in a folder the device hides.
+    Nothing is downloaded, activated or written."""
+    from openexpress import maps as mp
+    from openexpress.device import ptp
+
+    _st, dev = open_device(args)
+    if args.path:  # a folder (maybe a copy): the universal map service, as for `maps`
+        found = mp.offers(client.universal_maps(dev.raw))
+    else:
+        found = mp.offered(client, dev,
+                           ask=lambda: _unit_info(client, dev) if dev.unit_id else {})
+    if not found:
+        print(mp.no_maps_message())
+        return 0
+    states = {
+        # TRANSLATORS: `openexpress maps regions`: the state of a map as Garmin's server gives
+        # it, after the map's name and version ("City Navigator 2027.30: installed; …")
+        0: pgettext("map state", "not installed"),
+        # TRANSLATORS: `openexpress maps regions`: the state of a map as Garmin's server gives
+        # it
+        1: pgettext("map state", "installed"),
+        # TRANSLATORS: `openexpress maps regions`: the state of a map as Garmin's server gives
+        # it: the device has a part of its files
+        2: pgettext("map state", "partly installed"),
+        # TRANSLATORS: `openexpress maps regions`: the state of a map as Garmin's server gives
+        # it: the device has a newer version of it than the server
+        3: pgettext("map state", "installed, newer than the version Garmin's server has"),
+    }
+    print(_("Map regions for {device}, as Garmin's server lists them:")
+          .format(device=dev.description))
+    for m in found:
+        # TRANSLATORS: `openexpress maps regions`, after the state of a map: Garmin's answer
+        # says whether the map may be removed from the device
+        removable = (_("the server allows removing it") if m.can_uninstall
+                     else _("the server does not allow removing it"))
+        print(f"{m.name} {m.version}: {states.get(m.state, str(m.state))}; {removable}")
+        for v in m.variants:
+            # TRANSLATORS: `openexpress maps regions`, after the size of a variant of a map:
+            # the size of the largest of its files
+            said = [_("largest file {size}").format(size=human_size(v.largest))]
+            if v.preferred:
+                # TRANSLATORS: `openexpress maps regions`: the variant of a map that Garmin's
+                # server marks as the preferred one
+                said.append(pgettext("map variant", "preferred"))
+            if v.largest > ptp.MAX_OBJECT_SIZE:
+                # TRANSLATORS: `openexpress maps regions`: a variant of a map one of whose files
+                # is larger than 4 GiB
+                said.append(_("a file over 4 GiB"))
+            print(f"  {v.name:48} {human_size(v.size):>9}  {' · '.join(said)}")
+    return 0
+
+
 def _account_country(dev) -> str | None:
     """The country of the Garmin account, for a map Garmin does not offer in a country: only
     with a saved login and for a device of the account (its ownership checked first);
@@ -2513,6 +2569,8 @@ def cmd_maps(args) -> int:
         # option, not translated
         raise mp.MapError(_("With --path, maps are only checked; install or change them on the "
                             "connected device."))
+    if args.maps_cmd == "regions":
+        return _maps_regions(args, client)
     st, dev, all_maps, listed = _load_maps(args, client, own=own)
     if args.maps_cmd == "add":
         return _maps_add(args, dev, st, all_maps)
@@ -4389,6 +4447,9 @@ def build_parser() -> argparse.ArgumentParser:
     cleanup_help = _("remove old map files that Garmin lists and no map on the device uses")
     m = msub.add_parser("cleanup", help=cleanup_help)
     m.add_argument("--apply", action="store_true", help=cleanup_help)
+    msub.add_parser("regions", help=_("every map with the variants Garmin's server lists for "
+                                      "it (its regions): sizes, the largest file and the "
+                                      "preferred one; nothing is read but the server's answer"))
     m = msub.add_parser("add", help=_("copy a map of your own (.img) to the device"))
     m.add_argument("file", metavar="FILE", help=_("a Garmin map file (.img) on this computer"))
     m.add_argument("--name", help=_("the file name on the device (default: that of FILE)"))
