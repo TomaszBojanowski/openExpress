@@ -416,10 +416,13 @@ def test_a_damaged_record_of_an_update_is_said_in_the_group_and_nothing_can_be_u
     (run.where / name).write_text("{")
     sec = maps_page(r)
     assert list(said(sec)) == ["On the Device", "Safety Cameras", "Available"]
+    where = (f"{paths.shown_path(run.where.parents[2])}/&lt;this device&apos;s Unit ID&gt;/"
+             f"safety-cameras/{run.where.name}/{name}")  # a row's subtitle is markup
     assert said(sec)["Safety Cameras"] == [("Safety Camera Subscriptions", (
-        f"Could not check\n{paths.shown_path(run.where / name)}, the record of an earlier "
-        "safety camera update, is damaged. Fix it or move it away; until then openExpress "
-        "updates and restores no safety cameras on this device."))]
+        f"Could not check\n{where}, the record of an earlier safety camera update, is damaged. "
+        "Fix it or move it away; until then openExpress updates and restores no safety cameras "
+        "on this device."))]
+    assert str(r.s.device.unit_id) not in where
     assert buttons(sec, "Safety Cameras") == []
     assert buttons(sec, "Available") == ["Install"]
     assert (run.where / name).read_text() == "{"
@@ -433,8 +436,10 @@ def test_a_damaged_record_in_polish(opened):
     (run,) = sc.Run.all(r.s.device.unit_id)
     (run.where / "state.json").write_text("{")
     ((_title, why),) = said(maps_page(r))["Fotoradary"]
+    where = (f"{paths.shown_path(run.where.parents[2])}/&lt;Unit ID tego urządzenia&gt;/"
+             f"safety-cameras/{run.where.name}/state.json")
     assert why == (
-        f"Nie udało się sprawdzić\nPlik {paths.shown_path(run.where / 'state.json')}, zapis "
+        f"Nie udało się sprawdzić\nPlik {where}, zapis "
         "wcześniejszej aktualizacji fotoradarów, jest uszkodzony. Napraw go albo przenieś "
         "w\u00a0inne miejsce; do tego czasu openExpress nie aktualizuje ani nie przywraca "
         "fotoradarów na tym urządzeniu.")

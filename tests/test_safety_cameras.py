@@ -4,7 +4,6 @@ part number, size, address and file is made up."""
 
 import hashlib
 from datetime import UTC, datetime, timedelta
-from pathlib import Path
 
 import pytest
 import requests
@@ -15,6 +14,7 @@ from fakes import CAMERAS, DEVICE_UNIT, CameraServer, camera_navigator, response
 from fakes import camera_files as written
 from fakes import camera_region as region
 
+from openexpress import paths
 from openexpress import safety_cameras as sc
 from openexpress.cli import main
 from openexpress.device.storage import LocalStorage
@@ -763,8 +763,14 @@ def test_a_damaged_record_of_an_update_stops_every_command_and_is_left_as_it_is(
     kept, asked, on_device = _kept(run), list(server.asked), _files(folder)
     capsys.readouterr()
     assert main(command) == 1
-    assert capsys.readouterr().err.splitlines()[-1] == DAMAGED.format(
-        str(run / name).replace(str(Path.home()), "~", 1))
+    said = capsys.readouterr()
+    # Where the file is, without the Unit ID the device's folder is named after: people paste
+    # what they are told into public places.
+    assert said.err.splitlines()[-1] == DAMAGED.format(
+        f"{paths.shown_path(run.parents[2])}/<this device's Unit ID>/safety-cameras/"
+        f"{run.name}/{name}")
+    assert run.parents[1].name == str(DEVICE_UNIT)
+    assert str(DEVICE_UNIT) not in said.err + said.out
     assert _kept(run) == kept and _files(folder) == on_device
     assert [what for what in server.asked[len(asked):] if what != "list"] == []
 

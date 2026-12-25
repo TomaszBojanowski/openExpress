@@ -288,12 +288,19 @@ def _record(path: Path, whole) -> dict | None:
         intact = False
     if not intact:
         log.warning("safety cameras: %s of an earlier update is damaged", path.name)
+        # The folder of the device is named after its Unit ID, which the message leaves out:
+        # people paste what they are told into public places.
+        device = path.parents[2]
+        # TRANSLATORS: stands in a path for the name of a folder, which is the Unit ID of the
+        # device (a number); keep the angle brackets
+        where = Path(paths.shown_path(device.parent), _("<this device's Unit ID>"),
+                     path.relative_to(device))
         # TRANSLATORS: {path}: a file openExpress keeps on this computer about an update of
         # the device's safety cameras
         raise RecordDamaged(_("{path}, the record of an earlier safety camera update, is "
                               "damaged. Fix it or move it away; until then openExpress updates "
                               "and restores no safety cameras on this device.")
-                            .format(path=paths.shown_path(path)))
+                            .format(path=where))
     return data
 
 

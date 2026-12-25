@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: openexpress 0.21.0\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-25 12:02+0100\n"
+"POT-Creation-Date: 2026-12-25 13:07+0100\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -2801,8 +2801,8 @@ msgstr ""
 msgid "Map regions for {device}, as Garmin's server lists them:"
 msgstr ""
 
-#. TRANSLATORS: `openexpress maps regions`, after the state of a map: Garmin's answer
-#. says whether the map may be removed from the device
+#. TRANSLATORS: `openexpress maps regions`, after the state of a map: Garmin's
+#. answer says whether the map may be removed from the device
 #: openexpress/cli.py
 #, python-brace-format
 msgid "the server allows removing it"
@@ -13830,6 +13830,13 @@ msgstr ""
 #: openexpress/safety_cameras.py
 #, python-brace-format
 msgid "activation sent before, outcome not known; left out"
+msgstr ""
+
+#. TRANSLATORS: stands in a path for the name of a folder, which is the Unit ID of the
+#. device (a number); keep the angle brackets
+#: openexpress/safety_cameras.py
+#, python-brace-format
+msgid "<this device's Unit ID>"
 msgstr ""
 
 #. TRANSLATORS: {path}: a file openExpress keeps on this computer about an update of
