@@ -528,41 +528,63 @@ def check(client, device, ask=None, country=None) -> tuple[list[UniversalMap], i
 
 
 @dataclass(frozen=True)
+class VariantFile:
+    """A file of a variant of a map, as the server lists it: its path on the device, its size,
+    its part number ("" when the server gives none) and the MD5 of its download."""
+
+    path: str
+    size: int
+    part_number: str
+    md5: str | None
+
+
+@dataclass(frozen=True)
 class Variant:
     """One of the ways Garmin's server offers a map for the device (an install option of its
     answer), e.g. a region of it: whether the server prefers it, the size of its files together
-    and that of the largest."""
+    and that of the largest, the part number of its map image ("" when the server gives none)
+    and its files, in the server's order."""
 
     name: str
     preferred: bool
     size: int
     largest: int
+    image: str = ""
+    files: tuple[VariantFile, ...] = ()
 
 
 @dataclass(frozen=True)
 class Offer:
-    """A map of the server's answer with every variant it lists; `state` as UniversalMap's."""
+    """A map of the server's answer with every variant it lists; `state` as UniversalMap's;
+    the cleanup rules of the answer, the same for every map of it."""
 
     name: str
     version: str
     state: int
     can_uninstall: bool
     variants: tuple[Variant, ...]
+    cleanup_rules: tuple[CleanupRule, ...] = ()
 
 
 def _variant(option: dict, map_name: str) -> Variant:
-    sizes = [int(deliverable.get("sizeinbytes") or 0)
-             for file in option.get("files") or []
-             # The download a map install takes (parse_maps).
-             for deliverable in [d for d in file.get("deliverableoptions") or []
-                                 if d.get("type") in (1, None)][:1]]
+    files = tuple(
+        VariantFile(_device_path(file.get("filename") or ""),
+                    int(deliverable.get("sizeinbytes") or 0), str(file.get("partnumber") or ""),
+                    download.normalize_md5(deliverable.get("md5")))
+        for file in option.get("files") or []
+        # The download a map install takes (parse_maps).
+        for deliverable in [d for d in file.get("deliverableoptions") or []
+                            if d.get("type") in (1, None)][:1])
+    sizes = [f.size for f in files]
     return Variant(option.get("displayname") or map_name, bool(option.get("ispreferred")),
-                   sum(sizes), max(sizes, default=0))
+                   sum(sizes), max(sizes, default=0),
+                   str((option.get("identifier") or {}).get("mapimagepartnumber") or ""), files)
 
 
 def offers(response: dict) -> list[Offer]:
     """Every map of the server's answer with all its variants, in the server's order. Only the
     answer is read, nothing of the device."""
+    rules = _cleanup_rules(response)
     found = []
     for m in _listed(response):
         release = m.get("release") or {}
@@ -570,8 +592,55 @@ def offers(response: dict) -> list[Offer]:
         found.append(Offer(
             name, f"{release.get('majorversion', '?')}.{release.get('minorversion', '?')}",
             int(m.get("installationstate") or 0), bool(m.get("canuninstall")),
-            tuple(_variant(option, name) for option in m.get("installoptions") or [])))
+            tuple(_variant(option, name) for option in m.get("installoptions") or []), rules))
     return found
+
+
+def _numbers(offer: Offer) -> set[str]:
+    """What the versions of each file and each map image of `offer` have in common in their part
+    numbers (_numbered)."""
+    numbers = (_numbered(number) for v in offer.variants
+               for number in (v.image, *(f.part_number for f in v.files)))
+    return {number[0] for number in numbers if number is not None}
+
+
+def variants_on_device(offer: Offer, device) -> list[Variant]:
+    """The variants of `offer` whose map image the device's GarminDevice.xml lists, in any
+    version of the image, with a version of its own (0.00: listed, not there). One: the
+    variant on the device. None or several: which one is there is not known."""
+    listed = _listed_files(device)
+    return [v for v in offer.variants
+            if (number := _numbered(v.image)) is not None
+            and any(e.versioned for e in listed.get(number[0], ()))]
+
+
+def listed_on_device(offer: Offer, device) -> list[tuple[str, str, str]]:
+    """What the device's GarminDevice.xml lists under the part numbers of the files and map
+    images of `offer`, in any version of them: (part number, version, path), in its order."""
+    numbers = _numbers(offer)
+    return [(f.part_number, f.version,
+             posixpath.join(_device_path(f.path).strip("/"), f.filename))
+            for f in getattr(device, "update_files", None) or []
+            if (number := _numbered(f.part_number)) is not None and number[0] in numbers]
+
+
+def same_names(offer: Offer) -> list[tuple[str, tuple[str, ...], bool]]:
+    """The files several variants of `offer` have under one name, whatever its case: (path as
+    the first of them spells it, the names of those variants, whether it is one file: the same
+    size and MD5 in each), in the order the server lists them."""
+    found: dict[str, dict[int, VariantFile]] = {}
+    for n, v in enumerate(offer.variants):
+        for f in v.files:
+            if f.path:
+                found.setdefault(f.path.casefold(), {}).setdefault(n, f)
+    out = []
+    for having in found.values():
+        if len(having) > 1:
+            first = next(iter(having.values()))
+            out.append((first.path, tuple(offer.variants[n].name for n in having),
+                        all(f.md5 and (f.size, f.md5) == (first.size, first.md5)
+                            for f in having.values())))
+    return out
 
 
 def offered(client, device, ask=None) -> list[Offer]:

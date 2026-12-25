@@ -2388,7 +2388,9 @@ def _maps_regions(args, client) -> int:
     prefers of several; of a map the device has, whether the server allows removing it. Read
     from the answer of the map check alone, which is kept as for `maps`: nothing
     of the device but its GarminDevice.xml, so also for a map in a folder the device hides.
-    Nothing is downloaded, activated or written."""
+    Nothing is downloaded, activated or written. With --files also the files of each variant
+    and what GarminDevice.xml says of them (_region_files) and the cleanup rules of the
+    answer: never an address of a download, a check sum or what an activation sends."""
     from openexpress import maps as mp
     from openexpress.device import ptp
 
@@ -2438,7 +2440,84 @@ def _maps_regions(args, client) -> int:
                 # is larger than 4 GiB
                 said.append(_("a file over 4 GiB"))
             print(f"  {v.name:48} {human_size(v.size):>9}  {' · '.join(said)}")
+            if args.files:
+                # TRANSLATORS: `openexpress maps regions --files`, under a variant of a map: the
+                # part number of the map image of that variant, e.g. 006-D1234-28
+                print("    " + (_("map part number {number}").format(number=v.image) if v.image
+                                # TRANSLATORS: `openexpress maps regions --files`, under a variant
+                                # of a map: Garmin's server gave no part number of its map image
+                                else _("no map part number given")))
+                for f in v.files:
+                    print(f"    {f.path:46} {human_size(f.size):>9}  {f.part_number}")
+        if args.files:
+            _region_files(m, dev)
+    if args.files:
+        rules = found[0].cleanup_rules
+        if not rules:
+            # TRANSLATORS: `openexpress maps regions --files`: Garmin's server gave no rule that
+            # says which old files to remove from the device
+            print(_("Cleanup rules of Garmin's server: none"))
+        else:
+            # TRANSLATORS: `openexpress maps regions --files`, the heading of the rules by which
+            # Garmin's server says which old files to remove from the device; each line under
+            # it has the three things in the brackets, in this order
+            print(_("Cleanup rules of Garmin's server (folder, folder on a memory card, files):"))
+            for r in rules:
+                print("  " + "  ".join(v or "-" for v in (r.path, r.external_path, r.file_match)))
     return 0
+
+
+def _region_files(m, dev) -> None:
+    """`maps regions --files`, under the variants of a map: which variant the device has, by
+    its GarminDevice.xml alone (not said of a map the server calls not installed when the
+    device lists none); the files several variants have under one name; and what
+    GarminDevice.xml lists under the part numbers of the files."""
+    from openexpress import maps as mp
+
+    there = mp.variants_on_device(m, dev)
+    if len(there) == 1:
+        # TRANSLATORS: `openexpress maps regions --files`: the variant of a map (e.g. a
+        # region) that is on the device, told from the device's own file GarminDevice.xml;
+        # {name}: the variant
+        print("  " + _("On the device, by GarminDevice.xml: {name}").format(name=there[0].name))
+    elif there:
+        # TRANSLATORS: `openexpress maps regions --files`: which variant of a map (e.g. which
+        # region) is on the device cannot be told; "it" is the device's file GarminDevice.xml
+        print("  " + _("On the device, by GarminDevice.xml: not known (it lists the map part "
+                       "numbers of more than one variant)"))
+    elif m.state:
+        # TRANSLATORS: `openexpress maps regions --files`: which variant of a map (e.g. which
+        # region) is on the device cannot be told; "it" is the device's file GarminDevice.xml
+        print("  " + _("On the device, by GarminDevice.xml: not known (it lists the map part "
+                       "number of no variant)"))
+    same = mp.same_names(m)
+    if not same:
+        # TRANSLATORS: `openexpress maps regions --files`: no two variants of the map (e.g.
+        # regions) have a file of the same name
+        print("  " + _("Files with the same name in several variants: none"))
+    else:
+        # TRANSLATORS: `openexpress maps regions --files`, a heading: the files that two or
+        # more variants of the map (e.g. regions) have under the same name follow
+        print("  " + _("Files with the same name in several variants:"))
+        for path, names, one in same:
+            # TRANSLATORS: `openexpress maps regions --files`, after a file that several
+            # variants of a map have under one name: its contents are the same in each
+            words = (_("the same file") if one
+                     # TRANSLATORS: `openexpress maps regions --files`, after a file that several
+                     # variants of a map have under one name: its contents differ
+                     else _("different files"))
+            print(f"    {path}: {', '.join(names)} · {words}")
+    listed = mp.listed_on_device(m, dev)
+    if not listed:
+        # TRANSLATORS: `openexpress maps regions --files`: the device's file GarminDevice.xml
+        # names no file with a part number of a file of this map
+        print("  " + _("GarminDevice.xml lists none of the part numbers of these files"))
+    else:
+        # TRANSLATORS: `openexpress maps regions --files`, a heading: the files that the
+        # device's file GarminDevice.xml names with a part number of a file of this map follow
+        print("  " + _("GarminDevice.xml lists, under the part numbers of these files:"))
+        for number, version, path in listed:
+            print(f"    {number:14} {version:>7}  {path}")
 
 
 def _account_country(dev) -> str | None:
@@ -4450,9 +4529,14 @@ def build_parser() -> argparse.ArgumentParser:
     cleanup_help = _("remove old map files that Garmin lists and no map on the device uses")
     m = msub.add_parser("cleanup", help=cleanup_help)
     m.add_argument("--apply", action="store_true", help=cleanup_help)
-    msub.add_parser("regions", help=_("every map with the variants Garmin's server lists for "
-                                      "it (its regions): sizes, the largest file and the "
-                                      "preferred one; nothing is read but the server's answer"))
+    m = msub.add_parser("regions", help=_("every map with the variants Garmin's server lists for "
+                                          "it (its regions): sizes, the largest file and the "
+                                          "preferred one; nothing is read but the server's "
+                                          "answer"))
+    m.add_argument("--files", action="store_true",
+                   help=_("also the files of each variant, which variant the device has by its "
+                          "GarminDevice.xml, the files several variants have under one name "
+                          "and the server's cleanup rules"))
     m = msub.add_parser("add", help=_("copy a map of your own (.img) to the device"))
     m.add_argument("file", metavar="FILE", help=_("a Garmin map file (.img) on this computer"))
     m.add_argument("--name", help=_("the file name on the device (default: that of FILE)"))
