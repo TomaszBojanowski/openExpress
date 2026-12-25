@@ -66,6 +66,13 @@ class SafetyCameraError(UserFacingError):
     pass
 
 
+class RecordDamaged(SafetyCameraError):
+    """A file a Run keeps on this computer (COPY_LIST, STATE) is not as the program writes it:
+    changed by hand, or cut. What its update did is then not known (an activation of it may
+    wait to be written, or have an outcome nobody knows), so nothing is updated or restored
+    for the device. The file is the user's to fix or to move away: nothing here removes it."""
+
+
 class RegionNotWritten(SafetyCameraError):
     """The files of an activated region did not all get to the device, or did not read back as
     written. Its words are those of the command; `number` of the region and why (`error`) are
@@ -255,6 +262,41 @@ def state_text(state: str) -> str:
 # --- on this computer ---------------------------------------------------------------------------
 
 
+def _whole_copy(data: dict) -> bool:
+    return (isinstance(data["folder"], str) and isinstance(data["at"], int | float)
+            and all(isinstance(name, str) and isinstance(file["size"], int)
+                    and isinstance(file["sha256"], str)
+                    for name, file in data["files"].items()))
+
+
+def _whole_state(data: dict) -> bool:
+    return all(isinstance(noted["path"], str) and noted["step"] in (SENT, ACTIVATED, CHECKED)
+               and isinstance(noted["written"], list)
+               and all(isinstance(path, str) for path in noted["written"])
+               for noted in data["regions"].values())
+
+
+def _record(path: Path, whole) -> dict | None:
+    """What a file of a Run holds; None when the file is not there. RecordDamaged when it does
+    not read or is not what `whole` takes for the program's own."""
+    if not path.exists():
+        return None
+    data = paths.read_json_object(path)
+    try:
+        intact = data is not None and whole(data)
+    except (AttributeError, KeyError, TypeError):
+        intact = False
+    if not intact:
+        log.warning("safety cameras: %s of an earlier update is damaged", path.name)
+        # TRANSLATORS: {path}: a file openExpress keeps on this computer about an update of
+        # the device's safety cameras
+        raise RecordDamaged(_("{path}, the record of an earlier safety camera update, is "
+                              "damaged. Fix it or move it away; until then openExpress updates "
+                              "and restores no safety cameras on this device.")
+                            .format(path=paths.shown_path(path)))
+    return data
+
+
 class Run:
     """One update of a device's safety cameras as this computer keeps it, in a folder of its own
     in the program's data of the device, open to this user only: `copy`, every file of the
@@ -283,7 +325,8 @@ class Run:
 
     @classmethod
     def all(cls, unit_id: int) -> list[Run]:
-        """Those of the device with a whole copy, the oldest first."""
+        """Those of the device with a whole copy, the oldest first. RecordDamaged when a file
+        of one of them is damaged (so are `copied` and `regions`)."""
         try:
             found = sorted(entry for entry in (paths.device_dir(unit_id) / FOLDER).iterdir())
         except OSError:
@@ -293,12 +336,12 @@ class Run:
     def copied(self) -> dict | None:
         """The list of the copy: `folder` (the device's), `at` (when, in seconds) and `files`
         (by name, each with its `size` and `sha256`); None while the copy is not whole."""
-        return paths.read_json_object(self.where / COPY_LIST)
+        return _record(self.where / COPY_LIST, _whole_copy)
 
     def regions(self) -> dict[str, dict]:
         """The regions the update came to, by part number: each with the `path` of its file
         on the device, its `step` and the paths the update has `written` there."""
-        return (paths.read_json_object(self.where / STATE) or {}).get("regions", {})
+        return (_record(self.where / STATE, _whole_state) or {}).get("regions", {})
 
     def _keep(self, regions: dict) -> None:
         paths.write_private(self.where / STATE, json.dumps({"regions": regions}, indent=1))

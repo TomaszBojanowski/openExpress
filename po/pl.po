@@ -6,7 +6,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: openexpress\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-25 07:47+0100\n"
+"POT-Creation-Date: 2026-12-25 11:49+0100\n"
 "PO-Revision-Date: 2026-10-11 02:36+0200\n"
 "Last-Translator: Tomasz Bojanowski\n"
 "Language-Team: none\n"
@@ -7038,7 +7038,7 @@ msgstr "Ta aktywność nie ma pozycji GPS"
 #: openexpress/gui/activity_page.py openexpress/gui/app.py
 #: openexpress/gui/apps_page.py openexpress/gui/detection.py
 #: openexpress/gui/device_page.py openexpress/gui/preferences.py
-#: openexpress/gui/window_tasks.py
+#: openexpress/gui/safety_cameras_group.py openexpress/gui/window_tasks.py
 #, python-brace-format
 msgid "Another operation is in progress"
 msgstr "Trwa inna operacja"
@@ -14953,6 +14953,19 @@ msgstr "aktywowany, czeka na zapis"
 #, python-brace-format
 msgid "activation sent before, outcome not known; left out"
 msgstr "aktywacja wysłana wcześniej, wynik nieznany; pomijany"
+
+#. TRANSLATORS: {path}: a file openExpress keeps on this computer about an update of
+#. the device's safety cameras
+#: openexpress/safety_cameras.py
+#, python-brace-format
+msgid ""
+"{path}, the record of an earlier safety camera update, is damaged. Fix it or "
+"move it away; until then openExpress updates and restores no safety cameras "
+"on this device."
+msgstr ""
+"Plik {path}, zapis wcześniejszej aktualizacji fotoradarów, jest uszkodzony. "
+"Napraw go albo przenieś w inne miejsce; do tego czasu openExpress nie "
+"aktualizuje ani nie przywraca fotoradarów na tym urządzeniu."
 
 #. TRANSLATORS: a step of an update of safety cameras ("… · 1.2 MB of 3.4 MB")
 #: openexpress/safety_cameras.py

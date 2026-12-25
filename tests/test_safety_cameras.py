@@ -4,6 +4,7 @@ part number, size, address and file is made up."""
 
 import hashlib
 from datetime import UTC, datetime, timedelta
+from pathlib import Path
 
 import pytest
 import requests
@@ -636,6 +637,68 @@ def test_an_activation_is_sent_again_only_when_the_user_asks_for_just_that(camer
     assert _apply("--activate-again", "2") == 0
     assert server.asked.count("activate 2") == 2
     assert _files(folder) == BEFORE | written(2, SOUTH)
+
+
+# --- a record of an update that is damaged ------------------------------------------------------
+
+DAMAGED = ("Error: {}, the record of an earlier safety camera update, is damaged. Fix it or move "
+           "it away; until then openExpress updates and restores no safety cameras on this "
+           "device.")
+
+
+NOTED = '{{"regions": {{"006-D9002-00": {{"path": "POI/a.gpi", "step": {}, "written": {}}}}}}}'
+
+
+@pytest.mark.parametrize("name, now", [
+    ("copy.json", "{"), ("copy.json", "[]"), ("copy.json", "{}"),
+    ("copy.json", '{"folder": "POI", "at": "then", "files": {}}'),
+    ("copy.json", '{"folder": "POI", "at": 1, "files": {"a.gpi": {"size": 1}}}'),
+    ("state.json", "{"), ("state.json", "[]"), ("state.json", "{}"),
+    ("state.json", '{"regions": {"006-D9002-00": {}}}'),
+    ("state.json", NOTED.format('"done"', "[]")),
+    ("state.json", NOTED.format('"sent"', '"POI/a.gpi"')),
+])
+@pytest.mark.parametrize("command", [
+    ["safety-cameras"], ["safety-cameras", "update", "--apply", "--accept-license"],
+    ["safety-cameras", "update", "--all", "--apply", "--accept-license"],
+    ["safety-cameras", "update", "--activate-again", "2", "--apply", "--accept-license"],
+    ["safety-cameras", "restore", "--apply"],
+], ids=["list", "update", "update-all", "activate-again", "restore"])
+def test_a_damaged_record_of_an_update_stops_every_command_and_is_left_as_it_is(
+        cameras, xdg, capsys, name, now, command):
+    """What the update it belongs to did is then not known: an activation of it may wait, or
+    have an outcome nobody knows. Nothing is activated, written or put back, and the file is
+    not the program's to remove."""
+    folder, server = cameras
+    assert _apply() == 0
+    (run,) = _runs(xdg)
+    (run / name).write_text(now)
+    kept, asked, on_device = _kept(run), list(server.asked), _files(folder)
+    capsys.readouterr()
+    assert main(command) == 1
+    assert capsys.readouterr().err.splitlines()[-1] == DAMAGED.format(
+        str(run / name).replace(str(Path.home()), "~", 1))
+    assert _kept(run) == kept and _files(folder) == on_device
+    assert [what for what in server.asked[len(asked):] if what != "list"] == []
+
+
+def _kept(run) -> dict:
+    return {str(p.relative_to(run)): p.read_bytes() for p in sorted(run.rglob("*"))
+            if p.is_file()}
+
+
+def test_an_update_whose_copy_was_cut_has_no_list_of_it_and_is_passed_over(cameras, xdg, capsys):
+    """A copy without its list is not whole, which is no damage: its update activated
+    nothing."""
+    folder, server = cameras
+    assert _apply() == 0
+    (run,) = _runs(xdg)
+    (run / "copy.json").unlink()
+    assert main(["safety-cameras"]) == 0
+    assert main(["safety-cameras", "restore"]) == 1
+    assert capsys.readouterr().err.splitlines()[-1] == (
+        "Error: This computer has no copy of the device's safety camera files: openExpress has "
+        "not updated them.")
 
 
 # --- a write that is cut ------------------------------------------------------------------------

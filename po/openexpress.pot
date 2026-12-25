@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: openexpress 0.21.0\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-25 07:47+0100\n"
+"POT-Creation-Date: 2026-12-25 11:49+0100\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -6331,7 +6331,7 @@ msgstr ""
 #: openexpress/gui/activity_page.py openexpress/gui/app.py
 #: openexpress/gui/apps_page.py openexpress/gui/detection.py
 #: openexpress/gui/device_page.py openexpress/gui/preferences.py
-#: openexpress/gui/window_tasks.py
+#: openexpress/gui/safety_cameras_group.py openexpress/gui/window_tasks.py
 #, python-brace-format
 msgid "Another operation is in progress"
 msgstr ""
@@ -13750,6 +13750,16 @@ msgstr ""
 #: openexpress/safety_cameras.py
 #, python-brace-format
 msgid "activation sent before, outcome not known; left out"
+msgstr ""
+
+#. TRANSLATORS: {path}: a file openExpress keeps on this computer about an update of
+#. the device's safety cameras
+#: openexpress/safety_cameras.py
+#, python-brace-format
+msgid ""
+"{path}, the record of an earlier safety camera update, is damaged. Fix it or "
+"move it away; until then openExpress updates and restores no safety cameras "
+"on this device."
 msgstr ""
 
 #. TRANSLATORS: a step of an update of safety cameras ("… · 1.2 MB of 3.4 MB")

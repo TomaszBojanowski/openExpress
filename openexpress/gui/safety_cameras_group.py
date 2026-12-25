@@ -56,7 +56,7 @@ class Cameras:
     """What the group shows: the subscriptions Garmin's server lists for the device (`found`)
     with their regions as they are on it (`regions`), whether openExpress has updated no
     region on it yet (`first`), and the copies of its files this computer has, the newest
-    first (`copies`); or why the list could not be read (`error`)."""
+    first (`copies`); or why the list could not be read or is not shown (`error`)."""
 
     found: list[sc.Subscription]
     regions: list[sc.Listed]
@@ -70,7 +70,8 @@ def read(session) -> Cameras | None:
     one request to Garmin's server, then the sizes of the regions' files on the device. None:
     no group (a device that takes no safety cameras or is a USB drive, neither asked about, or
     one without a subscription). A list that could not be read is said in the group and leaves
-    the page its maps."""
+    the page its maps; so is a damaged record of an earlier update, with which nothing of the
+    device is updated or restored."""
     device = session.device
     if session.mass_storage or not sc.taken_by(device):
         return None
@@ -81,10 +82,13 @@ def read(session) -> Cameras | None:
         return Cameras([], [], error=str(e))
     if not found:
         return None
-    copies = [Copy(run, run.copied()["at"], len(run.regions()))
-              for run in reversed(sc.Run.all(device.unit_id))]
-    return Cameras(found, sc.listed(session.storage, device, found),
-                   not sc.updated_before(device.unit_id), copies)
+    try:
+        copies = [Copy(run, run.copied()["at"], len(run.regions()))
+                  for run in reversed(sc.Run.all(device.unit_id))]
+        return Cameras(found, sc.listed(session.storage, device, found),
+                       not sc.updated_before(device.unit_id), copies)
+    except sc.RecordDamaged as e:
+        return Cameras([], [], error=str(e))
 
 
 def _summary(regions: list[sc.Listed]) -> str:

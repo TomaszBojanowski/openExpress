@@ -312,6 +312,9 @@ Dry run: nothing was downloaded, activated or written. Add --apply, and --accept
   back an earlier one: 1 is the newest, 2 the one before it, and a dry run lists them with their
   dates. The regions updated since that copy was made all go back to the files it has, and the
   files those updates added are removed.
+- Beside each copy openExpress keeps a record of its update (`copy.json`, `state.json`). When
+  one of them is damaged, every `safety-cameras` command stops and names the file: nothing is
+  updated or restored until it is fixed or moved away. openExpress does not remove it.
 - With `--path` safety cameras are only listed.
 
 ### courses

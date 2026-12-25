@@ -452,16 +452,29 @@ def _navigator_maps(read: bool = False):
     return ([m], 1), Overview("Map", [], set(), hidden_folder="Map")
 
 
-def _cameras(failed: bool = False):
+def _cameras(failed: bool = False, damaged: bool = False):
     """Its safety cameras as the Maps page reads them (safety_cameras_group.read): a
     subscription of five regions, one of each state that has words of its own, with a license,
     and two copies of the device's files on this computer; `failed`: the list could not be
-    read."""
+    read; `damaged`: a record of an earlier update is, at a path as long as the Flatpak's."""
+    import tempfile
+    from pathlib import Path
+
     from openexpress import safety_cameras as sc
     from openexpress.gui.safety_cameras_group import Cameras, Copy
 
     if failed:
         return Cameras([], [], error="Safety camera check: no answer of Garmin's server (made-up)")
+    if damaged:
+        with tempfile.TemporaryDirectory() as folder:
+            run = Path(folder, ".var/app/io.github.tomaszbojanowski.OpenExpress/data/openexpress",
+                       "devices/3999999999/safety-cameras/20261021-114800")
+            run.mkdir(parents=True)
+            (run / sc.STATE).write_text("{")
+            try:
+                sc.Run(run).regions()
+            except sc.RecordDamaged as e:
+                return Cameras([], [], error=str(e))
     sizes = {1: 912_300, 2: 28_900, 3: 525_500, 4: 310_200, 5: 644_800}
     regions = [sc.Region("010-D9000-00", number, f"006-D9{number:03}-00", size, number == 3,
                          (sc.DATATYPE,), "")
@@ -603,10 +616,10 @@ def _fill(win, page: str) -> str:
     elif page == "maps-none":
         MainWindow.show_maps(win, ([], 0), None)
     elif page in ("maps-navigator", "maps-read-navigator", "maps-cameras-navigator",
-                  "maps-cameras-failed-navigator"):
+                  "maps-cameras-failed-navigator", "maps-cameras-damaged-navigator"):
         cameras = "cameras" in page
         if cameras:
-            win.safety_cameras = _cameras(failed="failed" in page)
+            win.safety_cameras = _cameras(failed="failed" in page, damaged="damaged" in page)
         MainWindow.show_maps(win, *_navigator_maps(read=cameras or "read" in page),
                              space=NAVIGATOR_SPACE)
     elif key == "maps":
@@ -893,7 +906,8 @@ DEVICE_PAGES = ["device", "device-maps-noted", "device-update-copied", "device-o
                 "updates-beta-drive",
                 "updates-beta-copied", "updates-beta-copied-drive", "updates-navigator",
                 "updates-read-navigator", "maps-read-navigator", "maps-cameras-navigator",
-                "maps-cameras-failed-navigator", "status-navigator", "maps",
+                "maps-cameras-failed-navigator", "maps-cameras-damaged-navigator",
+                "status-navigator", "maps",
                 "maps-none", "maps-navigator", "apps",
                 "music", "activities", "courses", "courses-empty",
                 "courses-uncounted", "status"]

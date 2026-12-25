@@ -27,6 +27,7 @@ from fakes import (
 from fakes import camera_files as written
 from fakes import camera_region as region
 
+from openexpress import paths
 from openexpress import safety_cameras as sc
 
 pytestmark = pytest.mark.needs_display
@@ -384,6 +385,40 @@ def test_a_list_that_cannot_be_read_is_said_in_the_group_and_the_maps_stay(opene
     assert str(r.s.device.unit_id) not in why and "Units/" not in why  # the request names the device
     assert said(sec)["Available"] == [("Made-up Map", said(sec)["Available"][0][1])]
     assert buttons(sec, "Available") == ["Install"]
+
+
+@pytest.mark.parametrize("name", ["copy.json", "state.json"])
+def test_a_damaged_record_of_an_update_is_said_in_the_group_and_nothing_can_be_updated(
+        opened, name):
+    r = opened(three_regions())
+    _put(r.folder, BEFORE)
+    _update_with_the_engine(r)
+    (run,) = sc.Run.all(r.s.device.unit_id)
+    (run.where / name).write_text("{")
+    sec = maps_page(r)
+    assert list(said(sec)) == ["On the Device", "Safety Cameras", "Available"]
+    assert said(sec)["Safety Cameras"] == [("Safety Camera Subscriptions", (
+        f"Could not check\n{paths.shown_path(run.where / name)}, the record of an earlier "
+        "safety camera update, is damaged. Fix it or move it away; until then openExpress "
+        "updates and restores no safety cameras on this device."))]
+    assert buttons(sec, "Safety Cameras") == []
+    assert buttons(sec, "Available") == ["Install"]
+    assert (run.where / name).read_text() == "{"
+    assert activations(r.server) == {"activate 2": 1}  # the engine's, before
+
+
+def test_a_damaged_record_in_polish(opened):
+    r = opened(three_regions(), language="pl")
+    _put(r.folder, BEFORE)
+    _update_with_the_engine(r)
+    (run,) = sc.Run.all(r.s.device.unit_id)
+    (run.where / "state.json").write_text("{")
+    ((_title, why),) = said(maps_page(r))["Fotoradary"]
+    assert why == (
+        f"Nie udało się sprawdzić\nPlik {paths.shown_path(run.where / 'state.json')}, zapis "
+        "wcześniejszej aktualizacji fotoradarów, jest uszkodzony. Napraw go albo przenieś "
+        "w\u00a0inne miejsce; do tego czasu openExpress nie aktualizuje ani nie przywraca "
+        "fotoradarów na tym urządzeniu.")
 
 
 def _whole(sec) -> tuple:
