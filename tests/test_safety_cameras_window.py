@@ -388,6 +388,24 @@ def test_a_list_that_cannot_be_read_is_said_in_the_group_and_the_maps_stay(opene
     assert buttons(sec, "Available") == ["Install"]
 
 
+NOT_UNDERSTOOD = ("serwer Garmina odpowiedział w\u00a0sposób, którego openExpress nie rozumie; "
+                  "spróbuj ponownie później")
+
+
+@pytest.mark.parametrize("answer, why", [
+    (lambda method, kw: response(503, b""), "błąd serwera (HTTP 503)"),
+    (_out_of_reach, "błąd sieci (brak połączenia)"),
+    (lambda method, kw: response(body={"SafetyCameraUpdateDetails": [{"Name": "no regions"}]}),
+     NOT_UNDERSTOOD),
+], ids=["refused", "no-answer", "not-a-list"])
+def test_a_list_that_cannot_be_read_is_said_in_polish_all_of_it(opened, answer, why):
+    server = three_regions()
+    server.handlers["/products/updates/"] = answer
+    r = opened(server, language="pl")
+    assert said(maps_page(r))["Fotoradary"] == [
+        ("Subskrypcje fotoradarów", f"Nie udało się sprawdzić\nSprawdzanie fotoradarów: {why}")]
+
+
 @pytest.mark.parametrize("name", ["copy.json", "state.json"])
 def test_a_damaged_record_of_an_update_is_said_in_the_group_and_nothing_can_be_updated(
         opened, name):
