@@ -9,7 +9,8 @@ Update asks first (ask_update): what is updated, the license, and that an activa
 undone; the first update of a device takes one region. An update that was cut after an
 activation is finished without a question and without another activation (finish). An
 activation whose outcome nobody knows is never sent again from here: its region shows the
-command that does.
+command that does. Restore… puts back the copy of the device's files made before an update,
+the newest or an earlier one the user chooses (ask_restore); Garmin's server is not asked.
 
 Has: what the Maps page read of them for the open device (safety_cameras), None without a
 group."""
@@ -17,7 +18,8 @@ from __future__ import annotations
 
 import logging
 from collections import Counter
-from dataclasses import dataclass
+from dataclasses import dataclass, field
+from datetime import datetime
 
 import gi
 
@@ -26,7 +28,7 @@ gi.require_version("Adw", "1")
 
 from gi.repository import Adw, GLib, Gtk  # noqa: E402 - imports must follow gi.require_version
 
-from openexpress import paths  # noqa: E402
+from openexpress import i18n, paths  # noqa: E402
 from openexpress import safety_cameras as sc  # noqa: E402
 from openexpress.connect import ApiError  # noqa: E402
 from openexpress.gui.tasks import read_again_after_failure, writes_to_device  # noqa: E402
@@ -37,14 +39,29 @@ log = logging.getLogger(__name__)
 
 
 @dataclass(frozen=True)
+class Copy:
+    """A copy of the device's safety camera files on this computer: the update it was made
+    before (`run`), when, and how many regions that update came to."""
+
+    run: sc.Run
+    at: float
+    regions: int
+
+    def when(self) -> str:
+        return i18n.full_time(datetime.fromtimestamp(self.at))
+
+
+@dataclass(frozen=True)
 class Cameras:
     """What the group shows: the subscriptions Garmin's server lists for the device (`found`)
-    with their regions as they are on it (`regions`), and whether openExpress has updated no
-    region on it yet (`first`); or why the list could not be read (`error`)."""
+    with their regions as they are on it (`regions`), whether openExpress has updated no
+    region on it yet (`first`), and the copies of its files this computer has, the newest
+    first (`copies`); or why the list could not be read (`error`)."""
 
     found: list[sc.Subscription]
     regions: list[sc.Listed]
     first: bool = True
+    copies: list[Copy] = field(default_factory=list)
     error: str | None = None
 
 
@@ -64,8 +81,10 @@ def read(session) -> Cameras | None:
         return Cameras([], [], error=str(e))
     if not found:
         return None
+    copies = [Copy(run, run.copied()["at"], len(run.regions()))
+              for run in reversed(sc.Run.all(device.unit_id))]
     return Cameras(found, sc.listed(session.storage, device, found),
-                   not sc.updated_before(device.unit_id))
+                   not sc.updated_before(device.unit_id), copies)
 
 
 def _summary(regions: list[sc.Listed]) -> str:
@@ -255,6 +274,118 @@ def ask_update(win, subscription: sc.Subscription, button: Gtk.Button | None = N
             extra=_below_the_question(plan.licenses), wide=True)
 
 
+def _not_restored(win, e) -> bool:
+    """The failure of a restore said in the window's words when files were not put back (the
+    engine's name the command). True when it was said."""
+    if not isinstance(e, sc.NotRestored):
+        return False
+    # TRANSLATORS: an error of the window; {error}: why; "Restore again" is to choose Restore…
+    # on the Maps page once more
+    win.error(_("Safety Camera Files Not Restored"),
+              _("Not every file could be put back ({error}). Restore again: it goes on where it "
+                "stopped.").format(error=e.error))
+    return True
+
+
+def tell_nothing_to_restore(win, copy: Copy) -> None:
+    """After Restore… found the device's files already as the chosen copy has them."""
+    # TRANSLATORS: heading of the message when the device's safety camera files are already
+    # as the chosen copy has them
+    inform(win, "safety-cameras-nothing-to-restore", _("Nothing to Restore"),
+           _("The safety camera files on the device are as in the copy of {date}: nothing to "
+             "restore.").format(date=copy.when()))
+
+
+def _before_text(copy: Copy) -> str:
+    """A copy to choose, by when it was made and the update it was made before."""
+    return caption(copy.when(),
+                   # TRANSLATORS: a copy of the device's safety camera files in the question
+                   # of Restore…, after its date ("2026-10-21 13:00 · before the update of 3
+                   # regions"): {count}: how many regions the update it was made before came to
+                   ngettext("before the update of {count} region",
+                            "before the update of {count} regions",
+                            copy.regions).format(count=copy.regions))
+
+
+def ask_restore(win, button: Gtk.Button | None = None) -> None:
+    """Restore…: the question with the copies to choose from, the newest chosen; then the
+    files of the regions updated since the chosen copy made as it has them, from `button`,
+    which spins meanwhile."""
+    s, copies = win.session, win.safety_cameras.copies
+    # The copy chosen (data, no widget) stays with the answer: the question is closed before
+    # its answer comes.
+    chosen = [0]
+
+    def restore():
+        copy, later = copies[chosen[0]], [newer.run for newer in copies[:chosen[0]]]
+
+        def work() -> bool:
+            plan = sc.to_restore(s.storage, copy.run, later)
+            if not (plan.back or plan.remove):
+                return False
+            sc.restore(s.storage, copy.run, plan, progress=win.progress)
+            return True
+
+        def done(restored: bool) -> None:
+            if not restored:
+                tell_nothing_to_restore(win, copy)
+                return
+            # TRANSLATORS: toast after the safety camera files of a copy were written back to
+            # the device
+            win.toast(_("Previous safety camera files restored"))
+            win.load_section("maps", force=True)
+
+        win.run_task(
+            # TRANSLATORS: progress while the safety camera files of a copy are written back
+            _("Restoring Safety Camera Files…"),
+            writes_to_device(work), done,
+            read_again_after_failure(win, "maps", lambda e: _not_restored(win, e)),
+            # TRANSLATORS: heading of an error: writing back the safety camera files failed
+            button=button, failed_title=_("Safety Camera Files Not Restored"))
+
+    choice = Gtk.ListBox(selection_mode=Gtk.SelectionMode.NONE)
+    choice.add_css_class("boxed-list")
+    first = None
+    for number, copy in enumerate(copies):
+        check = Gtk.CheckButton(valign=Gtk.Align.CENTER, active=first is None, group=first)
+        first = first or check
+        # The handler gets the button toggled and holds only the number of its copy.
+        check.connect("toggled", lambda toggled, number=number:
+                      toggled.get_active() and chosen.__setitem__(0, number))
+        row = Adw.ActionRow(title=GLib.markup_escape_text(_before_text(copy)),
+                            activatable_widget=check)
+        row.add_prefix(check)
+        choice.append(row)
+    # TRANSLATORS: heading of the question of Restore… in the group Safety Cameras
+    confirm(win, "safety-cameras-restore", _("Restore Safety Camera Files?"),
+            # TRANSLATORS: the question of Restore… in the group Safety Cameras; the copies to
+            # choose from follow
+            _("The files of the regions updated since the chosen copy are written back as they "
+              "were then. Activations on Garmin's server stay, and updating a restored region "
+              "again takes another activation. We don't know yet whether the old files still "
+              "work after an activation."),
+            # TRANSLATORS: button that writes the safety camera files of the chosen copy back
+            # to the device
+            Answer("ok", _("Restore"), restore, look="suggested"), extra=choice, wide=True)
+
+
+def _copies_row(win, copies: list[Copy]) -> Adw.ActionRow:
+    """The copies of the device's files this computer has, with Restore…."""
+    count = len(copies)
+    # TRANSLATORS: title of a row of the group Safety Cameras: the copies of the device's
+    # safety camera files that openExpress made on this computer before its updates
+    row = Adw.ActionRow(title=_("Copies of the Previous Files"), subtitle=caption(
+        # TRANSLATORS: subtitle of the row "Copies of the Previous Files"
+        ngettext("{count} copy on this computer", "{count} copies on this computer",
+                 count).format(count=count),
+        # TRANSLATORS: subtitle of the row "Copies of the Previous Files", after how many there
+        # are: when the newest was made ("2 copies on this computer · the last 2026-10-21 13:00")
+        _("the last {date}").format(date=copies[0].when())))
+    row.add_suffix(win._button(_("Restore…"), lambda button: ask_restore(win, button),
+                               with_button=True))
+    return row
+
+
 def _subscription_row(win, cameras: Cameras, subscription: sc.Subscription) -> Adw.ExpanderRow:
     """A subscription under the name Garmin's server gives it: what is to do in one line and
     its button, its regions inside; open when a region needs the user. While a region of any
@@ -302,3 +433,5 @@ def show(win) -> None:
         return
     for subscription in cameras.found:
         group.add(_subscription_row(win, cameras, subscription))
+    if cameras.copies:
+        group.add(_copies_row(win, cameras.copies))

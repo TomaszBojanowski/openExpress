@@ -454,10 +454,11 @@ def _navigator_maps(read: bool = False):
 
 def _cameras(failed: bool = False):
     """Its safety cameras as the Maps page reads them (safety_cameras_group.read): a
-    subscription of five regions, one of each state that has words of its own; `failed`: the
-    list could not be read."""
+    subscription of five regions, one of each state that has words of its own, with a license,
+    and two copies of the device's files on this computer; `failed`: the list could not be
+    read."""
     from openexpress import safety_cameras as sc
-    from openexpress.gui.safety_cameras_group import Cameras
+    from openexpress.gui.safety_cameras_group import Cameras, Copy
 
     if failed:
         return Cameras([], [], error="Safety camera check: no answer of Garmin's server (made-up)")
@@ -469,8 +470,12 @@ def _cameras(failed: bool = False):
     listed = [sc.Listed(region, f"POI/{region.part_number}.gpi", region.size, region.number == 2,
                         step=steps.get(region.number))
               for region in regions]
-    name = "Made-up Cameras of a Continent"
-    return Cameras([sc.Subscription(name, "010-D9000-00", "", tuple(regions))], listed)
+    name, license = "Made-up Cameras of a Continent", "https://example.org/license"
+    made = datetime(2026, 10, 21, 11, 48)
+    copies = [Copy(None, (made - timedelta(hours=age)).timestamp(), count)
+              for age, count in ((0, 3), (17, 1))]
+    return Cameras([sc.Subscription(name, "010-D9000-00", license, tuple(regions))], listed,
+                   copies=copies)
 
 
 def _navigator_status_facts():
@@ -932,6 +937,33 @@ def test_the_command_to_copy_fits_the_narrowest_window_in_the_flatpak_too(narrow
                   if isinstance(row, Adw.ActionRow) and "flatpak run" in row.get_title()]
     assert command.get_mapped()
     _assert_fits(win.device_view, win)
+
+
+@pytest.mark.parametrize("language", LANGUAGES)
+@pytest.mark.parametrize("question", ["update", "restore"])
+def test_the_questions_of_the_safety_cameras_fit_the_narrowest_window(narrow_window, language,
+                                                                      question):
+    """The question before an update, with its license and its warning, and the question of
+    Restore…, with the copies to choose from: no wider than the narrowest window."""
+    from gi.repository import Gtk
+
+    from openexpress.gui import safety_cameras_group
+
+    win = narrow_window(language, width=NARROWEST)
+    _fill(win, "maps-cameras-navigator")
+    if question == "update":
+        safety_cameras_group.ask_update(win, win.safety_cameras.found[0])
+    else:
+        safety_cameras_group.ask_restore(win)
+    dialog = win.get_visible_dialog()
+    deadline = time.monotonic() + 5
+    while time.monotonic() < deadline and not dialog.get_mapped():
+        _iterate(0.01)
+    _iterate(0.2)
+    assert dialog.get_mapped()
+    assert dialog.measure(Gtk.Orientation.HORIZONTAL, -1)[0] <= NARROWEST
+    assert dialog.get_width() <= win.get_width()
+    dialog.force_close()
 
 
 @pytest.mark.parametrize("language", ["en", "pl"])

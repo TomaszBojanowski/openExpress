@@ -5,6 +5,7 @@ made-up navigator in a folder open (fakes.camera_navigator) and a made-up server
 import threading
 import types
 from collections import Counter
+from datetime import timedelta
 
 import pytest
 import requests
@@ -283,10 +284,12 @@ def test_an_activation_with_an_unknown_outcome_gives_the_command_to_copy_not_a_b
         ("Region 2", why),
         (f"<tt>{command}</tt>", ""),
         ("Region 3", "400\u00a0B\u00a0· marked to reinstall; left out"),
+        ("Copies of the Previous Files",
+         "1 copy on this computer\u00a0· the last 2026-10-21 12:00"),
     ]
     (row,) = [w for w in descendants(sec.stack) if isinstance(w, Adw.ExpanderRow)]
     assert row.get_expanded()
-    assert buttons(sec, "Safety Cameras") == ["Update", "Copy Command"]
+    assert buttons(sec, "Safety Cameras") == ["Update", "Copy Command", "Restore…"]
     toasts = []
     r.win.toast = toasts.append
     (copy,) = [w for w in descendants(row) if w.get_tooltip_text() == "Copy Command"]
@@ -476,7 +479,7 @@ def test_a_later_update_takes_every_region_left_each_activated_once(opened):
     assert files(r.folder) == (BEFORE | written(1, NORTH) | written(2, SOUTH)
                                | written(4, WEST))
     assert said(sec)["Safety Cameras"][0] == ("Made-up Cameras", "Up to date")
-    assert buttons(sec, "Safety Cameras") == []
+    assert buttons(sec, "Safety Cameras") == ["Restore…"]
 
 
 def test_the_question_in_polish(opened):
@@ -583,7 +586,7 @@ def test_a_write_that_is_cut_says_what_the_window_can_do_and_the_page_offers_to_
     assert told(r) is None
     assert said(sec)["Safety Cameras"][0] == (
         "Made-up Cameras", "Update interrupted\u00a0· 1 region waits to be written")
-    assert buttons(sec, "Safety Cameras") == ["Finish Update"]
+    assert buttons(sec, "Safety Cameras") == ["Finish Update", "Restore…"]
 
 
 def test_finish_update_writes_the_region_without_a_question_or_another_activation(opened):
@@ -600,7 +603,7 @@ def test_finish_update_writes_the_region_without_a_question_or_another_activatio
     assert told(r) == UPDATED
     assert activations(r.server) == {"activate 2": 1}
     assert files(r.folder) == BEFORE | written(2, SOUTH)
-    assert buttons(sec, "Safety Cameras") == ["Update"]
+    assert buttons(sec, "Safety Cameras") == ["Update", "Restore…"]
 
 
 def test_finish_update_cut_again_leaves_the_region_waiting(opened):
@@ -615,7 +618,7 @@ def test_finish_update_cut_again_leaves_the_region_waiting(opened):
     click(sec, "Finish Update")
     wait(lambda: errors and not r.win.busy and sec.loaded, "the error")
     assert errors[0][1].startswith("Region 2 could not be written (the made-up connection")
-    assert buttons(sec, "Safety Cameras") == ["Finish Update"]
+    assert buttons(sec, "Safety Cameras") == ["Finish Update", "Restore…"]
     assert activations(r.server) == {"activate 2": 1}
 
 
@@ -655,3 +658,181 @@ def test_an_activation_without_an_answer_is_not_sent_again_by_the_next_update(op
     _answered(r, "ok")
     wait(lambda: r.server.asked[-1] == "list" and sec.loaded, "the page read anew")
     assert activations(server) == {"activate 2": 1, "activate 1": 1}
+
+
+# --- Restore… -------------------------------------------------------------------------------------
+
+RESTORE = (
+    "The files of the regions updated since the chosen copy are written back as they were then. "
+    "Activations on Garmin's server stay, and updating a restored region again takes another "
+    "activation. We don't know yet whether the old files still work after an activation.")
+COPIES = ["2026-10-21 13:00\u00a0· before the update of 2 regions",
+          "2026-10-21 12:00\u00a0· before the update of 1 region"]
+TWICE = BEFORE | written(1, NORTH) | written(2, SOUTH) | written(4, WEST)
+
+
+@pytest.fixture
+def twice(opened, clock):
+    """The navigator after two updates an hour apart, as the command does them: of region 2,
+    then of regions 4 and 1. This computer has two copies of its folder."""
+    r = opened(CameraServer(region(1, NORTH), region(2, SOUTH), region(4, WEST)))
+    _put(r.folder, BEFORE)
+    _update_with_the_engine(r)
+    clock.current += timedelta(hours=1)
+    _update_with_the_engine(r, everything=True)
+    assert files(r.folder) == TWICE
+    r.toasts = []
+    r.win.toast = r.toasts.append
+    return r
+
+
+def _copies(dialog) -> list:
+    """The copies the question offers: (words, whether chosen), and the buttons that choose."""
+    from gi.repository import Adw, Gtk
+
+    rows = [w for w in descendants(dialog.get_extra_child()) if isinstance(w, Adw.ActionRow)]
+    checks = [next(w for w in descendants(row) if isinstance(w, Gtk.CheckButton))
+              for row in rows]
+    return [(row.get_title(), check.get_active())
+            for row, check in zip(rows, checks, strict=True)], checks
+
+
+def _restored(r, sec) -> None:
+    """The question answered Restore, to the end of the task and of the page read anew."""
+    asked = len(r.server.asked)
+    _answered(r, "ok")
+    wait(lambda: len(r.server.asked) > asked and sec.loaded and not r.win.busy,
+         "the page read anew")
+
+
+def test_the_copies_on_this_computer_have_a_row_with_restore(twice):
+    sec = maps_page(twice)
+    assert said(sec)["Safety Cameras"][-1] == (
+        "Copies of the Previous Files",
+        "2 copies on this computer\u00a0· the last 2026-10-21 13:00")
+    assert buttons(sec, "Safety Cameras") == ["Restore…"]
+
+
+def test_restore_asks_which_copy_and_takes_the_newest_unless_another_is_chosen(twice):
+    r = twice
+    sec = maps_page(r)
+    click(sec, "Restore…")
+    (question,) = r.asked
+    assert (question.get_heading(), question.get_body()) == (
+        "Restore Safety Camera Files?", RESTORE)
+    assert _copies(question)[0] == [(COPIES[0], True), (COPIES[1], False)]
+    assert question.get_response_label("ok") == "Restore"
+    assert question.get_default_response() is None  # Enter cancels
+    asked = list(r.server.asked)
+    _restored(r, sec)
+    assert files(r.folder) == BEFORE | written(2, SOUTH)
+    assert r.toasts == ["Previous safety camera files restored"]
+    assert r.server.asked == [*asked, "list"]  # only the page read anew
+    assert said(sec)["Safety Cameras"][0] == (
+        "Made-up Cameras", "2 regions to update\u00a0· 1.6\u00a0kB")
+
+
+def test_an_older_copy_chosen_gives_the_folder_as_it_was_before_its_update(twice):
+    r = twice
+    _put(r.folder, {"Mine.gpi": b"added by the user after the updates"})
+    sec = maps_page(r)
+    click(sec, "Restore…")
+    choices, checks = _copies(r.asked[-1])
+    checks[1].set_active(True)
+    assert _copies(r.asked[-1])[0] == [(COPIES[0], False), (COPIES[1], True)]
+    _restored(r, sec)
+    assert files(r.folder) == BEFORE | {"Mine.gpi": b"added by the user after the updates"}
+    assert said(sec)["Safety Cameras"][0] == (
+        "Made-up Cameras", "3 regions to update\u00a0· 1.6\u00a0kB")
+
+
+@pytest.mark.parametrize("response", ["cancel", "close"])
+def test_restore_not_confirmed_changes_nothing(twice, response):
+    r = twice
+    click(maps_page(r), "Restore…")
+    if response == "close":
+        r.asked[-1].close()  # as Escape closes it
+    else:
+        _answer(r.asked[-1], "cancel")
+    wait(lambda: r.win.get_visible_dialog() is None, "the question closed")
+    assert not r.win.busy and files(r.folder) == TWICE
+
+
+def test_one_copy_is_offered_alone_and_chosen(opened):
+    r = opened(three_regions())
+    _put(r.folder, BEFORE)
+    _update_with_the_engine(r)
+    sec = maps_page(r)
+    assert said(sec)["Safety Cameras"][-1] == (
+        "Copies of the Previous Files",
+        "1 copy on this computer\u00a0· the last 2026-10-21 12:00")
+    click(sec, "Restore…")
+    assert _copies(r.asked[-1])[0] == [(COPIES[1], True)]
+    _restored(r, sec)
+    assert files(r.folder) == BEFORE
+
+
+def test_a_copy_the_device_already_has_says_there_is_nothing_to_restore(twice):
+    r = twice
+    sec = maps_page(r)
+    click(sec, "Restore…")
+    _restored(r, sec)
+    click(sec, "Restore…")
+    _answered(r, "ok")
+    assert told(r) == ("Nothing to Restore", (
+        "The safety camera files on the device are as in the copy of 2026-10-21 13:00: nothing "
+        "to restore."))
+    assert files(r.folder) == BEFORE | written(2, SOUTH)
+    assert r.toasts == ["Previous safety camera files restored"]  # of the first time alone
+
+
+def test_a_restore_that_is_cut_says_to_restore_again_which_goes_on(twice):
+    r = twice
+    errors = _errors(r)
+    r.device.breaks.add("write 006-D9001-00.unl")
+    sec = maps_page(r)
+    click(sec, "Restore…")
+    _answered(r, "ok")
+    wait(lambda: errors and sec.loaded and not r.win.busy, "the error")
+    assert errors == [("Safety Camera Files Not Restored", (
+        "Not every file could be put back (the made-up connection broke). Restore again: it "
+        "goes on where it stopped."))]
+    click(sec, "Restore…")
+    _restored(r, sec)
+    assert files(r.folder) == BEFORE | written(2, SOUTH)
+
+
+def test_restore_is_a_task_that_writes_to_the_device(twice):
+    r = twice
+    tasks = []
+    run_task = r.win.run_task
+    r.win.run_task = lambda title, fn, *a, **kw: (tasks.append((title, fn)),
+                                                 run_task(title, fn, *a, **kw))
+    sec = maps_page(r)
+    click(sec, "Restore…")
+    _restored(r, sec)
+    ((title, work),) = [task for task in tasks if task[0] == "Restoring Safety Camera Files…"]
+    assert work.writes_to_device and not getattr(work, "lets_the_window_close", False)
+
+
+def test_restore_in_polish(twice):
+    from openexpress import i18n
+
+    r = twice
+    i18n.setup("pl")
+    sec = maps_page(r)
+    assert said(sec)["Fotoradary"][-1] == (
+        "Kopie poprzednich plików",
+        "2 kopie na tym komputerze\u00a0· ostatnia 21.10.2026 o\u00a013:00")
+    click(sec, "Przywróć…")
+    question = r.asked[-1]
+    assert question.get_heading() == "Przywrócić pliki fotoradarów?"
+    assert question.get_body() == (
+        "Pliki regionów zaktualizowanych od wybranej kopii zostaną zapisane tak, jak wtedy "
+        "wyglądały. Aktywacje na serwerze Garmina zostają, a\u00a0ponowna aktualizacja "
+        "przywróconego regionu wymaga kolejnej aktywacji. Nie wiemy jeszcze, czy stare pliki "
+        "nadal działają po aktywacji.")
+    assert [words for words, _chosen in _copies(question)[0]] == [
+        "21.10.2026 o\u00a013:00\u00a0· przed aktualizacją 2 regionów",
+        "21.10.2026 o\u00a012:00\u00a0· przed aktualizacją 1 regionu"]
+    assert question.get_response_label("ok") == "Przywróć"

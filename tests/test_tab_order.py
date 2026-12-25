@@ -243,7 +243,8 @@ def _assert_tab_goes_round(win, x_input, root) -> None:
             assert missed == [], f"Tab never reaches {missed}"
 
 
-PAGES = ["device", "updates-beta", "maps", "apps", "music", "activities", "courses", "status"]
+PAGES = ["device", "updates-beta", "maps", "maps-cameras-navigator", "apps", "music", "activities",
+         "courses", "status"]
 
 
 @pytest.mark.parametrize("width", WIDTHS)

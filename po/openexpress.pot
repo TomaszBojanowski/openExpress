@@ -3154,7 +3154,7 @@ msgstr[0] ""
 msgstr[1] ""
 
 #. TRANSLATORS: `openexpress safety-cameras restore`; {date}: when the copy was made
-#: openexpress/cli.py
+#: openexpress/cli.py openexpress/gui/safety_cameras_group.py
 #, python-brace-format
 msgid ""
 "The safety camera files on the device are as in the copy of {date}: nothing "
@@ -6873,7 +6873,7 @@ msgstr ""
 
 #. TRANSLATORS: button that restores the order of the apps from a copy (opens a list of
 #. copies)
-#: openexpress/gui/apps_page.py
+#: openexpress/gui/apps_page.py openexpress/gui/safety_cameras_group.py
 #, python-brace-format
 msgid "Restore…"
 msgstr ""
@@ -9294,6 +9294,97 @@ msgstr ""
 #: openexpress/gui/safety_cameras_group.py
 #, python-brace-format
 msgid "Accept and Update"
+msgstr ""
+
+#. TRANSLATORS: an error of the window; {error}: why; "Restore again" is to choose Restore…
+#. on the Maps page once more
+#. TRANSLATORS: heading of an error: writing back the safety camera files failed
+#: openexpress/gui/safety_cameras_group.py
+#, python-brace-format
+msgid "Safety Camera Files Not Restored"
+msgstr ""
+
+#: openexpress/gui/safety_cameras_group.py
+#, python-brace-format
+msgid ""
+"Not every file could be put back ({error}). Restore again: it goes on where "
+"it stopped."
+msgstr ""
+
+#. TRANSLATORS: heading of the message when the device's safety camera files are already
+#. as the chosen copy has them
+#: openexpress/gui/safety_cameras_group.py
+#, python-brace-format
+msgid "Nothing to Restore"
+msgstr ""
+
+#. TRANSLATORS: a copy of the device's safety camera files in the question
+#. of Restore…, after its date ("2026-10-21 13:00 · before the update of 3
+#. regions"): {count}: how many regions the update it was made before came to
+#: openexpress/gui/safety_cameras_group.py
+#, python-brace-format
+msgid "before the update of {count} region"
+msgid_plural "before the update of {count} regions"
+msgstr[0] ""
+msgstr[1] ""
+
+#. TRANSLATORS: toast after the safety camera files of a copy were written back to
+#. the device
+#: openexpress/gui/safety_cameras_group.py
+#, python-brace-format
+msgid "Previous safety camera files restored"
+msgstr ""
+
+#. TRANSLATORS: progress while the safety camera files of a copy are written back
+#: openexpress/gui/safety_cameras_group.py
+#, python-brace-format
+msgid "Restoring Safety Camera Files…"
+msgstr ""
+
+#. TRANSLATORS: heading of the question of Restore… in the group Safety Cameras
+#: openexpress/gui/safety_cameras_group.py
+#, python-brace-format
+msgid "Restore Safety Camera Files?"
+msgstr ""
+
+#. TRANSLATORS: the question of Restore… in the group Safety Cameras; the copies to
+#. choose from follow
+#: openexpress/gui/safety_cameras_group.py
+#, python-brace-format
+msgid ""
+"The files of the regions updated since the chosen copy are written back as "
+"they were then. Activations on Garmin's server stay, and updating a restored "
+"region again takes another activation. We don't know yet whether the old "
+"files still work after an activation."
+msgstr ""
+
+#. TRANSLATORS: button that writes the safety camera files of the chosen copy back
+#. to the device
+#: openexpress/gui/safety_cameras_group.py
+#, python-brace-format
+msgid "Restore"
+msgstr ""
+
+#. TRANSLATORS: title of a row of the group Safety Cameras: the copies of the device's
+#. safety camera files that openExpress made on this computer before its updates
+#: openexpress/gui/safety_cameras_group.py
+#, python-brace-format
+msgid "Copies of the Previous Files"
+msgstr ""
+
+#. TRANSLATORS: subtitle of the row "Copies of the Previous Files"
+#: openexpress/gui/safety_cameras_group.py
+#, python-brace-format
+msgid "{count} copy on this computer"
+msgid_plural "{count} copies on this computer"
+msgstr[0] ""
+msgstr[1] ""
+
+#. TRANSLATORS: subtitle of the row "Copies of the Previous Files", after how many there
+#. are: when the newest was made ("2 copies on this computer · the last 2026-10-21 13:00")
+#: openexpress/gui/safety_cameras_group.py
+#, python-brace-format
+msgid "the last {date}"
 msgstr ""
 
 #. TRANSLATORS: button of a safety camera subscription whose update was interrupted: it
