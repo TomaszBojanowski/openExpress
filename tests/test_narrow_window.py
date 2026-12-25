@@ -452,6 +452,27 @@ def _navigator_maps(read: bool = False):
     return ([m], 1), Overview("Map", [], set(), hidden_folder="Map")
 
 
+def _cameras(failed: bool = False):
+    """Its safety cameras as the Maps page reads them (safety_cameras_group.read): a
+    subscription of five regions, one of each state that has words of its own; `failed`: the
+    list could not be read."""
+    from openexpress import safety_cameras as sc
+    from openexpress.gui.safety_cameras_group import Cameras
+
+    if failed:
+        return Cameras([], [], "Safety camera check: Garmin's server did not answer (made-up)")
+    sizes = {1: 912_300, 2: 28_900, 3: 525_500, 4: 310_200, 5: 644_800}
+    regions = [sc.Region("010-D9000-00", number, f"006-D9{number:03}-00", size, number == 3,
+                         (sc.DATATYPE,), "")
+               for number, size in sizes.items()]
+    steps = {4: sc.SENT}  # an activation with an outcome nobody knows
+    listed = [sc.Listed(region, f"POI/{region.part_number}.gpi", region.size, region.number == 2,
+                        step=steps.get(region.number))
+              for region in regions]
+    name = "Made-up Cameras of a Continent"
+    return Cameras([sc.Subscription(name, "010-D9000-00", "", tuple(regions))], listed)
+
+
 def _navigator_status_facts():
     """Device Status of the navigator once .System was read: its maps and its update files
     counted from what the session read, the rest of the used space "system"; no diagnostics."""
@@ -576,8 +597,13 @@ def _fill(win, page: str) -> str:
         MainWindow.show_updates(win, _updates(copied="copied" in page), beta=True)
     elif page == "maps-none":
         MainWindow.show_maps(win, ([], 0), None)
-    elif page in ("maps-navigator", "maps-read-navigator"):
-        MainWindow.show_maps(win, *_navigator_maps(read="read" in page), space=NAVIGATOR_SPACE)
+    elif page in ("maps-navigator", "maps-read-navigator", "maps-cameras-navigator",
+                  "maps-cameras-failed-navigator"):
+        cameras = "cameras" in page
+        if cameras:
+            win.safety_cameras = _cameras(failed="failed" in page)
+        MainWindow.show_maps(win, *_navigator_maps(read=cameras or "read" in page),
+                             space=NAVIGATOR_SPACE)
     elif key == "maps":
         # With the row of the space, as the page has it once the maps are read.
         storage = win.session.storage
@@ -861,7 +887,8 @@ DEVICE_PAGES = ["device", "device-maps-noted", "device-update-copied", "device-o
                 "device-drive", "device-refused-drive", "updates-beta",
                 "updates-beta-drive",
                 "updates-beta-copied", "updates-beta-copied-drive", "updates-navigator",
-                "updates-read-navigator", "maps-read-navigator", "status-navigator", "maps",
+                "updates-read-navigator", "maps-read-navigator", "maps-cameras-navigator",
+                "maps-cameras-failed-navigator", "status-navigator", "maps",
                 "maps-none", "maps-navigator", "apps",
                 "music", "activities", "courses", "courses-empty",
                 "courses-uncounted", "status"]
@@ -882,6 +909,28 @@ def test_every_page_of_the_device_view_fits_the_narrowest_window(narrow_window, 
     win.select_section(key)
     _iterate(0.05)
     assert win.pages.get_visible_child_name() == key
+    _assert_fits(win.device_view, win)
+
+
+@pytest.mark.parametrize("language", LANGUAGES)
+def test_the_command_to_copy_fits_the_narrowest_window_in_the_flatpak_too(narrow_window,
+                                                                          monkeypatch, language):
+    """Under a region of safety cameras whose activation has an outcome nobody knows: the
+    command, which in the Flatpak starts with the name of the app, a long word."""
+    from gi.repository import Adw
+
+    from openexpress import paths
+
+    monkeypatch.setattr(paths, "in_flatpak", lambda: True)
+    win = narrow_window(language, width=NARROWEST)
+    key = _fill(win, "maps-cameras-navigator")
+    win.navigation.set_animate_transitions(False)
+    win.navigation.push(win.device_view)
+    win.select_section(key)
+    _iterate(0.05)
+    (command,) = [row for row in descendants(win.sections[key].page)
+                  if isinstance(row, Adw.ActionRow) and "flatpak run" in row.get_title()]
+    assert command.get_mapped()
     _assert_fits(win.device_view, win)
 
 

@@ -43,6 +43,7 @@ openexpress/gui/netstatus_view.py
 openexpress/gui/pictures.py
 openexpress/gui/preferences.py
 openexpress/gui/report_dialog.py
+openexpress/gui/safety_cameras_group.py
 openexpress/gui/start.py
 openexpress/gui/start_window.py
 openexpress/gui/status_page.py

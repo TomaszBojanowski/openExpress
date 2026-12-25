@@ -6208,6 +6208,7 @@ msgstr ""
 
 #. TRANSLATORS: subtitle of "Primary Training Device" when the account could not be asked
 #: openexpress/gui/account_readings.py openexpress/gui/device_page.py
+#: openexpress/gui/safety_cameras_group.py
 #, python-brace-format
 msgid "Could not check"
 msgstr ""
@@ -6651,7 +6652,9 @@ msgstr ""
 
 #. TRANSLATORS: beside the title of the Courses page: not yet tried on
 #. every device
-#: openexpress/gui/app.py
+#. TRANSLATORS: beside the heading of the group Safety Cameras of the Maps page: not yet
+#. tried on every device
+#: openexpress/gui/app.py openexpress/gui/safety_cameras_group.py
 #, python-brace-format
 msgctxt "chip"
 msgid "Experimental"
@@ -9130,6 +9133,100 @@ msgstr ""
 #: openexpress/gui/report_dialog.py
 #, python-brace-format
 msgid "translator-credits"
+msgstr ""
+
+#. TRANSLATORS: subtitle of a safety camera subscription on the Maps page: an update
+#. stopped after Garmin's server activated a region, before its files were written
+#: openexpress/gui/safety_cameras_group.py
+#, python-brace-format
+msgid "Update interrupted"
+msgstr ""
+
+#. TRANSLATORS: subtitle of a safety camera subscription on the Maps page, after
+#. "Update interrupted": the regions activated whose files wait on this computer
+#: openexpress/gui/safety_cameras_group.py
+#, python-brace-format
+msgid "{count} region waits to be written"
+msgid_plural "{count} regions wait to be written"
+msgstr[0] ""
+msgstr[1] ""
+
+#. TRANSLATORS: subtitle of a safety camera subscription on the Maps page; the size of
+#. their files follows ("4 regions to update · 1.9 MB")
+#: openexpress/gui/safety_cameras_group.py
+#, python-brace-format
+msgid "{count} region to update"
+msgid_plural "{count} regions to update"
+msgstr[0] ""
+msgstr[1] ""
+
+#. TRANSLATORS: subtitle of a safety camera subscription on the Maps page: no region of
+#. it has an update
+#: openexpress/gui/safety_cameras_group.py
+#, python-brace-format
+msgid "Up to date"
+msgstr ""
+
+#. TRANSLATORS: subtitle of a safety camera subscription on the Maps page: regions whose
+#. activation was sent to Garmin's server with an outcome nobody knows; the row of each
+#. says what the user can do
+#: openexpress/gui/safety_cameras_group.py
+#, python-brace-format
+msgid "{count} region needs attention"
+msgid_plural "{count} regions need attention"
+msgstr[0] ""
+msgstr[1] ""
+
+#. TRANSLATORS: subtitle of a safety camera subscription on the Maps page: regions
+#. Garmin's server marks for installing again, which openExpress does not update
+#: openexpress/gui/safety_cameras_group.py
+#, python-brace-format
+msgid "{count} region left out"
+msgid_plural "{count} regions left out"
+msgstr[0] ""
+msgstr[1] ""
+
+#. TRANSLATORS: toast after a command was copied to the clipboard
+#: openexpress/gui/safety_cameras_group.py
+#, python-brace-format
+msgid "Command copied"
+msgstr ""
+
+#. TRANSLATORS: tooltip of the button beside a command shown in the window
+#: openexpress/gui/safety_cameras_group.py
+#, python-brace-format
+msgid "Copy Command"
+msgstr ""
+
+#. TRANSLATORS: on the Maps page, under a region of safety cameras whose activation was
+#. sent to Garmin's server and got no answer openExpress could use; the command follows
+#. in the row below
+#: openexpress/gui/safety_cameras_group.py
+#, python-brace-format
+msgid ""
+"Garmin's server may have counted this activation. To send it again, run this "
+"command in a terminal:"
+msgstr ""
+
+#. TRANSLATORS: title of the row of a region of safety cameras on the Maps page; Garmin gives
+#. a region a number, no name
+#: openexpress/gui/safety_cameras_group.py
+#, python-brace-format
+msgid "Region {number}"
+msgstr ""
+
+#. TRANSLATORS: heading of the group of Garmin's safety cameras (speed cameras, Cyclops) on
+#. the Maps page of a car navigator
+#: openexpress/gui/safety_cameras_group.py
+#, python-brace-format
+msgid "Safety Cameras"
+msgstr ""
+
+#. TRANSLATORS: title of the one row of the group Safety Cameras when Garmin's server
+#. could not be asked for the subscriptions of the device
+#: openexpress/gui/safety_cameras_group.py
+#, python-brace-format
+msgid "Safety Camera Subscriptions"
 msgstr ""
 
 #. TRANSLATORS: a chip on the tile of a device on the start page (its tooltip says when

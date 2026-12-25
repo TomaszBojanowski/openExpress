@@ -1,134 +1,34 @@
 """Garmin's safety cameras as the user comes to them: `openexpress safety-cameras` on a made-up
-navigator in a folder (Navigator), with a made-up server of Garmin's (CameraServer). Every name,
+navigator in a folder and a made-up server of Garmin's (fakes: camera_navigator, CameraServer). Every name,
 part number, size, address and file is made up."""
 
-import base64
 import hashlib
-import posixpath
 from datetime import UTC, datetime, timedelta
 
 import pytest
 import requests
-from fakes import DEVICE_UNIT, RecordingSession, response, xml_with
+from fakes import CAMERA_ADDRESS as ADDRESS
+from fakes import CAMERA_LICENSE as LICENSE
+from fakes import CAMERA_SUBSCRIPTION as SUBSCRIPTION
+from fakes import CAMERAS, DEVICE_UNIT, CameraServer, camera_navigator, response, xml_with
+from fakes import camera_files as written
+from fakes import camera_region as region
 
 from openexpress import safety_cameras as sc
 from openexpress.cli import main
-from openexpress.device.storage import DeviceError, LocalStorage
+from openexpress.device.storage import LocalStorage
 from openexpress.device.xmldevice import parse
 from openexpress.download import DownloadError
-
-CAMERAS = """  <DataType><Name>Safety_Cameras_PROM_Provider_1</Name>
-   <File><Location><Path>POI</Path><FileExtension>gpi</FileExtension></Location>
-    <TransferDirection>InputToUnit</TransferDirection></File>
-  </DataType>
-"""
-SUBSCRIPTION = "010-D9000-00"
-ADDRESS = "https://example.org/cameras/{part}?token=made-up-token"
-LICENSE = "https://example.org/license"
-
-
-def region(number: int, data: bytes, reinstall: bool = False,
-           datatype: str = "Safety_Cameras_PROM_Provider_1") -> dict:
-    """A region as Garmin's list of updates gives it, and `data`, what its file holds."""
-    part = f"006-D9{number:03}-00"
-    return {"$id": str(number + 2), "ContentPartNumber": part, "DeviceNodes": [datatype],
-            "SizeInBytes": len(data), "TokenizedDownloadUrl": ADDRESS.format(part=part),
-            "IsReinstall": reinstall, "RegionId": number, "data": data}
-
-
-def unlock_of(number: int) -> dict:
-    """What Garmin's server answers the activation of a region: both kinds of unlock."""
-    return {"$id": "1", "Gma": base64.b64encode(b"unlock file of region %d" % number).decode(),
-            "Unlock": f"code of region {number}"}
-
-
-def written(number: int, data: bytes) -> dict:
-    """The files of a region after its update: `data` and what unlock_of answers."""
-    part = f"006-D9{number:03}-00"
-    return {f"{part}.gpi": data, f"{part}.unl": b"code of region %d" % number,
-            f"{part}.gma": b"unlock file of region %d" % number}
-
-
-class CameraServer(RecordingSession):
-    """Garmin's server of safety cameras, made up, as the HTTP session of GarminClient: one
-    subscription with `regions` (as region makes them). `files`: what is there to download, by
-    part number (an exception: it is raised); `activations`: what the activation of a region
-    answers, by its number (an HTTP status, an exception or the fields of an answer; by default
-    a code and an unlock file that name the region); `before_activation`: called before each is
-    answered; `asked`: what was asked, in order ("list", "get PART", "activate NUMBER")."""
-
-    def __init__(self, *regions):
-        super().__init__()
-        self.files = {r["ContentPartNumber"]: r["data"] for r in regions}
-        listed = [{name: value for name, value in r.items() if name != "data"} for r in regions]
-        self.subscriptions = [{"$id": "2", "RegionsUpdateDetails": listed,
-                               "PartNumber": SUBSCRIPTION, "EulaUrl": LICENSE,
-                               "Name": "Made-up Cameras"}] if regions else []
-        self.asked, self.activations, self.before_activation = [], {}, lambda: None
-        self.handlers["/activate/"] = self._activate
-        self.handlers["/products/updates/"] = self._list
-        self.handlers["https://example.org/cameras/"] = self._file
-
-    def _list(self, method, kw):
-        self.asked.append("list")
-        return response(body={"$id": "1", "SafetyCameraUpdateDetails": self.subscriptions,
-                              "DownloadableContents": [], "PremiumUnlockDetails": []})
-
-    def _activate(self, method, kw):
-        number = kw["json"]["regionId"]
-        self.asked.append(f"activate {number}")
-        self.before_activation()
-        answer = self.activations.get(number, unlock_of(number))
-        if isinstance(answer, Exception):
-            raise answer
-        return response(answer, b"") if isinstance(answer, int) else response(body=answer)
-
-    def _file(self, method, kw):
-        part = self.sent[-1]["url"].split("?")[0].rsplit("/", 1)[-1]
-        self.asked.append(f"get {part}")
-        if isinstance(self.files[part], Exception):
-            raise self.files[part]
-        answer = response(body=self.files[part])
-        assert answer.content == self.files[part]  # read: now it is given in pieces too
-        return answer
-
-
-class Navigator(LocalStorage):
-    """The made-up device. `breaks`: what fails next as a connection that breaks, once each
-    ("read NAME", "write NAME"); `cut`: the names of the files read a byte short; `free`: its
-    free space, when a test sets it."""
-
-    def __init__(self, root):
-        super().__init__(root)
-        self.breaks, self.cut, self.free = set(), set(), None
-
-    def free_space(self):
-        return super().free_space() if self.free is None else self.free
-
-    def _broken(self, action: str, real_path: str) -> None:
-        what = f"{action} {posixpath.basename(real_path)}"
-        if what in self.breaks:
-            self.breaks.discard(what)
-            raise DeviceError("the made-up connection broke")
-
-    def _read(self, real_path):
-        self._broken("read", real_path)
-        data = super()._read(real_path)
-        return data[:-1] if posixpath.basename(real_path) in self.cut else data
-
-    def _replace(self, real_path, chunks, progress=None, total=0):
-        self._broken("write", real_path)
-        super()._replace(real_path, chunks, progress, total)
 
 
 @pytest.fixture
 def navigator(monkeypatch, xdg, device_root):
     """navigator(server): the command line opens a made-up device that takes safety cameras in
-    its folder POI (navigator.device, a Navigator), and asks `server`. Gives the folder POI."""
+    its folder POI (navigator.device: fakes.camera_navigator), and asks `server`. Gives the folder POI."""
     from openexpress import cli, connect
 
     xml_with(device_root, CAMERAS)
-    device, found = Navigator(device_root), cli.open_storage
+    device, found = camera_navigator(device_root), cli.open_storage
     monkeypatch.setattr(cli, "open_storage", lambda args: found(args) if args.path else device)
 
     def serve(server):

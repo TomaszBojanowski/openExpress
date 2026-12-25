@@ -1117,7 +1117,7 @@ class DevicePage:
         """Every page of the device view loaded anew: nothing kept from the device before, nor
         the page of an activity read from it."""
         activity_page.leave(self)
-        self.maps_cache = self.updates_cache = None
+        self.maps_cache = self.updates_cache = self.safety_cameras = None
         self.map_cleanup, self.maps_noted = [], []
         self.update_state = None
         self.update_checked_at = self._update_record_at = None
