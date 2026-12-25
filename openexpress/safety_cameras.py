@@ -65,6 +65,24 @@ class SafetyCameraError(UserFacingError):
     pass
 
 
+class RegionNotWritten(SafetyCameraError):
+    """The files of an activated region did not all get to the device, or did not read back as
+    written. Its words are those of the command; `number` of the region and why (`error`) are
+    for a caller that says it in words of its own."""
+
+    def __init__(self, message: str, number: int, error: str):
+        super().__init__(message)
+        self.number, self.error = number, error
+
+
+class NotRestored(SafetyCameraError):
+    """Not every file of a copy was put back; why (`error`), as for RegionNotWritten."""
+
+    def __init__(self, message: str, error: str):
+        super().__init__(message)
+        self.error = error
+
+
 @dataclass(frozen=True)
 class Region:
     """A region of a subscription as the list of updates gives it."""
@@ -417,9 +435,9 @@ def restore(storage: Storage, run: Run, plan: Restoring, progress=None) -> None:
     except DeviceNotResponding:
         raise
     except DeviceError as e:
-        raise SafetyCameraError(
+        raise NotRestored(
             _("Not every file could be put back ({error}). Run the command again: it goes on "
-              "where it stopped.").format(error=e)) from e
+              "where it stopped.").format(error=e), str(e)) from e
     log.info("safety cameras: %d file(s) put back from the copy, %d removed", len(plan.back),
              len(plan.remove))
 
@@ -427,18 +445,23 @@ def restore(storage: Storage, run: Run, plan: Restoring, progress=None) -> None:
 # --- an update ----------------------------------------------------------------------------------
 
 
+def updated_before(unit_id: int) -> bool:
+    """Whether openExpress updated a region on the device before: until then an update takes
+    one region, so that the user sees it work before the rest is activated."""
+    return any(noted["step"] == CHECKED for run in Run.all(unit_id)
+               for noted in run.regions().values())
+
+
 def choose(regions: list[Listed], unit_id: int, *, number: int | None = None,
            everything: bool = False, again: int | None = None) -> list[Listed]:
     """The regions an update takes, the smallest first: by default the smallest that has an
     update, alone; `number`: that region; `everything`: all that have an update, once
-    openExpress updated a region on this device before (the first update of a device is one
-    region, so that the user sees it work before the rest is activated); `again`: that region,
+    openExpress updated a region on this device before (updated_before); `again`: that region,
     whose activation was sent before with an outcome nobody knows."""
     waiting = sorted((r for r in regions if r.state == TO_UPDATE),
                      key=lambda r: (r.region.size, r.region.number))
     if everything:
-        if not any(noted["step"] == CHECKED for run in Run.all(unit_id)
-                   for noted in run.regions().values()):
+        if not updated_before(unit_id):
             raise SafetyCameraError(_(
                 "openExpress has not updated safety cameras on this device yet, and the first "
                 "time it updates one region only: leave out --all."))
@@ -461,6 +484,33 @@ def choose(regions: list[Listed], unit_id: int, *, number: int | None = None,
         raise SafetyCameraError(_("Region {number} is not updated: {state}.").format(
             number=wanted, state=state_text(region.state)))
     return [region]
+
+
+@dataclass(frozen=True)
+class Plan:
+    """What an update of a device does (planned). `finish`: the regions an earlier update
+    activated whose files wait on this computer; they are written alone, without another
+    activation (finish). Without such: `regions`, those it activates and writes (update),
+    `left`, how many more have an update, and `licenses`, the addresses of the licenses of
+    the subscriptions of `regions`."""
+
+    finish: list[Listed]
+    regions: list[Listed]
+    left: int
+    licenses: list[str]
+
+
+def planned(found: list[Subscription], regions: list[Listed], unit_id: int, **which) -> Plan:
+    """What an update does with the `regions` of the subscriptions `found`; `which`: the regions
+    it is asked for (choose), looked at only when no region waits to be written."""
+    waiting = [r for r in regions if r.state == WAITS]
+    if waiting:
+        return Plan(waiting, [], 0, [])
+    chosen = choose(regions, unit_id, **which)
+    licenses = [s.license_url for s in found
+                if s.license_url and any(r.region.subscription == s.part_number for r in chosen)]
+    return Plan([], chosen, sum(1 for r in regions if r.state == TO_UPDATE and r not in chosen),
+                licenses)
 
 
 def _unlocks(answer: dict) -> dict[str, bytes]:
@@ -538,15 +588,25 @@ def write(storage: Storage, run: Run, region: Listed, progress=None, n: int = 1,
     except DeviceNotResponding:
         raise
     except DeviceError as e:
-        raise SafetyCameraError(_(
+        raise RegionNotWritten(_(
             "Region {number} could not be written ({error}). Its files on the device may be "
             "incomplete. Run the command again to write them without another activation, or "
             "put the previous files back: openexpress safety-cameras restore --apply").format(
-                number=number, error=e)) from e
+                number=number, error=e), number, str(e)) from e
     run.note(region, CHECKED)
     for _real, file in there:
         file.unlink()
     log.info("safety cameras: region %d written and read back, %d file(s)", number, len(here))
+
+
+def finish(storage: Storage, regions: list[Listed], progress=None, done=None) -> None:
+    """The regions an earlier update activated (Plan.finish) written from the files that wait
+    on this computer and read back, without another activation. `done(region)`: told after
+    each. The first failure stops the rest."""
+    for n, region in enumerate(regions, 1):
+        write(storage, region.run, region, progress, n, len(regions))
+        if done is not None:
+            done(region)
 
 
 def update(storage: Storage, device: GarminDevice, regions: list[Listed], *, http, activate,

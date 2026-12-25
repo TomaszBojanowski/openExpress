@@ -2800,26 +2800,24 @@ def _safety_cameras_update(args, st, dev, client, found, regions) -> int:
             # TRANSLATORS: `openexpress safety-cameras update --apply`, after each region
             print(_("Region {number}: updated.").format(number=r.region.number))
 
-    waiting = [r for r in regions if r.state == sc.WAITS]
-    for r in waiting:
+    plan = sc.planned(found, regions, dev.unit_id, number=args.region, everything=args.all,
+                      again=args.activate_again)
+    for r in plan.finish:
         print(_("Region {number} was activated before and its files wait on this computer: "
                 "they are written without another activation.").format(number=r.region.number))
-    if waiting and not args.apply:
+    if plan.finish and not args.apply:
         print(_("Dry run: nothing was changed. Add --apply."))
         return 0
-    if waiting:
+    if plan.finish:
         try:
             with _progress() as progress:
-                for n, r in enumerate(waiting, 1):
-                    sc.write(st, r.run, r, progress, n, len(waiting))
-                    updated.append(r)
+                sc.finish(st, plan.finish, progress, updated.append)
         finally:
             said()
         print(_("Unplug the device and check that its safety cameras work."))
         return 0
 
-    chosen = sc.choose(regions, dev.unit_id, number=args.region, everything=args.all,
-                       again=args.activate_again)
+    chosen, left, licenses = plan.regions, plan.left, plan.licenses
     if not chosen:
         print(_("No region has an update."))
         return 0
@@ -2836,7 +2834,6 @@ def _safety_cameras_update(args, st, dev, client, found, regions) -> int:
     for r in chosen:
         name = _("region {number}").format(number=r.region.number)
         print(f"  + {r.path}  {human_size(r.region.size)}  ({name})")
-    left = sum(1 for r in regions if r.state == sc.TO_UPDATE and r not in chosen)
     more = ngettext(
         # TRANSLATORS: `openexpress safety-cameras update`; keep the command
         "{count} more region has an update. Check on the device that the updated region "
@@ -2844,8 +2841,6 @@ def _safety_cameras_update(args, st, dev, client, found, regions) -> int:
         "{count} more regions have an update. Check on the device that the updated region "
         "works. Then update the rest: openexpress safety-cameras update --all",
         left).format(count=left)
-    licenses = [s.license_url for s in found
-                if s.license_url and any(r.region.subscription == s.part_number for r in chosen)]
     if not args.apply:
         if left:
             print(more)

@@ -821,6 +821,69 @@ def test_the_new_unlock_stays_on_this_computer_only_until_the_region_is_read_bac
     assert _files(run.new) == {}
 
 
+# --- what an update does, for the command and for the window alike ---------------------------------
+
+
+def _plan(device, server, **options) -> sc.Plan:
+    """What an update of `device` does with the regions `server` lists (sc.planned)."""
+    from openexpress.connect import GarminClient
+    from openexpress.settings import Settings
+
+    found = sc.subscriptions(
+        GarminClient(Settings(), session=server).safety_camera_updates(DEVICE_UNIT))
+    regions = sc.listed(device, parse(device.read("GARMIN/GarminDevice.xml")), found)
+    return sc.planned(found, regions, DEVICE_UNIT, **options)
+
+
+def test_the_plan_of_a_first_update_is_the_smallest_region_the_rest_and_the_license(
+        cameras, navigator):
+    _folder, server = cameras
+    plan = _plan(navigator.device, server)
+    numbers = [r.region.number for r in plan.regions]
+    assert (plan.finish, numbers, plan.left, plan.licenses) == ([], [2], 2, [LICENSE])
+
+
+def test_the_plan_takes_every_region_only_once_one_was_updated_on_the_device(cameras, navigator):
+    _folder, server = cameras
+    assert not sc.updated_before(DEVICE_UNIT)
+    with pytest.raises(sc.SafetyCameraError):
+        _plan(navigator.device, server, everything=True)
+    assert _apply() == 0
+    assert sc.updated_before(DEVICE_UNIT)
+    plan = _plan(navigator.device, server, everything=True)
+    numbers = [r.region.number for r in plan.regions]
+    assert (numbers, plan.left) == ([3, 1], 0)
+
+
+def test_the_plan_after_a_cut_update_is_to_finish_it_and_nothing_else(cut_update, navigator):
+    folder, server = cut_update("write 006-D9002-00.unl")
+    plan = _plan(navigator.device, server, everything=True)  # no option is looked at
+    numbers = [r.region.number for r in plan.finish]
+    assert (numbers, plan.regions, plan.left, plan.licenses) == ([2], [], 0, [])
+    sc.finish(navigator.device, plan.finish)
+    assert server.asked.count("activate 2") == 1
+    assert _files(folder) == BEFORE | written(2, SOUTH)
+
+
+def test_a_region_that_is_not_written_says_which_and_why_apart_from_its_words(
+        cut_update, navigator):
+    _folder, server = cut_update("write 006-D9002-00.unl")
+    navigator.device.breaks.add("write 006-D9002-00.gma")
+    with pytest.raises(sc.RegionNotWritten) as stopped:
+        sc.finish(navigator.device, _plan(navigator.device, server).finish)
+    said = (stopped.value.number, stopped.value.error, f"Error: {stopped.value}")
+    assert said == (2, "the made-up connection broke",
+                    NOT_WRITTEN.format("the made-up connection broke"))
+
+
+def test_files_that_are_not_put_back_say_why_apart_from_their_words(updated, navigator):
+    navigator.device.breaks.add("write 006-D9001-00.unl")
+    run = sc.Run.latest(DEVICE_UNIT)
+    with pytest.raises(sc.NotRestored) as stopped:
+        sc.restore(navigator.device, run, sc.to_restore(navigator.device, run))
+    assert stopped.value.error == "the made-up connection broke"
+
+
 def test_an_update_shows_and_logs_no_unlock_no_address_and_no_unit_id(cameras, capsys, log_file):
     assert _apply() == 0
     said = capsys.readouterr()
