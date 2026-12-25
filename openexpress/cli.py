@@ -2385,7 +2385,8 @@ def _load_maps(args, client, own: bool):
 def _maps_regions(args, client) -> int:
     """`maps regions`: every map of Garmin's answer with all the variants the server lists for
     it (its regions), each with its size and its largest file, and the one the server
-    prefers. Read from the answer of the map check alone, which is kept as for `maps`: nothing
+    prefers of several; of a map the device has, whether the server allows removing it. Read
+    from the answer of the map check alone, which is kept as for `maps`: nothing
     of the device but its GarminDevice.xml, so also for a map in a folder the device hides.
     Nothing is downloaded, activated or written."""
     from openexpress import maps as mp
@@ -2417,16 +2418,18 @@ def _maps_regions(args, client) -> int:
     print(_("Map regions for {device}, as Garmin's server lists them:")
           .format(device=dev.description))
     for m in found:
-        # TRANSLATORS: `openexpress maps regions`, after the state of a map: Garmin's answer
-        # says whether the map may be removed from the device
-        removable = (_("the server allows removing it") if m.can_uninstall
-                     else _("the server does not allow removing it"))
-        print(f"{m.name} {m.version}: {states.get(m.state, str(m.state))}; {removable}")
+        said = [states.get(m.state, str(m.state))]
+        if m.state:  # of a map the device has
+            # TRANSLATORS: `openexpress maps regions`, after the state of a map: Garmin's
+            # answer says whether the map may be removed from the device
+            said.append(_("the server allows removing it") if m.can_uninstall
+                        else _("the server does not allow removing it"))
+        print(f"{m.name} {m.version}: {'; '.join(said)}")
         for v in m.variants:
             # TRANSLATORS: `openexpress maps regions`, after the size of a variant of a map:
             # the size of the largest of its files
             said = [_("largest file {size}").format(size=human_size(v.largest))]
-            if v.preferred:
+            if v.preferred and len(m.variants) > 1:
                 # TRANSLATORS: `openexpress maps regions`: the variant of a map that Garmin's
                 # server marks as the preferred one
                 said.append(pgettext("map variant", "preferred"))

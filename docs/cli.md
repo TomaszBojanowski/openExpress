@@ -262,9 +262,9 @@ Made-up City Navigator 2027.30: installed; the server allows removing it
 
 - After the map's name and version comes its state as the server gives it (`not installed`,
   `installed`, `partly installed`, or `installed, newer than the version Garmin's server has`)
-  and whether the server allows removing it.
-- `preferred` marks the variant the server prefers; `maps install` and `maps update` take that
-  one. openExpress cannot choose another variant yet.
+  and, for a map the device has, whether the server allows removing it.
+- `preferred` marks the variant the server prefers when a map has more than one; `maps install`
+  and `maps update` take that one. openExpress cannot choose another variant yet.
 - `a file over 4 GiB` marks a variant that has such a file.
 
 ### safety-cameras

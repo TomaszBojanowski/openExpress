@@ -51,8 +51,8 @@ LISTED = [
     f"  {'Made-up Full Continent':48} {'9.0 GB':>9}  largest file 5.4 GB · a file over 4 GiB",
     f"  {'Made-up Islands':48} {'1.3 GB':>9}  largest file 1.2 GB · preferred",
     f"  {'Made-up Peninsula':48} {'2.5 GB':>9}  largest file 2.5 GB",
-    "Made-up Topo 2026.11: not installed; the server does not allow removing it",
-    f"  {'Made-up Topo':48} {'900.0 MB':>9}  largest file 900.0 MB · preferred",
+    "Made-up Topo 2026.11: not installed",  # removing it is no matter yet
+    f"  {'Made-up Topo':48} {'900.0 MB':>9}  largest file 900.0 MB",  # the one variant
 ]
 
 
@@ -130,17 +130,28 @@ def test_the_list_in_polish(served, capsys):
         f"  {'Made-up Full Continent':48} {'9,0 GB':>9}  największy plik 5,4 GB · plik ponad 4 GiB",
     ]
     assert out[3].endswith("największy plik 1,2 GB · preferowany")
-    assert out[5] == "Made-up Topo 2026.11: niezainstalowana; serwer nie pozwala jej usunąć"
+    assert out[5] == "Made-up Topo 2026.11: niezainstalowana"
 
 
 @pytest.mark.parametrize("state, words", [
-    (0, "not installed"), (1, "installed"), (2, "partly installed"),
-    (3, "installed, newer than the version Garmin's server has")])
+    (0, "not installed"), (1, "installed; the server allows removing it"),
+    (2, "partly installed; the server allows removing it"),
+    (3, "installed, newer than the version Garmin's server has; the server allows removing it")])
 def test_the_state_of_a_map_is_the_one_the_server_gives(served, capsys, state, words):
+    """Whether the server allows removing it is said of a map the device has."""
     served(offered("Made-up Topo", variant("Made-up Topo", 900), state=state))
     assert main(["maps", "regions"]) == 0
+    assert capsys.readouterr().out.splitlines()[1] == f"Made-up Topo 2027.30: {words}"
+
+
+def test_a_map_the_device_has_that_may_not_be_removed_says_so(served, capsys):
+    served(offered("Made-up Topo", variant("Made-up Topo", 900), can_uninstall=False))
+    assert main(["maps", "regions"]) == 0
     assert capsys.readouterr().out.splitlines()[1] == (
-        f"Made-up Topo 2027.30: {words}; the server allows removing it")
+        "Made-up Topo 2027.30: installed; the server does not allow removing it")
+    assert main(["--lang", "pl", "maps", "regions"]) == 0
+    assert capsys.readouterr().out.splitlines()[1] == (
+        "Made-up Topo 2027.30: zainstalowana; serwer nie pozwala jej usunąć")
 
 
 def test_a_device_without_maps_is_told_so(served, capsys):
