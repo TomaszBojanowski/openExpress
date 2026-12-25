@@ -149,6 +149,7 @@ permissions](#flatpak-permissions)).
 | Instinct 3 – 45mm Tactical | MTP | [#21](https://github.com/TomaszBojanowski/openExpress/issues/21) |
 | Enduro 3 | MTP | [#120](https://github.com/TomaszBojanowski/openExpress/issues/120) |
 | Edge 1040 | MTP | [#8](https://github.com/TomaszBojanowski/openExpress/issues/8), [#10](https://github.com/TomaszBojanowski/openExpress/issues/10) |
+| Edge 850 | MTP | [#135](https://github.com/TomaszBojanowski/openExpress/issues/135) |
 | Edge 540 | MTP | [#18](https://github.com/TomaszBojanowski/openExpress/issues/18), [#28](https://github.com/TomaszBojanowski/openExpress/issues/28) |
 | Drive 53 EX | MTP | a user; [#42](https://github.com/TomaszBojanowski/openExpress/issues/42) |
 | DriveSmart 76 | MTP | [#127](https://github.com/TomaszBojanowski/openExpress/issues/127) |
