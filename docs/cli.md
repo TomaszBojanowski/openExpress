@@ -260,7 +260,7 @@ License (EULA): https://example.org/license
 
 $ openexpress safety-cameras update
 This is an experimental feature.
-It has not been tested on a real car navigator yet. openExpress first copies the device's POI folder to this computer, and `openexpress safety-cameras restore` writes those files back. An activation stays on Garmin's server.
+It has been tried on one car navigator model so far. openExpress first copies the device's POI folder to this computer, and `openexpress safety-cameras restore` writes those files back. An activation stays on Garmin's server.
 Updating safety cameras: 1 region, download 28.9 kB
   + POI/006-D9002-00.gpi  28.9 kB  (region 2)
 1 more region has an update. Check on the device that the updated region works. Then update the rest: openexpress safety-cameras update --all

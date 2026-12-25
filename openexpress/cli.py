@@ -2822,12 +2822,13 @@ def _safety_cameras_update(args, st, dev, client, found, regions) -> int:
         print(_("No region has an update."))
         return 0
     print(_("This is an experimental feature."))
-    # TRANSLATORS: `openexpress safety-cameras update`, before anything is done; {folder}: the
-    # device's folder of safety cameras, e.g. POI; keep the command
-    print(_("It has not been tested on a real car navigator yet. openExpress first copies the "
-            "device's {folder} folder to this computer, and `openexpress safety-cameras restore` "
-            "writes those files back. An activation stays on Garmin's server.")
-          .format(folder=sc.folder_of(dev)))
+    # TRANSLATORS: `openexpress safety-cameras update`, before anything is done, after "It has
+    # been tried on one car navigator model so far."; {folder}: the device's folder of safety
+    # cameras, e.g. POI; keep the command
+    how = _("openExpress first copies the device's {folder} folder to this computer, and "
+            "`openexpress safety-cameras restore` writes those files back. An activation stays "
+            "on Garmin's server.").format(folder=sc.folder_of(dev))
+    print(f"{sc.tried_text()} {how}")
     print(ngettext("Updating safety cameras: {count} region, download {size}",
                    "Updating safety cameras: {count} regions, download {size}", len(chosen))
           .format(count=len(chosen), size=human_size(sum(r.region.size for r in chosen))))

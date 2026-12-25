@@ -470,7 +470,7 @@ BEFORE = {
 }
 NOTICE = [
     "This is an experimental feature.",
-    ("It has not been tested on a real car navigator yet. openExpress first copies the device's "
+    ("It has been tried on one car navigator model so far. openExpress first copies the device's "
      "POI folder to this computer, and `openexpress safety-cameras restore` writes those files "
      "back. An activation stays on Garmin's server."),
 ]
@@ -521,6 +521,10 @@ def test_update_without_apply_in_polish(cameras, capsys):
     assert main(["--lang", "pl", "safety-cameras", "update"]) == 0
     out = capsys.readouterr().out.splitlines()
     assert out[0] == "To funkcja eksperymentalna."
+    assert out[1] == (
+        "Dotąd sprawdzono ją na jednym modelu nawigacji samochodowej. openExpress najpierw kopiuje "
+        "folder POI z urządzenia na ten komputer, a `openexpress safety-cameras restore` zapisuje "
+        "te pliki z powrotem. Aktywacja zostaje na serwerze Garmina.")
     assert out[2] == "Aktualizacja fotoradarów: 1 region, pobieranie 5 B"
     assert out[3] == "  + POI/006-D9002-00.gpi  5 B  (region 2)"
     assert out[-1] == ("Tryb próbny: niczego nie pobrano, nie aktywowano ani nie zapisano. "

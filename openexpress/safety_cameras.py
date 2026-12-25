@@ -222,6 +222,14 @@ def listed(storage: Storage, device: GarminDevice,
                   key=lambda r: r.region.number)
 
 
+def tried_text() -> str:
+    """How far the update of safety cameras is tried: said before one, by the command and by
+    the window, after "This is an experimental feature."."""
+    # TRANSLATORS: before an update of safety cameras, after "This is an experimental
+    # feature."; "it" is that feature
+    return _("It has been tried on one car navigator model so far.")
+
+
 def state_text(state: str) -> str:
     """The state of a region in the list, as the user reads it."""
     return {

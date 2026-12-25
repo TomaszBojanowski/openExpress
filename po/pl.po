@@ -6,7 +6,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: openexpress\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-24 19:12+0100\n"
+"POT-Creation-Date: 2026-12-25 07:47+0100\n"
 "PO-Revision-Date: 2026-10-11 02:36+0200\n"
 "Last-Translator: Tomasz Bojanowski\n"
 "Language-Team: none\n"
@@ -3417,17 +3417,16 @@ msgstr "Żaden region nie ma aktualizacji."
 msgid "This is an experimental feature."
 msgstr "To funkcja eksperymentalna."
 
-#. TRANSLATORS: `openexpress safety-cameras update`, before anything is done; {folder}: the
-#. device's folder of safety cameras, e.g. POI; keep the command
+#. TRANSLATORS: `openexpress safety-cameras update`, before anything is done, after "It has
+#. been tried on one car navigator model so far."; {folder}: the device's folder of safety
+#. cameras, e.g. POI; keep the command
 #: openexpress/cli.py
 #, python-brace-format
 msgid ""
-"It has not been tested on a real car navigator yet. openExpress first copies "
-"the device's {folder} folder to this computer, and `openexpress safety-"
-"cameras restore` writes those files back. An activation stays on Garmin's "
-"server."
+"openExpress first copies the device's {folder} folder to this computer, and "
+"`openexpress safety-cameras restore` writes those files back. An activation "
+"stays on Garmin's server."
 msgstr ""
-"Nie była jeszcze sprawdzona na prawdziwej nawigacji samochodowej. "
 "openExpress najpierw kopiuje folder {folder} z urządzenia na ten komputer, "
 "a `openexpress safety-cameras restore` zapisuje te pliki z powrotem. "
 "Aktywacja zostaje na serwerze Garmina."
@@ -14624,6 +14623,13 @@ msgstr "Stan baterii nieznany"
 #, python-brace-format
 msgid "last connected {when}"
 msgstr "ostatnio połączony {when}"
+
+#. TRANSLATORS: before an update of safety cameras, after "This is an experimental
+#. feature."; "it" is that feature
+#: openexpress/safety_cameras.py
+#, python-brace-format
+msgid "It has been tried on one car navigator model so far."
+msgstr "Dotąd sprawdzono ją na jednym modelu nawigacji samochodowej."
 
 #. TRANSLATORS: state of a region of safety cameras in `openexpress safety-cameras`:
 #. Garmin's server offers it only for installing again, and openExpress does not update it
