@@ -106,6 +106,27 @@
   </supports>
   <content_rating type="oars-1.1"/>
   <releases>
+    <release version="0.22.0" date="2026-12-25">
+      <description translate="no">
+        <p>Garmin's safety cameras on a car navigator can now be updated in the window, on the Maps page.
+        This is experimental: so far a user has updated one navigator model, from the command line.</p>
+        <ul>
+          <li><em>Safety cameras on the Maps page (experimental).</em> A new group, Safety Cameras, lists
+          the subscriptions Garmin's server has for the navigator and the state of each region. Update
+          shows what it will do and the license before anything is sent, and the first update takes one
+          region. Finish Update writes a region whose update was interrupted, without another
+          activation.</li>
+          <li><em>Restoring an earlier copy.</em> openExpress keeps the copy of the device's safety camera
+          files that it makes before each update. Restore… in the window, or openexpress safety-cameras
+          restore --copy N, writes back the one you choose. Activations stay on Garmin's server.</li>
+          <li><em>Map regions.</em> The new command openexpress maps regions lists the regions Garmin's
+          server offers for each map of the device, with their sizes. It only reads, and it also works
+          for a navigator that hides its map folder.</li>
+          <li><em>Thanks.</em> Thanks to richardbeavers for updating a DriveSmart 76 with 0.21.0 and
+          reporting how it went (#127, #133).</li>
+        </ul>
+      </description>
+    </release>
     <release version="0.21.0" date="2026-12-24">
       <description translate="no">
         <p>openExpress can now update Garmin's safety cameras on a car navigator from the command line.

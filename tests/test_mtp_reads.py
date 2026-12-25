@@ -4,6 +4,7 @@ DeviceNotResponding, which says to unplug the device and plug it in again, and w
 device layer never takes for a missing file. The device and gvfs are made up
 (gio_fake.MtpFiles); the last test reads a folder on the disk through the real Gio."""
 
+import gc
 import logging
 import re
 import threading
@@ -38,6 +39,18 @@ CHUNK = 256 * 1024  # what a file is read in: the most gvfs reads at a time
 def a_file(size):
     """Bytes that tell their places apart."""
     return (bytes(range(251)) * (size // 251 + 1))[:size]
+
+
+@pytest.fixture(autouse=True)
+def no_collection():
+    """Python collects no garbage during a test here: late in a long run a full collection takes
+    over 0.1 s, more than the time limits these tests set, and reads as a slow step. After the
+    test the collection is as it was."""
+    was_on = gc.isenabled()
+    gc.disable()
+    yield
+    if was_on:
+        gc.enable()
 
 
 @pytest.fixture
