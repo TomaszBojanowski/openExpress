@@ -38,7 +38,7 @@
     <p class="more-links"><a href="#get-started">First start in 3 steps</a> · <a href="https://github.com/TomaszBojanowski/openExpress" data-licz="github">Source on GitHub</a></p>
     <p class="needs-line">You need a Garmin Connect account and the Garmin Express installer for Windows. No Windows needed: <a href="https://github.com/TomaszBojanowski/openExpress/blob/main/docs/guide.md#setup" data-licz="github">how setup works</a>.</p>
     <p class="unofficial">Unofficial and independent: not affiliated with, endorsed by or supported by Garmin.</p>
-    <p class="new"><a href="#experimental">New in 0.21.0: safety cameras on car navigators (experimental)</a></p>
+    <p class="new"><a href="#experimental">New in 0.22.0: safety cameras on the Maps page (experimental)</a></p>
   </div>
   <nav class="contents" aria-label="Contents">
     <ul>
@@ -330,7 +330,7 @@
       <li class="card" id="safety-cameras">
         <div>
           <h3>Safety cameras on car navigators</h3>
-          <p>Updates Garmin’s safety cameras from the command line. It copies the device’s safety camera files to this computer first and can write them back. A user has updated ten regions on a DriveSmart 76; an activation on Garmin’s server cannot be undone. <a href="https://github.com/TomaszBojanowski/openExpress/blob/main/docs/cli.md#safety-cameras" data-licz="github">Safety cameras in the documentation</a>.</p>
+          <p>Updates Garmin’s safety cameras on the Maps page or from the command line. It copies the device’s safety camera files to this computer first and can write them back, also from an earlier copy. A user has updated ten regions on a DriveSmart 76 from the command line; an activation on Garmin’s server cannot be undone. <a href="https://github.com/TomaszBojanowski/openExpress/blob/main/docs/guide.md#safety-cameras-experimental" data-licz="github">Safety cameras in the guide</a>.</p>
         </div>
       </li>
       <li class="card">
@@ -392,12 +392,16 @@ flatpak install --user bojanowski io.github.tomaszbojanowski.OpenExpress</code><
         </div>
       </li>
     </ol>
-    <p class="note">Step by step: <a href="https://github.com/TomaszBojanowski/openExpress/blob/main/docs/guide.md#setup" data-licz="github">Usage</a>. Current version: <a href="https://github.com/TomaszBojanowski/openExpress/releases/tag/v0.21.0" data-licz="wydanie">0.21.0</a>. Without the repository, download the <code>.flatpak</code> bundle from <a href="https://github.com/TomaszBojanowski/openExpress/releases" data-licz="wydanie">Releases</a>; a bundle does not update itself. <a href="https://github.com/TomaszBojanowski/openExpress/blob/main/docs/install.md" data-licz="github">Other ways to install</a>.</p>
+    <p class="note">Step by step: <a href="https://github.com/TomaszBojanowski/openExpress/blob/main/docs/guide.md#setup" data-licz="github">Usage</a>. Current version: <a href="https://github.com/TomaszBojanowski/openExpress/releases/tag/v0.22.0" data-licz="wydanie">0.22.0</a>. Without the repository, download the <code>.flatpak</code> bundle from <a href="https://github.com/TomaszBojanowski/openExpress/releases" data-licz="wydanie">Releases</a>; a bundle does not update itself. <a href="https://github.com/TomaszBojanowski/openExpress/blob/main/docs/install.md" data-licz="github">Other ways to install</a>.</p>
   </section>
 
   <section class="whats-new" id="whats-new" aria-labelledby="whats-new-title" data-sekcja="sekcja-nowosci">
     <h2 id="whats-new-title">What’s new</h2>
     <ul class="releases">
+      <li>
+        <p class="release"><a href="https://github.com/TomaszBojanowski/openExpress/releases/tag/v0.22.0" data-licz="wydanie">0.22.0</a> · <time datetime="2026-12-25">25 December 2026</time></p>
+        <p>The Maps page of a car navigator now has a Safety Cameras group (experimental). An earlier copy of the safety camera files can be restored, and <code>openexpress maps regions</code> lists the map regions Garmin’s server offers.</p>
+      </li>
       <li>
         <p class="release"><a href="https://github.com/TomaszBojanowski/openExpress/releases/tag/v0.21.0" data-licz="wydanie">0.21.0</a> · <time datetime="2026-12-24">24 December 2026</time></p>
         <p>openExpress can now update Garmin's safety cameras on a car navigator from the command line (experimental).</p>
@@ -405,10 +409,6 @@ flatpak install --user bojanowski io.github.tomaszbojanowski.OpenExpress</code><
       <li>
         <p class="release"><a href="https://github.com/TomaszBojanowski/openExpress/releases/tag/v0.20.2" data-licz="wydanie">0.20.2</a> · <time datetime="2026-12-23">23 December 2026</time></p>
         <p>A maintenance release: the window runs more smoothly and is easier to read.</p>
-      </li>
-      <li>
-        <p class="release"><a href="https://github.com/TomaszBojanowski/openExpress/releases/tag/v0.20.1" data-licz="wydanie">0.20.1</a> · <time datetime="2026-12-21">21 December 2026</time></p>
-        <p>A maintenance release: openExpress reads the device faster.</p>
       </li>
     </ul>
     <p class="note"><a href="https://github.com/TomaszBojanowski/openExpress/releases" data-licz="wydanie">All releases</a></p>
