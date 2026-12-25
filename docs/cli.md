@@ -243,7 +243,8 @@ install the update now or later, then restarts.
 
 `openexpress safety-cameras` (experimental) lists the safety camera subscriptions Garmin's server
 has for the connected device, each with its regions. It needs no Garmin account: the server knows
-the device by its Unit ID.
+the device by its Unit ID. The window has the same in the group **Safety Cameras** of the Maps
+page ([guide](guide.md#safety-cameras-experimental)).
 
 The list and the dry run of an update, with made-up numbers:
 

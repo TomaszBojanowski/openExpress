@@ -34,7 +34,8 @@ Besides the login, this installation keeps what it knows of each device in
 - the names of the files already uploaded, and the last sync;
 - copies of files whose upload failed, until they are uploaded;
 - the list of your own maps;
-- for a car navigator whose safety cameras openExpress updated (`safety-cameras update`): a copy
+- for a car navigator whose safety cameras openExpress updated (**Update** in the group **Safety
+  Cameras** of the Maps page, or `safety-cameras update`): a copy
   of the device's safety camera folder as it was before each update, with the unlock files of the
   device in it, and how far each update got. It is in no log or report;
 - the GPX files it copied for courses: each one's name on the device, the names of its courses,
@@ -201,8 +202,8 @@ The map data is © OpenStreetMap contributors, under the Open Database License.
   server knows, its files as the device lists them), `maps cleanup` (files of older map versions
   that Garmin's server lists and no map on the device uses), `maps remove --own`,
   `music remove` (with the album and artist folders the removal leaves empty), `apps remove`,
-  `safety-cameras restore` (the files its last update of safety cameras wrote that were not
-  there before it),
+  `safety-cameras restore` and **Restore…** in the group **Safety Cameras** of the Maps page (the
+  files that updates of safety cameras wrote and the copy put back does not have),
   `courses remove` and `diagnostics --free-space` (older memory dumps and the files of updates
   the device did not install; in the window **Free Up Space** →
   **Remove**, see [Device Status](guide.md#device-status)). On the command line this happens
@@ -263,10 +264,11 @@ send the same server the device's whole `GarminDevice.xml` (model, software, Uni
 else the file holds), without your account. The upload configuration, asked before each sync, sends
 the Unit ID with this installation's `client_guid`. Your Garmin Connect account is asked about a
 device that is not on it only when you click **Get Picture From Account** or **Add to Account**
-(`openexpress register`); nothing else asks the account about such a device. The commands
-`safety-cameras` ask the same server for the safety camera subscriptions of the device, and
-`safety-cameras update --apply` has it activate each region it updates: both name the device by
-its Unit ID, without your account. Garmin's server keeps an activation.
+(`openexpress register`); nothing else asks the account about such a device. The Maps page of a
+device that takes Garmin's safety cameras and the commands `safety-cameras` ask the same server
+for the safety camera subscriptions of the device, and an update of them (**Update** on the Maps
+page, `safety-cameras update --apply`) has it activate each region it updates: both name the
+device by its Unit ID, without your account. Garmin's server keeps an activation.
 
 | Request | When | What it sends | What is kept |
 |---|---|---|---|
