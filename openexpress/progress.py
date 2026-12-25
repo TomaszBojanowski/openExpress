@@ -46,8 +46,8 @@ class Step(str):
     person knows - a type of data, a map - never the name of a file), then how far: "<head> ·
     3 of 8", or in bytes "<head> · 412 MB of 1.5 GB", or both ("<head> · 3 of 25 · 120 MB of
     1.2 GB": `bytes_done` of `bytes_total` besides the count). `fraction`: for the bar, by the
-    bytes when they are known (None: not known). Steps of one head follow one another;
-    `Reporter` shows a few of them."""
+    bytes when they are known (None: not known), or by the task the step is one of (in_task).
+    Steps of one head follow one another; `Reporter` shows a few of them."""
 
     head: str
     done: int | None
@@ -55,6 +55,7 @@ class Step(str):
     in_bytes: bool
     bytes_done: int | None
     bytes_total: int | None
+    task: tuple[float, int] | None
 
     def __new__(cls, head: str, done: int | None = None, total: int | None = None,
                 in_bytes: bool = False, bytes_done: int | None = None,
@@ -74,6 +75,16 @@ class Step(str):
         step = super().__new__(cls, "".join([head, *(f"\u00a0· {p}" for p in parts)]))
         step.head, step.done, step.total, step.in_bytes = head, done, total, in_bytes
         step.bytes_done, step.bytes_total = bytes_done, bytes_total
+        step.task = None
+        return step
+
+    def in_task(self, done: float, steps: int) -> Step:
+        """This step as one of the `steps` of a task: the same words, and for the bar `done` of
+        those steps (with the part of this one that is done). The bar is then full only once
+        the last step is, whatever a step counts of its own ("1 of 1": the one region)."""
+        step = Step(self.head, self.done, self.total, self.in_bytes, self.bytes_done,
+                    self.bytes_total)
+        step.task = (done, steps)
         return step
 
     def samples(self) -> list[str]:
@@ -90,7 +101,10 @@ class Step(str):
 
     @property
     def measure(self) -> tuple[int | None, int | None]:
-        """How far, as the bar reads it: the bytes when they are known, else the count."""
+        """How far, as the bar reads it: the task the step is one of (in_task), else the bytes
+        when they are known, else the count."""
+        if self.task is not None:
+            return self.task
         if self.bytes_done is not None and self.bytes_total:
             return self.bytes_done, self.bytes_total
         return self.done, self.total

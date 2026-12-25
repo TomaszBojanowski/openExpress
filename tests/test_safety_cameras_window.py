@@ -620,6 +620,9 @@ def test_while_an_update_runs_update_cannot_be_chosen_and_the_window_does_not_cl
     wait(reached.is_set, "the activation")
     try:
         assert r.win.busy and not button.get_sensitive()
+        # The third of the five steps of one region: the bar is not full before the last.
+        assert r.win.progress_label.get_text() == "Activating region 2\u00a0· 1 of 1"
+        assert r.win.progress_bar.get_fraction() == pytest.approx(0.4)
         toasts = []
         r.win.toast = toasts.append
         button.emit("clicked")  # whatever reaches its handler meanwhile

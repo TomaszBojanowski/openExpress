@@ -581,6 +581,80 @@ def test_a_folder_inside_a_folder_that_is_seen_is_made_for_the_first_region(
     assert _files(device_root / "GARMIN" / "POI") == {}
 
 
+# --- how far an update is -----------------------------------------------------------------------
+
+
+def _bar(told: list) -> list:
+    """The steps a task told, as the window's bar shows them: each head once, in order, with
+    how full the bar is at its first step and at its last."""
+    heads = list(dict.fromkeys(step.head for step in told))
+    return [(head, *(round(of[n].fraction, 3) for n in (0, -1)))
+            for head in heads for of in [[step for step in told if step.head == head]]]
+
+
+def _updating(navigator, server, **which) -> list:
+    """An update as the command does it; gives the steps it told."""
+    from openexpress.connect import GarminClient
+    from openexpress.settings import Settings
+
+    storage, client = navigator.device, GarminClient(Settings(), session=server)
+    device = parse(storage.read("GARMIN/GarminDevice.xml"))
+    found = sc.subscriptions(client.safety_camera_updates(DEVICE_UNIT))
+    plan = sc.planned(found, sc.listed(storage, device, found), DEVICE_UNIT, **which)
+    told = []
+    sc.update(storage, device, plan.regions, http=client.http, progress=told.append,
+              activate=lambda region: client.activate_safety_cameras(
+                  DEVICE_UNIT, region.subscription, region.number))
+    return told
+
+
+def test_the_bar_of_an_update_of_one_region_goes_step_by_step_and_is_never_full_before_the_end(
+        cameras, navigator):
+    """Five steps: the download, the copy, the activation, the write, the read back. The words
+    of a step count its own ("1 of 1"); the bar is the whole update's."""
+    _folder, server = cameras
+    told = _updating(navigator, server)
+    assert _bar(told) == [
+        ("Downloading safety cameras", 0.2, 0.2),  # one piece: its step is done
+        ("Copying the folder POI to this computer", 0.2, round((1 + 6 / 7) / 5, 3)),
+        ("Activating region 2", 0.4, 0.4),
+        ("Writing region 2 to the device", 0.6, 0.6),
+        ("Checking region 2 on the device", 0.8, 0.8),
+    ]
+    assert str(told[-1]) == "Checking region 2 on the device\u00a0· 1 of 1"
+    fractions = [step.fraction for step in told]
+    assert fractions == sorted(fractions) and not any(step.last for step in told)
+
+
+def test_the_bar_of_an_update_of_several_regions_counts_three_steps_for_each(cameras, navigator):
+    _folder, server = cameras
+    _updating(navigator, server)
+    told = _updating(navigator, server, everything=True)
+    assert [(head, first) for head, first, _last in _bar(told)[2:]] == [
+        ("Activating region 3", 2 / 8), ("Writing region 3 to the device", 3 / 8),
+        ("Checking region 3 on the device", 4 / 8),
+        ("Activating region 1", 5 / 8), ("Writing region 1 to the device", 6 / 8),
+        ("Checking region 1 on the device", 7 / 8),
+    ]
+    assert not any(step.last for step in told)
+
+
+def test_the_bar_of_a_write_finished_later_and_of_a_restore_is_not_full_before_the_end(
+        cut_update, navigator):
+    _folder, server = cut_update("write 006-D9002-00.unl")
+    storage, told = navigator.device, []
+    sc.finish(storage, [r for r in _regions(storage, server) if r.state == sc.WAITS],
+              told.append)
+    assert _bar(told) == [("Writing region 2 to the device", 0.0, 0.0),
+                          ("Checking region 2 on the device", 0.5, 0.5)]
+    (run,) = sc.Run.all(DEVICE_UNIT)
+    plan, told = sc.to_restore(storage, run), []
+    count = len(plan.back) + len(plan.remove)
+    sc.restore(storage, run, plan, told.append)
+    assert len(plan.back) > 1
+    assert [step.fraction for step in told] == [n / count for n in range(len(plan.back))]
+
+
 # --- an activation that fails -------------------------------------------------------------------
 
 NO_USE = ("Error: The activation of region 2 got no answer openExpress can use ({}), so it is "

@@ -479,7 +479,8 @@ def restore(storage: Storage, run: Run, plan: Restoring, progress=None) -> None:
     try:
         for n, (path, name) in enumerate(plan.back, 1):
             # TRANSLATORS: a step of `openexpress safety-cameras restore` ("… · 2 of 3")
-            say(Step(_("Restoring the previous safety camera files"), n, count))
+            say(Step(_("Restoring the previous safety camera files"), n, count)
+                .in_task(n - 1, count))
             real = storage.write_file_checked(path, run.copy / name)
             if _sha256(_read(storage, real)) != files[name]["sha256"]:
                 raise DeviceError(_("Write verification of {path} failed").format(path=real))
@@ -620,24 +621,27 @@ def _activate(run: Run, region: Listed, activate) -> None:
 
 
 def write(storage: Storage, run: Run, region: Listed, progress=None, n: int = 1,
-          count: int = 1) -> None:
+          count: int = 1, before: int = 0, steps: int = 2) -> None:
     """The files of an activated region that wait in `run` written to the device, its file
     first, then its unlock files, each in the size it has here; then all of them read back and
     compared. Only then is the region updated, and its files here are removed. A failure
-    leaves them here, to be written again without another activation."""
+    leaves them here, to be written again without another activation. Two of the `steps` of
+    its task, `before` of them done (Step.in_task)."""
     say, number = say_to(progress), region.region.number
     here = [(path, file) for path in _files(region.path)
             if (file := run.new / posixpath.basename(path)).exists() or path == region.path]
     try:
         # TRANSLATORS: a step of an update of safety cameras ("… · 2 of 10")
-        say(Step(_("Writing region {number} to the device").format(number=number), n, count))
+        say(Step(_("Writing region {number} to the device").format(number=number), n, count)
+            .in_task(before, steps))
         there = []
         for path, file in here:
             run.writing(region, path)
             there.append((storage.write_file_checked(path, file), file))
         # TRANSLATORS: a step of an update of safety cameras: the files written are read back
         # from the device and compared ("… · 2 of 10")
-        say(Step(_("Checking region {number} on the device").format(number=number), n, count))
+        say(Step(_("Checking region {number} on the device").format(number=number), n, count)
+            .in_task(before + 1, steps))
         for real, file in there:
             if _sha256(_read(storage, real)) != _sha256(file.read_bytes()):
                 raise DeviceError(_("Write verification of {path} failed").format(path=real))
@@ -660,9 +664,25 @@ def finish(storage: Storage, regions: list[Listed], progress=None, done=None) ->
     on this computer and read back, without another activation. `done(region)`: told after
     each. The first failure stops the rest."""
     for n, region in enumerate(regions, 1):
-        write(storage, region.run, region, progress, n, len(regions))
+        write(storage, region.run, region, progress, n, len(regions), 2 * (n - 1),
+              2 * len(regions))
         if done is not None:
             done(region)
+
+
+def _step_of(progress, before: int, steps: int, begun: bool = False):
+    """What one of the `steps` of an update tells its Steps to, `before` of them done: each
+    goes on to `progress` with how far the whole update is (Step.in_task), by how far it says
+    its own step is. `begun`: it counts the file it begins ("2 of 3"), not what is done."""
+    if progress is None:
+        return None
+
+    def told(step: Step) -> None:
+        done, total = step.measure
+        part = (done - 1 if begun else done) / total if total else 0
+        progress(step.in_task(before + part, steps))
+
+    return told
 
 
 def update(storage: Storage, device: GarminDevice, regions: list[Listed], *, http, activate,
@@ -680,20 +700,23 @@ def update(storage: Storage, device: GarminDevice, regions: list[Listed], *, htt
     storage.require_space(sum(r.region.size for r in regions), SPACE_MARGIN,
                           error=SafetyCameraError)
     say = say_to(progress)
+    # The download, the copy, then for each region its activation, its write and its read back.
+    steps = 2 + 3 * len(regions)
     run = Run.begin(device.unit_id)
     log.info("safety cameras: updating %d region(s), %s to download", len(regions),
              applog.size(sum(r.region.size for r in regions)))
     try:
-        fetch(http, regions, run, progress)
-        copy_folder(storage, folder, run, progress)
+        fetch(http, regions, run, _step_of(progress, 0, steps))
+        copy_folder(storage, folder, run, _step_of(progress, 1, steps, begun=True))
         with awake.kept_awake("safety cameras are written", say=say):
             for n, region in enumerate(regions, 1):
+                before = 2 + 3 * (n - 1)
                 # TRANSLATORS: a step of an update of safety cameras: Garmin's server is asked
                 # for the unlock of a region ("… · 2 of 10")
                 say(Step(_("Activating region {number}").format(number=region.region.number),
-                         n, len(regions)))
+                         n, len(regions)).in_task(before, steps))
                 _activate(run, region, activate)
-                write(storage, run, region, progress, n, len(regions))
+                write(storage, run, region, progress, n, len(regions), before + 1, steps)
                 if done is not None:
                     done(region)
     finally:

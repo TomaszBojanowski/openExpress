@@ -33,6 +33,23 @@ def test_a_step_with_a_count_and_bytes_says_both_and_fills_by_the_bytes():
     assert Step("Copying music", 25, 25, bytes_done=10, bytes_total=10).last
 
 
+def test_a_step_of_a_task_of_several_fills_the_bar_by_the_task(told):
+    """Its words are its own ("1 of 1": the one region); the bar says how far the whole task
+    is, and is full only once the last step is done."""
+    step = Step("Activating region 2", 1, 1).in_task(2, 5)
+    assert step == f"Activating region 2{NB}· 1 of 1" and step.head == "Activating region 2"
+    assert step.fraction == pytest.approx(0.4) and not step.last
+    assert step.samples() == [f"Activating region 2{NB}· 1 of 1"]
+    half = Step("Downloading", 50, 100, in_bytes=True).in_task(0.5, 5)
+    assert half == f"Downloading{NB}· 50{NB}B of 100{NB}B" and half.fraction == pytest.approx(0.1)
+    assert Step("Checking", 1, 1).in_task(5, 5).last
+    reporter, clock, _shown, bar, _later = told
+    reporter(step)
+    clock.now += 0.2
+    reporter(Step("Activating region 2", 1, 1).in_task(2.5, 5))
+    assert bar == [(2.5, 5)]
+
+
 def test_the_bar_of_a_step_with_bytes_follows_the_bytes(told):
     reporter, clock, _shown, bar, _later = told
     reporter(Step("Copying music", 1, 2, bytes_done=0, bytes_total=300))
