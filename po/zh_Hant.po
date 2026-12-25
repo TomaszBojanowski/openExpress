@@ -8,7 +8,7 @@ msgstr ""
 "Project-Id-Version: openexpress 0.18.0\n"
 "Report-Msgid-Bugs-To: \n"
 "POT-Creation-Date: 2026-12-25 13:07+0100\n"
-"PO-Revision-Date: 2026-12-21 20:34+0000\n"
+"PO-Revision-Date: 2026-12-25 17:05+0000\n"
 "Last-Translator: 李奕寯 <eeeee@users.noreply.hosted.weblate.org>\n"
 "Language-Team: Chinese (Traditional Han script) <https://hosted.weblate.org/"
 "projects/openexpress/openexpress/zh_Hant/>\n"
@@ -2772,20 +2772,18 @@ msgstr ""
 #. TRANSLATORS: `openexpress maps regions`: the state of a map as Garmin's server gives
 #. it, after the map's name and version ("City Navigator 2027.30: installed; …")
 #: openexpress/cli.py
-#, fuzzy, python-brace-format
-#| msgid "update installed maps"
+#, python-brace-format
 msgctxt "map state"
 msgid "not installed"
-msgstr "更新已安裝的地圖"
+msgstr "未安裝"
 
 #. TRANSLATORS: `openexpress maps regions`: the state of a map as Garmin's server gives
 #. it
 #: openexpress/cli.py
-#, fuzzy, python-brace-format
-#| msgid "install a map"
+#, python-brace-format
 msgctxt "map state"
 msgid "installed"
-msgstr "安裝地圖"
+msgstr "已安裝"
 
 #. TRANSLATORS: `openexpress maps regions`: the state of a map as Garmin's server gives
 #. it: the device has a part of its files
@@ -2851,7 +2849,7 @@ msgstr ""
 #: openexpress/cli.py
 #, python-brace-format
 msgid "Map: {title}"
-msgstr ""
+msgstr "地圖：{title}"
 
 #: openexpress/cli.py
 #, python-brace-format
@@ -2915,8 +2913,7 @@ msgstr ""
 #, python-brace-format
 msgid "Removed {count} file."
 msgid_plural "Removed {count} files."
-msgstr[0] ""
-msgstr[1] ""
+msgstr[0] "已移除 {count} 個檔案。"
 
 #: openexpress/cli.py
 #, python-brace-format
@@ -5178,13 +5175,13 @@ msgstr ""
 #: openexpress/cli.py
 #, python-brace-format
 msgid "Server error: {error}"
-msgstr ""
+msgstr "伺服器錯誤：{error}"
 
 #. TRANSLATORS: CLI: the command was stopped with Ctrl+C
 #: openexpress/cli.py
 #, python-brace-format
 msgid "Interrupted."
-msgstr ""
+msgstr "已中斷。"
 
 #. TRANSLATORS: CLI, under the words of an error nobody foresaw; "openexpress report
 #. --log" is a command, not to be translated; it prints the log and where to paste it
@@ -5263,7 +5260,7 @@ msgstr ""
 #: openexpress/connect.py
 #, python-brace-format
 msgid "Upload"
-msgstr ""
+msgstr "上傳"
 
 #. TRANSLATORS: name of a server request (information about the device), shown before
 #. an error
@@ -5277,14 +5274,14 @@ msgstr "裝置資訊"
 #: openexpress/connect.py
 #, python-brace-format
 msgid "Software update check"
-msgstr ""
+msgstr "軟體更新檢查"
 
 #. TRANSLATORS: name of a server request (looking for map updates), shown before an
 #. error
 #: openexpress/connect.py openexpress/maps.py
 #, python-brace-format
 msgid "Map check"
-msgstr ""
+msgstr "地圖檢查"
 
 #. TRANSLATORS: name of a server request (activating the maps installed on the
 #. device), shown before an error
@@ -6702,12 +6699,12 @@ msgstr ""
 #, python-brace-format
 msgctxt "tab"
 msgid "Updates"
-msgstr ""
+msgstr "更新"
 
 #: openexpress/gui/app.py openexpress/gui/updates_page.py
 #, python-brace-format
 msgid "Checking for Updates…"
-msgstr ""
+msgstr "正在檢查更新……"
 
 #. TRANSLATORS: tab title
 #: openexpress/gui/app.py openexpress/gui/device_page.py
@@ -6908,14 +6905,14 @@ msgstr ""
 #: openexpress/gui/apps_page.py
 #, python-brace-format
 msgid "Update All"
-msgstr ""
+msgstr "更新全部"
 
 #. TRANSLATORS: in the line of an app: an update to version {version} is available
 #. (lowercase, after " · ")
 #: openexpress/gui/apps_page.py
 #, python-brace-format
 msgid "update {version}"
-msgstr ""
+msgstr "更新 {version}"
 
 #. TRANSLATORS: in the line of an app whose update asks for permissions
 #. the user has to allow first
@@ -8412,7 +8409,7 @@ msgstr ""
 #: openexpress/gui/maps_page.py
 #, python-brace-format
 msgid "Update {name}?"
-msgstr ""
+msgstr "要更新 {name} 嗎？"
 
 #. TRANSLATORS: heading of the confirmation before a map is installed ({name}: the
 #. map)
@@ -8834,7 +8831,7 @@ msgstr ""
 #: openexpress/gui/preferences.py
 #, python-brace-format
 msgid "Software Updates"
-msgstr ""
+msgstr "軟體更新"
 
 #. TRANSLATORS: row of the cache in the preferences: downloaded pictures of devices and icons
 #. of apps
@@ -9226,7 +9223,7 @@ msgstr ""
 #: openexpress/gui/safety_cameras_group.py
 #, python-brace-format
 msgid "Update interrupted"
-msgstr ""
+msgstr "更新已中斷"
 
 #. TRANSLATORS: subtitle of a safety camera subscription on the Maps page, after
 #. "Update interrupted": the regions activated whose files wait on this computer
@@ -10159,14 +10156,14 @@ msgstr ""
 #: openexpress/gui/status_page.py
 #, python-brace-format
 msgid "Update File Not Removed"
-msgstr ""
+msgstr "更新檔案未移除"
 
 #. TRANSLATORS: heading of the confirmation before the file of an update the device
 #. did not install is removed
 #: openexpress/gui/status_page.py
 #, python-brace-format
 msgid "Remove the Update File?"
-msgstr ""
+msgstr "要移除更新檔案嗎？"
 
 #: openexpress/gui/status_page.py
 #, python-brace-format
@@ -10446,8 +10443,7 @@ msgstr ""
 #, python-brace-format
 msgid "Update Cannot Be Installed"
 msgid_plural "Updates Cannot Be Installed"
-msgstr[0] ""
-msgstr[1] ""
+msgstr[0] "無法安裝更新"
 
 #. TRANSLATORS: on the Updates page; {folder}: a folder the device hides from the
 #. file manager, e.g. .System
@@ -10547,7 +10543,7 @@ msgstr[1] ""
 #: openexpress/gui/updates_page.py
 #, python-brace-format
 msgid "Finish the Update"
-msgstr ""
+msgstr "完成更新"
 
 #. TRANSLATORS: below an update whose file on the device holds another update,
 #. copied already and not installed yet by the device
@@ -10561,17 +10557,17 @@ msgstr ""
 #: openexpress/gui/updates_page.py
 #, python-brace-format
 msgid "Size: {size}"
-msgstr ""
+msgstr "大小：{size}"
 
 #: openexpress/gui/updates_page.py
 #, python-brace-format
 msgid "Installing Updates…"
-msgstr ""
+msgstr "正在安裝更新……"
 
 #: openexpress/gui/updates_page.py
 #, python-brace-format
 msgid "Install Updates?"
-msgstr ""
+msgstr "要安裝更新嗎？"
 
 #. TRANSLATORS: marks a beta version of the device software
 #: openexpress/gui/updates_page.py
@@ -10638,8 +10634,7 @@ msgstr ""
 #, python-brace-format
 msgid "Update Not Installed by the Device"
 msgid_plural "Updates Not Installed by the Device"
-msgstr[0] ""
-msgstr[1] ""
+msgstr[0] "裝置未安裝更新"
 
 #. TRANSLATORS: button that installs every update offered to the device in one go
 #. (a device connected as a USB drive is then ejected once)
@@ -10695,12 +10690,12 @@ msgstr ""
 #: openexpress/gui/updates_page.py
 #, python-brace-format
 msgid "Installing Update…"
-msgstr ""
+msgstr "正在安裝更新……"
 
 #: openexpress/gui/updates_page.py
 #, python-brace-format
 msgid "Install Update?"
-msgstr ""
+msgstr "要安裝更新嗎？"
 
 #: openexpress/gui/updates_page.py
 #, python-brace-format
@@ -12492,7 +12487,7 @@ msgstr ""
 #, python-brace-format
 msgctxt "satellite data"
 msgid "updated {when}"
-msgstr ""
+msgstr "更新於{when}"
 
 #. TRANSLATORS: in the subtitle of the row Satellite Data, after "updated just now": the
 #. file written waits for the device, which takes it in (unpacks it) once it is
@@ -13465,7 +13460,7 @@ msgstr ""
 #: openexpress/netstatus.py
 #, python-brace-format
 msgid "Updates and maps"
-msgstr ""
+msgstr "更新及地圖"
 
 #. TRANSLATORS: a part of Garmin's servers, in the popover of the server state button: the
 #. sign-in server (a noun, not a button)
@@ -14878,7 +14873,7 @@ msgstr ""
 #: openexpress/updates.py
 #, python-brace-format
 msgid "Checking the update file"
-msgstr ""
+msgstr "正在檢查更新檔案"
 
 #. TRANSLATORS: `openexpress updates --reinstalls`, under a component whose version on
 #. the device ({on_device}) is higher than the one Garmin offers ({offered}), while the
