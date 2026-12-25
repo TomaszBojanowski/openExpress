@@ -14,8 +14,10 @@ from fakes import (
     CAMERAS,
     CameraServer,
     answer_dialog,
+    background_ended,
     camera_navigator,
     descendants,
+    iterate,
     map_entry,
     program_style,
     response,
@@ -50,7 +52,8 @@ def opened(monkeypatch, device_root, in_the_window, clock):
     cameras in its folder POI (not with `cameras=False`) and asks `server`; Garmin's map server
     offers `offered` (by default one map). Gives the window (win), its session (s), the
     navigator (device), its folder POI (folder), the server and the questions asked (asked).
-    Nothing but the navigator is detected, and no account is asked."""
+    Nothing but the navigator is detected, and no account is asked. The test ends once the
+    work its windows left in the background is over (background_ended)."""
     from gi.repository import Gtk
 
     from openexpress import i18n, maps, service
@@ -66,6 +69,7 @@ def opened(monkeypatch, device_root, in_the_window, clock):
     monkeypatch.setattr(MainWindow, "_poll_usb", lambda self, clock=None: True)
     monkeypatch.setattr(MainWindow, "_background_enabled", lambda self: False)
     plugged, asked, windows = {}, [], []
+    before = set(threading.enumerate())
     monkeypatch.setattr(detection, "detect_devices", lambda current_uri=None: plugged["now"])
     real_confirm = window_tasks.confirm
 
@@ -104,10 +108,13 @@ def opened(monkeypatch, device_root, in_the_window, clock):
     try:
         yield make
     finally:
-        for win in windows:
-            win.destroy()
-        settings.reset_property("gtk-enable-animations")
-        i18n.setup("en")
+        try:
+            background_ended(before)
+        finally:
+            for win in windows:
+                win.destroy()
+            settings.reset_property("gtk-enable-animations")
+            i18n.setup("en")
 
 
 def _put(folder, files: dict) -> None:
@@ -183,6 +190,51 @@ def _update_with_the_engine(r, **which) -> None:
     sc.update(s.storage, s.device, plan.regions, http=s.client.http,
               activate=lambda region: s.client.activate_safety_cameras(
                   s.device.unit_id, region.subscription, region.number))
+
+
+# --- the windows of these tests leave nothing behind ----------------------------------------------
+
+
+@pytest.fixture
+def answers():
+    """The answers of the work a test left in the background, checked once its window is gone
+    (asked for before `opened`, so ended after it)."""
+    got = []
+    yield got
+    assert got == ["counted"]
+
+
+def test_work_left_in_the_background_is_over_before_the_window_goes(answers, opened):
+    """An answer that came in a later test would start work of its own there, on this window."""
+    import time
+
+    r = opened(three_regions())
+    r.win.in_background(lambda: time.sleep(0.3), lambda _result: answers.append("counted"))
+
+
+def test_the_window_closed_while_the_page_is_read_leaves_no_thread_and_asks_nothing_more(opened):
+    """The page is read by a task that lets the window close. Its thread ends with the answer
+    it waits for, which Garmin's server gives within its time limit, and nothing follows."""
+    server = three_regions()
+    r = opened(server)
+    _put(r.folder, BEFORE)
+    reached, go_on = threading.Event(), threading.Event()
+    server.handlers["/products/updates/"] = lambda method, kw: (
+        reached.set(), go_on.wait(15), server._list(method, kw))[2]
+    before = set(threading.enumerate())
+    r.win.select_section("maps")
+    wait(reached.is_set, "the list asked for")
+    reading = set(threading.enumerate()) - before
+    try:
+        assert len(reading) == 1 and r.win.busy
+        r.win.close()
+        assert r.win._closed and not r.win.get_visible()
+    finally:
+        go_on.set()
+    wait(lambda: not any(t.is_alive() for t in reading), "the end of the reading")
+    iterate(0.2)
+    assert not set(threading.enumerate()) - before
+    assert r.server.asked == ["list"] and files(r.folder) == BEFORE
 
 
 # --- the group as it is read ----------------------------------------------------------------------
@@ -329,6 +381,7 @@ def test_a_list_that_cannot_be_read_is_said_in_the_group_and_the_maps_stay(opene
     ((title, why),) = said(sec)["Safety Cameras"]
     assert title == "Safety Camera Subscriptions"
     assert why.startswith("Could not check\nSafety camera check")
+    assert str(r.s.device.unit_id) not in why and "Units/" not in why  # the request names the device
     assert said(sec)["Available"] == [("Made-up Map", said(sec)["Available"][0][1])]
     assert buttons(sec, "Available") == ["Install"]
 
@@ -518,8 +571,8 @@ def test_a_license_that_is_no_web_address_is_shown_as_text_not_as_a_link(opened)
 
 def test_while_an_update_runs_update_cannot_be_chosen_and_the_window_does_not_close(opened):
     """One click is one activation of a region at most: the button is not there to click while
-    its update runs, a question opened meanwhile cannot start another, and the window stays
-    open until the files are written, as during any write to the device."""
+    its update runs, no question is asked meanwhile, and the window stays open until the files
+    are written, as during any write to the device."""
     server = three_regions()
     r = opened(server)
     _put(r.folder, BEFORE)
@@ -531,10 +584,10 @@ def test_while_an_update_runs_update_cannot_be_chosen_and_the_window_does_not_cl
     wait(reached.is_set, "the activation")
     try:
         assert r.win.busy and not button.get_sensitive()
+        toasts = []
+        r.win.toast = toasts.append
         button.emit("clicked")  # whatever reaches its handler meanwhile
-        again = r.asked[-1]
-        assert not again.get_response_enabled("ok")
-        _answer(again, "ok")
+        assert len(r.asked) == 1 and toasts == ["Another operation is in progress"]
         r.win.close()
         assert r.win.get_visible() and not r.win._closed
         assert r.win._close_dialog.get_heading() == "Operation in Progress"
@@ -800,6 +853,53 @@ def test_a_restore_that_is_cut_says_to_restore_again_which_goes_on(twice):
     click(sec, "Restore…")
     _restored(r, sec)
     assert files(r.folder) == BEFORE | written(2, SOUTH)
+
+
+def test_no_question_is_asked_of_what_the_page_read_before_a_task_under_way(twice):
+    """A button of the group still takes a click in the first moment of another task. Its
+    question would be answered once that task has ended, with the regions and the copies the
+    page read before it."""
+    from openexpress.gui import safety_cameras_group as group
+
+    r = twice
+    maps_page(r)
+    r.win.busy = True  # as from the start of a task
+    try:
+        group.ask_restore(r.win)
+        group.ask_update(r.win, r.win.safety_cameras.found[0])
+    finally:
+        r.win.busy = False
+    assert r.asked == [] and r.toasts == ["Another operation is in progress"] * 2
+
+
+def test_the_page_read_again_quietly_asks_garmin_nothing_and_is_not_drawn_anew(twice):
+    """Once the folders the device hides are read, the Maps page is read again without a
+    spinner and left as it is when nothing changed: the list of safety cameras, which is
+    never kept, is not asked for a second time."""
+    r = twice
+    sec = maps_page(r)
+    asked, groups = list(r.server.asked), list(sec.groups)
+    sec.read_quietly = True
+    try:
+        r.win.load_section("maps", force=True)
+    finally:
+        sec.read_quietly = False
+    wait(lambda: not r.win.busy, "the quiet reading")
+    assert r.server.asked == asked
+    assert len(sec.groups) == len(groups) and all(
+        now is before for now, before in zip(sec.groups, groups, strict=True))
+
+
+def test_a_device_without_a_subscription_is_not_asked_again_by_the_quiet_reading(opened):
+    r = opened(CameraServer())
+    sec = maps_page(r)
+    sec.read_quietly = True
+    try:
+        r.win.load_section("maps", force=True)
+    finally:
+        sec.read_quietly = False
+    wait(lambda: not r.win.busy, "the quiet reading")
+    assert r.server.asked == ["list"]
 
 
 def test_restore_is_a_task_that_writes_to_the_device(twice):

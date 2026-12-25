@@ -204,6 +204,15 @@ def finish(win, button: Gtk.Button | None = None) -> None:
         button=button, failed_title=_("Safety Cameras Not Updated"))
 
 
+def _busy(win) -> bool:
+    """Whether a task runs, said as run_task says it. A button still takes a click in the first
+    moment of a task, and a question asked then would be answered once the task has ended, with
+    the regions and the copies the page read before it: none is asked."""
+    if win.busy:
+        win.toast(_("Another operation is in progress"))
+    return win.busy
+
+
 def _below_the_question(licenses: list[str]) -> Gtk.Box:
     """Under the words of the question before an update, right above its buttons: the licenses
     of the subscription, then what cannot be undone."""
@@ -230,7 +239,9 @@ def _below_the_question(licenses: list[str]) -> Gtk.Box:
 def ask_update(win, subscription: sc.Subscription, button: Gtk.Button | None = None) -> None:
     """Update of a subscription: the question, then the update of the regions it names, from
     `button`, which spins meanwhile. The first update of a device takes one region, the
-    smallest, as the command does; later ones every region that has an update."""
+    smallest of the subscription; later ones every region of it that has an update."""
+    if _busy(win):
+        return
     s, cameras = win.session, win.safety_cameras
     mine = [r for r in cameras.regions if r.region.subscription == subscription.part_number]
     plan = sc.planned([subscription], mine, s.device.unit_id, everything=not cameras.first)
@@ -311,6 +322,8 @@ def ask_restore(win, button: Gtk.Button | None = None) -> None:
     """Restore…: the question with the copies to choose from, the newest chosen; then the
     files of the regions updated since the chosen copy made as it has them, from `button`,
     which spins meanwhile."""
+    if _busy(win):
+        return
     s, copies = win.session, win.safety_cameras.copies
     # The copy chosen (data, no widget) stays with the answer: the question is closed before
     # its answer comes.

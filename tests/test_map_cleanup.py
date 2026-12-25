@@ -7,7 +7,7 @@ import logging
 import types
 
 import pytest
-from fakes import device_session, img_header, in_language
+from fakes import PageStandIn, device_session, img_header, in_language
 from fakes import window as stand_in
 from test_updates_maps import maps_response
 
@@ -214,6 +214,7 @@ def test_the_page_keeps_the_plan_of_its_maps(device, monkeypatch):
         "mapupdatetype": "Universal"}, universal_maps=lambda raw: answer(rule("OLD*.gma")))
     win = stand_in(session=device_session(
         client=client, device=dev, storage=st, unit_info_answer=None),
+        sections={"maps": PageStandIn()},
         _load=lambda key, text, work, done, on_error=None: works.append((work, done)),
         show_maps=lambda *a, **kw: None)
     monkeypatch.setattr(mp, "universal_serves", lambda value, device: True)

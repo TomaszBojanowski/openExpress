@@ -573,6 +573,35 @@ def wait(until, what: str, seconds: float = 15) -> None:
     raise AssertionError(f"not reached: {what}")
 
 
+def background_ended(before: set, seconds: float = 10) -> None:
+    """The work a window test left in the background is over: the main loop is turned until no
+    thread is alive that was not in `before` (threading.enumerate() before the window) and
+    nothing waits in the loop for its turn. An answer that came in a later test would start
+    work of its own there, on a window long gone. Fails naming the threads alive after
+    `seconds`."""
+    import threading
+    import time
+
+    from gi.repository import GLib
+
+    context = GLib.MainContext.default()
+    end = time.monotonic() + seconds
+    while True:
+        alive = set(threading.enumerate()) - before
+        turned = False
+        while context.iteration(False) and time.monotonic() < end:
+            turned = True  # an answer taken may have started more work
+        if not alive and not turned:
+            return
+        if time.monotonic() >= end:
+            break
+        if alive:
+            time.sleep(0.01)
+    left = sorted(t.name for t in set(threading.enumerate()) - before)
+    if left:
+        raise AssertionError(f"still at work {seconds:g} s after the test: {', '.join(left)}")
+
+
 def children(widget):
     """The widgets right under `widget`, in order."""
     child = widget.get_first_child()

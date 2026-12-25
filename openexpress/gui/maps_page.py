@@ -117,6 +117,14 @@ class MapsPage:
 
         s = self.session
         came = {}
+        # Read again quietly (the folders the device hides were read meanwhile): Garmin's
+        # answers are kept, and its list of safety cameras, which never is, is not asked for a
+        # second time; what the page shows of them stays.
+        sec = self.sections["maps"]
+        quiet, shown = sec.loaded and sec.read_quietly, self.safety_cameras
+
+        def cameras():
+            return shown if quiet else safety_cameras_group.read(s)
 
         def work():
             # Garmin's server, then the map folder of the device for the maps that are not
@@ -133,7 +141,7 @@ class MapsPage:
                 no_maps = isinstance(e, mp.DeviceHasNoMaps)
                 return (None, ownmaps.overview(s.device, s.storage, []), (None, None),
                         e.map_update_type, [], no_maps, [], [],
-                        None if no_maps else safety_cameras_group.read(s))
+                        None if no_maps else cameras())
             mp.mark_waiting(s.storage, result[0], s.device)  # written or removed, not taken in yet
             # The space too: asked of the device here, never as the page is drawn; and the
             # old files Garmin's cleanup rules would take (only shown in the questions).
@@ -141,8 +149,7 @@ class MapsPage:
             return (result, ownmaps.overview(s.device, s.storage, result[0]),
                     (s.storage.free_space(), s.storage.capacity()), None,
                     mp.cleanup_plan(s.storage, s.device, result[0]), False,
-                    outside, mp.leftovers(s.storage, result[0], outside),
-                    safety_cameras_group.read(s))
+                    outside, mp.leftovers(s.storage, result[0], outside), cameras())
 
         def failed(_e):
             # The "Maps" row waited for this answer (show_device): it says the check failed.
