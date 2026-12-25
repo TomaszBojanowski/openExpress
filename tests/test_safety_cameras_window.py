@@ -693,9 +693,11 @@ def test_an_activation_garmin_refuses_is_said_in_the_engine_s_words_and_writes_n
     assert buttons(sec, "Safety Cameras") == ["Update"]
 
 
-def test_an_activation_without_an_answer_is_not_sent_again_by_the_next_update(opened):
+@pytest.mark.parametrize("answer", [requests.ConnectionError("made-up: no answer"), 503],
+                         ids=["no-answer", "server-error"])
+def test_an_activation_without_an_answer_is_not_sent_again_by_the_next_update(opened, answer):
     server = three_regions()
-    server.activations[2] = requests.ConnectionError("made-up: no answer")
+    server.activations[2] = answer
     r = opened(server)
     _put(r.folder, BEFORE)
     errors = _errors(r)
@@ -710,6 +712,7 @@ def test_an_activation_without_an_answer_is_not_sent_again_by_the_next_update(op
     assert "region 1, 1.2\u00a0kB" in r.asked[-1].get_body()
     _answered(r, "ok")
     wait(lambda: r.server.asked[-1] == "list" and sec.loaded, "the page read anew")
+    assert activations(server) == {"activate 2": 1, "activate 1": 1}
     assert activations(server) == {"activate 2": 1, "activate 1": 1}
 
 

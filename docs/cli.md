@@ -292,8 +292,8 @@ Dry run: nothing was downloaded, activated or written. Add --apply, and --accept
 - An activation stays on Garmin's server and cannot be undone; whether Garmin limits their
   number is not known. So each is sent once. A refusal, or an answer that does not come, stops
   the update, and openExpress never sends an activation again on its own. After an answer that
-  did not come the list says `activation sent before, outcome not known; left out`, and only
-  `--activate-again N` sends the activation of region N again.
+  did not come, or a server error (HTTP 5xx), the list says `activation sent before, outcome
+  not known; left out`, and only `--activate-again N` sends the activation of region N again.
 - The first update of a device takes one region: the smallest that has an update, or
   `--region N`. Unplug the device and check that its safety cameras work; `--all` then updates
   every other region that has an update.

@@ -549,12 +549,15 @@ def _activate(run: Run, region: Listed, activate) -> None:
     except NetworkError as e:
         unlocks, why = {}, applog.network_error_text(e.__cause__)
     except ApiError as e:
-        if e.status is not None and e.status >= 400:
+        if e.status is not None and 400 <= e.status < 500:
             run.note(region, None)  # refused: not activated
             raise SafetyCameraError(_(
                 "Garmin's server refused to activate region {number} (HTTP {status}). Nothing "
                 "of it was written to the device.").format(number=number, status=e.status)) from e
         unlocks = {}  # an answer that does not read as one
+        if e.status is not None and applog.is_server_error(e.status):
+            # The server failed, and may have counted the activation before it did.
+            why = applog.server_error_text(e.status)
     if not unlocks:
         log.warning("safety cameras: the activation of region %d got no answer to use; left as "
                     "sent, not sent again", number)

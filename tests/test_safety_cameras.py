@@ -587,22 +587,25 @@ NO_USE = ("Error: The activation of region 2 got no answer openExpress can use (
           "device, and openExpress does not send it again on its own.")
 
 
-def test_a_refused_activation_is_sent_once_and_writes_nothing(cameras, xdg, capsys):
+@pytest.mark.parametrize("status", [403, 499])
+def test_a_refused_activation_is_sent_once_and_writes_nothing(cameras, xdg, capsys, status):
     folder, server = cameras
-    server.activations[2] = 403
+    server.activations[2] = status
     assert _apply() == 1
     assert capsys.readouterr().err.splitlines()[-1] == (
-        "Error: Garmin's server refused to activate region 2 (HTTP 403). Nothing of it was "
-        "written to the device.")
+        f"Error: Garmin's server refused to activate region 2 (HTTP {status}). Nothing of it "
+        "was written to the device.")
     assert server.asked == ["list", "get 006-D9002-00", "activate 2"]
     assert _files(folder) == BEFORE and _runs(xdg) == []
 
 
 @pytest.mark.parametrize("answer, reason", [
     (requests.ReadTimeout("made-up: no answer in time"), "no connection"),
+    (500, "server error (HTTP 500)"),  # the server may have counted it before it failed
+    (503, "server error (HTTP 503)"),
     ({"Unlock": " ", "Gma": None}, "the answer holds no unlock"),
     ({"Unlock": "", "Gma": "not base64!"}, "the answer holds no unlock"),
-], ids=["no-answer", "no-unlock", "unreadable-unlock"])
+], ids=["no-answer", "server-error-500", "server-error-503", "no-unlock", "unreadable-unlock"])
 def test_an_activation_without_a_usable_answer_is_never_sent_again_on_its_own(
         cameras, capsys, answer, reason):
     folder, server = cameras
