@@ -312,8 +312,8 @@ Cleanup rules of Garmin's server: none
   Nothing is said for a map the server calls not installed, unless the device lists one.
 - `Old files Garmin's server lists to remove when the map is installed`: the server gives this
   list for the map, not for each variant. For a map the device has, these are its files there.
-- `Files with the same name in several variants`: `the same file` when the size and the check
-  sum agree in each, otherwise `different files`.
+- `Files with the same name in several variants`, for a map with more than one variant: `the
+  same file` when the size and the check sum agree in each, otherwise `different files`.
 - `GarminDevice.xml lists` shows the part number, the version and the path of every file the
   device lists under a part number of a file of the map or of one of its old files, in any
   version of it.

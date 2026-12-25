@@ -430,6 +430,13 @@ def test_variants_without_a_file_name_in_common_say_so(served, capsys):
     assert SAME_NAMES not in out
 
 
+def test_of_a_map_with_one_variant_nothing_is_said_of_file_names_in_common(served, capsys):
+    served(offered("Made-up City Navigator", ISLANDS))
+    assert main(["maps", "regions", "--files"]) == 0
+    assert not [line for line in capsys.readouterr().out.splitlines()
+                if line.startswith(SAME_NAMES)]
+
+
 def test_a_file_name_is_the_same_whatever_its_case(served, capsys):
     shouting = region("Made-up Peninsula", "006-D0030-28",
                       (f"{FOLDER}/BUILDINGS.IMG", 20_000_000, "006-D0098-03", 0x983))

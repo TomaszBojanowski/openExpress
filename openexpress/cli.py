@@ -2485,8 +2485,8 @@ def _region_files(m, dev) -> None:
     """`maps regions --files`, under the variants of a map: which variant the device has, by
     its GarminDevice.xml alone (not said of a map the server calls not installed when the
     device lists none); the old files the server lists to remove when the map is installed;
-    the files several variants have under one name; and what GarminDevice.xml lists under the
-    part numbers of the files."""
+    the files several variants have under one name (of a map with more than one); and what
+    GarminDevice.xml lists under the part numbers of the files."""
     from openexpress import maps as mp
 
     there = mp.variants_on_device(m, dev)
@@ -2520,7 +2520,9 @@ def _region_files(m, dev) -> None:
             size = human_size(f.size) if f.size else ""
             print(f"    {f.path:46} {size:>9}  {f.part_number}".rstrip())
     same = mp.same_names(m)
-    if not same:
+    if len(m.variants) < 2:
+        pass  # nothing to compare
+    elif not same:
         # TRANSLATORS: `openexpress maps regions --files`: no two variants of the map (e.g.
         # regions) have a file of the same name
         print("  " + _("Files with the same name in several variants: none"))
