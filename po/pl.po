@@ -6,7 +6,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: openexpress\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-24 11:31+0100\n"
+"POT-Creation-Date: 2026-12-24 19:12+0100\n"
 "PO-Revision-Date: 2026-10-11 02:36+0200\n"
 "Last-Translator: Tomasz Bojanowski\n"
 "Language-Team: none\n"
@@ -3490,6 +3490,13 @@ msgstr ""
 "Na tym komputerze nie ma kopii plików fotoradarów tego urządzenia: "
 "openExpress ich nie aktualizował."
 
+#. TRANSLATORS: `openexpress safety-cameras restore --copy N`; {number}: the N given
+#: openexpress/cli.py
+#, python-brace-format
+msgid "This computer has no copy {number} of the device's safety camera files."
+msgstr ""
+"Na tym komputerze nie ma kopii {number} plików fotoradarów tego urządzenia."
+
 #. TRANSLATORS: `openexpress safety-cameras restore`, above the files; {date}: when the
 #. copy was made
 #: openexpress/cli.py
@@ -3528,6 +3535,32 @@ msgstr[1] ""
 msgstr[2] ""
 "Nie ma ich w kopii i nie zapisała ich aktualizacja, zostają bez zmian: "
 "{count} plików"
+
+#. TRANSLATORS: `openexpress safety-cameras restore`, above the copies made before
+#. earlier updates
+#: openexpress/cli.py
+#, python-brace-format
+msgid "Older copies on this computer:"
+msgstr "Starsze kopie na tym komputerze:"
+
+#. TRANSLATORS: `openexpress safety-cameras restore`: a copy of the device's safety
+#. camera files on this computer; {number}: what --copy takes for it, {date}: when it
+#. was made, {count}: how many regions the update it was made before came to
+#: openexpress/cli.py
+#, python-brace-format
+msgid "{number}: {date}, before the update of {count} region"
+msgid_plural "{number}: {date}, before the update of {count} regions"
+msgstr[0] "{number}: {date}, przed aktualizacją {count} regionu"
+msgstr[1] "{number}: {date}, przed aktualizacją {count} regionów"
+msgstr[2] "{number}: {date}, przed aktualizacją {count} regionów"
+
+#. TRANSLATORS: `openexpress safety-cameras restore`, under the older copies; keep the
+#. command, N stands for the number of a copy
+#: openexpress/cli.py
+#, python-brace-format
+msgid "To restore one of them: openexpress safety-cameras restore --copy N"
+msgstr ""
+"Aby przywrócić jedną z nich: openexpress safety-cameras restore --copy N"
 
 #. TRANSLATORS: `openexpress safety-cameras restore --apply`, at the end
 #: openexpress/cli.py
@@ -5262,6 +5295,15 @@ msgid ""
 msgstr ""
 "zapisz z powrotem pliki fotoradarów skopiowane na ten komputer przed "
 "ostatnią aktualizacją"
+
+#: openexpress/cli.py
+#, python-brace-format
+msgid ""
+"write back the copy made before an earlier update: 1 is the newest "
+"(default), 2 the one before it; a dry run lists them"
+msgstr ""
+"zapisz z powrotem kopię zrobioną przed wcześniejszą aktualizacją: 1 to "
+"najnowsza (domyślnie), 2 poprzednia; tryb próbny je wymienia"
 
 #: openexpress/cli.py
 #, python-brace-format

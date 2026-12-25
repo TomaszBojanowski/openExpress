@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: openexpress 0.21.0\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-24 11:31+0100\n"
+"POT-Creation-Date: 2026-12-24 19:12+0100\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -3138,6 +3138,12 @@ msgid ""
 "has not updated them."
 msgstr ""
 
+#. TRANSLATORS: `openexpress safety-cameras restore --copy N`; {number}: the N given
+#: openexpress/cli.py
+#, python-brace-format
+msgid "This computer has no copy {number} of the device's safety camera files."
+msgstr ""
+
 #. TRANSLATORS: `openexpress safety-cameras restore`, above the files; {date}: when the
 #. copy was made
 #: openexpress/cli.py
@@ -3166,6 +3172,30 @@ msgid_plural ""
 "files"
 msgstr[0] ""
 msgstr[1] ""
+
+#. TRANSLATORS: `openexpress safety-cameras restore`, above the copies made before
+#. earlier updates
+#: openexpress/cli.py
+#, python-brace-format
+msgid "Older copies on this computer:"
+msgstr ""
+
+#. TRANSLATORS: `openexpress safety-cameras restore`: a copy of the device's safety
+#. camera files on this computer; {number}: what --copy takes for it, {date}: when it
+#. was made, {count}: how many regions the update it was made before came to
+#: openexpress/cli.py
+#, python-brace-format
+msgid "{number}: {date}, before the update of {count} region"
+msgid_plural "{number}: {date}, before the update of {count} regions"
+msgstr[0] ""
+msgstr[1] ""
+
+#. TRANSLATORS: `openexpress safety-cameras restore`, under the older copies; keep the
+#. command, N stands for the number of a copy
+#: openexpress/cli.py
+#, python-brace-format
+msgid "To restore one of them: openexpress safety-cameras restore --copy N"
+msgstr ""
 
 #. TRANSLATORS: `openexpress safety-cameras restore --apply`, at the end
 #: openexpress/cli.py
@@ -4717,6 +4747,13 @@ msgstr ""
 msgid ""
 "write back the safety camera files copied to this computer before the last "
 "update"
+msgstr ""
+
+#: openexpress/cli.py
+#, python-brace-format
+msgid ""
+"write back the copy made before an earlier update: 1 is the newest "
+"(default), 2 the one before it; a dry run lists them"
 msgstr ""
 
 #: openexpress/cli.py

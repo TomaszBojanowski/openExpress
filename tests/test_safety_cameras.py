@@ -5,7 +5,7 @@ part number, size, address and file is made up."""
 import base64
 import hashlib
 import posixpath
-from datetime import UTC, datetime
+from datetime import UTC, datetime, timedelta
 
 import pytest
 import requests
@@ -340,7 +340,7 @@ def test_a_copy_that_does_not_read_a_file_whole_is_not_a_copy(navigator, how):
               else "one of its files could not be read whole")
     assert str(stopped.value) == (f"The folder POI could not be copied to this computer "
                                   f"({reason}). Nothing was activated or written.")
-    assert run.copied() is None and sc.Run.latest(DEVICE_UNIT) is None
+    assert run.copied() is None and sc.Run.all(DEVICE_UNIT) == []
 
 
 # --- putting the copied files back --------------------------------------------------------------
@@ -602,7 +602,7 @@ def test_a_region_marked_to_reinstall_is_never_downloaded_or_activated(navigator
 def test_no_region_is_activated_before_the_copy_of_the_folder_is_whole(cameras):
     folder, server = cameras
     copies = []
-    server.before_activation = lambda: copies.append(_files(sc.Run.latest(DEVICE_UNIT).copy))
+    server.before_activation = lambda: copies.append(_files(sc.Run.all(DEVICE_UNIT)[-1].copy))
     assert _apply() == 0
     assert copies == [BEFORE]
 
@@ -800,7 +800,7 @@ def test_a_cut_stops_the_regions_after_it(cameras, navigator):
     assert _apply("--all") == 1
     assert server.asked[-3:] == ["get 006-D9003-00", "get 006-D9001-00", "activate 3"]
     assert _files(folder) == BEFORE | written(2, SOUTH) | {"006-D9003-00.gpi": WEST}
-    assert _files(sc.Run.latest(DEVICE_UNIT).new) == written(3, WEST)
+    assert _files(sc.Run.all(DEVICE_UNIT)[-1].new) == written(3, WEST)
 
 
 def test_a_cut_keeps_the_regions_updated_before_it(cameras, navigator, capsys):
@@ -814,11 +814,117 @@ def test_a_cut_keeps_the_regions_updated_before_it(cameras, navigator, capsys):
 
 def test_the_new_unlock_stays_on_this_computer_only_until_the_region_is_read_back(cut_update):
     cut_update("write 006-D9002-00.gma")
-    run = sc.Run.latest(DEVICE_UNIT)
+    run = sc.Run.all(DEVICE_UNIT)[-1]
     assert _files(run.new) == written(2, SOUTH)
     assert {_mode(run.new / f"006-D9002-00.{kind}") for kind in sc.UNLOCKS} == {0o600}
     assert _apply() == 0
     assert _files(run.new) == {}
+
+
+# --- putting back an earlier copy ---------------------------------------------------------------
+
+OLDER = ["Older copies on this computer:",
+         "  2: 2026-10-21 12:00, before the update of 1 region",
+         "To restore one of them: openexpress safety-cameras restore --copy N"]
+DRY_RUN = "Dry run: nothing was changed. Add --apply."
+TWICE = BEFORE | written(1, NORTH) | written(2, SOUTH) | written(3, WEST)
+
+
+@pytest.fixture
+def twice(cameras, clock, capsys):
+    """The device after two updates an hour apart: of region 2, then of regions 3 and 1. This
+    computer has two copies of its folder: 1, the newest, made before the second update, and 2,
+    made before the first. Gives the folder."""
+    folder, _server = cameras
+    assert _apply() == 0
+    clock.current += timedelta(hours=1)
+    assert _apply("--all") == 0
+    assert _files(folder) == TWICE
+    capsys.readouterr()
+    return folder
+
+
+def _restore(*options) -> int:
+    return main(["safety-cameras", "restore", *options])
+
+
+def test_restore_without_copy_puts_back_the_copy_made_before_the_last_update(twice, capsys):
+    assert _restore("--apply") == 0
+    assert capsys.readouterr().out.splitlines()[0] == (
+        "Restoring from the copy of 2026-10-21 13:00: 6 files")
+    assert _files(twice) == BEFORE | written(2, SOUTH)
+
+
+def test_a_dry_run_names_the_older_copies_and_how_to_restore_one(twice, capsys):
+    assert _restore() == 0
+    assert capsys.readouterr().out.splitlines()[-4:] == [*OLDER, DRY_RUN]
+    assert _restore("--copy", "2") == 0  # the oldest: none is older
+    said = capsys.readouterr().out.splitlines()
+    assert (said[0], said[-1]) == ("Restoring from the copy of 2026-10-21 12:00: 9 files", DRY_RUN)
+    assert OLDER[0] not in said
+    assert _files(twice) == TWICE
+
+
+def test_the_older_copies_are_named_in_polish(twice, capsys):
+    assert main(["--lang", "pl", "safety-cameras", "restore"]) == 0
+    assert capsys.readouterr().out.splitlines()[-4:-1] == [
+        "Starsze kopie na tym komputerze:",
+        "  2: 2026-10-21 12:00, przed aktualizacją 1 regionu",
+        "Aby przywrócić jedną z nich: openexpress safety-cameras restore --copy N"]
+
+
+def test_an_earlier_copy_gives_the_folder_as_it_was_before_its_update(twice, capsys):
+    assert _restore("--copy", "2", "--apply") == 0
+    assert capsys.readouterr().out.splitlines()[0] == (
+        "Restoring from the copy of 2026-10-21 12:00: 9 files")
+    assert _files(twice) == BEFORE  # the files of region 3, which a later update added, are gone
+
+
+def test_an_earlier_copy_removes_no_file_that_no_update_wrote(twice, capsys):
+    mine = {"Mine.gpi": b"added by the user after the updates",
+            "006-D9009-00.gpi": b"named like a region, of no update"}
+    _put(twice, mine)
+    assert _restore("--copy", "2", "--apply") == 0
+    said = capsys.readouterr().out.splitlines()
+    assert said[10:13] == [
+        "Neither in the copy nor written by the update, left as they are: 2 files",
+        "  POI/006-D9009-00.gpi", "  POI/Mine.gpi"]
+    assert _files(twice) == BEFORE | mine
+
+
+def test_an_earlier_copy_cut_by_the_connection_goes_on_where_it_stopped(twice, navigator, capsys):
+    navigator.device.breaks.add("write 006-D9001-00.unl")
+    assert _restore("--copy", "2", "--apply") == 1
+    assert capsys.readouterr().err.splitlines()[-1].startswith(
+        "Error: Not every file could be put back (the made-up connection broke).")
+    assert _restore("--copy", "2", "--apply") == 0
+    assert _files(twice) == BEFORE
+    assert _restore("--copy", "2", "--apply") == 0
+    assert capsys.readouterr().out.splitlines()[-1] == (
+        "The safety camera files on the device are as in the copy of 2026-10-21 12:00: nothing "
+        "to restore.")
+
+
+def test_the_newest_copy_with_nothing_to_restore_still_names_the_older_ones(twice, capsys):
+    assert _restore("--apply") == 0
+    capsys.readouterr()
+    assert _restore() == 0
+    assert capsys.readouterr().out.splitlines() == [
+        ("The safety camera files on the device are as in the copy of 2026-10-21 13:00: nothing "
+         "to restore."), *OLDER]
+
+
+@pytest.mark.parametrize("number", ["0", "3"])
+def test_a_copy_this_computer_does_not_have_is_refused(twice, capsys, number):
+    assert _restore("--copy", number, "--apply") == 1
+    assert capsys.readouterr().err.splitlines()[-1] == (
+        f"Error: This computer has no copy {number} of the device's safety camera files.")
+    assert _files(twice) == TWICE
+
+
+def test_restore_after_one_update_names_no_older_copy(updated, capsys):
+    assert _restore() == 0
+    assert OLDER[0] not in capsys.readouterr().out
 
 
 # --- what an update does, for the command and for the window alike ---------------------------------
@@ -878,7 +984,7 @@ def test_a_region_that_is_not_written_says_which_and_why_apart_from_its_words(
 
 def test_files_that_are_not_put_back_say_why_apart_from_their_words(updated, navigator):
     navigator.device.breaks.add("write 006-D9001-00.unl")
-    run = sc.Run.latest(DEVICE_UNIT)
+    run = sc.Run.all(DEVICE_UNIT)[-1]
     with pytest.raises(sc.NotRestored) as stopped:
         sc.restore(navigator.device, run, sc.to_restore(navigator.device, run))
     assert stopped.value.error == "the made-up connection broke"

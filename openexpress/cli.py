@@ -2872,15 +2872,24 @@ def _safety_cameras_update(args, st, dev, client, found, regions) -> int:
 
 def _safety_cameras_restore(args, st, dev) -> int:
     """`safety-cameras restore`: the files of the regions the last update came to as the copy
-    made before it has them; a dry run without --apply."""
+    made before it has them; with --copy N, as the copy of an earlier update has them (1: the
+    newest), and those of the regions updated since with them. A dry run without --apply."""
     from openexpress import safety_cameras as sc
 
-    run = sc.Run.latest(dev.unit_id)
-    if run is None:
+    def made(run) -> str:
+        return time.strftime("%Y-%m-%d %H:%M", time.localtime(run.copied()["at"]))
+
+    copies = sc.Run.all(dev.unit_id)[::-1]  # the newest first
+    if not copies:
         raise sc.SafetyCameraError(_("This computer has no copy of the device's safety camera "
                                      "files: openExpress has not updated them."))
-    when = time.strftime("%Y-%m-%d %H:%M", time.localtime(run.copied()["at"]))
-    plan = sc.to_restore(st, run)
+    if not 1 <= args.copy <= len(copies):
+        # TRANSLATORS: `openexpress safety-cameras restore --copy N`; {number}: the N given
+        raise sc.SafetyCameraError(_("This computer has no copy {number} of the device's safety "
+                                     "camera files.").format(number=args.copy))
+    run, later, older = copies[args.copy - 1], copies[:args.copy - 1], copies[args.copy:]
+    when = made(run)
+    plan = sc.to_restore(st, run, later)
     count = len(plan.back) + len(plan.remove)
     if count:
         # TRANSLATORS: `openexpress safety-cameras restore`, above the files; {date}: when the
@@ -2905,6 +2914,21 @@ def _safety_cameras_restore(args, st, dev) -> int:
                        "files", len(plan.others)).format(count=len(plan.others)))
         for path in plan.others:
             print(f"  {path}")
+    if older and not (count and args.apply):
+        # TRANSLATORS: `openexpress safety-cameras restore`, above the copies made before
+        # earlier updates
+        print(_("Older copies on this computer:"))
+        for number, copy in enumerate(older, args.copy + 1):
+            regions = len(copy.regions())
+            # TRANSLATORS: `openexpress safety-cameras restore`: a copy of the device's safety
+            # camera files on this computer; {number}: what --copy takes for it, {date}: when it
+            # was made, {count}: how many regions the update it was made before came to
+            print("  " + ngettext("{number}: {date}, before the update of {count} region",
+                                  "{number}: {date}, before the update of {count} regions",
+                                  regions).format(number=number, date=made(copy), count=regions))
+        # TRANSLATORS: `openexpress safety-cameras restore`, under the older copies; keep the
+        # command, N stands for the number of a copy
+        print(_("To restore one of them: openexpress safety-cameras restore --copy N"))
     if not count:
         return 0
     if not args.apply:
@@ -4390,6 +4414,9 @@ def build_parser() -> argparse.ArgumentParser:
                    help=_("activate the regions on Garmin's server and write them to the device"))
     m = csub.add_parser("restore", help=_("write back the safety camera files copied to this "
                                           "computer before the last update"))
+    m.add_argument("--copy", type=int, default=1, metavar="N",
+                   help=_("write back the copy made before an earlier update: 1 is the newest "
+                          "(default), 2 the one before it; a dry run lists them"))
     m.add_argument("--apply", action="store_true", help=_("write them back to the device"))
     s.set_defaults(func=cmd_safety_cameras)
 

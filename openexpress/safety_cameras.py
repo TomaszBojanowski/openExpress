@@ -22,6 +22,7 @@ import posixpath
 import re
 import shutil
 import time
+from collections.abc import Sequence
 from dataclasses import dataclass, field
 from pathlib import Path
 
@@ -281,11 +282,6 @@ class Run:
             return []
         return [run for run in map(cls, found) if run.copied() is not None]
 
-    @classmethod
-    def latest(cls, unit_id: int) -> Run | None:
-        """The newest one of the device with a whole copy; None: there is none."""
-        return next(reversed(cls.all(unit_id)), None)
-
     def copied(self) -> dict | None:
         """The list of the copy: `folder` (the device's), `at` (when, in seconds) and `files`
         (by name, each with its `size` and `sha256`); None while the copy is not whole."""
@@ -385,28 +381,34 @@ def copy_folder(storage: Storage, folder: str, run: Run, progress=None) -> None:
 @dataclass(frozen=True)
 class Restoring:
     """What `restore` does with the copy of an update (to_restore), by paths on the device:
-    `back`, the files of its regions that differ from the copy, each with the name of its copy;
-    `remove`, the files the update wrote that the copy does not have; `others`, the files now
-    in the folder that are neither in the copy nor written by the update: only named."""
+    `back`, the files of the regions that differ from the copy, each with the name of its copy;
+    `remove`, the files the updates wrote that the copy does not have; `others`, the files now
+    in the folder that are neither in the copy nor written by an update: only named."""
 
     back: list[tuple[str, str]]
     remove: list[str]
     others: list[str]
 
 
-def to_restore(storage: Storage, run: Run) -> Restoring:
-    """What is to put back of the regions `run` came to. Of the rest of the folder nothing is
+def to_restore(storage: Storage, run: Run, later: Sequence[Run] = ()) -> Restoring:
+    """What is to put back so that the files of the regions `run` came to are as its copy has
+    them, and those of the regions the updates after it came to (`later`) with them: the copy
+    is the device's whole folder as it was before `run`. Of the rest of the folder nothing is
     read, only its names."""
     copied = run.copied()
     files, folder = copied["files"], copied["folder"]
     names = {name.casefold(): name for name in files}
+    wrote = {}  # by the path of a region's file: the paths these updates wrote for it
+    for update in (run, *later):
+        for region in update.regions().values():
+            wrote.setdefault(region["path"], set()).update(region["written"])
     back, remove = [], []
-    for region in run.regions().values():
-        for path in _files(region["path"]):
+    for region, written in wrote.items():
+        for path in _files(region):
             name = names.get(posixpath.basename(path).casefold())
             real = storage.resolve(path)
             if name is None:
-                if real is not None and path in region["written"]:
+                if real is not None and path in written:
                     remove.append(path)
             elif real is None or _sha256(_read(storage, real)) != files[name]["sha256"]:
                 back.append((path, name))

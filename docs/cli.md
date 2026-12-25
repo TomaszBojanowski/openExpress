@@ -38,7 +38,7 @@ the two are separate installations, see
 | `openexpress maps remove --own NAME [--apply]` | remove a map of your own that was copied with `maps add` |
 | `openexpress safety-cameras` | experimental: Garmin's safety cameras (Cyclops) on a navigator: the subscriptions Garmin's server lists for the device and the state of each region ([details](#safety-cameras)) |
 | `openexpress safety-cameras update [--region N \| --all \| --activate-again N] [--accept-license] [--apply]` | experimental: update the safety cameras on the device: download, a copy of the device's folder on this computer, one activation on Garmin's server for each region, write and read back ([details](#safety-cameras)) |
-| `openexpress safety-cameras restore [--apply]` | experimental: write back the safety camera files that openExpress copied to this computer before its last update of them ([details](#safety-cameras)) |
+| `openexpress safety-cameras restore [--copy N] [--apply]` | experimental: write back the safety camera files that openExpress copied to this computer before its last update of them, or before an earlier one ([details](#safety-cameras)) |
 | `openexpress apps [--builtin]` | Connect IQ apps on the device and in your Garmin account, available updates; `--builtin` also lists built-in activities |
 | `openexpress apps install NAME [--allow-permissions] [--apply]` | install an app from your Garmin account; `--allow-permissions` allows the new permissions it asks for |
 | `openexpress apps update [--allow-permissions] [--apply]` | update every installed app that has an update |
@@ -307,6 +307,10 @@ Dry run: nothing was downloaded, activated or written. Add --apply, and --accept
   other one stays and is named. No other file of the folder is touched and Garmin's server is
   not asked. After a broken connection, run it again: it goes on where it stopped. We don't
   know yet whether a region's old files still work once Garmin's server has activated it again.
+- openExpress keeps the copy made before each update. `safety-cameras restore --copy N` writes
+  back an earlier one: 1 is the newest, 2 the one before it, and a dry run lists them with their
+  dates. The regions updated since that copy was made all go back to the files it has, and the
+  files those updates added are removed.
 - With `--path` safety cameras are only listed.
 
 ### courses
