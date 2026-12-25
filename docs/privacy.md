@@ -8,8 +8,8 @@ readable only by you (permissions 0600). openExpress does contain the names by w
 Express introduces itself to Garmin's servers: its client identifiers and the values of its client
 headers (see [How openExpress identifies itself](#how-openexpress-identifies-itself)).
 
-The project website counts visits with self-hosted Umami, without cookies; the app itself sends no
-usage data.
+The project website counts visits, clicks and the sections people reach with self-hosted Umami,
+without cookies. The app itself sends no usage data.
 
 ## Signing in
 
