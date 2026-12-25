@@ -338,7 +338,7 @@ def test_an_activation_with_an_unknown_outcome_gives_the_command_to_copy_not_a_b
         (f"<tt>{command}</tt>", ""),
         ("Region 3", "400\u00a0B\u00a0· marked to reinstall; left out"),
         ("Copies of the Previous Files",
-         "1 copy on this computer\u00a0· the last 2026-10-21 12:00"),
+         "1 copy on this computer\u00a0· newest: 2026-10-21 12:00"),
     ]
     (row,) = [w for w in descendants(sec.stack) if isinstance(w, Adw.ExpanderRow)]
     assert row.get_expanded()
@@ -756,7 +756,7 @@ def test_an_activation_without_an_answer_is_not_sent_again_by_the_next_update(op
 RESTORE = (
     "The files of the regions updated since the chosen copy are written back as they were then. "
     "Activations on Garmin's server stay, and updating a restored region again takes another "
-    "activation. We don't know yet whether the old files still work after an activation.")
+    "activation. It is not known yet whether the old files still work after an activation.")
 COPIES = ["2026-10-21 13:00\u00a0· before the update of 2 regions",
           "2026-10-21 12:00\u00a0· before the update of 1 region"]
 TWICE = BEFORE | written(1, NORTH) | written(2, SOUTH) | written(4, WEST)
@@ -800,7 +800,7 @@ def test_the_copies_on_this_computer_have_a_row_with_restore(twice):
     sec = maps_page(twice)
     assert said(sec)["Safety Cameras"][-1] == (
         "Copies of the Previous Files",
-        "2 copies on this computer\u00a0· the last 2026-10-21 13:00")
+        "2 copies on this computer\u00a0· newest: 2026-10-21 13:00")
     assert buttons(sec, "Safety Cameras") == ["Restore…"]
 
 
@@ -856,7 +856,7 @@ def test_one_copy_is_offered_alone_and_chosen(opened):
     sec = maps_page(r)
     assert said(sec)["Safety Cameras"][-1] == (
         "Copies of the Previous Files",
-        "1 copy on this computer\u00a0· the last 2026-10-21 12:00")
+        "1 copy on this computer\u00a0· newest: 2026-10-21 12:00")
     click(sec, "Restore…")
     assert _copies(r.asked[-1])[0] == [(COPIES[1], True)]
     _restored(r, sec)
@@ -961,14 +961,14 @@ def test_restore_in_polish(twice):
     sec = maps_page(r)
     assert said(sec)["Fotoradary"][-1] == (
         "Kopie poprzednich plików",
-        "2 kopie na tym komputerze\u00a0· ostatnia 21.10.2026 o\u00a013:00")
+        "2 kopie na tym komputerze\u00a0· najnowsza: 21.10.2026 o\u00a013:00")
     click(sec, "Przywróć…")
     question = r.asked[-1]
     assert question.get_heading() == "Przywrócić pliki fotoradarów?"
     assert question.get_body() == (
         "Pliki regionów zaktualizowanych od wybranej kopii zostaną zapisane tak, jak wtedy "
         "wyglądały. Aktywacje na serwerze Garmina zostają, a\u00a0ponowna aktualizacja "
-        "przywróconego regionu wymaga kolejnej aktywacji. Nie wiemy jeszcze, czy stare pliki "
+        "przywróconego regionu wymaga kolejnej aktywacji. Nie wiadomo jeszcze, czy stare pliki "
         "nadal działają po aktywacji.")
     assert [words for words, _chosen in _copies(question)[0]] == [
         "21.10.2026 o\u00a013:00\u00a0· przed aktualizacją 2 regionów",

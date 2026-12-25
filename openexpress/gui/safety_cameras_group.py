@@ -379,8 +379,8 @@ def ask_restore(win, button: Gtk.Button | None = None) -> None:
             # choose from follow
             _("The files of the regions updated since the chosen copy are written back as they "
               "were then. Activations on Garmin's server stay, and updating a restored region "
-              "again takes another activation. We don't know yet whether the old files still "
-              "work after an activation."),
+              "again takes another activation. It is not known yet whether the old files "
+              "still work after an activation."),
             # TRANSLATORS: button that writes the safety camera files of the chosen copy back
             # to the device
             Answer("ok", _("Restore"), restore, look="suggested"), extra=choice, wide=True)
@@ -396,8 +396,8 @@ def _copies_row(win, copies: list[Copy]) -> Adw.ActionRow:
         ngettext("{count} copy on this computer", "{count} copies on this computer",
                  count).format(count=count),
         # TRANSLATORS: subtitle of the row "Copies of the Previous Files", after how many there
-        # are: when the newest was made ("2 copies on this computer · the last 2026-10-21 13:00")
-        _("the last {date}").format(date=copies[0].when())))
+        # are: when the newest was made ("2 copies on this computer · newest: 2026-10-21 13:00")
+        _("newest: {date}").format(date=copies[0].when())))
     row.add_suffix(win._button(_("Restore…"), lambda button: ask_restore(win, button),
                                with_button=True))
     return row

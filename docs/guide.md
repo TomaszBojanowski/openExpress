@@ -421,7 +421,7 @@ command that sends its activation again, with a button that copies it.
 The row **Copies of the Previous Files** has **Restore…**, which writes the files back as they
 were before an update: of the newest copy, or of an earlier one you choose. The regions updated
 since that copy go back to its files, and the files those updates added are removed. Activations
-on Garmin's server stay, and we don't know yet whether the old files still work after one.
+on Garmin's server stay, and it is not known yet whether the old files still work after one.
 
 It has been tried on one car navigator model so far: a user updated ten regions on a
 DriveSmart 76 from the command line, which does the same steps

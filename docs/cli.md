@@ -306,8 +306,8 @@ Dry run: nothing was downloaded, activated or written. Add --apply, and --accept
   that copy has them: the old file of a region and its old unlock files together, each read
   back. Of the files the copy does not have, only those the update itself wrote are removed; any
   other one stays and is named. No other file of the folder is touched and Garmin's server is
-  not asked. After a broken connection, run it again: it goes on where it stopped. We don't
-  know yet whether a region's old files still work once Garmin's server has activated it again.
+  not asked. After a broken connection, run it again: it goes on where it stopped. It is not
+  known yet whether the old files still work after an activation.
 - openExpress keeps the copy made before each update. `safety-cameras restore --copy N` writes
   back an earlier one: 1 is the newest, 2 the one before it, and a dry run lists them with their
   dates. The regions updated since that copy was made all go back to the files it has, and the

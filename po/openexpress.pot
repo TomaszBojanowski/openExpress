@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: openexpress 0.21.0\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-25 11:49+0100\n"
+"POT-Creation-Date: 2026-12-25 11:55+0100\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -9354,7 +9354,7 @@ msgstr ""
 msgid ""
 "The files of the regions updated since the chosen copy are written back as "
 "they were then. Activations on Garmin's server stay, and updating a restored "
-"region again takes another activation. We don't know yet whether the old "
+"region again takes another activation. It is not known yet whether the old "
 "files still work after an activation."
 msgstr ""
 
@@ -9381,10 +9381,10 @@ msgstr[0] ""
 msgstr[1] ""
 
 #. TRANSLATORS: subtitle of the row "Copies of the Previous Files", after how many there
-#. are: when the newest was made ("2 copies on this computer · the last 2026-10-21 13:00")
+#. are: when the newest was made ("2 copies on this computer · newest: 2026-10-21 13:00")
 #: openexpress/gui/safety_cameras_group.py
 #, python-brace-format
-msgid "the last {date}"
+msgid "newest: {date}"
 msgstr ""
 
 #. TRANSLATORS: button of a safety camera subscription whose update was interrupted: it
