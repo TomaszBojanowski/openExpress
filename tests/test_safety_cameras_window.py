@@ -329,8 +329,9 @@ def test_an_activation_with_an_unknown_outcome_gives_the_command_to_copy_not_a_b
                "\u00a0· 1 region left out")
     # A row's subtitle is markup.
     why = ("45\u00a0B\u00a0· activation sent before, outcome not known; left out\n"
-           "Garmin&apos;s server may have counted this activation. To send it again, run this "
-           "command in a terminal:")
+           "Garmin&apos;s server may have counted this activation. To send it again, run the "
+           "command below in a terminal. On its own it only shows what it would do: add "
+           "--apply and --accept-license to send the activation.")
     assert said(sec)["Safety Cameras"] == [
         ("Made-up Cameras", summary),
         ("Region 1", "1.2\u00a0kB\u00a0· update available"),

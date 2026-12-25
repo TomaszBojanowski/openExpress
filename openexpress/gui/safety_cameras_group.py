@@ -132,7 +132,7 @@ def _summary(regions: list[sc.Listed]) -> str:
 
 def activate_again_command(number: int) -> str:
     """The command that sends the activation of region `number` again, as this install is
-    run."""
+    run; without --apply, so run as it is it only says what it would do."""
     program = f"flatpak run {paths.APP_ID}" if paths.in_flatpak() else "openexpress"
     return f"{program} safety-cameras update --activate-again {number}"
 
@@ -159,9 +159,10 @@ def _region_rows(win, region: sc.Listed) -> list[Adw.ActionRow]:
     if region.state == sc.UNANSWERED:
         # TRANSLATORS: on the Maps page, under a region of safety cameras whose activation was
         # sent to Garmin's server and got no answer openExpress could use; the command follows
-        # in the row below
+        # in the row below; keep the two options
         said += "\n" + _("Garmin's server may have counted this activation. To send it again, "
-                         "run this command in a terminal:")
+                         "run the command below in a terminal. On its own it only shows what "
+                         "it would do: add --apply and --accept-license to send the activation.")
     # TRANSLATORS: title of the row of a region of safety cameras on the Maps page; Garmin gives
     # a region a number, no name
     row = Adw.ActionRow(title=_("Region {number}").format(number=region.region.number),

@@ -639,6 +639,19 @@ def test_an_activation_is_sent_again_only_when_the_user_asks_for_just_that(camer
     assert _files(folder) == BEFORE | written(2, SOUTH)
 
 
+def test_activate_again_without_apply_only_says_what_it_would_do(cameras, capsys):
+    """What the window gives to copy for such a region, and says beside it."""
+    folder, server = cameras
+    server.activations[2] = requests.ReadTimeout("made-up: no answer in time")
+    assert _apply() == 1
+    capsys.readouterr()
+    assert _update("--activate-again", "2") == 0
+    assert capsys.readouterr().out.splitlines()[-1] == (
+        "Dry run: nothing was downloaded, activated or written. Add --apply, and "
+        "--accept-license to accept the license above.")
+    assert server.asked.count("activate 2") == 1 and _files(folder) == BEFORE
+
+
 # --- a record of an update that is damaged ------------------------------------------------------
 
 DAMAGED = ("Error: {}, the record of an earlier safety camera update, is damaged. Fix it or move "

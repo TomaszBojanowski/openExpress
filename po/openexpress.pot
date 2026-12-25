@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: openexpress 0.21.0\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-25 11:55+0100\n"
+"POT-Creation-Date: 2026-12-25 11:56+0100\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -9202,12 +9202,13 @@ msgstr ""
 
 #. TRANSLATORS: on the Maps page, under a region of safety cameras whose activation was
 #. sent to Garmin's server and got no answer openExpress could use; the command follows
-#. in the row below
+#. in the row below; keep the two options
 #: openexpress/gui/safety_cameras_group.py
 #, python-brace-format
 msgid ""
-"Garmin's server may have counted this activation. To send it again, run this "
-"command in a terminal:"
+"Garmin's server may have counted this activation. To send it again, run the "
+"command below in a terminal. On its own it only shows what it would do: add "
+"--apply and --accept-license to send the activation."
 msgstr ""
 
 #. TRANSLATORS: title of the row of a region of safety cameras on the Maps page; Garmin gives
