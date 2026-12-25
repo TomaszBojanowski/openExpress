@@ -30,13 +30,17 @@ def variant(name, *sizes, preferred=False, folder=".System/Map"):
                       for n, size in enumerate(sizes, 1)]}
 
 
-def offered(name, *variants, state=1, can_uninstall=True, version=(2027, 30)):
-    """A map as the map server lists it, with its install options."""
+def offered(name, *variants, state=1, can_uninstall=True, version=(2027, 30), old=()):
+    """A map as the map server lists it, with its install options and the old files it lists to
+    remove, each (path on the device, size or None, part number or None)."""
     return {"displayName": name, "mapType": "CityNavigator", "installationState": state,
             "isReinstall": False, "canUninstall": can_uninstall,
             "release": {"majorVersion": version[0], "minorVersion": version[1]},
             "downloadHosts": {"foregroundPrimaryHost": HOST, "failoverHosts": []},
-            "filesToRemove": [], "installOptions": list(variants)}
+            "filesToRemove": [{"fileName": path, **({} if size is None else {"sizeInBytes": size}),
+                               **({} if part is None else {"partNumber": part})}
+                              for path, size, part in old],
+            "installOptions": list(variants)}
 
 
 CITY = offered(
@@ -204,10 +208,18 @@ CONTINENT = region("Made-up Full Continent", "006-D0020-28",
                    (f"{FOLDER}/Buildings.img", 600_000_000, "006-D0098-04", 0x984))
 PENINSULA = region("Made-up Peninsula", "006-D0030-28",
                    (f"{FOLDER}/D0030280A.img", 2_500_000_000, "006-D0030-28", 0x30))
-ROADS = offered("Made-up City Navigator", ISLANDS, CONTINENT, PENINSULA)
+# What the server lists to remove of a map the device has: the files of the variant there.
+OLD = tuple((path, size, part) for path, size, part, _contents in
+            ((f"{FOLDER}/D0010280A.img", 1_100_000_000, "006-D0010-28", 0x10), SEARCH,
+             (f"{FOLDER}/Buildings.img", 20_000_000, "006-D0098-03", 0x983)))
+ROADS = offered("Made-up City Navigator", ISLANDS, CONTINENT, PENINSULA, old=OLD)
 ON_DEVICE = "  On the device, by GarminDevice.xml: "
 SAME_NAMES = "  Files with the same name in several variants:"
 DEVICE_LISTS = "  GarminDevice.xml lists, under the part numbers of these files:"
+OLD_FILES = "  Old files Garmin's server lists to remove when the map is installed:"
+ELSE_LISTED = ("GarminDevice.xml also lists, in the folders of these maps, under part numbers "
+               "Garmin's server does not name:")
+NOTHING_ELSE = "GarminDevice.xml lists nothing else in the folders of these maps"
 NO_RULES = "Cleanup rules of Garmin's server: none"
 
 
@@ -238,12 +250,18 @@ WITH_FILES = [
     "    map part number 006-D0030-28",
     row(f"{FOLDER}/D0030280A.img", "2.5 GB", "006-D0030-28"),
     ON_DEVICE + "Made-up Islands",
+    OLD_FILES,
+    row(f"{FOLDER}/D0010280A.img", "1.1 GB", "006-D0010-28"),
+    row(f"{FOLDER}/D0099010A.img", "80.0 MB", "006-D0099-01"),
+    row(f"{FOLDER}/Buildings.img", "20.0 MB", "006-D0098-03"),
     SAME_NAMES,
     f"    {FOLDER}/D0099010A.img: Made-up Islands, Made-up Full Continent · the same file",
     f"    {FOLDER}/Buildings.img: Made-up Islands, Made-up Full Continent · different files",
     DEVICE_LISTS,
     said_by_device("006-D0010-28", "28.00", f"{FOLDER}/D0010280A.img"),
     said_by_device("006-D0099-01", "1.00", f"{FOLDER}/D0099010A.img"),
+    ELSE_LISTED,
+    "  " + said_by_device("006-D0077-05", "5.00", f"{FOLDER}/D0077050A.img").strip(),
     NO_RULES,
 ]
 
@@ -266,11 +284,12 @@ def lists(device_root):
 
 ISLANDS_LISTED = ("006-D0010-28", "28.00", FOLDER, "D0010280A.img")
 SEARCH_LISTED = ("006-D0099-01", "1.00", FOLDER, "D0099010A.img")
+TERRAIN_LISTED = ("006-D0077-05", "5.00", FOLDER, "D0077050A.img")  # no file of the answer
 
 
 def test_files_lists_the_files_of_each_variant_and_what_the_device_says_of_them(
         served, lists, capsys):
-    lists(ISLANDS_LISTED, SEARCH_LISTED)
+    lists(ISLANDS_LISTED, SEARCH_LISTED, TERRAIN_LISTED)
     served(ROADS)
     assert main(["maps", "regions", "--files"]) == 0
     assert capsys.readouterr().out.splitlines() == WITH_FILES
@@ -282,6 +301,63 @@ def test_without_files_the_list_is_as_it_was(served, lists, capsys):
     assert main(["maps", "regions"]) == 0
     assert capsys.readouterr().out.splitlines() == [
         *WITH_FILES[:3], WITH_FILES[7], WITH_FILES[12]]
+
+
+def test_a_map_without_old_files_to_remove_says_so(served, capsys):
+    served(offered("Made-up City Navigator", ISLANDS, PENINSULA))
+    assert main(["maps", "regions", "--files"]) == 0
+    out = capsys.readouterr().out.splitlines()
+    assert OLD_FILES + " none" in out
+    assert OLD_FILES not in out
+
+
+def test_an_old_file_without_a_size_or_a_part_number_is_listed_by_its_path(served, capsys):
+    served(offered("Made-up City Navigator", ISLANDS,
+                   old=[(f"{FOLDER}/D0010270A.gma", None, None),
+                        ("Map\\OLD.img", 5_000_000, None)]))
+    assert main(["maps", "regions", "--files"]) == 0
+    out = capsys.readouterr().out.splitlines()
+    assert out[out.index(OLD_FILES) + 1:][:2] == [
+        f"    {FOLDER}/D0010270A.gma", row("Map/OLD.img", "5.0 MB", "").rstrip()]
+
+
+def else_listed(capsys):
+    """The lines of what the device lists besides, after the last `maps regions --files`."""
+    out = capsys.readouterr().out.splitlines()
+    if NOTHING_ELSE in out:
+        assert ELSE_LISTED not in out
+        return []
+    return out[out.index(ELSE_LISTED) + 1:-1]
+
+
+def test_what_the_device_lists_besides_is_only_in_the_folders_of_the_maps(
+        served, lists, capsys):
+    """Not a file of the answer (the search file), not an old file it lists to remove (its
+    older version), not a file of another folder; one whose part number has no version at its
+    end is listed as it is."""
+    lists(SEARCH_LISTED, ("006-D0010-27", "27.50", FOLDER, "D0010270A.img"),
+          ("006-D0077-05", "5.00", "Garmin", "D0077050A.img"),
+          ("ODD", "1.00", FOLDER.upper(), "odd.img"))
+    served(ROADS)
+    assert main(["maps", "regions", "--files"]) == 0
+    assert else_listed(capsys) == ["  " + said_by_device(
+        "ODD", "1.00", f"{FOLDER.upper()}/odd.img").strip()]
+
+
+def test_the_folder_of_an_old_file_is_a_folder_of_the_maps_too(served, lists, capsys):
+    lists(("006-D0077-05", "5.00", "Map", "D0077050A.img"))
+    served(offered("Made-up City Navigator", ISLANDS, old=[("Map/OLD.img", 5_000_000, None)]))
+    assert main(["maps", "regions", "--files"]) == 0
+    assert else_listed(capsys) == ["  " + said_by_device(
+        "006-D0077-05", "5.00", "Map/D0077050A.img").strip()]
+
+
+def test_a_device_that_lists_nothing_else_in_the_folders_of_the_maps_says_so(
+        served, lists, capsys):
+    lists(ISLANDS_LISTED, SEARCH_LISTED)
+    served(ROADS)
+    assert main(["maps", "regions", "--files"]) == 0
+    assert else_listed(capsys) == []
 
 
 def on_device(capsys):
@@ -402,7 +478,7 @@ def test_files_reads_one_answer_and_changes_nothing(served, lists, device_root, 
 def test_files_names_no_address_no_key_and_no_device(served, lists, capsys, log_file):
     """Fit to paste in a public place: no download address, nothing an activation sends, no
     check sum, no Unit ID."""
-    lists(ISLANDS_LISTED, SEARCH_LISTED)
+    lists(ISLANDS_LISTED, SEARCH_LISTED, TERRAIN_LISTED)
     served(ROADS).rules[:] = [{"description": "old unlocks", "path": "Garmin",
                                "externalPath": None, "fileMatch": "OLD*.gma"}]
     assert main(["maps", "regions", "--files"]) == 0
@@ -415,29 +491,35 @@ def test_files_names_no_address_no_key_and_no_device(served, lists, capsys, log_
 
 
 def test_files_of_a_folder_given_with_path(served, lists, device_root, capsys):
-    lists(ISLANDS_LISTED, SEARCH_LISTED)
+    lists(ISLANDS_LISTED, SEARCH_LISTED, TERRAIN_LISTED)
     served(ROADS)
     assert main(["--path", str(device_root), "maps", "regions", "--files"]) == 0
     assert capsys.readouterr().out.splitlines() == WITH_FILES
 
 
 def test_files_in_polish(served, lists, capsys):
-    lists(ISLANDS_LISTED, SEARCH_LISTED)
+    lists(ISLANDS_LISTED, SEARCH_LISTED, TERRAIN_LISTED)
     served(ROADS).rules[:] = [{"description": "old unlocks", "path": "Garmin",
                                "externalPath": None, "fileMatch": "OLD*.gma"}]
     assert main(["--lang", "pl", "maps", "regions", "--files"]) == 0
     out = capsys.readouterr().out.splitlines()
     assert out[3] == "    numer części mapy 006-D0010-28"
     assert out[4] == row(f"{FOLDER}/D0010280A.img", "1,1 GB", "006-D0010-28")
-    assert out[15:21] == [
+    assert out[15:17] == [
         "  Na urządzeniu według GarminDevice.xml: Made-up Islands",
+        "  Stare pliki, które serwer Garmina każe usunąć przy instalacji mapy:"]
+    assert out[20:25] == [
         "  Pliki o tej samej nazwie w kilku wariantach:",
         f"    {FOLDER}/D0099010A.img: Made-up Islands, Made-up Full Continent · ten sam plik",
         f"    {FOLDER}/Buildings.img: Made-up Islands, Made-up Full Continent · różne pliki",
         "  GarminDevice.xml wymienia pod numerami części tych plików:",
         said_by_device("006-D0010-28", "28.00", f"{FOLDER}/D0010280A.img"),
     ]
-    assert out[-2:] == [
+    besides = ("W folderach tych map GarminDevice.xml wymienia też, pod numerami części, których "
+               "serwer Garmina nie podaje:")
+    assert out[-4:] == [
+        besides,
+        "  " + said_by_device("006-D0077-05", "5.00", f"{FOLDER}/D0077050A.img").strip(),
         "Reguły porządkowe serwera Garmina (folder, folder na karcie pamięci, pliki):",
         "  Garmin  -  OLD*.gma"]
 
@@ -447,10 +529,12 @@ def test_in_polish_what_is_not_known_or_not_there_is_said_too(served, capsys):
     assert main(["--lang", "pl", "maps", "regions", "--files"]) == 0
     not_known = ("  Na urządzeniu według GarminDevice.xml: nie wiadomo (plik nie wymienia numeru "
                  "części mapy żadnego wariantu)")
-    assert capsys.readouterr().out.splitlines()[-4:] == [
+    assert capsys.readouterr().out.splitlines()[-6:] == [
         not_known,
+        "  Stare pliki, które serwer Garmina każe usunąć przy instalacji mapy: brak",
         "  Pliki o tej samej nazwie w kilku wariantach: brak",
         "  GarminDevice.xml nie wymienia żadnego numeru części tych plików",
+        "W folderach tych map GarminDevice.xml nie wymienia niczego więcej",
         "Reguły porządkowe serwera Garmina: brak"]
 
 
@@ -462,4 +546,5 @@ def test_the_offers_carry_the_files_and_the_map_part_number_of_each_variant():
         (f"{FOLDER}/D0010280A.img", 1_100_000_000, "006-D0010-28"),
         (f"{FOLDER}/D0099010A.img", 80_000_000, "006-D0099-01"),
         (f"{FOLDER}/Buildings.img", 20_000_000, "006-D0098-03")]
+    assert [(f.path, f.size, f.part_number) for f in found[0].old_files] == list(OLD)
     assert found[0].cleanup_rules == ()

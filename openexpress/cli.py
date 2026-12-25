@@ -2388,9 +2388,10 @@ def _maps_regions(args, client) -> int:
     prefers of several; of a map the device has, whether the server allows removing it. Read
     from the answer of the map check alone, which is kept as for `maps`: nothing
     of the device but its GarminDevice.xml, so also for a map in a folder the device hides.
-    Nothing is downloaded, activated or written. With --files also the files of each variant
-    and what GarminDevice.xml says of them (_region_files) and the cleanup rules of the
-    answer: never an address of a download, a check sum or what an activation sends."""
+    Nothing is downloaded, activated or written. With --files also the files of each variant,
+    the old files of the map and what GarminDevice.xml says of them (_region_files), what it
+    lists besides in the folders of the maps and the cleanup rules of the answer: never an
+    address of a download, a check sum or what an activation sends."""
     from openexpress import maps as mp
     from openexpress.device import ptp
 
@@ -2452,6 +2453,19 @@ def _maps_regions(args, client) -> int:
         if args.files:
             _region_files(m, dev)
     if args.files:
+        besides = mp.listed_besides(found, dev)
+        if not besides:
+            # TRANSLATORS: `openexpress maps regions --files`: in the folders where the files of
+            # the maps listed above go, the device's file GarminDevice.xml names no other file
+            print(_("GarminDevice.xml lists nothing else in the folders of these maps"))
+        else:
+            # TRANSLATORS: `openexpress maps regions --files`, a heading: the files that the
+            # device's file GarminDevice.xml names in the folders of the maps listed above,
+            # with a part number that is in none of Garmin's lists, follow
+            print(_("GarminDevice.xml also lists, in the folders of these maps, under part "
+                    "numbers Garmin's server does not name:"))
+            for number, version, path in besides:
+                print(f"  {number:14} {version:>7}  {path}")
         rules = found[0].cleanup_rules
         if not rules:
             # TRANSLATORS: `openexpress maps regions --files`: Garmin's server gave no rule that
@@ -2470,8 +2484,9 @@ def _maps_regions(args, client) -> int:
 def _region_files(m, dev) -> None:
     """`maps regions --files`, under the variants of a map: which variant the device has, by
     its GarminDevice.xml alone (not said of a map the server calls not installed when the
-    device lists none); the files several variants have under one name; and what
-    GarminDevice.xml lists under the part numbers of the files."""
+    device lists none); the old files the server lists to remove when the map is installed;
+    the files several variants have under one name; and what GarminDevice.xml lists under the
+    part numbers of the files."""
     from openexpress import maps as mp
 
     there = mp.variants_on_device(m, dev)
@@ -2490,6 +2505,20 @@ def _region_files(m, dev) -> None:
         # region) is on the device cannot be told; "it" is the device's file GarminDevice.xml
         print("  " + _("On the device, by GarminDevice.xml: not known (it lists the map part "
                        "number of no variant)"))
+    if not m.old_files:
+        # TRANSLATORS: `openexpress maps regions --files`: Garmin's server names no file of an
+        # older version or of another variant to remove from the device before this map is
+        # installed
+        print("  " + _("Old files Garmin's server lists to remove when the map is installed: "
+                       "none"))
+    else:
+        # TRANSLATORS: `openexpress maps regions --files`, a heading: the files of an older
+        # version or of another variant that Garmin's server says to remove from the device
+        # before this map is installed follow
+        print("  " + _("Old files Garmin's server lists to remove when the map is installed:"))
+        for f in m.old_files:
+            size = human_size(f.size) if f.size else ""
+            print(f"    {f.path:46} {size:>9}  {f.part_number}".rstrip())
     same = mp.same_names(m)
     if not same:
         # TRANSLATORS: `openexpress maps regions --files`: no two variants of the map (e.g.
@@ -4535,8 +4564,10 @@ def build_parser() -> argparse.ArgumentParser:
                                           "answer"))
     m.add_argument("--files", action="store_true",
                    help=_("also the files of each variant, which variant the device has by its "
-                          "GarminDevice.xml, the files several variants have under one name "
-                          "and the server's cleanup rules"))
+                          "GarminDevice.xml, the old files the server lists to remove, the "
+                          "files several variants have under one name, what else "
+                          "GarminDevice.xml lists in the folders of the maps and the server's "
+                          "cleanup rules"))
     m = msub.add_parser("add", help=_("copy a map of your own (.img) to the device"))
     m.add_argument("file", metavar="FILE", help=_("a Garmin map file (.img) on this computer"))
     m.add_argument("--name", help=_("the file name on the device (default: that of FILE)"))

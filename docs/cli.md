@@ -30,7 +30,7 @@ the two are separate installations, see
 | `openexpress updates --install PART…\|all [--apply]` | download with MD5 check and copy to the device, which installs the update once unplugged ([details](#updates)) |
 | `openexpress updates --install PART… --hidden-folder-trial [--apply]` | as `--install`, for updates whose folder a watch hides inside `GARMIN`, but the file it replaces is kept in `hidden-folder-trial/` in openExpress's data folder (its SHA-256 printed) and the first refusal ends it; part numbers only, not `all`; the window does not offer it |
 | `openexpress maps [--all]` | installed maps and maps of your own; `--all` also those available for download (TopoActive, base maps, CourseView, Ski) |
-| `openexpress maps regions` | every map with the variants Garmin's server lists for it (for a road map, its regions): their sizes, the largest file of each and the one the server prefers; read from the server's answer alone. `--files`: also the files of each variant and which variant the device has by its `GarminDevice.xml` ([details](#maps-regions)) |
+| `openexpress maps regions` | every map with the variants Garmin's server lists for it (for a road map, its regions): their sizes, the largest file of each and the one the server prefers; read from the server's answer alone. `--files`: also the files of each variant, the old files the server lists to remove and which variant the device has by its `GarminDevice.xml` ([details](#maps-regions)) |
 | `openexpress maps install NAME [--apply]` | install a map assigned to the device (download, activation, write) |
 | `openexpress maps install NAME --hidden-folder-trial [--apply]` | a trial: install a map whose files go to a folder the device hides from the file manager (a car navigator's `.System`), over a direct USB connection; see [Maps on a car navigator](guide.md#maps-on-a-car-navigator-a-trial) |
 | `openexpress maps update [--apply]`, `maps remove NAME [--apply]` | update and remove maps |
@@ -289,12 +289,18 @@ Made-up City Navigator 2027.30: installed; the server allows removing it
     map part number 006-D0030-28
     .System/Map/D0030280A.img                         2.5 GB  006-D0030-28
   On the device, by GarminDevice.xml: Made-up Islands
+  Old files Garmin's server lists to remove when the map is installed:
+    .System/Map/D0010280A.img                         1.1 GB  006-D0010-28
+    .System/Map/D0099010A.img                        80.0 MB  006-D0099-01
+    .System/Map/Buildings.img                        20.0 MB  006-D0098-03
   Files with the same name in several variants:
     .System/Map/D0099010A.img: Made-up Islands, Made-up Full Continent · the same file
     .System/Map/Buildings.img: Made-up Islands, Made-up Full Continent · different files
   GarminDevice.xml lists, under the part numbers of these files:
     006-D0010-28     28.00  .System/Map/D0010280A.img
     006-D0099-01      1.00  .System/Map/D0099010A.img
+GarminDevice.xml also lists, in the folders of these maps, under part numbers Garmin's server does not name:
+  006-D0077-05      5.00  .System/Map/D0077050A.img
 Cleanup rules of Garmin's server: none
 ```
 
@@ -304,10 +310,16 @@ Cleanup rules of Garmin's server: none
   `GarminDevice.xml`, in any version of the image, with a version other than 0.00. When the
   device lists the map image of no variant or of more than one, it says `not known` and why.
   Nothing is said for a map the server calls not installed, unless the device lists one.
+- `Old files Garmin's server lists to remove when the map is installed`: the server gives this
+  list for the map, not for each variant. For a map the device has, these are its files there.
 - `Files with the same name in several variants`: `the same file` when the size and the check
   sum agree in each, otherwise `different files`.
 - `GarminDevice.xml lists` shows the part number, the version and the path of every file the
-  device lists under a part number of a file of the map, in any version of it.
+  device lists under a part number of a file of the map or of one of its old files, in any
+  version of it.
+- After the last map, `GarminDevice.xml also lists` shows what else the device lists in the
+  folders where the files of these maps go: files under a part number that is in none of the
+  server's lists.
 - The cleanup rules are the ones by which the server says which old files to remove, each with
   its folder, its folder on a memory card and its pattern of file names (`-` where the server
   gives none). openExpress only shows them; it never carries them out.
