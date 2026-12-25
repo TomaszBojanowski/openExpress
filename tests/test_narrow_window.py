@@ -460,7 +460,7 @@ def _cameras(failed: bool = False):
     from openexpress.gui.safety_cameras_group import Cameras
 
     if failed:
-        return Cameras([], [], "Safety camera check: Garmin's server did not answer (made-up)")
+        return Cameras([], [], error="Safety camera check: no answer of Garmin's server (made-up)")
     sizes = {1: 912_300, 2: 28_900, 3: 525_500, 4: 310_200, 5: 644_800}
     regions = [sc.Region("010-D9000-00", number, f"006-D9{number:03}-00", size, number == 3,
                          (sc.DATATYPE,), "")

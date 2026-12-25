@@ -3402,7 +3402,7 @@ msgstr ""
 "Region {number} został już aktywowany, a jego pliki czekają na tym "
 "komputerze: zostaną zapisane bez kolejnej aktywacji."
 
-#: openexpress/cli.py
+#: openexpress/cli.py openexpress/gui/safety_cameras_group.py
 #, python-brace-format
 msgid "Unplug the device and check that its safety cameras work."
 msgstr "Odłącz urządzenie i sprawdź, czy jego fotoradary działają."
@@ -3412,7 +3412,7 @@ msgstr "Odłącz urządzenie i sprawdź, czy jego fotoradary działają."
 msgid "No region has an update."
 msgstr "Żaden region nie ma aktualizacji."
 
-#: openexpress/cli.py
+#: openexpress/cli.py openexpress/gui/safety_cameras_group.py
 #, python-brace-format
 msgid "This is an experimental feature."
 msgstr "To funkcja eksperymentalna."
@@ -7578,6 +7578,7 @@ msgstr "nowe uprawnienia"
 
 #. TRANSLATORS: button
 #: openexpress/gui/apps_page.py openexpress/gui/maps_page.py
+#: openexpress/gui/safety_cameras_group.py
 #, python-brace-format
 msgid "Update"
 msgstr "Zaktualizuj"
@@ -9143,7 +9144,8 @@ msgstr "Pliki: {count}"
 msgid "Old files to remove: {count}"
 msgstr "Stare pliki do usunięcia: {count}"
 
-#: openexpress/gui/maps_page.py openexpress/gui/updates_page.py
+#: openexpress/gui/maps_page.py openexpress/gui/safety_cameras_group.py
+#: openexpress/gui/updates_page.py
 #, python-brace-format
 msgid "License: {url}"
 msgstr "Licencja: {url}"
@@ -10116,6 +10118,100 @@ msgstr ""
 #, python-brace-format
 msgid "Region {number}"
 msgstr "Region {number}"
+
+#. TRANSLATORS: heading of the message after safety cameras were updated on the device
+#: openexpress/gui/safety_cameras_group.py
+#, python-brace-format
+msgid "Safety Cameras Updated"
+msgstr "Fotoradary zaktualizowane"
+
+#. TRANSLATORS: an error of the window; {error}: why; "Finish the update" is what the button
+#. Finish Update of the Maps page does, "restore" what its button Restore… does
+#. TRANSLATORS: heading of an error: the update of safety cameras failed
+#: openexpress/gui/safety_cameras_group.py
+#, python-brace-format
+msgid "Safety Cameras Not Updated"
+msgstr "Fotoradary nie zostały zaktualizowane"
+
+#: openexpress/gui/safety_cameras_group.py
+#, python-brace-format
+msgid ""
+"Region {number} could not be written ({error}). Its files on the device may "
+"be incomplete. Finish the update to write them without another activation, "
+"or restore the previous files."
+msgstr ""
+"Nie udało się zapisać regionu {number} ({error}). Jego pliki na urządzeniu "
+"mogą być niepełne. Dokończ aktualizację, aby zapisać je bez kolejnej "
+"aktywacji, albo przywróć poprzednie pliki."
+
+#. TRANSLATORS: progress while safety cameras are updated on the device
+#: openexpress/gui/safety_cameras_group.py
+#, python-brace-format
+msgid "Updating Safety Cameras…"
+msgstr "Aktualizowanie fotoradarów…"
+
+#: openexpress/gui/safety_cameras_group.py openexpress/gui/updates_page.py
+#, python-brace-format
+msgid "License Agreement (EULA)"
+msgstr "Umowa licencyjna (EULA)"
+
+#. TRANSLATORS: in the question before safety cameras are updated, above its buttons
+#: openexpress/gui/safety_cameras_group.py
+#, python-brace-format
+msgid ""
+"An activation on Garmin's server cannot be undone. Do not unplug the device "
+"until the update has finished."
+msgstr ""
+"Aktywacji na serwerze Garmina nie da się cofnąć. Nie odłączaj urządzenia, "
+"dopóki aktualizacja się nie skończy."
+
+#. TRANSLATORS: in the question before the first update of safety cameras on a device;
+#. {size}: of the region's file
+#: openexpress/gui/safety_cameras_group.py
+#, python-brace-format
+msgid ""
+"The first update takes one region, the smallest: region {number}, {size}. "
+"Check on the device that it works, then update the rest."
+msgstr ""
+"Pierwsza aktualizacja obejmuje jeden region, najmniejszy: region {number}, "
+"{size}. Sprawdź na urządzeniu, czy działa, a potem zaktualizuj pozostałe."
+
+#. TRANSLATORS: in the question before safety cameras are updated; {size}: of the
+#. regions' files together
+#: openexpress/gui/safety_cameras_group.py
+#, python-brace-format
+msgid "{count} region will be updated, {size}."
+msgid_plural "{count} regions will be updated, {size}."
+msgstr[0] "Zostanie zaktualizowany {count} region, {size}."
+msgstr[1] "Zostaną zaktualizowane {count} regiony, {size}."
+msgstr[2] "Zostanie zaktualizowanych {count} regionów, {size}."
+
+#. TRANSLATORS: in the question before safety cameras are updated: the files the device
+#. has now in its folder of safety cameras
+#: openexpress/gui/safety_cameras_group.py
+#, python-brace-format
+msgid "openExpress first copies the current files to this computer."
+msgstr "openExpress najpierw kopiuje obecne pliki na ten komputer."
+
+#. TRANSLATORS: heading of the question before safety cameras are updated on the device
+#: openexpress/gui/safety_cameras_group.py
+#, python-brace-format
+msgid "Update Safety Cameras?"
+msgstr "Zaktualizować fotoradary?"
+
+#. TRANSLATORS: button that accepts the license agreement and updates the safety
+#. cameras
+#: openexpress/gui/safety_cameras_group.py
+#, python-brace-format
+msgid "Accept and Update"
+msgstr "Zaakceptuj i zaktualizuj"
+
+#. TRANSLATORS: button of a safety camera subscription whose update was interrupted: it
+#. writes the regions already activated to the device
+#: openexpress/gui/safety_cameras_group.py
+#, python-brace-format
+msgid "Finish Update"
+msgstr "Dokończ aktualizację"
 
 #. TRANSLATORS: heading of the group of Garmin's safety cameras (speed cameras, Cyclops) on
 #. the Maps page of a car navigator
@@ -11223,11 +11319,6 @@ msgstr[1] ""
 msgstr[2] ""
 "{count} dodatków, których nie ma na urządzeniu; openExpress jeszcze nie "
 "instaluje dodatków"
-
-#: openexpress/gui/updates_page.py
-#, python-brace-format
-msgid "License Agreement (EULA)"
-msgstr "Umowa licencyjna (EULA)"
 
 #. TRANSLATORS: heading of the message after some of the updates were copied and
 #. others were not (the list says which and why)

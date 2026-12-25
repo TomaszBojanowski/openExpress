@@ -5,6 +5,12 @@ is read with the maps (read, in the thread of the page) and drawn under the maps
 own (show). A device that takes no safety cameras is not asked about, and one Garmin's server
 lists no subscription for has no group.
 
+Update asks first (ask_update): what is updated, the license, and that an activation cannot be
+undone; the first update of a device takes one region. An update that was cut after an
+activation is finished without a question and without another activation (finish). An
+activation whose outcome nobody knows is never sent again from here: its region shows the
+command that does.
+
 Has: what the Maps page read of them for the open device (safety_cameras), None without a
 group."""
 from __future__ import annotations
@@ -23,7 +29,8 @@ from gi.repository import Adw, GLib, Gtk  # noqa: E402 - imports must follow gi.
 from openexpress import paths  # noqa: E402
 from openexpress import safety_cameras as sc  # noqa: E402
 from openexpress.connect import ApiError  # noqa: E402
-from openexpress.gui.window_tasks import chip, icon_button  # noqa: E402
+from openexpress.gui.tasks import read_again_after_failure, writes_to_device  # noqa: E402
+from openexpress.gui.window_tasks import Answer, chip, confirm, icon_button, inform  # noqa: E402
 from openexpress.i18n import _, caption, human_size, ngettext, pgettext  # noqa: E402
 
 log = logging.getLogger(__name__)
@@ -32,11 +39,12 @@ log = logging.getLogger(__name__)
 @dataclass(frozen=True)
 class Cameras:
     """What the group shows: the subscriptions Garmin's server lists for the device (`found`)
-    with their regions as they are on it (`regions`), or why the list could not be read
-    (`error`)."""
+    with their regions as they are on it (`regions`), and whether openExpress has updated no
+    region on it yet (`first`); or why the list could not be read (`error`)."""
 
     found: list[sc.Subscription]
     regions: list[sc.Listed]
+    first: bool = True
     error: str | None = None
 
 
@@ -53,10 +61,11 @@ def read(session) -> Cameras | None:
         found = sc.subscriptions(session.client.safety_camera_updates(device.unit_id))
     except ApiError as e:
         log.warning("safety cameras: the list could not be read: %s", e)
-        return Cameras([], [], str(e))
+        return Cameras([], [], error=str(e))
     if not found:
         return None
-    return Cameras(found, sc.listed(session.storage, device, found))
+    return Cameras(found, sc.listed(session.storage, device, found),
+                   not sc.updated_before(device.unit_id))
 
 
 def _summary(regions: list[sc.Listed]) -> str:
@@ -139,14 +148,132 @@ def _region_rows(win, region: sc.Listed) -> list[Adw.ActionRow]:
     return [row]
 
 
-def _subscription_row(win, subscription: sc.Subscription,
-                      regions: list[sc.Listed]) -> Adw.ExpanderRow:
-    """A subscription under the name Garmin's server gives it: what is to do in one line, its
-    regions inside; open when a region needs the user."""
+def tell_updated(win) -> None:
+    """After an update that went well: what the user does next, and the page read anew."""
+    # TRANSLATORS: heading of the message after safety cameras were updated on the device
+    inform(win, "safety-cameras-updated", _("Safety Cameras Updated"),
+           _("Unplug the device and check that its safety cameras work."))
+    win.load_section("maps", force=True)
+
+
+def _not_written(win, e) -> bool:
+    """The failure of an update said in the window's words when a region was not written: what
+    its buttons do, where the engine's words name commands. True when it was said."""
+    if not isinstance(e, sc.RegionNotWritten):
+        return False
+    # TRANSLATORS: an error of the window; {error}: why; "Finish the update" is what the button
+    # Finish Update of the Maps page does, "restore" what its button Restore… does
+    win.error(_("Safety Cameras Not Updated"),
+              _("Region {number} could not be written ({error}). Its files on the device may be "
+                "incomplete. Finish the update to write them without another activation, or "
+                "restore the previous files.").format(number=e.number, error=e.error))
+    return True
+
+
+def finish(win, button: Gtk.Button | None = None) -> None:
+    """Finish Update: the regions an earlier update activated written from the files that wait
+    on this computer. Nothing is activated, so nothing is asked."""
+    s = win.session
+    waiting = [r for r in win.safety_cameras.regions if r.state == sc.WAITS]
+    win.run_task(
+        # TRANSLATORS: progress while safety cameras are updated on the device
+        _("Updating Safety Cameras…"),
+        writes_to_device(lambda: sc.finish(s.storage, waiting, progress=win.progress)),
+        lambda _nothing: tell_updated(win),
+        read_again_after_failure(win, "maps", lambda e: _not_written(win, e)),
+        # TRANSLATORS: heading of an error: the update of safety cameras failed
+        button=button, failed_title=_("Safety Cameras Not Updated"))
+
+
+def _below_the_question(licenses: list[str]) -> Gtk.Box:
+    """Under the words of the question before an update, right above its buttons: the licenses
+    of the subscription, then what cannot be undone."""
+    below = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=12)
+    for url in licenses:
+        if url.casefold().startswith("https://"):
+            # GTK opens it (in the Flatpak through the portal); only a web address is a link.
+            below.append(Gtk.LinkButton(uri=url, label=_("License Agreement (EULA)"),
+                                        halign=Gtk.Align.CENTER))
+        else:
+            below.append(Gtk.Label(label=_("License: {url}").format(url=url), wrap=True,
+                                   justify=Gtk.Justification.CENTER))
+    # TRANSLATORS: in the question before safety cameras are updated, above its buttons
+    warning = Gtk.Label(label=_("An activation on Garmin's server cannot be undone. Do not "
+                                "unplug the device until the update has finished."),
+                        wrap=True, justify=Gtk.Justification.CENTER)
+    # In the warning colour of the theme and in bold.
+    warning.add_css_class("warning")
+    warning.add_css_class("heading")
+    below.append(warning)
+    return below
+
+
+def ask_update(win, subscription: sc.Subscription, button: Gtk.Button | None = None) -> None:
+    """Update of a subscription: the question, then the update of the regions it names, from
+    `button`, which spins meanwhile. The first update of a device takes one region, the
+    smallest, as the command does; later ones every region that has an update."""
+    s, cameras = win.session, win.safety_cameras
+    mine = [r for r in cameras.regions if r.region.subscription == subscription.part_number]
+    plan = sc.planned([subscription], mine, s.device.unit_id, everything=not cameras.first)
+    chosen = plan.regions
+    size = human_size(sum(r.region.size for r in chosen))
+    if cameras.first:
+        # TRANSLATORS: in the question before the first update of safety cameras on a device;
+        # {size}: of the region's file
+        which = _("The first update takes one region, the smallest: region {number}, {size}. "
+                  "Check on the device that it works, then update the rest.").format(
+                      number=chosen[0].region.number, size=size)
+    else:
+        # TRANSLATORS: in the question before safety cameras are updated; {size}: of the
+        # regions' files together
+        which = ngettext("{count} region will be updated, {size}.",
+                         "{count} regions will be updated, {size}.",
+                         len(chosen)).format(count=len(chosen), size=size)
+
+    def update():
+        win.run_task(
+            _("Updating Safety Cameras…"),
+            writes_to_device(lambda: sc.update(
+                s.storage, s.device, chosen, http=s.client.http, progress=win.progress,
+                activate=lambda region: s.client.activate_safety_cameras(
+                    s.device.unit_id, region.subscription, region.number))),
+            lambda _nothing: tell_updated(win),
+            read_again_after_failure(win, "maps", lambda e: _not_written(win, e)),
+            button=button, failed_title=_("Safety Cameras Not Updated"))
+
+    body = "\n\n".join((
+        _("This is an experimental feature.") + " " + sc.tried_text(), which,
+        # TRANSLATORS: in the question before safety cameras are updated: the files the device
+        # has now in its folder of safety cameras
+        _("openExpress first copies the current files to this computer.")))
+    # TRANSLATORS: heading of the question before safety cameras are updated on the device
+    confirm(win, "safety-cameras-update", _("Update Safety Cameras?"), body,
+            # TRANSLATORS: button that accepts the license agreement and updates the safety
+            # cameras
+            Answer("ok", _("Accept and Update") if plan.licenses else _("Update"), update,
+                   look="suggested"),
+            extra=_below_the_question(plan.licenses), wide=True)
+
+
+def _subscription_row(win, cameras: Cameras, subscription: sc.Subscription) -> Adw.ExpanderRow:
+    """A subscription under the name Garmin's server gives it: what is to do in one line and
+    its button, its regions inside; open when a region needs the user. While a region of any
+    subscription waits to be written, only that can be done (safety_cameras.planned)."""
+    regions = [r for r in cameras.regions if r.region.subscription == subscription.part_number]
     row = Adw.ExpanderRow(
         title=GLib.markup_escape_text(subscription.name),
         subtitle=GLib.markup_escape_text(_summary(regions)),
         expanded=any(r.state in (sc.WAITS, sc.UNANSWERED) for r in regions))
+    if any(r.state == sc.WAITS for r in regions):
+        # TRANSLATORS: button of a safety camera subscription whose update was interrupted: it
+        # writes the regions already activated to the device
+        row.add_suffix(win._button(_("Finish Update"), lambda button: finish(win, button),
+                                   "suggested-action", with_button=True))
+    elif (any(r.state == sc.TO_UPDATE for r in regions)
+          and not any(r.state == sc.WAITS for r in cameras.regions)):
+        row.add_suffix(win._button(
+            _("Update"), lambda button: ask_update(win, subscription, button),
+            "suggested-action", with_button=True))
     for region in regions:
         for line in _region_rows(win, region):
             row.add_row(line)
@@ -174,5 +301,4 @@ def show(win) -> None:
                                     _("Could not check") + "\n" + cameras.error)))
         return
     for subscription in cameras.found:
-        group.add(_subscription_row(win, subscription, [
-            r for r in cameras.regions if r.region.subscription == subscription.part_number]))
+        group.add(_subscription_row(win, cameras, subscription))

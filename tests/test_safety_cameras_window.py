@@ -2,13 +2,17 @@
 made-up navigator in a folder open (fakes.camera_navigator) and a made-up server of Garmin's
 (fakes.CameraServer). Every name, part number, size, address and file is made up."""
 
+import threading
 import types
+from collections import Counter
 
 import pytest
 import requests
 from fakes import (
+    CAMERA_LICENSE,
     CAMERAS,
     CameraServer,
+    answer_dialog,
     camera_navigator,
     descendants,
     map_entry,
@@ -17,6 +21,7 @@ from fakes import (
     wait,
     xml_with,
 )
+from fakes import camera_files as written
 from fakes import camera_region as region
 
 from openexpress import safety_cameras as sc
@@ -137,6 +142,38 @@ def buttons(sec, title: str) -> list[str]:
             if isinstance(w, Gtk.Button) and (w.get_label() or w.get_tooltip_text())]
 
 
+def files(folder) -> dict:
+    return {p.name: p.read_bytes() for p in sorted(folder.iterdir()) if p.is_file()}
+
+
+def click(sec, words: str):
+    """The button `words` of the group Safety Cameras clicked, as it can be now; gives it."""
+    from gi.repository import Gtk
+
+    (group,) = [g for g in sec.groups if g.get_title() in ("Safety Cameras", "Fotoradary")]
+    (button,) = [w for w in descendants(group)
+                 if isinstance(w, Gtk.Button) and w.get_label() == words]
+    assert button.get_sensitive()
+    button.emit("clicked")
+    return button
+
+
+def told(r):
+    """The message over the window now (heading, words), closed; None: none is shown."""
+    dialog = r.win.get_visible_dialog()
+    if dialog is None:
+        return None
+    said_now = dialog.get_heading(), dialog.get_body()
+    answer_dialog(dialog, dialog.get_close_response())
+    dialog.force_close()
+    wait(lambda: r.win.get_visible_dialog() is not dialog, "the message closed")
+    return said_now
+
+
+def activations(server) -> Counter:
+    return Counter(asked for asked in server.asked if asked.startswith("activate"))
+
+
 def _update_with_the_engine(r, **which) -> None:
     """An update as the command does it, before the page is read."""
     s = r.s
@@ -223,7 +260,7 @@ def test_an_update_that_was_cut_is_said_with_the_region_that_waits(opened):
     assert row.get_expanded()
 
 
-def test_an_activation_with_an_unknown_outcome_gives_the_command_to_copy_and_no_button(opened):
+def test_an_activation_with_an_unknown_outcome_gives_the_command_to_copy_not_a_button(opened):
     from gi.repository import Adw
 
     server = three_regions()
@@ -249,7 +286,7 @@ def test_an_activation_with_an_unknown_outcome_gives_the_command_to_copy_and_no_
     ]
     (row,) = [w for w in descendants(sec.stack) if isinstance(w, Adw.ExpanderRow)]
     assert row.get_expanded()
-    assert buttons(sec, "Safety Cameras") == ["Copy Command"]
+    assert buttons(sec, "Safety Cameras") == ["Update", "Copy Command"]
     toasts = []
     r.win.toast = toasts.append
     (copy,) = [w for w in descendants(row) if w.get_tooltip_text() == "Copy Command"]
@@ -349,3 +386,272 @@ def test_check_again_reads_the_list_anew(opened):
                 if isinstance(w, Gtk.Button) and w.get_label() == "Check Again"]
     again.emit("clicked")
     wait(lambda: r.server.asked == ["list", "list"] and not r.win.busy, "the list asked again")
+
+
+# --- Update ---------------------------------------------------------------------------------------
+
+QUESTION = (
+    "This is an experimental feature. It has been tried on one car navigator model so far.\n\n"
+    "{}\n\n"
+    "openExpress first copies the current files to this computer.")
+FIRST = ("The first update takes one region, the smallest: region 2, 45\u00a0B. Check on the "
+         "device that it works, then update the rest.")
+WARNING = ("An activation on Garmin's server cannot be undone. Do not unplug the device until "
+           "the update has finished.")
+UPDATED = ("Safety Cameras Updated", "Unplug the device and check that its safety cameras work.")
+
+
+def _below(dialog) -> list:
+    """What the question shows under its words: each link as (words, address), each line."""
+    from gi.repository import Gtk
+
+    return [(w.get_label(), w.get_uri()) if isinstance(w, Gtk.LinkButton) else w.get_label()
+            for w in descendants(dialog.get_extra_child())
+            if isinstance(w, Gtk.LinkButton)
+            or (isinstance(w, Gtk.Label) and not isinstance(w.get_parent(), Gtk.LinkButton))]
+
+
+def _answer(dialog, response: str) -> None:
+    """The dialog answered as a click answers it, and gone as after a click."""
+    answer_dialog(dialog, response)
+    dialog.force_close()
+
+
+def _answered(r, response: str) -> None:
+    """The question open answered as a click answers it, to the end of what it starts."""
+    _answer(r.asked[-1], response)
+    wait(lambda: not r.win.busy, "the end of the task")
+
+
+def test_the_first_update_asks_then_takes_the_smallest_region(opened):
+    r = opened(three_regions())
+    _put(r.folder, BEFORE)
+    sec = maps_page(r)
+    assert buttons(sec, "Safety Cameras") == ["Update"]
+    click(sec, "Update")
+    (question,) = r.asked
+    assert (question.get_heading(), question.get_body()) == (
+        "Update Safety Cameras?", QUESTION.format(FIRST))
+    assert _below(question) == [("License Agreement (EULA)", CAMERA_LICENSE), WARNING]
+    assert question.get_response_label("ok") == "Accept and Update"
+    assert question.get_default_response() is None  # Enter cancels
+    assert r.server.asked == ["list"]
+    _answered(r, "ok")
+    wait(lambda: r.server.asked[-1] == "list" and sec.loaded, "the page read anew")
+    assert told(r) == UPDATED
+    assert r.server.asked == ["list", "get 006-D9002-00", "activate 2", "list"]
+    assert files(r.folder) == BEFORE | written(2, SOUTH)
+    assert said(sec)["Safety Cameras"][:3] == [
+        ("Made-up Cameras", "1 region to update\u00a0· 1.2\u00a0kB\u00a0· 1 region left out"),
+        ("Region 1", "1.2\u00a0kB\u00a0· update available"),
+        ("Region 2", "45\u00a0B\u00a0· up to date"),
+    ]
+
+
+@pytest.mark.parametrize("response", ["cancel", "close"])
+def test_without_accept_and_update_the_server_is_asked_nothing_more(opened, response):
+    r = opened(three_regions())
+    _put(r.folder, BEFORE)
+    click(maps_page(r), "Update")
+    if response == "close":
+        r.asked[-1].close()  # as Escape closes it
+    else:
+        _answer(r.asked[-1], "cancel")
+    wait(lambda: r.win.get_visible_dialog() is None, "the question closed")
+    assert not r.win.busy
+    assert (r.server.asked, files(r.folder)) == (["list"], BEFORE)
+
+
+def test_a_later_update_takes_every_region_left_each_activated_once(opened):
+    r = opened(CameraServer(region(1, NORTH), region(2, SOUTH), region(4, WEST)))
+    _put(r.folder, BEFORE)
+    _update_with_the_engine(r)
+    sec = maps_page(r)
+    click(sec, "Update")
+    assert r.asked[-1].get_body() == QUESTION.format("2 regions will be updated, 1.6\u00a0kB.")
+    _answered(r, "ok")
+    wait(lambda: r.server.asked[-1] == "list" and sec.loaded, "the page read anew")
+    assert told(r) == UPDATED
+    assert activations(r.server) == {"activate 1": 1, "activate 2": 1, "activate 4": 1}
+    assert files(r.folder) == (BEFORE | written(1, NORTH) | written(2, SOUTH)
+                               | written(4, WEST))
+    assert said(sec)["Safety Cameras"][0] == ("Made-up Cameras", "Up to date")
+    assert buttons(sec, "Safety Cameras") == []
+
+
+def test_the_question_in_polish(opened):
+    r = opened(three_regions(), language="pl")
+    click(maps_page(r), "Zaktualizuj")
+    question = r.asked[-1]
+    assert question.get_heading() == "Zaktualizować fotoradary?"
+    assert question.get_body() == (
+        "To funkcja eksperymentalna. Dotąd sprawdzono ją na jednym modelu nawigacji "
+        "samochodowej.\n\n"
+        "Pierwsza aktualizacja obejmuje jeden region, najmniejszy: region 2, 45\u00a0B. Sprawdź "
+        "na urządzeniu, czy działa, a\u00a0potem zaktualizuj pozostałe.\n\n"
+        "openExpress najpierw kopiuje obecne pliki na ten komputer.")
+    assert _below(question)[-1] == (
+        "Aktywacji na serwerze Garmina nie da się cofnąć. Nie odłączaj urządzenia, dopóki "
+        "aktualizacja się nie skończy.")
+    assert question.get_response_label("ok") == "Zaakceptuj i\u00a0zaktualizuj"
+
+
+def test_a_subscription_without_a_license_is_updated_without_accepting_one(opened):
+    server = three_regions()
+    server.subscriptions[0]["EulaUrl"] = ""
+    r = opened(server)
+    click(maps_page(r), "Update")
+    assert _below(r.asked[-1]) == [WARNING]
+    assert r.asked[-1].get_response_label("ok") == "Update"
+
+
+def test_a_license_that_is_no_web_address_is_shown_as_text_not_as_a_link(opened):
+    server = three_regions()
+    server.subscriptions[0]["EulaUrl"] = "file:///made-up/license"
+    r = opened(server)
+    click(maps_page(r), "Update")
+    assert _below(r.asked[-1]) == ["License: file:///made-up/license", WARNING]
+
+
+def test_while_an_update_runs_update_cannot_be_chosen_and_the_window_does_not_close(opened):
+    """One click is one activation of a region at most: the button is not there to click while
+    its update runs, a question opened meanwhile cannot start another, and the window stays
+    open until the files are written, as during any write to the device."""
+    server = three_regions()
+    r = opened(server)
+    _put(r.folder, BEFORE)
+    reached, go_on = threading.Event(), threading.Event()
+    server.before_activation = lambda: (reached.set(), go_on.wait(15))
+    sec = maps_page(r)
+    button = click(sec, "Update")
+    _answer(r.asked[-1], "ok")
+    wait(reached.is_set, "the activation")
+    try:
+        assert r.win.busy and not button.get_sensitive()
+        button.emit("clicked")  # whatever reaches its handler meanwhile
+        again = r.asked[-1]
+        assert not again.get_response_enabled("ok")
+        _answer(again, "ok")
+        r.win.close()
+        assert r.win.get_visible() and not r.win._closed
+        assert r.win._close_dialog.get_heading() == "Operation in Progress"
+        _answer(r.win._close_dialog, "ok")
+    finally:
+        go_on.set()
+    wait(lambda: not r.win.busy and r.server.asked[-1] == "list", "the end of the update")
+    assert told(r) == UPDATED
+    assert activations(server) == {"activate 2": 1}
+    assert files(r.folder) == BEFORE | written(2, SOUTH)
+
+
+def test_an_update_is_a_task_that_writes_to_the_device(opened):
+    r = opened(three_regions())
+    _put(r.folder, BEFORE)
+    tasks = []
+    run_task = r.win.run_task
+    r.win.run_task = lambda title, fn, *a, **kw: (tasks.append((title, fn)),
+                                                 run_task(title, fn, *a, **kw))
+    click(maps_page(r), "Update")
+    _answered(r, "ok")
+    ((title, work),) = [task for task in tasks if task[0] == "Updating Safety Cameras…"]
+    assert work.writes_to_device and not getattr(work, "lets_the_window_close", False)
+
+
+# --- an update that fails -------------------------------------------------------------------------
+
+
+def _errors(r) -> list:
+    """The errors the window shows from now on, noted instead: (heading, words)."""
+    shown = []
+    r.win.error = lambda title, text, private=False: shown.append((title, text))
+    return shown
+
+
+def test_a_write_that_is_cut_says_what_the_window_can_do_and_the_page_offers_to_finish(opened):
+    r = opened(three_regions())
+    _put(r.folder, BEFORE)
+    errors = _errors(r)
+    r.device.breaks.add("write 006-D9002-00.unl")
+    sec = maps_page(r)
+    click(sec, "Update")
+    _answered(r, "ok")
+    wait(lambda: r.server.asked[-1] == "list" and sec.loaded, "the page read anew")
+    assert errors == [("Safety Cameras Not Updated", (
+        "Region 2 could not be written (the made-up connection broke). Its files on the device "
+        "may be incomplete. Finish the update to write them without another activation, or "
+        "restore the previous files."))]
+    assert told(r) is None
+    assert said(sec)["Safety Cameras"][0] == (
+        "Made-up Cameras", "Update interrupted\u00a0· 1 region waits to be written")
+    assert buttons(sec, "Safety Cameras") == ["Finish Update"]
+
+
+def test_finish_update_writes_the_region_without_a_question_or_another_activation(opened):
+    r = opened(three_regions())
+    _put(r.folder, BEFORE)
+    r.device.breaks.add("write 006-D9002-00.unl")
+    with pytest.raises(sc.RegionNotWritten):
+        _update_with_the_engine(r)
+    sec = maps_page(r)
+    click(sec, "Finish Update")
+    wait(lambda: not r.win.busy and r.server.asked[-1] == "list" and sec.loaded,
+         "the page read anew")
+    assert r.asked == []
+    assert told(r) == UPDATED
+    assert activations(r.server) == {"activate 2": 1}
+    assert files(r.folder) == BEFORE | written(2, SOUTH)
+    assert buttons(sec, "Safety Cameras") == ["Update"]
+
+
+def test_finish_update_cut_again_leaves_the_region_waiting(opened):
+    r = opened(three_regions())
+    _put(r.folder, BEFORE)
+    r.device.breaks.add("write 006-D9002-00.unl")
+    with pytest.raises(sc.RegionNotWritten):
+        _update_with_the_engine(r)
+    errors = _errors(r)
+    r.device.breaks.add("write 006-D9002-00.gma")
+    sec = maps_page(r)
+    click(sec, "Finish Update")
+    wait(lambda: errors and not r.win.busy and sec.loaded, "the error")
+    assert errors[0][1].startswith("Region 2 could not be written (the made-up connection")
+    assert buttons(sec, "Safety Cameras") == ["Finish Update"]
+    assert activations(r.server) == {"activate 2": 1}
+
+
+def test_an_activation_garmin_refuses_is_said_in_the_engine_s_words_and_writes_nothing(opened):
+    server = three_regions()
+    server.activations[2] = 403
+    r = opened(server)
+    _put(r.folder, BEFORE)
+    errors = _errors(r)
+    sec = maps_page(r)
+    click(sec, "Update")
+    _answered(r, "ok")
+    wait(lambda: errors and sec.loaded, "the error")
+    assert errors == [("Safety Cameras Not Updated", (
+        "Garmin's server refused to activate region 2 (HTTP 403). Nothing of it was written to "
+        "the device."))]
+    assert files(r.folder) == BEFORE
+    assert activations(server) == {"activate 2": 1}
+    assert buttons(sec, "Safety Cameras") == ["Update"]
+
+
+def test_an_activation_without_an_answer_is_not_sent_again_by_the_next_update(opened):
+    server = three_regions()
+    server.activations[2] = requests.ConnectionError("made-up: no answer")
+    r = opened(server)
+    _put(r.folder, BEFORE)
+    errors = _errors(r)
+    sec = maps_page(r)
+    click(sec, "Update")
+    _answered(r, "ok")
+    wait(lambda: errors and sec.loaded and not r.win.busy, "the error")
+    assert "it is not known whether Garmin's server counted it" in errors[0][1]
+    assert said(sec)["Safety Cameras"][0][1].startswith(
+        "1 region to update\u00a0· 1.2\u00a0kB\u00a0· 1 region needs attention")
+    click(sec, "Update")  # the first on this device still: the smallest of those left
+    assert "region 1, 1.2\u00a0kB" in r.asked[-1].get_body()
+    _answered(r, "ok")
+    wait(lambda: r.server.asked[-1] == "list" and sec.loaded, "the page read anew")
+    assert activations(server) == {"activate 2": 1, "activate 1": 1}
