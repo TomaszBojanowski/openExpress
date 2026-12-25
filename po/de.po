@@ -7,7 +7,7 @@ msgstr ""
 "Project-Id-Version: openexpress\n"
 "Report-Msgid-Bugs-To: \n"
 "POT-Creation-Date: 2026-12-25 13:07+0100\n"
-"PO-Revision-Date: 2026-12-24 18:00+0000\n"
+"PO-Revision-Date: 2026-12-25 17:04+0000\n"
 "Last-Translator: Tomasz Bojanowski "
 "<tbojanowski@users.noreply.hosted.weblate.org>\n"
 "Language-Team: German <https://hosted.weblate.org/projects/openexpress/"
@@ -3005,80 +3005,73 @@ msgstr ""
 #. TRANSLATORS: `openexpress maps regions`: the state of a map as Garmin's server gives
 #. it, after the map's name and version ("City Navigator 2027.30: installed; …")
 #: openexpress/cli.py
-#, fuzzy, python-brace-format
-#| msgid "To install:"
+#, python-brace-format
 msgctxt "map state"
 msgid "not installed"
-msgstr "Zu installieren:"
+msgstr "nicht installiert"
 
 #. TRANSLATORS: `openexpress maps regions`: the state of a map as Garmin's server gives
 #. it
 #: openexpress/cli.py
-#, fuzzy, python-brace-format
-#| msgid "Reinstall"
+#, python-brace-format
 msgctxt "map state"
 msgid "installed"
-msgstr "Neu installieren"
+msgstr "installiert"
 
 #. TRANSLATORS: `openexpress maps regions`: the state of a map as Garmin's server gives
 #. it: the device has a part of its files
 #: openexpress/cli.py
-#, fuzzy, python-brace-format
-#| msgid "update installed maps"
+#, python-brace-format
 msgctxt "map state"
 msgid "partly installed"
-msgstr "installierte Karten aktualisieren"
+msgstr "teilweise installiert"
 
 #. TRANSLATORS: `openexpress maps regions`: the state of a map as Garmin's server gives
 #. it: the device has a newer version of it than the server
 #: openexpress/cli.py
-#, fuzzy, python-brace-format
-#| msgid "newer than version {version} Garmin offers"
+#, python-brace-format
 msgctxt "map state"
 msgid "installed, newer than the version Garmin's server has"
-msgstr "neuer als Version {version}, die Garmin anbietet"
+msgstr "installiert, neuer als die Version auf Garmins Server"
 
 #: openexpress/cli.py
 #, python-brace-format
 msgid "Map regions for {device}, as Garmin's server lists them:"
-msgstr ""
+msgstr "Kartenregionen für {device}, wie Garmins Server sie aufführt:"
 
 #. TRANSLATORS: `openexpress maps regions`, after the state of a map: Garmin's
 #. answer says whether the map may be removed from the device
 #: openexpress/cli.py
 #, python-brace-format
 msgid "the server allows removing it"
-msgstr ""
+msgstr "der Server erlaubt das Entfernen"
 
 #: openexpress/cli.py
-#, fuzzy, python-brace-format
-#| msgid "The device did not allow creating the folder"
+#, python-brace-format
 msgid "the server does not allow removing it"
-msgstr "Das Gerät hat das Anlegen des Ordners nicht erlaubt"
+msgstr "der Server erlaubt das Entfernen nicht"
 
 #. TRANSLATORS: `openexpress maps regions`, after the size of a variant of a map:
 #. the size of the largest of its files
 #: openexpress/cli.py
-#, fuzzy, python-brace-format
-#| msgid "Largest file: {path}, {size}"
+#, python-brace-format
 msgid "largest file {size}"
-msgstr "Größte Datei: {path}, {size}"
+msgstr "größte Datei {size}"
 
 #. TRANSLATORS: `openexpress maps regions`: the variant of a map that Garmin's
 #. server marks as the preferred one
 #: openexpress/cli.py
-#, fuzzy, python-brace-format
-#| msgid "Preferences"
+#, python-brace-format
 msgctxt "map variant"
 msgid "preferred"
-msgstr "Einstellungen"
+msgstr "bevorzugt"
 
 #. TRANSLATORS: `openexpress maps regions`: a variant of a map one of whose files
 #. is larger than 4 GiB
 #: openexpress/cli.py
 #, python-brace-format
 msgid "a file over 4 GiB"
-msgstr ""
+msgstr "eine Datei über 4 GiB"
 
 #: openexpress/cli.py
 #, python-brace-format
@@ -3445,18 +3438,12 @@ msgstr "Dies ist eine experimentelle Funktion."
 #. been tried on one car navigator model so far."; {folder}: the device's folder of safety
 #. cameras, e.g. POI; keep the command
 #: openexpress/cli.py
-#, fuzzy, python-brace-format
-#| msgid ""
-#| "It has not been tested on a real car navigator yet. openExpress first "
-#| "copies the device's {folder} folder to this computer, and `openexpress "
-#| "safety-cameras restore` writes those files back. An activation stays on "
-#| "Garmin's server."
+#, python-brace-format
 msgid ""
 "openExpress first copies the device's {folder} folder to this computer, and "
 "`openexpress safety-cameras restore` writes those files back. An activation "
 "stays on Garmin's server."
 msgstr ""
-"Das wurde noch nicht auf einem echten Kfz-Navigationsgerät getestet. "
 "openExpress kopiert zuerst den Ordner {folder} des Geräts auf diesen "
 "Computer, und `openexpress safety-cameras restore` schreibt diese Dateien "
 "zurück. Eine Aktivierung bleibt auf Garmins Server bestehen."
@@ -3516,14 +3503,11 @@ msgstr ""
 
 #. TRANSLATORS: `openexpress safety-cameras restore --copy N`; {number}: the N given
 #: openexpress/cli.py
-#, fuzzy, python-brace-format
-#| msgid ""
-#| "This computer has no copy of the device's safety camera files: "
-#| "openExpress has not updated them."
+#, python-brace-format
 msgid "This computer has no copy {number} of the device's safety camera files."
 msgstr ""
-"Auf diesem Computer gibt es keine Kopie der Radarkamera-Dateien des Geräts: "
-"openExpress hat sie nicht aktualisiert."
+"Auf diesem Computer gibt es keine Kopie {number} der Radarkamera-Dateien des "
+"Geräts."
 
 #. TRANSLATORS: `openexpress safety-cameras restore`, above the files; {date}: when the
 #. copy was made
@@ -3563,10 +3547,9 @@ msgstr[1] ""
 #. TRANSLATORS: `openexpress safety-cameras restore`, above the copies made before
 #. earlier updates
 #: openexpress/cli.py
-#, fuzzy, python-brace-format
-#| msgid "copy on this computer"
+#, python-brace-format
 msgid "Older copies on this computer:"
-msgstr "Kopie auf diesem Computer"
+msgstr "Ältere Kopien auf diesem Computer:"
 
 #. TRANSLATORS: `openexpress safety-cameras restore`: a copy of the device's safety
 #. camera files on this computer; {number}: what --copy takes for it, {date}: when it
@@ -3575,8 +3558,8 @@ msgstr "Kopie auf diesem Computer"
 #, python-brace-format
 msgid "{number}: {date}, before the update of {count} region"
 msgid_plural "{number}: {date}, before the update of {count} regions"
-msgstr[0] ""
-msgstr[1] ""
+msgstr[0] "{number}: {date}, vor dem Update von {count} Region"
+msgstr[1] "{number}: {date}, vor dem Update von {count} Regionen"
 
 #. TRANSLATORS: `openexpress safety-cameras restore`, under the older copies; keep the
 #. command, N stands for the number of a copy
@@ -3584,6 +3567,7 @@ msgstr[1] ""
 #, python-brace-format
 msgid "To restore one of them: openexpress safety-cameras restore --copy N"
 msgstr ""
+"Um eine davon wiederherzustellen: openexpress safety-cameras restore --copy N"
 
 #. TRANSLATORS: `openexpress safety-cameras restore --apply`, at the end
 #: openexpress/cli.py
@@ -5218,6 +5202,9 @@ msgid ""
 "sizes, the largest file and the preferred one; nothing is read but the "
 "server's answer"
 msgstr ""
+"jede Karte mit den Varianten, die Garmins Server für sie aufführt (ihre "
+"Regionen): Größen, die größte Datei und die bevorzugte Variante; gelesen "
+"wird nur die Antwort des Servers"
 
 #: openexpress/cli.py
 #, python-brace-format
@@ -5309,6 +5296,8 @@ msgid ""
 "write back the copy made before an earlier update: 1 is the newest "
 "(default), 2 the one before it; a dry run lists them"
 msgstr ""
+"die vor einem früheren Update erstellte Kopie zurückschreiben: 1 ist die "
+"neueste (Standard), 2 die davor; ein Probelauf listet sie auf"
 
 #: openexpress/cli.py
 #, python-brace-format
@@ -10080,74 +10069,65 @@ msgstr "BeGiBue"
 #. TRANSLATORS: subtitle of a safety camera subscription on the Maps page: an update
 #. stopped after Garmin's server activated a region, before its files were written
 #: openexpress/gui/safety_cameras_group.py
-#, fuzzy, python-brace-format
-#| msgid "Interrupted."
+#, python-brace-format
 msgid "Update interrupted"
-msgstr "Unterbrochen."
+msgstr "Update unterbrochen"
 
 #. TRANSLATORS: subtitle of a safety camera subscription on the Maps page, after
 #. "Update interrupted": the regions activated whose files wait on this computer
 #: openexpress/gui/safety_cameras_group.py
-#, fuzzy, python-brace-format
-#| msgid "activated, waits to be written"
+#, python-brace-format
 msgid "{count} region waits to be written"
 msgid_plural "{count} regions wait to be written"
-msgstr[0] "aktiviert, wartet auf das Schreiben"
-msgstr[1] "aktiviert, wartet auf das Schreiben"
+msgstr[0] "{count} Region wartet auf das Schreiben"
+msgstr[1] "{count} Regionen warten auf das Schreiben"
 
 #. TRANSLATORS: subtitle of a safety camera subscription on the Maps page; the size of
 #. their files follows ("4 regions to update · 1.9 MB")
 #: openexpress/gui/safety_cameras_group.py
-#, fuzzy, python-brace-format
-#| msgid "{count} region to update, {size}."
-#| msgid_plural "{count} regions to update, {size}."
+#, python-brace-format
 msgid "{count} region to update"
 msgid_plural "{count} regions to update"
-msgstr[0] "{count} Region zu aktualisieren, {size}."
-msgstr[1] "{count} Regionen zu aktualisieren, {size}."
+msgstr[0] "{count} Region zu aktualisieren"
+msgstr[1] "{count} Regionen zu aktualisieren"
 
 #. TRANSLATORS: subtitle of a safety camera subscription on the Maps page: no region of
 #. it has an update
 #: openexpress/gui/safety_cameras_group.py
-#, fuzzy, python-brace-format
-#| msgid "up to date"
+#, python-brace-format
 msgid "Up to date"
-msgstr "aktuell"
+msgstr "Auf dem neuesten Stand"
 
 #. TRANSLATORS: subtitle of a safety camera subscription on the Maps page: regions whose
 #. activation was sent to Garmin's server with an outcome nobody knows; the row of each
 #. says what the user can do
 #: openexpress/gui/safety_cameras_group.py
-#, fuzzy, python-brace-format
-#| msgid "{count} region to update, {size}."
-#| msgid_plural "{count} regions to update, {size}."
+#, python-brace-format
 msgid "{count} region needs attention"
 msgid_plural "{count} regions need attention"
-msgstr[0] "{count} Region zu aktualisieren, {size}."
-msgstr[1] "{count} Regionen zu aktualisieren, {size}."
+msgstr[0] "{count} Region erfordert Aufmerksamkeit"
+msgstr[1] "{count} Regionen erfordern Aufmerksamkeit"
 
 #. TRANSLATORS: subtitle of a safety camera subscription on the Maps page: regions
 #. Garmin's server marks for installing again, which openExpress does not update
 #: openexpress/gui/safety_cameras_group.py
-#, fuzzy, python-brace-format
-#| msgid "{count} free slot"
-#| msgid_plural "{count} free slots"
+#, python-brace-format
 msgid "{count} region left out"
 msgid_plural "{count} regions left out"
-msgstr[0] "{count} freier Platz"
-msgstr[1] "{count} freie Plätze"
+msgstr[0] "{count} Region ausgelassen"
+msgstr[1] "{count} Regionen ausgelassen"
 
 #. TRANSLATORS: toast after a command was copied to the clipboard
 #: openexpress/gui/safety_cameras_group.py
 #, python-brace-format
 msgid "Command copied"
-msgstr ""
+msgstr "Befehl kopiert"
 
 #. TRANSLATORS: tooltip of the button beside a command shown in the window
 #: openexpress/gui/safety_cameras_group.py
 #, python-brace-format
 msgid "Copy Command"
-msgstr ""
+msgstr "Befehl kopieren"
 
 #. TRANSLATORS: on the Maps page, under a region of safety cameras whose activation was
 #. sent to Garmin's server and got no answer openExpress could use; the command follows
@@ -10159,54 +10139,49 @@ msgid ""
 "command below in a terminal. On its own it only shows what it would do: add "
 "--apply and --accept-license to send the activation."
 msgstr ""
+"Garmins Server hat diese Aktivierung möglicherweise gezählt. Um sie erneut "
+"zu senden, führen Sie den Befehl unten in einem Terminal aus. Für sich "
+"allein zeigt er nur an, was er tun würde: Fügen Sie --apply und --accept-"
+"license hinzu, um die Aktivierung zu senden."
 
 #. TRANSLATORS: title of the row of a region of safety cameras on the Maps page; Garmin gives
 #. a region a number, no name
 #: openexpress/gui/safety_cameras_group.py
-#, fuzzy, python-brace-format
-#| msgid "region {number}"
+#, python-brace-format
 msgid "Region {number}"
 msgstr "Region {number}"
 
 #. TRANSLATORS: heading of the message after safety cameras were updated on the device
 #: openexpress/gui/safety_cameras_group.py
-#, fuzzy, python-brace-format
-#| msgid "Software Updated"
+#, python-brace-format
 msgid "Safety Cameras Updated"
-msgstr "Software aktualisiert"
+msgstr "Radarkameras aktualisiert"
 
 #. TRANSLATORS: an error of the window; {error}: why; "Finish the update" is what the button
 #. Finish Update of the Maps page does, "restore" what its button Restore… does
 #. TRANSLATORS: heading of an error: the update of safety cameras failed
 #: openexpress/gui/safety_cameras_group.py
-#, fuzzy, python-brace-format
-#| msgid "Satellite Data Not Updated"
+#, python-brace-format
 msgid "Safety Cameras Not Updated"
-msgstr "Satellitendaten nicht aktualisiert"
+msgstr "Radarkameras nicht aktualisiert"
 
 #: openexpress/gui/safety_cameras_group.py
-#, fuzzy, python-brace-format
-#| msgid ""
-#| "Region {number} could not be written ({error}). Its files on the device "
-#| "may be incomplete. Run the command again to write them without another "
-#| "activation, or put the previous files back: openexpress safety-cameras "
-#| "restore --apply"
+#, python-brace-format
 msgid ""
 "Region {number} could not be written ({error}). Its files on the device may "
 "be incomplete. Finish the update to write them without another activation, "
 "or restore the previous files."
 msgstr ""
 "Region {number} konnte nicht geschrieben werden ({error}). Ihre Dateien auf "
-"dem Gerät sind möglicherweise unvollständig. Führen Sie den Befehl erneut "
-"aus, um sie ohne weitere Aktivierung zu schreiben, oder schreiben Sie die "
-"vorherigen Dateien zurück: openexpress safety-cameras restore --apply"
+"dem Gerät sind möglicherweise unvollständig. Schließen Sie das Update ab, um "
+"sie ohne weitere Aktivierung zu schreiben, oder stellen Sie die vorherigen "
+"Dateien wieder her."
 
 #. TRANSLATORS: progress while safety cameras are updated on the device
 #: openexpress/gui/safety_cameras_group.py
-#, fuzzy, python-brace-format
-#| msgid "Updating Satellite Data…"
+#, python-brace-format
 msgid "Updating Safety Cameras…"
-msgstr "Satellitendaten werden aktualisiert…"
+msgstr "Radarkameras werden aktualisiert…"
 
 #: openexpress/gui/safety_cameras_group.py openexpress/gui/updates_page.py
 #, python-brace-format
@@ -10215,12 +10190,13 @@ msgstr "Lizenzvereinbarung (EULA)"
 
 #. TRANSLATORS: in the question before safety cameras are updated, above its buttons
 #: openexpress/gui/safety_cameras_group.py
-#, fuzzy, python-brace-format
-#| msgid "Do not unplug the device until the operation is finished."
+#, python-brace-format
 msgid ""
 "An activation on Garmin's server cannot be undone. Do not unplug the device "
 "until the update has finished."
-msgstr "Trennen Sie das Gerät nicht, bevor der Vorgang abgeschlossen ist."
+msgstr ""
+"Eine Aktivierung auf Garmins Server lässt sich nicht rückgängig machen. "
+"Trennen Sie das Gerät nicht, bevor das Update abgeschlossen ist."
 
 #. TRANSLATORS: in the question before the first update of safety cameras on a device;
 #. {size}: of the region's file
@@ -10230,69 +10206,62 @@ msgid ""
 "The first update takes one region, the smallest: region {number}, {size}. "
 "Check on the device that it works, then update the rest."
 msgstr ""
+"Das erste Update umfasst nur eine Region, die kleinste: Region {number}, "
+"{size}. Prüfen Sie auf dem Gerät, ob sie funktioniert, und aktualisieren Sie "
+"dann die übrigen."
 
 #. TRANSLATORS: in the question before safety cameras are updated; {size}: of the
 #. regions' files together
 #: openexpress/gui/safety_cameras_group.py
-#, fuzzy, python-brace-format
-#| msgid "{count} region to update, {size}."
-#| msgid_plural "{count} regions to update, {size}."
+#, python-brace-format
 msgid "{count} region will be updated, {size}."
 msgid_plural "{count} regions will be updated, {size}."
-msgstr[0] "{count} Region zu aktualisieren, {size}."
-msgstr[1] "{count} Regionen zu aktualisieren, {size}."
+msgstr[0] "{count} Region wird aktualisiert, {size}."
+msgstr[1] "{count} Regionen werden aktualisiert, {size}."
 
 #. TRANSLATORS: in the question before safety cameras are updated: the files the device
 #. has now in its folder of safety cameras
 #: openexpress/gui/safety_cameras_group.py
-#, fuzzy, python-brace-format
-#| msgid "openExpress did not copy this map to the device."
+#, python-brace-format
 msgid "openExpress first copies the current files to this computer."
-msgstr "openExpress hat diese Karte nicht auf das Gerät kopiert."
+msgstr "openExpress kopiert zuerst die aktuellen Dateien auf diesen Computer."
 
 #. TRANSLATORS: heading of the question before safety cameras are updated on the device
 #: openexpress/gui/safety_cameras_group.py
-#, fuzzy, python-brace-format
-#| msgid "Updates and maps"
+#, python-brace-format
 msgid "Update Safety Cameras?"
-msgstr "Updates und Karten"
+msgstr "Radarkameras aktualisieren?"
 
 #. TRANSLATORS: button that accepts the license agreement and updates the safety
 #. cameras
 #: openexpress/gui/safety_cameras_group.py
-#, fuzzy, python-brace-format
-#| msgid "Accept and Install"
+#, python-brace-format
 msgid "Accept and Update"
-msgstr "Akzeptieren und installieren"
+msgstr "Akzeptieren und aktualisieren"
 
 #. TRANSLATORS: an error of the window; {error}: why; "Restore again" is to choose Restore…
 #. on the Maps page once more
 #. TRANSLATORS: heading of an error: writing back the safety camera files failed
 #: openexpress/gui/safety_cameras_group.py
-#, fuzzy, python-brace-format
-#| msgid "Update File Not Removed"
+#, python-brace-format
 msgid "Safety Camera Files Not Restored"
-msgstr "Update-Datei nicht entfernt"
+msgstr "Radarkamera-Dateien nicht wiederhergestellt"
 
 #: openexpress/gui/safety_cameras_group.py
-#, fuzzy, python-brace-format
-#| msgid ""
-#| "Not every file could be put back ({error}). Run the command again: it "
-#| "goes on where it stopped."
+#, python-brace-format
 msgid ""
 "Not every file could be put back ({error}). Restore again: it goes on where "
 "it stopped."
 msgstr ""
-"Nicht jede Datei konnte zurückgeschrieben werden ({error}). Führen Sie den "
-"Befehl erneut aus: Er macht dort weiter, wo er aufgehört hat."
+"Nicht jede Datei konnte zurückgeschrieben werden ({error}). Starten Sie die "
+"Wiederherstellung erneut: Sie macht dort weiter, wo sie aufgehört hat."
 
 #. TRANSLATORS: heading of the message when the device's safety camera files are already
 #. as the chosen copy has them
 #: openexpress/gui/safety_cameras_group.py
-#, fuzzy, python-brace-format
-#| msgid "Nothing to remove."
+#, python-brace-format
 msgid "Nothing to Restore"
-msgstr "Nichts zu entfernen."
+msgstr "Nichts wiederherzustellen"
 
 #. TRANSLATORS: a copy of the device's safety camera files in the question
 #. of Restore…, after its date ("2026-10-21 13:00 · before the update of 3
@@ -10301,30 +10270,27 @@ msgstr "Nichts zu entfernen."
 #, python-brace-format
 msgid "before the update of {count} region"
 msgid_plural "before the update of {count} regions"
-msgstr[0] ""
-msgstr[1] ""
+msgstr[0] "vor dem Update von {count} Region"
+msgstr[1] "vor dem Update von {count} Regionen"
 
 #. TRANSLATORS: toast after the safety camera files of a copy were written back to
 #. the device
 #: openexpress/gui/safety_cameras_group.py
-#, fuzzy, python-brace-format
-#| msgid "Restoring the previous safety camera files"
+#, python-brace-format
 msgid "Previous safety camera files restored"
-msgstr "Vorherige Radarkamera-Dateien werden wiederhergestellt"
+msgstr "Vorherige Radarkamera-Dateien wiederhergestellt"
 
 #. TRANSLATORS: progress while the safety camera files of a copy are written back
 #: openexpress/gui/safety_cameras_group.py
-#, fuzzy, python-brace-format
-#| msgid "Restoring the previous safety camera files"
+#, python-brace-format
 msgid "Restoring Safety Camera Files…"
-msgstr "Vorherige Radarkamera-Dateien werden wiederhergestellt"
+msgstr "Radarkamera-Dateien werden wiederhergestellt…"
 
 #. TRANSLATORS: heading of the question of Restore… in the group Safety Cameras
 #: openexpress/gui/safety_cameras_group.py
-#, fuzzy, python-brace-format
-#| msgid "Restoring the previous safety camera files"
+#, python-brace-format
 msgid "Restore Safety Camera Files?"
-msgstr "Vorherige Radarkamera-Dateien werden wiederhergestellt"
+msgstr "Radarkamera-Dateien wiederherstellen?"
 
 #. TRANSLATORS: the question of Restore… in the group Safety Cameras; the copies to
 #. choose from follow
@@ -10336,63 +10302,62 @@ msgid ""
 "region again takes another activation. It is not known yet whether the old "
 "files still work after an activation."
 msgstr ""
+"Die Dateien der Regionen, die seit der gewählten Kopie aktualisiert wurden, "
+"werden so zurückgeschrieben, wie sie damals waren. Aktivierungen auf Garmins "
+"Server bleiben bestehen, und für ein erneutes Update einer "
+"wiederhergestellten Region ist eine weitere Aktivierung nötig. Es ist noch "
+"nicht bekannt, ob die alten Dateien nach einer Aktivierung noch "
+"funktionieren."
 
 #. TRANSLATORS: button that writes the safety camera files of the chosen copy back
 #. to the device
 #: openexpress/gui/safety_cameras_group.py
-#, fuzzy, python-brace-format
-#| msgid "Restore…"
+#, python-brace-format
 msgid "Restore"
-msgstr "Wiederherstellen…"
+msgstr "Wiederherstellen"
 
 #. TRANSLATORS: title of a row of the group Safety Cameras: the copies of the device's
 #. safety camera files that openExpress made on this computer before its updates
 #: openexpress/gui/safety_cameras_group.py
-#, fuzzy, python-brace-format
-#| msgid "Copies of the App List Not Read"
+#, python-brace-format
 msgid "Copies of the Previous Files"
-msgstr "Kopien der App-Liste nicht gelesen"
+msgstr "Kopien der vorherigen Dateien"
 
 #. TRANSLATORS: subtitle of the row "Copies of the Previous Files"
 #: openexpress/gui/safety_cameras_group.py
-#, fuzzy, python-brace-format
-#| msgid "copy on this computer"
+#, python-brace-format
 msgid "{count} copy on this computer"
 msgid_plural "{count} copies on this computer"
-msgstr[0] "Kopie auf diesem Computer"
-msgstr[1] "Kopie auf diesem Computer"
+msgstr[0] "{count} Kopie auf diesem Computer"
+msgstr[1] "{count} Kopien auf diesem Computer"
 
 #. TRANSLATORS: subtitle of the row "Copies of the Previous Files", after how many there
 #. are: when the newest was made ("2 copies on this computer · newest: 2026-10-21 13:00")
 #: openexpress/gui/safety_cameras_group.py
-#, fuzzy, python-brace-format
-#| msgid "Since {date}"
+#, python-brace-format
 msgid "newest: {date}"
-msgstr "Seit {date}"
+msgstr "neueste: {date}"
 
 #. TRANSLATORS: button of a safety camera subscription whose update was interrupted: it
 #. writes the regions already activated to the device
 #: openexpress/gui/safety_cameras_group.py
-#, fuzzy, python-brace-format
-#| msgid "Finish the Update"
+#, python-brace-format
 msgid "Finish Update"
 msgstr "Update abschließen"
 
 #. TRANSLATORS: heading of the group of Garmin's safety cameras (speed cameras, Cyclops) on
 #. the Maps page of a car navigator
 #: openexpress/gui/safety_cameras_group.py
-#, fuzzy, python-brace-format
-#| msgid "Safety camera check"
+#, python-brace-format
 msgid "Safety Cameras"
-msgstr "Radarkamera-Prüfung"
+msgstr "Radarkameras"
 
 #. TRANSLATORS: title of the one row of the group Safety Cameras when Garmin's server
 #. could not be asked for the subscriptions of the device
 #: openexpress/gui/safety_cameras_group.py
-#, fuzzy, python-brace-format
-#| msgid "Safety camera activation"
+#, python-brace-format
 msgid "Safety Camera Subscriptions"
-msgstr "Radarkamera-Aktivierung"
+msgstr "Radarkamera-Abonnements"
 
 #. TRANSLATORS: a chip on the tile of a device on the start page (its tooltip says when
 #. the check found it), and under the software version on the device page
@@ -14974,6 +14939,8 @@ msgstr "zuletzt verbunden {when}"
 #, python-brace-format
 msgid "It has been tried on one car navigator model so far."
 msgstr ""
+"Sie wurde bisher auf einem einzigen Modell eines Kfz-Navigationsgeräts "
+"ausprobiert."
 
 #. TRANSLATORS: state of a region of safety cameras in `openexpress safety-cameras`:
 #. Garmin's server offers it only for installing again, and openExpress does not update it
@@ -15008,10 +14975,9 @@ msgstr "Aktivierung bereits gesendet, Ergebnis unbekannt; ausgelassen"
 #. TRANSLATORS: stands in a path for the name of a folder, which is the Unit ID of the
 #. device (a number); keep the angle brackets
 #: openexpress/safety_cameras.py
-#, fuzzy, python-brace-format
-#| msgid "this device"
+#, python-brace-format
 msgid "<this device's Unit ID>"
-msgstr "dieses Gerät"
+msgstr "<Geräte-ID dieses Geräts>"
 
 #. TRANSLATORS: {path}: a file openExpress keeps on this computer about an update of
 #. the device's safety cameras
@@ -15022,6 +14988,10 @@ msgid ""
 "move it away; until then openExpress updates and restores no safety cameras "
 "on this device."
 msgstr ""
+"{path}, die Aufzeichnung eines früheren Radarkamera-Updates, ist beschädigt. "
+"Reparieren Sie die Datei oder verschieben Sie sie an einen anderen Ort; bis "
+"dahin aktualisiert openExpress auf diesem Gerät keine Radarkameras und "
+"stellt keine wieder her."
 
 #. TRANSLATORS: a step of an update of safety cameras ("… · 1.2 MB of 3.4 MB")
 #: openexpress/safety_cameras.py
