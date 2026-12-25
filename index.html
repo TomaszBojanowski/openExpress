@@ -53,7 +53,7 @@
 </header>
 
 <main>
-  <section class="shots" aria-label="Screenshot">
+  <section class="shots" aria-label="Screenshot" data-sekcja="sekcja-zrzuty">
     <figure class="shot main-shot">
       <a class="zoom" href="screenshots/full/light-sync.webp" data-dark="screenshots/full/dark-sync.webp" data-licz="obrazek-zegarek">
         <picture>
@@ -65,11 +65,11 @@
     </figure>
   </section>
 
-  <section class="press" aria-label="In the press">
+  <section class="press" aria-label="In the press" data-sekcja="sekcja-prasa">
     <p>The no. 1 indie developer app on <a href="https://the5krunner.com/2026/11/17/best-indie-fitness-apps/">the5krunner for Q4 2026</a>. Read the <a href="https://the5krunner.com/2026/10/17/openexpress-garmin-express-linux/">Indie Spotlight article</a>.</p>
   </section>
 
-  <section class="devices" id="devices" aria-labelledby="devices-title">
+  <section class="devices" id="devices" aria-labelledby="devices-title" data-sekcja="sekcja-zgodnosc">
     <h2 id="devices-title">Does it work with my device?</h2>
     <p><strong>Tested by the developer:</strong> fēnix&nbsp;8, Edge&nbsp;1050, Varia&nbsp;RTL515.</p>
     <p><strong>Reported by users:</strong></p>
@@ -109,7 +109,7 @@
     <p class="note">Reports help even when everything works: they tell others that their device works too.</p>
   </section>
 
-  <section class="spotlight flip" id="features" aria-labelledby="features-title">
+  <section class="spotlight flip" id="features" aria-labelledby="features-title" data-sekcja="sekcja-synchronizacja">
     <div class="spotlight-text">
       <span id="screenshots"></span><span id="sync"></span><h2 id="features-title">Sync with Garmin Connect</h2>
       <p>New activities, sleep, HRV and other data go up to Garmin Connect. Courses, workouts and Connect IQ apps queued there come down to the device.</p>
@@ -127,7 +127,7 @@
     </figure>
   </section>
 
-  <section class="spotlight" id="updates" aria-labelledby="updates-title">
+  <section class="spotlight" id="updates" aria-labelledby="updates-title" data-sekcja="sekcja-aktualizacje">
     <div class="spotlight-text">
       <h2 id="updates-title">Software updates</h2>
       <p>Software updates come from Garmin and are checked before they are written to the device. You choose what to install; syncing never installs software updates.</p>
@@ -145,7 +145,7 @@
     </figure>
   </section>
 
-  <section class="spotlight flip" id="maps" aria-labelledby="maps-title">
+  <section class="spotlight flip" id="maps" aria-labelledby="maps-title" data-sekcja="sekcja-mapy">
     <div class="spotlight-text">
       <h2 id="maps-title">Maps</h2>
       <p>Install and update Garmin’s free maps, such as TopoActive, CourseView and Ski. Each download is checked by MD5 before it is written.</p>
@@ -163,7 +163,7 @@
     </figure>
   </section>
 
-  <section class="spotlight" id="apps" aria-labelledby="apps-title">
+  <section class="spotlight" id="apps" aria-labelledby="apps-title" data-sekcja="sekcja-aplikacje">
     <div class="spotlight-text">
       <h2 id="apps-title">Connect IQ apps</h2>
       <p>Install, update and remove apps, turn them on or off and put them back in order – also on watches that hide their app folder, such as the fēnix 8. Apps you added in the Connect IQ Store wait on the same page.</p>
@@ -180,7 +180,7 @@
     </figure>
   </section>
 
-  <section class="spotlight flip" id="music" aria-labelledby="music-title">
+  <section class="spotlight flip" id="music" aria-labelledby="music-title" data-sekcja="sekcja-muzyka">
     <div class="spotlight-text">
       <h2 id="music-title">Music</h2>
       <p>Copy music, podcasts and audiobooks to the device, with playlists, and remove files when you ask.</p>
@@ -197,7 +197,7 @@
     </figure>
   </section>
 
-  <section class="activities" id="activities" aria-labelledby="activities-title">
+  <section class="activities" id="activities" aria-labelledby="activities-title" data-sekcja="sekcja-aktywnosci">
     <div class="spotlight">
       <div class="spotlight-text">
         <h2 id="activities-title">Activities</h2>
@@ -230,7 +230,7 @@
     <p class="note">The screenshots show made-up activities, drawn by the program from made-up data. More: <a href="https://github.com/TomaszBojanowski/openExpress/blob/main/docs/guide.md#activities" data-licz="github">Activities in the guide</a>.</p>
   </section>
 
-  <section class="spotlight" id="device-status" aria-labelledby="status-title">
+  <section class="spotlight" id="device-status" aria-labelledby="status-title" data-sekcja="sekcja-stan">
     <div class="spotlight-text">
       <h2 id="status-title">Device Status</h2>
       <p>What needs attention on the device: its crashes and software updates, what takes its space, and the files it no longer needs (older memory dumps and updates it did not install), removed only after a confirmation.</p>
@@ -247,7 +247,7 @@
     </figure>
   </section>
 
-  <section class="spotlight flip" id="backups" aria-labelledby="backups-title">
+  <section class="spotlight flip" id="backups" aria-labelledby="backups-title" data-sekcja="sekcja-kopie">
     <div class="spotlight-text">
       <h2 id="backups-title">Backups</h2>
       <p>Back up the device to this computer. With Keep Diagnostic Files turned on, openExpress also keeps copies of the device’s diagnostic files.</p>
@@ -264,7 +264,7 @@
     </figure>
   </section>
 
-  <section class="spotlight" id="courses" aria-labelledby="courses-title">
+  <section class="spotlight" id="courses" aria-labelledby="courses-title" data-sekcja="sekcja-trasy">
     <div class="spotlight-text">
       <h2 id="courses-title">Courses</h2>
       <p>Experimental. Copy a GPX file to the watch or bike computer, and the device turns it into a course when you unplug it – no Garmin Connect needed. Before the copy you see the track on a map and the name it will get on the device. The points of a route are joined with straight lines, not roads.</p>
@@ -282,7 +282,7 @@
     </figure>
   </section>
 
-  <section class="spotlight flip" id="sensors" aria-labelledby="sensors-title">
+  <section class="spotlight flip" id="sensors" aria-labelledby="sensors-title" data-sekcja="sekcja-czujniki">
     <div class="spotlight-text">
       <h2 id="sensors-title">Sensors and solar charging</h2>
       <p>The device page lists the sensors on your Garmin Connect account with their batteries, low ones first, and when each was last connected. For a device that charges from the sun, Solar Charging says how much activity time the sun added today and in the last 7&nbsp;days. openExpress only reads them from your account.</p>
@@ -299,14 +299,14 @@
     </figure>
   </section>
 
-  <section class="openpath" id="openpath" aria-labelledby="openpath-title">
+  <section class="openpath" id="openpath" aria-labelledby="openpath-title" data-sekcja="sekcja-openpath">
     <h2 id="openpath-title">Reaches what the file manager cannot</h2>
     <p>Some Garmin watches keep voice prompts, fonts and some updates in folders the file manager does not show. openPath, openExpress’s own direct USB connection, reads and writes there, so those updates go where they belong.</p>
     <img class="openpath-picture" src="openpath/openpath-drogi.webp" width="2400" height="880" loading="lazy" alt="Two routes from the computer to the watch: the file manager takes a detour; openPath goes straight">
     <p class="note">More: <a href="https://github.com/TomaszBojanowski/openExpress#openpath" data-licz="github">openPath in the documentation</a>.</p>
   </section>
 
-  <section class="also">
+  <section class="also" data-sekcja="sekcja-takze">
     <ul class="badges" aria-label="Also">
       <li>GTK 4 and libadwaita</li>
       <li>Command line</li>
@@ -317,7 +317,7 @@
     </ul>
   </section>
 
-  <section class="experimental" id="experimental" aria-labelledby="experimental-title">
+  <section class="experimental" id="experimental" aria-labelledby="experimental-title" data-sekcja="sekcja-eksperymentalne">
     <h2 id="experimental-title">Experimental</h2>
     <p>New, and tried on only a few devices so far; reports are welcome. Courses, above, are experimental too.</p>
     <ul class="cards">
@@ -348,7 +348,7 @@
     </ul>
   </section>
 
-  <section class="get-started" id="get-started" aria-labelledby="get-started-title">
+  <section class="get-started" id="get-started" aria-labelledby="get-started-title" data-sekcja="sekcja-instalacja">
     <h2 id="get-started-title">First start in three steps</h2>
     <ul class="needs">
       <li>
@@ -395,7 +395,7 @@ flatpak install --user bojanowski io.github.tomaszbojanowski.OpenExpress</code><
     <p class="note">Step by step: <a href="https://github.com/TomaszBojanowski/openExpress/blob/main/docs/guide.md#setup" data-licz="github">Usage</a>. Current version: <a href="https://github.com/TomaszBojanowski/openExpress/releases/tag/v0.21.0" data-licz="wydanie">0.21.0</a>. Without the repository, download the <code>.flatpak</code> bundle from <a href="https://github.com/TomaszBojanowski/openExpress/releases" data-licz="wydanie">Releases</a>; a bundle does not update itself. <a href="https://github.com/TomaszBojanowski/openExpress/blob/main/docs/install.md" data-licz="github">Other ways to install</a>.</p>
   </section>
 
-  <section class="whats-new" id="whats-new" aria-labelledby="whats-new-title">
+  <section class="whats-new" id="whats-new" aria-labelledby="whats-new-title" data-sekcja="sekcja-nowosci">
     <h2 id="whats-new-title">What’s new</h2>
     <ul class="releases">
       <li>
@@ -414,7 +414,7 @@ flatpak install --user bojanowski io.github.tomaszbojanowski.OpenExpress</code><
     <p class="note"><a href="https://github.com/TomaszBojanowski/openExpress/releases" data-licz="wydanie">All releases</a></p>
   </section>
 
-  <section class="privacy" id="privacy" aria-labelledby="privacy-title">
+  <section class="privacy" id="privacy" aria-labelledby="privacy-title" data-sekcja="sekcja-prywatnosc">
     <h2 id="privacy-title">Privacy</h2>
     <ul class="points">
       <li>No telemetry in the app.</li>
@@ -425,7 +425,7 @@ flatpak install --user bojanowski io.github.tomaszbojanowski.OpenExpress</code><
     <p class="note">More: <a href="https://github.com/TomaszBojanowski/openExpress/blob/main/docs/privacy.md" data-licz="github">Privacy and security</a>.</p>
   </section>
 
-  <section class="faq" id="faq" aria-labelledby="faq-title">
+  <section class="faq" id="faq" aria-labelledby="faq-title" data-sekcja="sekcja-pytania">
     <h2 id="faq-title">Questions</h2>
     <details>
       <summary>Is it safe for my device?</summary>
@@ -475,7 +475,7 @@ flatpak install --user bojanowski io.github.tomaszbojanowski.OpenExpress</code><
     </ul>
     <p class="translate"><a href="https://hosted.weblate.org/projects/openexpress/"><img src="https://hosted.weblate.org/widget/openexpress/openexpress/svg-badge.svg" height="20" alt="Translation status on Hosted Weblate" loading="lazy" referrerpolicy="no-referrer"></a></p>
     <p class="disclaimer">openExpress is an independent project. It is not affiliated with, endorsed by or supported by Garmin Ltd. Garmin, fēnix, Garmin Connect and Garmin Express are trademarks of Garmin Ltd. or its subsidiaries.</p>
-    <p>This page counts visits with self-hosted Umami, without cookies.</p>
+    <p>This page counts visits, clicks and the sections people reach with self-hosted Umami, without cookies.</p>
     <p>Made with substantial help from AI.</p>
     <p class="copyright">© 2026 the openExpress authors</p>
   </div>
@@ -609,6 +609,17 @@ document.addEventListener("click", (e) => {
   const el = e.target.closest("[data-licz]");
   if (el && window.umami) umami.track(el.dataset.licz);
 }, true);
+const timers = new Map();
+const io = new IntersectionObserver((entries) => {
+  for (const e of entries) {
+    clearTimeout(timers.get(e.target));
+    if (e.isIntersecting) timers.set(e.target, setTimeout(() => {
+      io.unobserve(e.target);
+      if (window.umami) umami.track(e.target.dataset.sekcja);
+    }, 2000));
+  }
+}, { rootMargin: "-50% 0px -50% 0px" });
+document.querySelectorAll("[data-sekcja]").forEach((s) => io.observe(s));
 </script>
 
 </body>
