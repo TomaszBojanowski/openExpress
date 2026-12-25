@@ -317,6 +317,7 @@ def test_closing_while_a_task_runs_asks_to_wait(click):
 # here fails test_every_dialog_has_an_escape_case.
 
 INFORMS = {"close-busy", "order-none-differs", "ejected", "error", "backup-incomplete",
+           "safety-cameras-updated", "safety-cameras-nothing-to-restore",
            "apps-queued", "add-to-account-refused", "added-not-listed", "added-not-checked",
            "update-done", "update-finish", "free-not-removed", "free-stopped",
            "free-device-changed"}
@@ -552,6 +553,46 @@ def _map_old_files(ctx):
                                          maps.OldFile("Garmin/D9006019A.img", 2_117_000_000)])
 
 
+def _cameras_window(ctx):
+    """A window whose Maps page read one safety camera subscription with a license, of one
+    region that has an update; gives the subscription too."""
+    from openexpress import safety_cameras as sc
+    from openexpress.gui.safety_cameras_group import Cameras, Copy
+
+    region = sc.Region("010-D9000-00", 2, "006-D9002-00", 28_900, False, (sc.DATATYPE,), "")
+    subscription = sc.Subscription("Made-up Cameras", "010-D9000-00",
+                                   "https://example.org/license", (region,))
+    listed = sc.Listed(region, "POI/006-D9002-00.gpi", None, False)
+    copies = [Copy(None, 1_792_576_800.0, 1)]  # of an update a week before
+    cameras = Cameras([subscription], [listed], copies=copies)
+    return _maps_window(ctx, safety_cameras=cameras), subscription
+
+
+def _safety_cameras_update(ctx):
+    from openexpress.gui.safety_cameras_group import ask_update
+
+    ask_update(*_cameras_window(ctx))
+
+
+def _safety_cameras_updated(ctx):
+    from openexpress.gui.safety_cameras_group import tell_updated
+
+    tell_updated(_cameras_window(ctx)[0])
+
+
+def _safety_cameras_restore(ctx):
+    from openexpress.gui.safety_cameras_group import ask_restore
+
+    ask_restore(_cameras_window(ctx)[0])
+
+
+def _safety_cameras_nothing_to_restore(ctx):
+    from openexpress.gui.safety_cameras_group import tell_nothing_to_restore
+
+    win = _cameras_window(ctx)[0]
+    tell_nothing_to_restore(win, win.safety_cameras.copies[0])
+
+
 def _music_copy(ctx):
     from pathlib import Path
 
@@ -770,6 +811,10 @@ OPENERS = {
     "course-add": _course_add, "course-remove": _course_remove,
     "own-map-remove": _own_map_remove, "map-install": _map_install, "map-remove": _map_remove,
     "map-old-files": _map_old_files,
+    "safety-cameras-update": _safety_cameras_update,
+    "safety-cameras-updated": _safety_cameras_updated,
+    "safety-cameras-restore": _safety_cameras_restore,
+    "safety-cameras-nothing-to-restore": _safety_cameras_nothing_to_restore,
     "music-copy": _music_copy, "playlist-add": _playlist_add, "music-remove": _music_remove,
     "cache-clear": _cache_clear, "activity-journal-delete": _journal_delete,
     "update-install": _update_install, "update-install-all": _update_install_all,

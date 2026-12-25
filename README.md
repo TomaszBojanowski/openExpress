@@ -54,9 +54,10 @@ connect over USB (MTP) should work too – reports are welcome.
   (experimental, off by default).
 - Copies courses from GPX files to the device, which turns them into courses when it is
   unplugged, without Garmin Connect; lists and removes them (experimental).
-- Updates Garmin's safety cameras on a car navigator from the command line: it first copies the
-  device's safety camera files to this computer and can write them back (experimental; a user has
-  updated ten regions on a DriveSmart 76; [details](docs/cli.md#safety-cameras)).
+- Updates Garmin's safety cameras on a car navigator, on the Maps page or from the command line:
+  it first copies the device's safety camera files to this computer and can write them back
+  (experimental; a user has updated ten regions on a DriveSmart 76 from the command line;
+  [details](docs/guide.md#safety-cameras-experimental)).
 - Installs, updates and removes Connect IQ apps, turns them on or off and puts them back in
   order – also on watches that hide their app folder, such as the fēnix 8.
 - Copies music, podcasts and audiobooks to the device, with playlists, and removes files when you

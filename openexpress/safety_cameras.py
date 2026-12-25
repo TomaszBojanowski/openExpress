@@ -22,6 +22,7 @@ import posixpath
 import re
 import shutil
 import time
+from collections.abc import Sequence
 from dataclasses import dataclass, field
 from pathlib import Path
 
@@ -63,6 +64,31 @@ CHECKED = "checked"
 
 class SafetyCameraError(UserFacingError):
     pass
+
+
+class RecordDamaged(SafetyCameraError):
+    """A file a Run keeps on this computer (COPY_LIST, STATE) is not as the program writes it:
+    changed by hand, or cut. What its update did is then not known (an activation of it may
+    wait to be written, or have an outcome nobody knows), so nothing is updated or restored
+    for the device. The file is the user's to fix or to move away: nothing here removes it."""
+
+
+class RegionNotWritten(SafetyCameraError):
+    """The files of an activated region did not all get to the device, or did not read back as
+    written. Its words are those of the command; `number` of the region and why (`error`) are
+    for a caller that says it in words of its own."""
+
+    def __init__(self, message: str, number: int, error: str):
+        super().__init__(message)
+        self.number, self.error = number, error
+
+
+class NotRestored(SafetyCameraError):
+    """Not every file of a copy was put back; why (`error`), as for RegionNotWritten."""
+
+    def __init__(self, message: str, error: str):
+        super().__init__(message)
+        self.error = error
 
 
 @dataclass(frozen=True)
@@ -203,6 +229,14 @@ def listed(storage: Storage, device: GarminDevice,
                   key=lambda r: r.region.number)
 
 
+def tried_text() -> str:
+    """How far the update of safety cameras is tried: said before one, by the command and by
+    the window, after "This is an experimental feature."."""
+    # TRANSLATORS: before an update of safety cameras, after "This is an experimental
+    # feature."; "it" is that feature
+    return _("It has been tried on one car navigator model so far.")
+
+
 def state_text(state: str) -> str:
     """The state of a region in the list, as the user reads it."""
     return {
@@ -226,6 +260,48 @@ def state_text(state: str) -> str:
 
 
 # --- on this computer ---------------------------------------------------------------------------
+
+
+def _whole_copy(data: dict) -> bool:
+    return (isinstance(data["folder"], str) and isinstance(data["at"], int | float)
+            and all(isinstance(name, str) and isinstance(file["size"], int)
+                    and isinstance(file["sha256"], str)
+                    for name, file in data["files"].items()))
+
+
+def _whole_state(data: dict) -> bool:
+    return all(isinstance(noted["path"], str) and noted["step"] in (SENT, ACTIVATED, CHECKED)
+               and isinstance(noted["written"], list)
+               and all(isinstance(path, str) for path in noted["written"])
+               for noted in data["regions"].values())
+
+
+def _record(path: Path, whole) -> dict | None:
+    """What a file of a Run holds; None when the file is not there. RecordDamaged when it does
+    not read or is not what `whole` takes for the program's own."""
+    if not path.exists():
+        return None
+    data = paths.read_json_object(path)
+    try:
+        intact = data is not None and whole(data)
+    except (AttributeError, KeyError, TypeError):
+        intact = False
+    if not intact:
+        log.warning("safety cameras: %s of an earlier update is damaged", path.name)
+        # The folder of the device is named after its Unit ID, which the message leaves out:
+        # people paste what they are told into public places.
+        device = path.parents[2]
+        # TRANSLATORS: stands in a path for the name of a folder, which is the Unit ID of the
+        # device (a number); keep the angle brackets
+        where = Path(paths.shown_path(device.parent), _("<this device's Unit ID>"),
+                     path.relative_to(device))
+        # TRANSLATORS: {path}: a file openExpress keeps on this computer about an update of
+        # the device's safety cameras
+        raise RecordDamaged(_("{path}, the record of an earlier safety camera update, is "
+                              "damaged. Fix it or move it away; until then openExpress updates "
+                              "and restores no safety cameras on this device.")
+                            .format(path=where))
+    return data
 
 
 class Run:
@@ -256,27 +332,23 @@ class Run:
 
     @classmethod
     def all(cls, unit_id: int) -> list[Run]:
-        """Those of the device with a whole copy, the oldest first."""
+        """Those of the device with a whole copy, the oldest first. RecordDamaged when a file
+        of one of them is damaged (so are `copied` and `regions`)."""
         try:
             found = sorted(entry for entry in (paths.device_dir(unit_id) / FOLDER).iterdir())
         except OSError:
             return []
         return [run for run in map(cls, found) if run.copied() is not None]
 
-    @classmethod
-    def latest(cls, unit_id: int) -> Run | None:
-        """The newest one of the device with a whole copy; None: there is none."""
-        return next(reversed(cls.all(unit_id)), None)
-
     def copied(self) -> dict | None:
         """The list of the copy: `folder` (the device's), `at` (when, in seconds) and `files`
         (by name, each with its `size` and `sha256`); None while the copy is not whole."""
-        return paths.read_json_object(self.where / COPY_LIST)
+        return _record(self.where / COPY_LIST, _whole_copy)
 
     def regions(self) -> dict[str, dict]:
         """The regions the update came to, by part number: each with the `path` of its file
         on the device, its `step` and the paths the update has `written` there."""
-        return (paths.read_json_object(self.where / STATE) or {}).get("regions", {})
+        return (_record(self.where / STATE, _whole_state) or {}).get("regions", {})
 
     def _keep(self, regions: dict) -> None:
         paths.write_private(self.where / STATE, json.dumps({"regions": regions}, indent=1))
@@ -367,28 +439,34 @@ def copy_folder(storage: Storage, folder: str, run: Run, progress=None) -> None:
 @dataclass(frozen=True)
 class Restoring:
     """What `restore` does with the copy of an update (to_restore), by paths on the device:
-    `back`, the files of its regions that differ from the copy, each with the name of its copy;
-    `remove`, the files the update wrote that the copy does not have; `others`, the files now
-    in the folder that are neither in the copy nor written by the update: only named."""
+    `back`, the files of the regions that differ from the copy, each with the name of its copy;
+    `remove`, the files the updates wrote that the copy does not have; `others`, the files now
+    in the folder that are neither in the copy nor written by an update: only named."""
 
     back: list[tuple[str, str]]
     remove: list[str]
     others: list[str]
 
 
-def to_restore(storage: Storage, run: Run) -> Restoring:
-    """What is to put back of the regions `run` came to. Of the rest of the folder nothing is
+def to_restore(storage: Storage, run: Run, later: Sequence[Run] = ()) -> Restoring:
+    """What is to put back so that the files of the regions `run` came to are as its copy has
+    them, and those of the regions the updates after it came to (`later`) with them: the copy
+    is the device's whole folder as it was before `run`. Of the rest of the folder nothing is
     read, only its names."""
     copied = run.copied()
     files, folder = copied["files"], copied["folder"]
     names = {name.casefold(): name for name in files}
+    wrote = {}  # by the path of a region's file: the paths these updates wrote for it
+    for update in (run, *later):
+        for region in update.regions().values():
+            wrote.setdefault(region["path"], set()).update(region["written"])
     back, remove = [], []
-    for region in run.regions().values():
-        for path in _files(region["path"]):
+    for region, written in wrote.items():
+        for path in _files(region):
             name = names.get(posixpath.basename(path).casefold())
             real = storage.resolve(path)
             if name is None:
-                if real is not None and path in region["written"]:
+                if real is not None and path in written:
                     remove.append(path)
             elif real is None or _sha256(_read(storage, real)) != files[name]["sha256"]:
                 back.append((path, name))
@@ -408,7 +486,8 @@ def restore(storage: Storage, run: Run, plan: Restoring, progress=None) -> None:
     try:
         for n, (path, name) in enumerate(plan.back, 1):
             # TRANSLATORS: a step of `openexpress safety-cameras restore` ("… · 2 of 3")
-            say(Step(_("Restoring the previous safety camera files"), n, count))
+            say(Step(_("Restoring the previous safety camera files"), n, count)
+                .in_task(n - 1, count))
             real = storage.write_file_checked(path, run.copy / name)
             if _sha256(_read(storage, real)) != files[name]["sha256"]:
                 raise DeviceError(_("Write verification of {path} failed").format(path=real))
@@ -417,9 +496,9 @@ def restore(storage: Storage, run: Run, plan: Restoring, progress=None) -> None:
     except DeviceNotResponding:
         raise
     except DeviceError as e:
-        raise SafetyCameraError(
+        raise NotRestored(
             _("Not every file could be put back ({error}). Run the command again: it goes on "
-              "where it stopped.").format(error=e)) from e
+              "where it stopped.").format(error=e), str(e)) from e
     log.info("safety cameras: %d file(s) put back from the copy, %d removed", len(plan.back),
              len(plan.remove))
 
@@ -427,18 +506,23 @@ def restore(storage: Storage, run: Run, plan: Restoring, progress=None) -> None:
 # --- an update ----------------------------------------------------------------------------------
 
 
+def updated_before(unit_id: int) -> bool:
+    """Whether openExpress updated a region on the device before: until then an update takes
+    one region, so that the user sees it work before the rest is activated."""
+    return any(noted["step"] == CHECKED for run in Run.all(unit_id)
+               for noted in run.regions().values())
+
+
 def choose(regions: list[Listed], unit_id: int, *, number: int | None = None,
            everything: bool = False, again: int | None = None) -> list[Listed]:
     """The regions an update takes, the smallest first: by default the smallest that has an
     update, alone; `number`: that region; `everything`: all that have an update, once
-    openExpress updated a region on this device before (the first update of a device is one
-    region, so that the user sees it work before the rest is activated); `again`: that region,
+    openExpress updated a region on this device before (updated_before); `again`: that region,
     whose activation was sent before with an outcome nobody knows."""
     waiting = sorted((r for r in regions if r.state == TO_UPDATE),
                      key=lambda r: (r.region.size, r.region.number))
     if everything:
-        if not any(noted["step"] == CHECKED for run in Run.all(unit_id)
-                   for noted in run.regions().values()):
+        if not updated_before(unit_id):
             raise SafetyCameraError(_(
                 "openExpress has not updated safety cameras on this device yet, and the first "
                 "time it updates one region only: leave out --all."))
@@ -461,6 +545,33 @@ def choose(regions: list[Listed], unit_id: int, *, number: int | None = None,
         raise SafetyCameraError(_("Region {number} is not updated: {state}.").format(
             number=wanted, state=state_text(region.state)))
     return [region]
+
+
+@dataclass(frozen=True)
+class Plan:
+    """What an update of a device does (planned). `finish`: the regions an earlier update
+    activated whose files wait on this computer; they are written alone, without another
+    activation (finish). Without such: `regions`, those it activates and writes (update),
+    `left`, how many more have an update, and `licenses`, the addresses of the licenses of
+    the subscriptions of `regions`."""
+
+    finish: list[Listed]
+    regions: list[Listed]
+    left: int
+    licenses: list[str]
+
+
+def planned(found: list[Subscription], regions: list[Listed], unit_id: int, **which) -> Plan:
+    """What an update does with the `regions` of the subscriptions `found`; `which`: the regions
+    it is asked for (choose), looked at only when no region waits to be written."""
+    waiting = [r for r in regions if r.state == WAITS]
+    if waiting:
+        return Plan(waiting, [], 0, [])
+    chosen = choose(regions, unit_id, **which)
+    licenses = [s.license_url for s in found
+                if s.license_url and any(r.region.subscription == s.part_number for r in chosen)]
+    return Plan([], chosen, sum(1 for r in regions if r.state == TO_UPDATE and r not in chosen),
+                licenses)
 
 
 def _unlocks(answer: dict) -> dict[str, bytes]:
@@ -489,12 +600,15 @@ def _activate(run: Run, region: Listed, activate) -> None:
     except NetworkError as e:
         unlocks, why = {}, applog.network_error_text(e.__cause__)
     except ApiError as e:
-        if e.status is not None and e.status >= 400:
+        if e.status is not None and 400 <= e.status < 500:
             run.note(region, None)  # refused: not activated
             raise SafetyCameraError(_(
                 "Garmin's server refused to activate region {number} (HTTP {status}). Nothing "
                 "of it was written to the device.").format(number=number, status=e.status)) from e
         unlocks = {}  # an answer that does not read as one
+        if e.status is not None and applog.is_server_error(e.status):
+            # The server failed, and may have counted the activation before it did.
+            why = applog.server_error_text(e.status)
     if not unlocks:
         log.warning("safety cameras: the activation of region %d got no answer to use; left as "
                     "sent, not sent again", number)
@@ -514,39 +628,68 @@ def _activate(run: Run, region: Listed, activate) -> None:
 
 
 def write(storage: Storage, run: Run, region: Listed, progress=None, n: int = 1,
-          count: int = 1) -> None:
+          count: int = 1, before: int = 0, steps: int = 2) -> None:
     """The files of an activated region that wait in `run` written to the device, its file
     first, then its unlock files, each in the size it has here; then all of them read back and
     compared. Only then is the region updated, and its files here are removed. A failure
-    leaves them here, to be written again without another activation."""
+    leaves them here, to be written again without another activation. Two of the `steps` of
+    its task, `before` of them done (Step.in_task)."""
     say, number = say_to(progress), region.region.number
     here = [(path, file) for path in _files(region.path)
             if (file := run.new / posixpath.basename(path)).exists() or path == region.path]
     try:
         # TRANSLATORS: a step of an update of safety cameras ("… · 2 of 10")
-        say(Step(_("Writing region {number} to the device").format(number=number), n, count))
+        say(Step(_("Writing region {number} to the device").format(number=number), n, count)
+            .in_task(before, steps))
         there = []
         for path, file in here:
             run.writing(region, path)
             there.append((storage.write_file_checked(path, file), file))
         # TRANSLATORS: a step of an update of safety cameras: the files written are read back
         # from the device and compared ("… · 2 of 10")
-        say(Step(_("Checking region {number} on the device").format(number=number), n, count))
+        say(Step(_("Checking region {number} on the device").format(number=number), n, count)
+            .in_task(before + 1, steps))
         for real, file in there:
             if _sha256(_read(storage, real)) != _sha256(file.read_bytes()):
                 raise DeviceError(_("Write verification of {path} failed").format(path=real))
     except DeviceNotResponding:
         raise
     except DeviceError as e:
-        raise SafetyCameraError(_(
+        raise RegionNotWritten(_(
             "Region {number} could not be written ({error}). Its files on the device may be "
             "incomplete. Run the command again to write them without another activation, or "
             "put the previous files back: openexpress safety-cameras restore --apply").format(
-                number=number, error=e)) from e
+                number=number, error=e), number, str(e)) from e
     run.note(region, CHECKED)
     for _real, file in there:
         file.unlink()
     log.info("safety cameras: region %d written and read back, %d file(s)", number, len(here))
+
+
+def finish(storage: Storage, regions: list[Listed], progress=None, done=None) -> None:
+    """The regions an earlier update activated (Plan.finish) written from the files that wait
+    on this computer and read back, without another activation. `done(region)`: told after
+    each. The first failure stops the rest."""
+    for n, region in enumerate(regions, 1):
+        write(storage, region.run, region, progress, n, len(regions), 2 * (n - 1),
+              2 * len(regions))
+        if done is not None:
+            done(region)
+
+
+def _step_of(progress, before: int, steps: int, begun: bool = False):
+    """What one of the `steps` of an update tells its Steps to, `before` of them done: each
+    goes on to `progress` with how far the whole update is (Step.in_task), by how far it says
+    its own step is. `begun`: it counts the file it begins ("2 of 3"), not what is done."""
+    if progress is None:
+        return None
+
+    def told(step: Step) -> None:
+        done, total = step.measure
+        part = (done - 1 if begun else done) / total if total else 0
+        progress(step.in_task(before + part, steps))
+
+    return told
 
 
 def update(storage: Storage, device: GarminDevice, regions: list[Listed], *, http, activate,
@@ -564,20 +707,23 @@ def update(storage: Storage, device: GarminDevice, regions: list[Listed], *, htt
     storage.require_space(sum(r.region.size for r in regions), SPACE_MARGIN,
                           error=SafetyCameraError)
     say = say_to(progress)
+    # The download, the copy, then for each region its activation, its write and its read back.
+    steps = 2 + 3 * len(regions)
     run = Run.begin(device.unit_id)
     log.info("safety cameras: updating %d region(s), %s to download", len(regions),
              applog.size(sum(r.region.size for r in regions)))
     try:
-        fetch(http, regions, run, progress)
-        copy_folder(storage, folder, run, progress)
+        fetch(http, regions, run, _step_of(progress, 0, steps))
+        copy_folder(storage, folder, run, _step_of(progress, 1, steps, begun=True))
         with awake.kept_awake("safety cameras are written", say=say):
             for n, region in enumerate(regions, 1):
+                before = 2 + 3 * (n - 1)
                 # TRANSLATORS: a step of an update of safety cameras: Garmin's server is asked
                 # for the unlock of a region ("… · 2 of 10")
                 say(Step(_("Activating region {number}").format(number=region.region.number),
-                         n, len(regions)))
+                         n, len(regions)).in_task(before, steps))
                 _activate(run, region, activate)
-                write(storage, run, region, progress, n, len(regions))
+                write(storage, run, region, progress, n, len(regions), before + 1, steps)
                 if done is not None:
                     done(region)
     finally:

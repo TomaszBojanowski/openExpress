@@ -14,6 +14,7 @@ gi.require_version("Adw", "1")
 from gi.repository import Adw, GLib, Gtk  # noqa: E402 - imports must follow gi.require_version
 
 from openexpress import answers, service  # noqa: E402
+from openexpress.gui import safety_cameras_group  # noqa: E402
 from openexpress.gui.hidden_reading import read_again  # noqa: E402
 from openexpress.gui.tasks import (  # noqa: E402
     lets_the_window_close,
@@ -116,6 +117,14 @@ class MapsPage:
 
         s = self.session
         came = {}
+        # Read again quietly (the folders the device hides were read meanwhile): Garmin's
+        # answers are kept, and its list of safety cameras, which never is, is not asked for a
+        # second time; what the page shows of them stays.
+        sec = self.sections["maps"]
+        quiet, shown = sec.loaded and sec.read_quietly, self.safety_cameras
+
+        def cameras():
+            return shown if quiet else safety_cameras_group.read(s)
 
         def work():
             # Garmin's server, then the map folder of the device for the maps that are not
@@ -129,8 +138,10 @@ class MapsPage:
                 # No check of Garmin's maps, which the page says (with the map update type
                 # Garmin gives), or a device without maps; the maps of your own do not depend
                 # on it (Garmin's list: none, so their names alone are kept apart).
+                no_maps = isinstance(e, mp.DeviceHasNoMaps)
                 return (None, ownmaps.overview(s.device, s.storage, []), (None, None),
-                        e.map_update_type, [], isinstance(e, mp.DeviceHasNoMaps), [], [])
+                        e.map_update_type, [], no_maps, [], [],
+                        None if no_maps else cameras())
             mp.mark_waiting(s.storage, result[0], s.device)  # written or removed, not taken in yet
             # The space too: asked of the device here, never as the page is drawn; and the
             # old files Garmin's cleanup rules would take (only shown in the questions).
@@ -138,7 +149,7 @@ class MapsPage:
             return (result, ownmaps.overview(s.device, s.storage, result[0]),
                     (s.storage.free_space(), s.storage.capacity()), None,
                     mp.cleanup_plan(s.storage, s.device, result[0]), False,
-                    outside, mp.leftovers(s.storage, result[0], outside))
+                    outside, mp.leftovers(s.storage, result[0], outside), cameras())
 
         def failed(_e):
             # The "Maps" row waited for this answer (show_device): it says the check failed.
@@ -151,6 +162,7 @@ class MapsPage:
         def done(r):
             self.map_cleanup = r[4]  # for the questions before a map is installed or removed
             self.map_answer_at = came.get("at")
+            self.safety_cameras = r[8]
             self.show_maps(r[0], r[1], space=r[2], map_update_type=r[3], no_maps=r[5],
                            unlisted=r[6], old_files=r[7])
             # A device without maps: the page of information show_maps drew, not the content
@@ -167,7 +179,8 @@ class MapsPage:
         supported (`result` None): the map update type Garmin gives, if any, is named;
         `no_maps`: the device has none (maps.DeviceHasNoMaps), nothing to check again.
         `unlisted`: the maps on the device the answer does not name (maps.unlisted);
-        `old_files`: those no map there uses any more (maps.leftovers)."""
+        `old_files`: those no map there uses any more (maps.leftovers). Under the maps of the
+        user's own, the safety cameras read with the maps (safety_cameras_group)."""
         from openexpress import maps as mp
 
         if self.session is None:
@@ -186,6 +199,7 @@ class MapsPage:
                      map_update_type_text(map_update_type) if map_update_type else None)
             if own is not None:  # the maps of your own, whatever serves Garmin's
                 self.show_own_maps(own)
+            safety_cameras_group.show(self)
             return
         all_maps, listed = result  # the maps read, and how many the server listed
         self.maps_cache = all_maps
@@ -195,6 +209,7 @@ class MapsPage:
             _no_maps(self, sec, _("No Maps Available"))
             if own is not None:
                 self.show_own_maps(own)
+            safety_cameras_group.show(self)
             return
         free, total = space
         # Also the maps written or removed that the device takes in when it is unplugged.
@@ -280,6 +295,7 @@ class MapsPage:
 
         if own is not None:
             self.show_own_maps(own)  # right under the installed maps, before those to download
+        safety_cameras_group.show(self)
         available = sorted((m for m in all_maps if not m.listed and not m.waiting
                             and not m.passed_over),
                            key=lambda m: (m.region, m.name))

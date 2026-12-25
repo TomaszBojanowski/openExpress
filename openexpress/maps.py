@@ -481,13 +481,11 @@ def universal_serves(map_update_type, device) -> bool:
                for name in map(str.casefold, device.datatypes()))
 
 
-def check(client, device, ask=None, country=None) -> tuple[list[UniversalMap], int]:
-    """The maps of the device and the count of listed maps (read_maps), restrictions applied;
-    MapsNotSupported when unit-info says the universal map service does not serve it
-    (DeviceHasNoMaps when nothing the device declares may be maps either). `ask`
-    gives unit-info's answer (the window: service.unit_info); none: it is asked here.
-    `country` gives the account's country, asked only when a map is restricted to one; none:
-    such a map is only marked."""
+def _answer(client, device, ask=None) -> tuple[dict, bool]:
+    """The answer of the universal map service for the device (kept: connect.universal_maps),
+    and whether the device is of the older family; MapsNotSupported when unit-info says that
+    service does not serve it (DeviceHasNoMaps when nothing the device declares may be maps
+    either). `ask` gives unit-info's answer; none: it is asked here."""
     # A failed unit-info fails the check: without it, which service serves the device is not
     # known.
     if ask is not None:
@@ -515,9 +513,71 @@ def check(client, device, ask=None, country=None) -> tuple[list[UniversalMap], i
     # families. Only the older family alone uses the device's names and .unl files.
     older = (isinstance(value, str) and value.casefold() == "universaldetect"
              and NAMED_MAPS not in map(str.casefold, device.datatypes()))
+    return answer, older
+
+
+def check(client, device, ask=None, country=None) -> tuple[list[UniversalMap], int]:
+    """The maps of the device and the count of listed maps (read_maps), restrictions applied;
+    what stops it and `ask`: as for _answer (the window gives service.unit_info). `country`
+    gives the account's country, asked only when a map is restricted to one; none: such a map
+    is only marked."""
+    answer, older = _answer(client, device, ask)
     found = read_maps(answer, older_device=device if older else None)
     apply_restrictions(found[0], country)
     return found
+
+
+@dataclass(frozen=True)
+class Variant:
+    """One of the ways Garmin's server offers a map for the device (an install option of its
+    answer), e.g. a region of it: whether the server prefers it, the size of its files together
+    and that of the largest."""
+
+    name: str
+    preferred: bool
+    size: int
+    largest: int
+
+
+@dataclass(frozen=True)
+class Offer:
+    """A map of the server's answer with every variant it lists; `state` as UniversalMap's."""
+
+    name: str
+    version: str
+    state: int
+    can_uninstall: bool
+    variants: tuple[Variant, ...]
+
+
+def _variant(option: dict, map_name: str) -> Variant:
+    sizes = [int(deliverable.get("sizeinbytes") or 0)
+             for file in option.get("files") or []
+             # The download a map install takes (parse_maps).
+             for deliverable in [d for d in file.get("deliverableoptions") or []
+                                 if d.get("type") in (1, None)][:1]]
+    return Variant(option.get("displayname") or map_name, bool(option.get("ispreferred")),
+                   sum(sizes), max(sizes, default=0))
+
+
+def offers(response: dict) -> list[Offer]:
+    """Every map of the server's answer with all its variants, in the server's order. Only the
+    answer is read, nothing of the device."""
+    found = []
+    for m in _listed(response):
+        release = m.get("release") or {}
+        name = m.get("displayname") or release.get("productgroupname") or "?"
+        found.append(Offer(
+            name, f"{release.get('majorversion', '?')}.{release.get('minorversion', '?')}",
+            int(m.get("installationstate") or 0), bool(m.get("canuninstall")),
+            tuple(_variant(option, name) for option in m.get("installoptions") or [])))
+    return found
+
+
+def offered(client, device, ask=None) -> list[Offer]:
+    """The maps Garmin's server lists for the device, each with all its variants (offers);
+    what stops it and `ask`: as for _answer."""
+    return offers(_answer(client, device, ask)[0])
 
 
 def apply_country(maps: list[UniversalMap], country: str | None) -> None:

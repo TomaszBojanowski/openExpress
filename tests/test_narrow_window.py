@@ -452,6 +452,45 @@ def _navigator_maps(read: bool = False):
     return ([m], 1), Overview("Map", [], set(), hidden_folder="Map")
 
 
+def _cameras(failed: bool = False, damaged: bool = False):
+    """Its safety cameras as the Maps page reads them (safety_cameras_group.read): a
+    subscription of five regions, one of each state that has words of its own, with a license,
+    and two copies of the device's files on this computer; `failed`: the list could not be
+    read; `damaged`: a record of an earlier update is, at a path as long as the Flatpak's."""
+    import tempfile
+    from pathlib import Path
+
+    from openexpress import safety_cameras as sc
+    from openexpress.gui.safety_cameras_group import Cameras, Copy
+
+    if failed:
+        return Cameras([], [], error="Safety camera check: no answer of Garmin's server (made-up)")
+    if damaged:
+        with tempfile.TemporaryDirectory() as folder:
+            run = Path(folder, ".var/app/io.github.tomaszbojanowski.OpenExpress/data/openexpress",
+                       "devices/3999999999/safety-cameras/20261021-114800")
+            run.mkdir(parents=True)
+            (run / sc.STATE).write_text("{")
+            try:
+                sc.Run(run).regions()
+            except sc.RecordDamaged as e:
+                return Cameras([], [], error=str(e))
+    sizes = {1: 912_300, 2: 28_900, 3: 525_500, 4: 310_200, 5: 644_800}
+    regions = [sc.Region("010-D9000-00", number, f"006-D9{number:03}-00", size, number == 3,
+                         (sc.DATATYPE,), "")
+               for number, size in sizes.items()]
+    steps = {4: sc.SENT}  # an activation with an outcome nobody knows
+    listed = [sc.Listed(region, f"POI/{region.part_number}.gpi", region.size, region.number == 2,
+                        step=steps.get(region.number))
+              for region in regions]
+    name, license = "Made-up Cameras of a Continent", "https://example.org/license"
+    made = datetime(2026, 10, 21, 11, 48)
+    copies = [Copy(None, (made - timedelta(hours=age)).timestamp(), count)
+              for age, count in ((0, 3), (17, 1))]
+    return Cameras([sc.Subscription(name, "010-D9000-00", license, tuple(regions))], listed,
+                   copies=copies)
+
+
 def _navigator_status_facts():
     """Device Status of the navigator once .System was read: its maps and its update files
     counted from what the session read, the rest of the used space "system"; no diagnostics."""
@@ -576,8 +615,13 @@ def _fill(win, page: str) -> str:
         MainWindow.show_updates(win, _updates(copied="copied" in page), beta=True)
     elif page == "maps-none":
         MainWindow.show_maps(win, ([], 0), None)
-    elif page in ("maps-navigator", "maps-read-navigator"):
-        MainWindow.show_maps(win, *_navigator_maps(read="read" in page), space=NAVIGATOR_SPACE)
+    elif page in ("maps-navigator", "maps-read-navigator", "maps-cameras-navigator",
+                  "maps-cameras-failed-navigator", "maps-cameras-damaged-navigator"):
+        cameras = "cameras" in page
+        if cameras:
+            win.safety_cameras = _cameras(failed="failed" in page, damaged="damaged" in page)
+        MainWindow.show_maps(win, *_navigator_maps(read=cameras or "read" in page),
+                             space=NAVIGATOR_SPACE)
     elif key == "maps":
         # With the row of the space, as the page has it once the maps are read.
         storage = win.session.storage
@@ -861,7 +905,9 @@ DEVICE_PAGES = ["device", "device-maps-noted", "device-update-copied", "device-o
                 "device-drive", "device-refused-drive", "updates-beta",
                 "updates-beta-drive",
                 "updates-beta-copied", "updates-beta-copied-drive", "updates-navigator",
-                "updates-read-navigator", "maps-read-navigator", "status-navigator", "maps",
+                "updates-read-navigator", "maps-read-navigator", "maps-cameras-navigator",
+                "maps-cameras-failed-navigator", "maps-cameras-damaged-navigator",
+                "status-navigator", "maps",
                 "maps-none", "maps-navigator", "apps",
                 "music", "activities", "courses", "courses-empty",
                 "courses-uncounted", "status"]
@@ -883,6 +929,55 @@ def test_every_page_of_the_device_view_fits_the_narrowest_window(narrow_window, 
     _iterate(0.05)
     assert win.pages.get_visible_child_name() == key
     _assert_fits(win.device_view, win)
+
+
+@pytest.mark.parametrize("language", LANGUAGES)
+def test_the_command_to_copy_fits_the_narrowest_window_in_the_flatpak_too(narrow_window,
+                                                                          monkeypatch, language):
+    """Under a region of safety cameras whose activation has an outcome nobody knows: the
+    command, which in the Flatpak starts with the name of the app, a long word."""
+    from gi.repository import Adw
+
+    from openexpress import paths
+
+    monkeypatch.setattr(paths, "in_flatpak", lambda: True)
+    win = narrow_window(language, width=NARROWEST)
+    key = _fill(win, "maps-cameras-navigator")
+    win.navigation.set_animate_transitions(False)
+    win.navigation.push(win.device_view)
+    win.select_section(key)
+    _iterate(0.05)
+    (command,) = [row for row in descendants(win.sections[key].page)
+                  if isinstance(row, Adw.ActionRow) and "flatpak run" in row.get_title()]
+    assert command.get_mapped()
+    _assert_fits(win.device_view, win)
+
+
+@pytest.mark.parametrize("language", LANGUAGES)
+@pytest.mark.parametrize("question", ["update", "restore"])
+def test_the_questions_of_the_safety_cameras_fit_the_narrowest_window(narrow_window, language,
+                                                                      question):
+    """The question before an update, with its license and its warning, and the question of
+    Restore…, with the copies to choose from: no wider than the narrowest window."""
+    from gi.repository import Gtk
+
+    from openexpress.gui import safety_cameras_group
+
+    win = narrow_window(language, width=NARROWEST)
+    _fill(win, "maps-cameras-navigator")
+    if question == "update":
+        safety_cameras_group.ask_update(win, win.safety_cameras.found[0])
+    else:
+        safety_cameras_group.ask_restore(win)
+    dialog = win.get_visible_dialog()
+    deadline = time.monotonic() + 5
+    while time.monotonic() < deadline and not dialog.get_mapped():
+        _iterate(0.01)
+    _iterate(0.2)
+    assert dialog.get_mapped()
+    assert dialog.measure(Gtk.Orientation.HORIZONTAL, -1)[0] <= NARROWEST
+    assert dialog.get_width() <= win.get_width()
+    dialog.force_close()
 
 
 @pytest.mark.parametrize("language", ["en", "pl"])

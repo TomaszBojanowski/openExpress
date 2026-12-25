@@ -47,6 +47,8 @@ PLACES = {
     "playlist-add": ("en 360", "360 de"),
     "primary-training": ("en 360", ""),
     "primary-wearable": ("en 360", ""),
+    "safety-cameras-restore": ("en 360", ""),
+    "safety-cameras-update": (None, "360 *; 620 *; 1000 *"),
     "update-install": (None, "360 *; 620 *; 1000 *"),
     "update-install-all": (None, "360 *; 620 *; 1000 *"),
 }

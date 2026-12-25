@@ -30,6 +30,7 @@ the two are separate installations, see
 | `openexpress updates --install PART…\|all [--apply]` | download with MD5 check and copy to the device, which installs the update once unplugged ([details](#updates)) |
 | `openexpress updates --install PART… --hidden-folder-trial [--apply]` | as `--install`, for updates whose folder a watch hides inside `GARMIN`, but the file it replaces is kept in `hidden-folder-trial/` in openExpress's data folder (its SHA-256 printed) and the first refusal ends it; part numbers only, not `all`; the window does not offer it |
 | `openexpress maps [--all]` | installed maps and maps of your own; `--all` also those available for download (TopoActive, base maps, CourseView, Ski) |
+| `openexpress maps regions` | every map with the variants Garmin's server lists for it (for a road map, its regions): their sizes, the largest file of each and the one the server prefers; read from the server's answer alone ([details](#maps-regions)) |
 | `openexpress maps install NAME [--apply]` | install a map assigned to the device (download, activation, write) |
 | `openexpress maps install NAME --hidden-folder-trial [--apply]` | a trial: install a map whose files go to a folder the device hides from the file manager (a car navigator's `.System`), over a direct USB connection; see [Maps on a car navigator](guide.md#maps-on-a-car-navigator-a-trial) |
 | `openexpress maps update [--apply]`, `maps remove NAME [--apply]` | update and remove maps |
@@ -38,7 +39,7 @@ the two are separate installations, see
 | `openexpress maps remove --own NAME [--apply]` | remove a map of your own that was copied with `maps add` |
 | `openexpress safety-cameras` | experimental: Garmin's safety cameras (Cyclops) on a navigator: the subscriptions Garmin's server lists for the device and the state of each region ([details](#safety-cameras)) |
 | `openexpress safety-cameras update [--region N \| --all \| --activate-again N] [--accept-license] [--apply]` | experimental: update the safety cameras on the device: download, a copy of the device's folder on this computer, one activation on Garmin's server for each region, write and read back ([details](#safety-cameras)) |
-| `openexpress safety-cameras restore [--apply]` | experimental: write back the safety camera files that openExpress copied to this computer before its last update of them ([details](#safety-cameras)) |
+| `openexpress safety-cameras restore [--copy N] [--apply]` | experimental: write back the safety camera files that openExpress copied to this computer before its last update of them, or before an earlier one ([details](#safety-cameras)) |
 | `openexpress apps [--builtin]` | Connect IQ apps on the device and in your Garmin account, available updates; `--builtin` also lists built-in activities |
 | `openexpress apps install NAME [--allow-permissions] [--apply]` | install an app from your Garmin account; `--allow-permissions` allows the new permissions it asks for |
 | `openexpress apps update [--allow-permissions] [--apply]` | update every installed app that has an update |
@@ -239,11 +240,39 @@ install the update now or later, then restarts.
   whole against its MD5. The device's other updates go first, its own software last, and the first
   failure stops the rest, saying what is on the device.
 
+### maps regions
+
+`openexpress maps regions` lists every map Garmin's server has for the connected device with all
+the variants the server offers for it; for a road map these are its regions. It reads the same
+answer as `openexpress maps`, which openExpress keeps for an hour, and nothing of the device but
+its `GarminDevice.xml`. So it also works for a map in a folder the device hides from the file
+manager (a car navigator's `.System`), which `maps` cannot read. Nothing is downloaded, activated
+or written.
+
+With made-up names and numbers:
+
+```
+$ openexpress maps regions
+Map regions for Made-up Navigator, as Garmin's server lists them:
+Made-up City Navigator 2027.30: installed; the server allows removing it
+  Made-up Full Continent                              9.0 GB  largest file 5.4 GB · a file over 4 GiB
+  Made-up Islands                                     1.3 GB  largest file 1.2 GB · preferred
+  Made-up Peninsula                                   2.5 GB  largest file 2.5 GB
+```
+
+- After the map's name and version comes its state as the server gives it (`not installed`,
+  `installed`, `partly installed`, or `installed, newer than the version Garmin's server has`)
+  and, for a map the device has, whether the server allows removing it.
+- `preferred` marks the variant the server prefers when a map has more than one; `maps install`
+  and `maps update` take that one. openExpress cannot choose another variant yet.
+- `a file over 4 GiB` marks a variant that has such a file.
+
 ### safety-cameras
 
 `openexpress safety-cameras` (experimental) lists the safety camera subscriptions Garmin's server
 has for the connected device, each with its regions. It needs no Garmin account: the server knows
-the device by its Unit ID.
+the device by its Unit ID. The window has the same in the group **Safety Cameras** of the Maps
+page ([guide](guide.md#safety-cameras-experimental)).
 
 The list and the dry run of an update, with made-up numbers:
 
@@ -260,7 +289,7 @@ License (EULA): https://example.org/license
 
 $ openexpress safety-cameras update
 This is an experimental feature.
-It has not been tested on a real car navigator yet. openExpress first copies the device's POI folder to this computer, and `openexpress safety-cameras restore` writes those files back. An activation stays on Garmin's server.
+It has been tried on one car navigator model so far. openExpress first copies the device's POI folder to this computer, and `openexpress safety-cameras restore` writes those files back. An activation stays on Garmin's server.
 Updating safety cameras: 1 region, download 28.9 kB
   + POI/006-D9002-00.gpi  28.9 kB  (region 2)
 1 more region has an update. Check on the device that the updated region works. Then update the rest: openexpress safety-cameras update --all
@@ -291,8 +320,8 @@ Dry run: nothing was downloaded, activated or written. Add --apply, and --accept
 - An activation stays on Garmin's server and cannot be undone; whether Garmin limits their
   number is not known. So each is sent once. A refusal, or an answer that does not come, stops
   the update, and openExpress never sends an activation again on its own. After an answer that
-  did not come the list says `activation sent before, outcome not known; left out`, and only
-  `--activate-again N` sends the activation of region N again.
+  did not come, or a server error (HTTP 5xx), the list says `activation sent before, outcome
+  not known; left out`, and only `--activate-again N` sends the activation of region N again.
 - The first update of a device takes one region: the smallest that has an update, or
   `--region N`. Unplug the device and check that its safety cameras work; `--all` then updates
   every other region that has an update.
@@ -305,8 +334,15 @@ Dry run: nothing was downloaded, activated or written. Add --apply, and --accept
   that copy has them: the old file of a region and its old unlock files together, each read
   back. Of the files the copy does not have, only those the update itself wrote are removed; any
   other one stays and is named. No other file of the folder is touched and Garmin's server is
-  not asked. After a broken connection, run it again: it goes on where it stopped. We don't
-  know yet whether a region's old files still work once Garmin's server has activated it again.
+  not asked. After a broken connection, run it again: it goes on where it stopped. It is not
+  known yet whether the old files still work after an activation.
+- openExpress keeps the copy made before each update. `safety-cameras restore --copy N` writes
+  back an earlier one: 1 is the newest, 2 the one before it, and a dry run lists them with their
+  dates. The regions updated since that copy was made all go back to the files it has, and the
+  files those updates added are removed.
+- Beside each copy openExpress keeps a record of its update (`copy.json`, `state.json`). When
+  one of them is damaged, every `safety-cameras` command stops and names the file: nothing is
+  updated or restored until it is fixed or moved away. openExpress does not remove it.
 - With `--path` safety cameras are only listed.
 
 ### courses

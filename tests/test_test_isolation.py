@@ -78,6 +78,52 @@ def test_a_window_of_a_test_stops_listening_when_the_test_ends(monkeypatch):
         win.destroy()
 
 
+def test_the_work_a_test_left_in_the_background_is_over_before_it_ends():
+    """What a window test waits for before its window goes (background_ended): the threads it
+    started, each answer of theirs taken in the main loop, and the work an answer starts."""
+    import threading
+    import time
+
+    from fakes import background_ended
+    from gi.repository import GLib
+
+    before, done = set(threading.enumerate()), []
+
+    def second():
+        time.sleep(0.1)
+        GLib.idle_add(lambda: done.append("second") and False)
+
+    def answer_of_the_first() -> bool:
+        done.append("first")
+        threading.Thread(target=second, daemon=True).start()  # as an answer starts a count
+        return False
+
+    def first():
+        time.sleep(0.1)
+        GLib.idle_add(answer_of_the_first)
+
+    threading.Thread(target=first, daemon=True).start()
+    background_ended(before)
+    assert done == ["first", "second"]
+    assert set(threading.enumerate()) == before
+
+
+def test_a_thread_left_after_the_limit_fails_the_test():
+    import threading
+
+    from fakes import background_ended
+
+    before, go_on = set(threading.enumerate()), threading.Event()
+    held = threading.Thread(target=go_on.wait, name="held-by-the-test", daemon=True)
+    held.start()
+    try:
+        with pytest.raises(AssertionError, match="held-by-the-test"):
+            background_ended(before, seconds=0.2)
+    finally:
+        go_on.set()
+        held.join(5)
+
+
 def test_the_desktop_and_processes_of_this_computer_are_not_seen():
     """No test takes this computer for a KDE desktop: its environment and its processes."""
     import os

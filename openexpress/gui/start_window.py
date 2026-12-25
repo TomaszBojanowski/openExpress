@@ -331,7 +331,7 @@ class StartWindow:
         """Several Garmin devices are connected: the start page shows a tile for each (never
         an address), the device pages say to choose one. Nothing is opened until one is
         chosen."""
-        self.maps_cache = self.updates_cache = None
+        self.maps_cache = self.updates_cache = self.safety_cameras = None
         self.map_cleanup, self.maps_noted = [], []
         self.update_state = self.map_state = None
         self.update_checked_at = self._update_record_at = None

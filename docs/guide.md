@@ -394,6 +394,39 @@ Stopped partway, the map shows as incomplete, without the version and the size t
 (they describe the whole map, not what is on the device); installing it again downloads nothing
 again and writes only what is missing, and its dry run says how much is downloaded.
 
+### Safety cameras (experimental)
+
+For a car navigator with a safety camera subscription (Garmin's Cyclops), the Maps page has a
+group **Safety Cameras** under the maps of your own. It needs no Garmin account: Garmin's server
+knows the device by its Unit ID. A device that takes no safety cameras is not asked about, and a
+device without a subscription has no group.
+
+Each subscription is a row under the name Garmin's server gives it. The row says what there is to
+do, for example “4 regions to update · 1.9 MB · 1 region left out”. Opened, it lists the regions,
+each with its size and its state; Garmin gives a region a number, not a name.
+
+**Update** asks first. The question links to the subscription's license (**License Agreement
+(EULA)**) and says that an activation on Garmin's server cannot be undone; **Accept and Update**
+starts the update. openExpress copies the device's safety camera files to this computer, then
+activates each region once on Garmin's server, writes its files to the device and reads them back.
+The first update of a device takes one region, the smallest: unplug the device, check that its
+safety cameras work, then update the rest. Do not unplug the device while an update runs.
+
+If an update is interrupted after an activation, the row says “Update interrupted” and its button
+is **Finish Update**, which writes the regions that wait without another activation. If an
+activation got no answer, nobody knows whether Garmin's server counted it, and openExpress never
+sends it again by itself: the row says that a region needs attention, and the region shows the
+command that sends its activation again, with a button that copies it.
+
+The row **Copies of the Previous Files** has **Restore…**, which writes the files back as they
+were before an update: of the newest copy, or of an earlier one you choose. The regions updated
+since that copy go back to its files, and the files those updates added are removed. Activations
+on Garmin's server stay, and it is not known yet whether the old files still work after one.
+
+It has been tried on one car navigator model so far: a user updated ten regions on a
+DriveSmart 76 from the command line, which does the same steps
+([`safety-cameras`](cli.md#safety-cameras)).
+
 ## Maps of your own
 
 Besides the maps Garmin offers, a device with maps also takes map files made by others, for

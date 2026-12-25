@@ -696,7 +696,8 @@ WRITING = {"Syncing…", "Installing Update…", "Installing Updates…", "Copyi
            "Installing {name}…",
            "Removing {name}…", "Restoring the Order…", "Installing Apps…", "Saving…",
            "Copying Music…", "Removing…", "Removing the Memory Dumps…",
-           "Removing the Update File…", "Updating Satellite Data…"}
+           "Removing the Update File…", "Updating Satellite Data…", "Updating Safety Cameras…",
+           "Restoring Safety Camera Files…"}
 
 
 def test_every_task_that_writes_to_the_device_says_so():

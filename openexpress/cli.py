@@ -2382,6 +2382,65 @@ def _load_maps(args, client, own: bool):
     return st, dev, all_maps, listed
 
 
+def _maps_regions(args, client) -> int:
+    """`maps regions`: every map of Garmin's answer with all the variants the server lists for
+    it (its regions), each with its size and its largest file, and the one the server
+    prefers of several; of a map the device has, whether the server allows removing it. Read
+    from the answer of the map check alone, which is kept as for `maps`: nothing
+    of the device but its GarminDevice.xml, so also for a map in a folder the device hides.
+    Nothing is downloaded, activated or written."""
+    from openexpress import maps as mp
+    from openexpress.device import ptp
+
+    _st, dev = open_device(args)
+    if args.path:  # a folder (maybe a copy): the universal map service, as for `maps`
+        found = mp.offers(client.universal_maps(dev.raw))
+    else:
+        found = mp.offered(client, dev,
+                           ask=lambda: _unit_info(client, dev) if dev.unit_id else {})
+    if not found:
+        print(mp.no_maps_message())
+        return 0
+    states = {
+        # TRANSLATORS: `openexpress maps regions`: the state of a map as Garmin's server gives
+        # it, after the map's name and version ("City Navigator 2027.30: installed; …")
+        0: pgettext("map state", "not installed"),
+        # TRANSLATORS: `openexpress maps regions`: the state of a map as Garmin's server gives
+        # it
+        1: pgettext("map state", "installed"),
+        # TRANSLATORS: `openexpress maps regions`: the state of a map as Garmin's server gives
+        # it: the device has a part of its files
+        2: pgettext("map state", "partly installed"),
+        # TRANSLATORS: `openexpress maps regions`: the state of a map as Garmin's server gives
+        # it: the device has a newer version of it than the server
+        3: pgettext("map state", "installed, newer than the version Garmin's server has"),
+    }
+    print(_("Map regions for {device}, as Garmin's server lists them:")
+          .format(device=dev.description))
+    for m in found:
+        said = [states.get(m.state, str(m.state))]
+        if m.state:  # of a map the device has
+            # TRANSLATORS: `openexpress maps regions`, after the state of a map: Garmin's
+            # answer says whether the map may be removed from the device
+            said.append(_("the server allows removing it") if m.can_uninstall
+                        else _("the server does not allow removing it"))
+        print(f"{m.name} {m.version}: {'; '.join(said)}")
+        for v in m.variants:
+            # TRANSLATORS: `openexpress maps regions`, after the size of a variant of a map:
+            # the size of the largest of its files
+            said = [_("largest file {size}").format(size=human_size(v.largest))]
+            if v.preferred and len(m.variants) > 1:
+                # TRANSLATORS: `openexpress maps regions`: the variant of a map that Garmin's
+                # server marks as the preferred one
+                said.append(pgettext("map variant", "preferred"))
+            if v.largest > ptp.MAX_OBJECT_SIZE:
+                # TRANSLATORS: `openexpress maps regions`: a variant of a map one of whose files
+                # is larger than 4 GiB
+                said.append(_("a file over 4 GiB"))
+            print(f"  {v.name:48} {human_size(v.size):>9}  {' · '.join(said)}")
+    return 0
+
+
 def _account_country(dev) -> str | None:
     """The country of the Garmin account, for a map Garmin does not offer in a country: only
     with a saved login and for a device of the account (its ownership checked first);
@@ -2513,6 +2572,8 @@ def cmd_maps(args) -> int:
         # option, not translated
         raise mp.MapError(_("With --path, maps are only checked; install or change them on the "
                             "connected device."))
+    if args.maps_cmd == "regions":
+        return _maps_regions(args, client)
     st, dev, all_maps, listed = _load_maps(args, client, own=own)
     if args.maps_cmd == "add":
         return _maps_add(args, dev, st, all_maps)
@@ -2800,43 +2861,41 @@ def _safety_cameras_update(args, st, dev, client, found, regions) -> int:
             # TRANSLATORS: `openexpress safety-cameras update --apply`, after each region
             print(_("Region {number}: updated.").format(number=r.region.number))
 
-    waiting = [r for r in regions if r.state == sc.WAITS]
-    for r in waiting:
+    plan = sc.planned(found, regions, dev.unit_id, number=args.region, everything=args.all,
+                      again=args.activate_again)
+    for r in plan.finish:
         print(_("Region {number} was activated before and its files wait on this computer: "
                 "they are written without another activation.").format(number=r.region.number))
-    if waiting and not args.apply:
+    if plan.finish and not args.apply:
         print(_("Dry run: nothing was changed. Add --apply."))
         return 0
-    if waiting:
+    if plan.finish:
         try:
             with _progress() as progress:
-                for n, r in enumerate(waiting, 1):
-                    sc.write(st, r.run, r, progress, n, len(waiting))
-                    updated.append(r)
+                sc.finish(st, plan.finish, progress, updated.append)
         finally:
             said()
         print(_("Unplug the device and check that its safety cameras work."))
         return 0
 
-    chosen = sc.choose(regions, dev.unit_id, number=args.region, everything=args.all,
-                       again=args.activate_again)
+    chosen, left, licenses = plan.regions, plan.left, plan.licenses
     if not chosen:
         print(_("No region has an update."))
         return 0
     print(_("This is an experimental feature."))
-    # TRANSLATORS: `openexpress safety-cameras update`, before anything is done; {folder}: the
-    # device's folder of safety cameras, e.g. POI; keep the command
-    print(_("It has not been tested on a real car navigator yet. openExpress first copies the "
-            "device's {folder} folder to this computer, and `openexpress safety-cameras restore` "
-            "writes those files back. An activation stays on Garmin's server.")
-          .format(folder=sc.folder_of(dev)))
+    # TRANSLATORS: `openexpress safety-cameras update`, before anything is done, after "It has
+    # been tried on one car navigator model so far."; {folder}: the device's folder of safety
+    # cameras, e.g. POI; keep the command
+    how = _("openExpress first copies the device's {folder} folder to this computer, and "
+            "`openexpress safety-cameras restore` writes those files back. An activation stays "
+            "on Garmin's server.").format(folder=sc.folder_of(dev))
+    print(f"{sc.tried_text()} {how}")
     print(ngettext("Updating safety cameras: {count} region, download {size}",
                    "Updating safety cameras: {count} regions, download {size}", len(chosen))
           .format(count=len(chosen), size=human_size(sum(r.region.size for r in chosen))))
     for r in chosen:
         name = _("region {number}").format(number=r.region.number)
         print(f"  + {r.path}  {human_size(r.region.size)}  ({name})")
-    left = sum(1 for r in regions if r.state == sc.TO_UPDATE and r not in chosen)
     more = ngettext(
         # TRANSLATORS: `openexpress safety-cameras update`; keep the command
         "{count} more region has an update. Check on the device that the updated region "
@@ -2844,8 +2903,6 @@ def _safety_cameras_update(args, st, dev, client, found, regions) -> int:
         "{count} more regions have an update. Check on the device that the updated region "
         "works. Then update the rest: openexpress safety-cameras update --all",
         left).format(count=left)
-    licenses = [s.license_url for s in found
-                if s.license_url and any(r.region.subscription == s.part_number for r in chosen)]
     if not args.apply:
         if left:
             print(more)
@@ -2877,15 +2934,24 @@ def _safety_cameras_update(args, st, dev, client, found, regions) -> int:
 
 def _safety_cameras_restore(args, st, dev) -> int:
     """`safety-cameras restore`: the files of the regions the last update came to as the copy
-    made before it has them; a dry run without --apply."""
+    made before it has them; with --copy N, as the copy of an earlier update has them (1: the
+    newest), and those of the regions updated since with them. A dry run without --apply."""
     from openexpress import safety_cameras as sc
 
-    run = sc.Run.latest(dev.unit_id)
-    if run is None:
+    def made(run) -> str:
+        return time.strftime("%Y-%m-%d %H:%M", time.localtime(run.copied()["at"]))
+
+    copies = sc.Run.all(dev.unit_id)[::-1]  # the newest first
+    if not copies:
         raise sc.SafetyCameraError(_("This computer has no copy of the device's safety camera "
                                      "files: openExpress has not updated them."))
-    when = time.strftime("%Y-%m-%d %H:%M", time.localtime(run.copied()["at"]))
-    plan = sc.to_restore(st, run)
+    if not 1 <= args.copy <= len(copies):
+        # TRANSLATORS: `openexpress safety-cameras restore --copy N`; {number}: the N given
+        raise sc.SafetyCameraError(_("This computer has no copy {number} of the device's safety "
+                                     "camera files.").format(number=args.copy))
+    run, later, older = copies[args.copy - 1], copies[:args.copy - 1], copies[args.copy:]
+    when = made(run)
+    plan = sc.to_restore(st, run, later)
     count = len(plan.back) + len(plan.remove)
     if count:
         # TRANSLATORS: `openexpress safety-cameras restore`, above the files; {date}: when the
@@ -2910,6 +2976,21 @@ def _safety_cameras_restore(args, st, dev) -> int:
                        "files", len(plan.others)).format(count=len(plan.others)))
         for path in plan.others:
             print(f"  {path}")
+    if older and not (count and args.apply):
+        # TRANSLATORS: `openexpress safety-cameras restore`, above the copies made before
+        # earlier updates
+        print(_("Older copies on this computer:"))
+        for number, copy in enumerate(older, args.copy + 1):
+            regions = len(copy.regions())
+            # TRANSLATORS: `openexpress safety-cameras restore`: a copy of the device's safety
+            # camera files on this computer; {number}: what --copy takes for it, {date}: when it
+            # was made, {count}: how many regions the update it was made before came to
+            print("  " + ngettext("{number}: {date}, before the update of {count} region",
+                                  "{number}: {date}, before the update of {count} regions",
+                                  regions).format(number=number, date=made(copy), count=regions))
+        # TRANSLATORS: `openexpress safety-cameras restore`, under the older copies; keep the
+        # command, N stands for the number of a copy
+        print(_("To restore one of them: openexpress safety-cameras restore --copy N"))
     if not count:
         return 0
     if not args.apply:
@@ -4369,6 +4450,9 @@ def build_parser() -> argparse.ArgumentParser:
     cleanup_help = _("remove old map files that Garmin lists and no map on the device uses")
     m = msub.add_parser("cleanup", help=cleanup_help)
     m.add_argument("--apply", action="store_true", help=cleanup_help)
+    msub.add_parser("regions", help=_("every map with the variants Garmin's server lists for "
+                                      "it (its regions): sizes, the largest file and the "
+                                      "preferred one; nothing is read but the server's answer"))
     m = msub.add_parser("add", help=_("copy a map of your own (.img) to the device"))
     m.add_argument("file", metavar="FILE", help=_("a Garmin map file (.img) on this computer"))
     m.add_argument("--name", help=_("the file name on the device (default: that of FILE)"))
@@ -4395,6 +4479,9 @@ def build_parser() -> argparse.ArgumentParser:
                    help=_("activate the regions on Garmin's server and write them to the device"))
     m = csub.add_parser("restore", help=_("write back the safety camera files copied to this "
                                           "computer before the last update"))
+    m.add_argument("--copy", type=int, default=1, metavar="N",
+                   help=_("write back the copy made before an earlier update: 1 is the newest "
+                          "(default), 2 the one before it; a dry run lists them"))
     m.add_argument("--apply", action="store_true", help=_("write them back to the device"))
     s.set_defaults(func=cmd_safety_cameras)
 
