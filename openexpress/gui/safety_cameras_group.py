@@ -114,7 +114,7 @@ def _summary(regions: list[sc.Listed]) -> str:
         said += [ngettext("{count} region to update", "{count} regions to update",
                           states[sc.TO_UPDATE]).format(count=states[sc.TO_UPDATE]),
                  human_size(sum(r.region.size for r in regions if r.state == sc.TO_UPDATE))]
-    elif not unanswered:
+    elif not unanswered and (states[sc.UP_TO_DATE] or not regions):
         # TRANSLATORS: subtitle of a safety camera subscription on the Maps page: no region of
         # it has an update
         said.append(_("Up to date"))
@@ -129,6 +129,12 @@ def _summary(regions: list[sc.Listed]) -> str:
         # Garmin's server marks for installing again, which openExpress does not update
         said.append(ngettext("{count} region left out", "{count} regions left out",
                              left_out).format(count=left_out))
+    if not_taken := states[sc.NOT_TAKEN]:
+        # TRANSLATORS: subtitle of a safety camera subscription on the Maps page: regions whose
+        # kind of file the device has no folder for
+        said.append(ngettext("{count} region not for this device",
+                             "{count} regions not for this device",
+                             not_taken).format(count=not_taken))
     return caption(*said)
 
 

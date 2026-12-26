@@ -6,7 +6,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: openexpress\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-26 15:53+0100\n"
+"POT-Creation-Date: 2026-12-26 15:55+0100\n"
 "PO-Revision-Date: 2026-10-11 02:36+0200\n"
 "Last-Translator: Tomasz Bojanowski\n"
 "Language-Team: none\n"
@@ -10363,6 +10363,16 @@ msgid_plural "{count} regions left out"
 msgstr[0] "{count} region pominięty"
 msgstr[1] "{count} regiony pominięte"
 msgstr[2] "{count} regionów pominiętych"
+
+#. TRANSLATORS: subtitle of a safety camera subscription on the Maps page: regions whose
+#. kind of file the device has no folder for
+#: openexpress/gui/safety_cameras_group.py
+#, python-brace-format
+msgid "{count} region not for this device"
+msgid_plural "{count} regions not for this device"
+msgstr[0] "{count} region nie dla tego urządzenia"
+msgstr[1] "{count} regiony nie dla tego urządzenia"
+msgstr[2] "{count} regionów nie dla tego urządzenia"
 
 #. TRANSLATORS: toast after a command was copied to the clipboard
 #: openexpress/gui/safety_cameras_group.py
