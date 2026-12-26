@@ -954,6 +954,48 @@ def test_the_command_to_copy_fits_the_narrowest_window_in_the_flatpak_too(narrow
 
 
 @pytest.mark.parametrize("language", LANGUAGES)
+def test_an_option_of_the_command_line_is_never_broken_between_two_lines(narrow_window, language):
+    """Under a region of safety cameras whose activation has an outcome nobody knows, the
+    sentence names --apply and --accept-license: each is whole on one line of the narrowest
+    window, and at every width from the widest of them up to the row's own, in the label's font.
+    (The places where Pango may break a line are not asked: PyGObject gives them wrongly.)"""
+    from gi.repository import Gtk, Pango
+
+    win = narrow_window(language, width=NARROWEST)
+    key = _fill(win, "maps-cameras-navigator")
+    win.navigation.set_animate_transitions(False)
+    win.navigation.push(win.device_view)
+    win.select_section(key)
+    _iterate(0.05)
+    (label,) = [w for w in descendants(win.sections[key].page) if isinstance(w, Gtk.Label)
+                and w.get_mapped() and "apply" in w.get_text()]
+    text = label.get_layout().get_text()
+    options = [found.span() for found in re.finditer(r"-\u2060?-[\w\u2060-]+", text)]
+    assert [text[a:b].replace("\u2060", "") for a, b in options] == [
+        "--apply", "--accept-license"]
+
+    def broken(layout) -> list[str]:
+        """The options a line of `layout` starts inside of."""
+        starts = [len(text.encode()[:layout.get_line_readonly(n).start_index].decode())
+                  for n in range(layout.get_line_count())]
+        return [text[a:b] for a, b in options if any(a < at < b for at in starts)]
+
+    assert label.get_layout().get_line_count() > 1  # the sentence does wrap here
+    assert not broken(label.get_layout())
+    # Narrower than a word no line holds it whole: each option with what is written against
+    # it (a full stop, a word tied to it by a hard space).
+    words = [found.group() for found in re.finditer(r"[^ \n]+", text)
+             if any(found.start() <= a and b <= found.end() for a, b in options)]
+    widest = max(label.create_pango_layout(word).get_pixel_size()[0] for word in words)
+    assert widest < label.get_width()
+    for width in range(widest + 1, label.get_width() + 1):
+        layout = label.create_pango_layout(text)
+        layout.set_wrap(Pango.WrapMode.WORD_CHAR)
+        layout.set_width(width * Pango.SCALE)
+        assert not broken(layout), f"{broken(layout)} on two lines at {width} px"
+
+
+@pytest.mark.parametrize("language", LANGUAGES)
 @pytest.mark.parametrize("question", ["update", "restore"])
 def test_the_questions_of_the_safety_cameras_fit_the_narrowest_window(narrow_window, language,
                                                                       question):

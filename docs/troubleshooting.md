@@ -91,6 +91,11 @@ In**, and `openexpress login` says to run `openexpress setup --from-installer
 If the login window does not capture the ticket, use `openexpress login --manual`: you
 sign in using a regular browser and paste the final URL containing `ticket=ST-…`.
 
+Some checks need no sign-in: software updates, maps, safety cameras and the information about the
+device go to Garmin's update server without your account. When that server refuses one of them
+(HTTP 401 or 403), openExpress says `Garmin's server refused the request` and does not ask you to
+sign in again, because signing in changes nothing there. Try again later.
+
 ## Log file
 
 openExpress keeps a log of what it does, to make problems easier to find:

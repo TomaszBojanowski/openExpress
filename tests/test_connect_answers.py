@@ -133,3 +133,72 @@ def test_the_other_answers_that_fail_are_said_by_their_code(status, words):
     client = client_answering(CONSENT, response(status, b""))
     said, code, _body = error_of(lambda: client.consent("DI_CONNECT_UPLOAD"))
     assert said == words and code == status
+
+
+# --- a request that needs no sign-in, refused (401, 403) ------------------------------------
+
+REFUSED = ("{what}: Garmin's server refused the request (HTTP {status}). This request needs no "
+           "sign-in, so signing in again will not help. Try again later.")
+REFUSED_PL = ("{what}: serwer Garmina odmówił (HTTP {status}). To zapytanie nie wymaga logowania, "
+              "więc ponowne logowanie nie pomoże. Spróbuj ponownie później.")
+XML = b"<Device/>"
+# Each request the program makes without the sign-in: (a part of its address, its name, the call).
+UNSIGNED = {
+    "device-info": ("api/unit-info/", "Device info",
+                    lambda c: c.unit_info(DEVICE_UNIT, "006-B0000-00")),
+    "updates": ("api/device-software/v1/updates", "Software update check",
+                lambda c: c.software_updates(XML)),
+    "maps": ("api/maps/universal/update", "Map check", lambda c: c.universal_maps(XML)),
+    "map-activation": ("api/maps/universal/activate", "Map activation",
+                       lambda c: c.activate_maps(XML, [{"regionpartnumber": "010-MADEUP"}])),
+    "cameras": ("/products/updates/", "Safety camera check",
+                lambda c: c.safety_camera_updates(DEVICE_UNIT)),
+    "camera-activation": ("/safetycameras/", "Safety camera activation",
+                          lambda c: c.activate_safety_cameras(DEVICE_UNIT, "MADEUP", 991)),
+}
+
+
+@pytest.mark.parametrize("status", [401, 403])
+@pytest.mark.parametrize("name", sorted(UNSIGNED))
+def test_a_request_without_the_sign_in_that_is_refused_does_not_say_to_sign_in(name, status, xdg):
+    """Signing in again would change nothing: the request carries no sign-in."""
+    from openexpress.connect import Unauthorized
+
+    path, what, call = UNSIGNED[name]
+    client = client_answering(path, response(status, b"refused"))
+    with pytest.raises(ApiError) as error:
+        call(client)
+    assert str(error.value) == REFUSED.format(what=what, status=status)
+    assert error.value.status == status and not isinstance(error.value, Unauthorized)
+
+
+def test_the_refusal_in_polish(xdg):
+    path, _what, call = UNSIGNED["cameras"]
+    with in_language("pl"):
+        said, code, _body = error_of(lambda: call(client_answering(path, response(403, b""))))
+    assert said == REFUSED_PL.format(what="Sprawdzanie fotoradarów", status=403) and code == 403
+
+
+def test_a_refusal_of_a_request_without_the_sign_in_never_blames_the_clock(xdg):
+    """An answer dated far from this computer's clock: only a request signed with the sign-in
+    is refused for that."""
+    from email.utils import formatdate
+
+    from openexpress.connect import ClockSkew
+
+    path, what, call = UNSIGNED["maps"]
+    late = response(403, b"")
+    late.headers["Date"] = formatdate(1_000_000_000, usegmt=True)
+    with pytest.raises(ApiError) as error:
+        call(client_answering(path, late))
+    assert not isinstance(error.value, ClockSkew)
+    assert str(error.value) == REFUSED.format(what=what, status=403)
+
+
+@pytest.mark.parametrize("status", [401, 403])
+def test_a_request_with_the_sign_in_that_is_refused_still_says_to_sign_in(status):
+    from openexpress.connect import Unauthorized
+
+    client = client_answering(CONSENT, response(status, b""))
+    with pytest.raises(Unauthorized, match="the sign-in has expired .* Sign in again"):
+        client.consent("DI_CONNECT_UPLOAD")

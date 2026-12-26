@@ -327,11 +327,12 @@ def test_an_activation_with_an_unknown_outcome_gives_the_command_to_copy_not_a_b
     command = "openexpress safety-cameras update --activate-again 2"
     summary = ("1 region to update\u00a0· 1.2\u00a0kB\u00a0· 1 region needs attention"
                "\u00a0· 1 region left out")
-    # A row's subtitle is markup.
+    # A row's subtitle is markup. A word joiner follows each hyphen of an option, which keeps
+    # the option on one line.
     why = ("45\u00a0B\u00a0· activation sent before, outcome not known; left out\n"
            "Garmin&apos;s server may have counted this activation. To send it again, run the "
            "command below in a terminal. On its own it only shows what it would do: add "
-           "--apply and --accept-license to send the activation.")
+           "-\u2060-\u2060apply and -\u2060-\u2060accept-\u2060license to send the activation.")
     assert said(sec)["Safety Cameras"] == [
         ("Made-up Cameras", summary),
         ("Region 1", "1.2\u00a0kB\u00a0· update available"),
