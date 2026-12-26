@@ -504,6 +504,37 @@ def test_check_again_reads_the_list_anew(opened):
     wait(lambda: r.server.asked == ["list", "list"] and not r.win.busy, "the list asked again")
 
 
+def test_check_again_reads_the_list_anew_on_a_device_that_hides_folders_too(opened, in_the_window):
+    """A car navigator hides folders, so Check Again reads them first and then the page, quietly
+    (hidden_reading). That quiet reading asks for the list again: Check Again asks for all."""
+    from gi.repository import Gtk
+
+    r = opened(three_regions())
+    sec = maps_page(r)
+
+    def read_again(win) -> bool:  # as hidden_reading does once the folders are read
+        sec.read_quietly = True
+        try:
+            win.load_section("maps", force=True)
+        finally:
+            sec.read_quietly = False
+        return True
+
+    in_the_window("read_again", read_again)
+    (again,) = [w for w in descendants(sec.stack)
+                if isinstance(w, Gtk.Button) and w.get_label() == "Check Again"]
+    again.emit("clicked")
+    wait(lambda: r.server.asked == ["list", "list"] and not r.win.busy, "the list asked again")
+    # The next quiet reading, of the connection's own, asks nothing.
+    sec.read_quietly = True
+    try:
+        r.win.load_section("maps", force=True)
+    finally:
+        sec.read_quietly = False
+    wait(lambda: not r.win.busy, "the quiet reading")
+    assert r.server.asked == ["list", "list"]
+
+
 # --- Update ---------------------------------------------------------------------------------------
 
 QUESTION = (
