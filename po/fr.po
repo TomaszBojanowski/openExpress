@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: openexpress 0.10.4\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-25 13:07+0100\n"
+"POT-Creation-Date: 2026-12-25 13:08+0100\n"
 "PO-Revision-Date: 2026-12-25 17:04+0000\n"
 "Last-Translator: Tomasz Bojanowski "
 "<tbojanowski@users.noreply.hosted.weblate.org>\n"
@@ -3064,8 +3064,8 @@ msgstr "installée, plus récente que la version du serveur de Garmin"
 #, python-brace-format
 msgid "Map regions for {device}, as Garmin's server lists them:"
 msgstr ""
-"Régions de cartes pour {device}, telles que le serveur de Garmin les indique "
-":"
+"Régions de cartes pour {device}, telles que le serveur de Garmin les "
+"indique :"
 
 #. TRANSLATORS: `openexpress maps regions`, after the state of a map: Garmin's
 #. answer says whether the map may be removed from the device

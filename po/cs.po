@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: openexpress 0.9.1\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-25 13:07+0100\n"
+"POT-Creation-Date: 2026-12-25 13:08+0100\n"
 "PO-Revision-Date: 2026-12-25 18:05+0000\n"
 "Last-Translator: prajzner <prajzner@users.noreply.hosted.weblate.org>\n"
 "Language-Team: Czech <https://hosted.weblate.org/projects/openexpress/"
@@ -3636,7 +3636,8 @@ msgstr[2] "{number}: {date}, před aktualizací {count} regionů"
 #: openexpress/cli.py
 #, python-brace-format
 msgid "To restore one of them: openexpress safety-cameras restore --copy N"
-msgstr "Pro obnovení vybrané kopie: openexpress safety-cameras restore --copy N"
+msgstr ""
+"Pro obnovení vybrané kopie: openexpress safety-cameras restore --copy N"
 
 #. TRANSLATORS: `openexpress safety-cameras restore --apply`, at the end
 #: openexpress/cli.py
