@@ -354,3 +354,16 @@ def test_a_removal_from_a_folder_that_could_not_be_read_removes_nothing_and_says
         music.remove(drive, ["Music/Artist A/Album B/01 Song.mp3"], ["Music"])
     assert str(error.value) == NOT_READ.format(folder="Music/Artist A")
     assert (tmp_path / "Music/Artist A/Album B/01 Song.mp3").exists()
+
+
+def test_the_command_line_says_a_drive_taken_out_and_ends_with_1(iq_device, monkeypatch, xdg,
+                                                                capsys, tmp_path):
+    """Taken out before the command lists it: said, not "nothing to remove"."""
+    storage, dev = iq_device
+    drive = _drive(storage.root)
+    monkeypatch.setattr(cli, "open_device", lambda args: (drive, dev))
+    storage.root.rename(tmp_path / "taken out")
+    assert main(["music", "remove", "Album B", "--apply"]) == 1
+    assert capsys.readouterr().err.splitlines()[-1] == (
+        "Error: The device was disconnected while openExpress was working with it. Plug it back "
+        "in and try again.")

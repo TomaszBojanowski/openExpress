@@ -876,7 +876,8 @@ class LocalStorage(Storage):
 
 class UmsStorage(LocalStorage):
     """A Garmin device in mass storage mode: the folder where the system mounted the drive.
-    Reads and writes like LocalStorage; it also knows where it is on USB and its address."""
+    Reads and writes like LocalStorage; it also knows where it is on USB and its address, and
+    that a drive taken out is a device disconnected, not an empty one."""
 
     # Ejected, it stays on USB with its medium, not mounted (a Varia: no reset of its USB), so
     # an update written to it is followed by an eject.
@@ -892,6 +893,29 @@ class UmsStorage(LocalStorage):
         self.device_uri = device_uri
         self.label = device_uri.rstrip("/") + "/"
         self.usb = usb  # gio_storage.GarminUsb, when known
+
+    def _taken_out(self) -> bool:
+        """Whether the folder the system mounted the drive at is gone: the drive was unplugged
+        or unmounted."""
+        return not self.root.is_dir()
+
+    def _list(self, real_path: str) -> list[Entry]:
+        """As LocalStorage lists; of a drive taken out nothing is "not there": the device is
+        disconnected (DeviceDisconnected)."""
+        try:
+            return super()._list(real_path)
+        except DeviceLost:
+            raise
+        except DeviceError as e:
+            if self._taken_out():
+                raise DeviceDisconnected from e
+            raise
+
+    def info(self, real_path: str) -> Entry | None:
+        found = super().info(real_path)
+        if found is None and self._taken_out():
+            raise DeviceDisconnected
+        return found
 
     @property
     def test_drive(self) -> bool:

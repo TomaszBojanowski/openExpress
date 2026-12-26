@@ -289,3 +289,56 @@ def test_the_command_lines_look_at_the_errors_goes_on_without_the_event_logs(dev
         read = diagnostics.read_now(types.SimpleNamespace(unit_id=1234), st)
     assert read.hidden_logs is False
     assert "diagnostics: the event logs not looked for (FolderNotRead)" in caplog.text
+
+
+# --- a drive taken out -------------------------------------------------------------------------------
+
+
+def _drive(root):
+    return storage.UmsStorage(root, "file:///made-up/GARMIN/")
+
+
+@pytest.mark.parametrize("look", sorted(LOOKS))
+def test_a_drive_taken_out_is_a_device_disconnected_not_an_empty_one(device_root, tmp_path, look):
+    """Unplugged or unmounted, the folder the system mounted the drive at is gone: nothing of
+    it is "not there", the device is."""
+    drive = _drive(device_root)
+    assert drive.exists(FILE)
+    device_root.rename(tmp_path / "taken out")
+    with pytest.raises(storage.DeviceDisconnected) as error:
+        LOOKS[look](drive)
+    assert str(error.value) == DISCONNECTED
+
+
+def test_a_question_about_one_file_of_a_drive_taken_out_is_a_device_disconnected(device_root,
+                                                                                tmp_path):
+    drive = _drive(device_root)
+    assert drive.info(FILE).size > 0
+    device_root.rename(tmp_path / "taken out")
+    with pytest.raises(storage.DeviceDisconnected):
+        drive.info(FILE)
+
+
+def test_a_write_to_a_drive_taken_out_is_a_device_disconnected(device_root, tmp_path):
+    drive = _drive(device_root)
+    device_root.rename(tmp_path / "taken out")
+    with pytest.raises(storage.DeviceDisconnected):
+        drive.write("GARMIN/NewFiles/new.fit", b"made-up")
+    assert not device_root.exists()  # no folder made in its place
+
+
+def test_on_a_drive_that_is_there_what_is_not_there_is_not_there(device_root):
+    drive = _drive(device_root)
+    assert drive.resolve("GARMIN/NoSuch/x.fit") is None and not drive.exists("GARMIN/NoSuch")
+    assert drive.info("GARMIN/Activity/none.fit") is None
+    assert drive.listdir("GARMIN/NoSuch") == []
+    assert drive.delete("GARMIN/NoSuch/x.fit") is False
+
+
+def test_a_folder_given_with_path_that_is_gone_is_a_folder_that_is_not_there(device_root,
+                                                                            tmp_path):
+    """Only a drive is a device that can be taken out: a folder of this computer is read as
+    it is."""
+    st = storage.LocalStorage(device_root)
+    device_root.rename(tmp_path / "moved")
+    assert st.resolve(FILE) is None and not st.exists("GARMIN")
