@@ -303,7 +303,22 @@ class GarminClient:
             resp.status_code,
         )
 
-    def _check(self, resp: requests.Response, what: str) -> requests.Response:
+    def _check(self, resp: requests.Response, what: str,
+               signed: bool = True) -> requests.Response:
+        """`resp`, or the error its status stands for. `signed`: the request carried the
+        sign-in; one that did not and is refused (401, 403) says nothing of the sign-in or of
+        this computer's clock: the server answered, and signing in again changes nothing."""
+        if resp.status_code in (401, 403) and not signed:
+            raise ApiError(
+                # TRANSLATORS: {action}: the name of a request to Garmin's server that is made
+                # without the user's sign-in (e.g. "Safety camera check"); the server answered
+                # that it is not allowed
+                _("{action}: Garmin's server refused the request (HTTP {status}). This request "
+                  "needs no sign-in, so signing in again will not help. Try again later.")
+                .format(action=what, status=resp.status_code),
+                resp.status_code,
+                resp.text[:500],
+            )
         if resp.status_code in (401, 403):
             skew = self._clock_skew(resp, what)
             if skew is not None:
@@ -502,7 +517,7 @@ class GarminClient:
     def _omt(self, method: str, path: str, what: str, quiet: bool = False, **kw) -> Any:
         url = urljoin(self.settings.hosts["omt"], path)
         resp = self._request(method, url, what, quiet=quiet, headers=self._omt_headers(), **kw)
-        self._check(resp, what)
+        self._check(resp, what, signed=False)
         return lower_keys(self._json(resp, what)) if resp.content else {}
 
     def unit_info(self, unit_id: int, part_number: str) -> dict:

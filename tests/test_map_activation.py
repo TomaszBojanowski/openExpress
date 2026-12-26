@@ -101,10 +101,14 @@ def test_an_activation_that_fails_twice_is_tried_again_and_the_map_installed(
                      "ApiError, HTTP 500" for n in (1, 2)]
 
 
+REFUSED = ("Map activation: Garmin's server refused the request (HTTP 401). This request needs no "
+           "sign-in, so signing in again will not help. Try again later.")
+
+
 @pytest.mark.parametrize("answer, why", [
     (500, "Map activation: server error (HTTP 500)"),
     (404, "Map activation: HTTP 404"),
-    (401, "Map activation: the sign-in has expired (HTTP 401). Sign in again."),
+    (401, REFUSED),
     (b"not JSON", ("Map activation: Garmin's server gave an answer openExpress does not understand; "
                    "try again later")),
     (requests.ConnectionError("made up"), "Map activation: network error (no connection)"),
