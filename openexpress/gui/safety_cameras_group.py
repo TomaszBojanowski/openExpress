@@ -17,6 +17,7 @@ group."""
 from __future__ import annotations
 
 import logging
+import re
 from collections import Counter
 from dataclasses import dataclass, field
 from datetime import datetime
@@ -154,15 +155,25 @@ def _command_row(win, number: int) -> Adw.ActionRow:
     return row
 
 
+_OPTION = re.compile(r"(?<![\w-])--\w[\w-]*")
+
+
+def _whole_options(text: str) -> str:
+    """`text` with each option of the command line it names ("--accept-license") kept on one
+    line: a line may break after a hyphen, so a word joiner (U+2060, not drawn) follows each."""
+    return _OPTION.sub(lambda found: found.group().replace("-", "-\u2060"), text)
+
+
 def _region_rows(win, region: sc.Listed) -> list[Adw.ActionRow]:
     said = caption(human_size(region.region.size), sc.state_text(region.state))
     if region.state == sc.UNANSWERED:
         # TRANSLATORS: on the Maps page, under a region of safety cameras whose activation was
         # sent to Garmin's server and got no answer openExpress could use; the command follows
         # in the row below; keep the two options
-        said += "\n" + _("Garmin's server may have counted this activation. To send it again, "
-                         "run the command below in a terminal. On its own it only shows what "
-                         "it would do: add --apply and --accept-license to send the activation.")
+        again = _("Garmin's server may have counted this activation. To send it again, "
+                  "run the command below in a terminal. On its own it only shows what "
+                  "it would do: add --apply and --accept-license to send the activation.")
+        said += "\n" + _whole_options(again)
     # TRANSLATORS: title of the row of a region of safety cameras on the Maps page; Garmin gives
     # a region a number, no name
     row = Adw.ActionRow(title=_("Region {number}").format(number=region.region.number),
