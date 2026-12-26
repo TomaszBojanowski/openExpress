@@ -106,6 +106,24 @@
   </supports>
   <content_rating type="oars-1.1"/>
   <releases>
+    <release version="0.22.2" date="2026-12-26">
+      <description translate="no">
+        <p>A maintenance release: openExpress no longer treats a folder it couldn't read as
+        empty.</p>
+        <ul>
+          <li><em>Unplugged devices.</em> If a device is disconnected while openExpress is working
+          with it, openExpress now says so and stops, instead of carrying on as if its folders were
+          empty.</li>
+          <li><em>Unreadable folders.</em> If openExpress can't read a folder, it now stops whatever
+          depends on that folder. Everything else on the device is read as usual.</li>
+          <li><em>Safety cameras.</em> openexpress safety-cameras restore now says that updating a
+          restored region again takes another activation. On the Maps page, a subscription is shown
+          as up to date only if at least one of its regions is.</li>
+          <li><em>Error messages.</em> Several messages (apps, TrueUp) no longer show folder paths
+          from your computer.</li>
+        </ul>
+      </description>
+    </release>
     <release version="0.22.1" date="2026-12-26">
       <description translate="no">
         <p>A maintenance release: a clearer error message, a small fix in the window and a new read-only
