@@ -2520,13 +2520,7 @@ def _region_files(m, dev) -> None:
             size = human_size(f.size) if f.size else ""
             print(f"    {f.path:46} {size:>9}  {f.part_number}".rstrip())
     same = mp.same_names(m)
-    if len(m.variants) < 2:
-        pass  # nothing to compare
-    elif not same:
-        # TRANSLATORS: `openexpress maps regions --files`: no two variants of the map (e.g.
-        # regions) have a file of the same name
-        print("  " + _("Files with the same name in several variants: none"))
-    else:
+    if same:
         # TRANSLATORS: `openexpress maps regions --files`, a heading: the files that two or
         # more variants of the map (e.g. regions) have under the same name follow
         print("  " + _("Files with the same name in several variants:"))
@@ -2538,6 +2532,10 @@ def _region_files(m, dev) -> None:
                      # variants of a map have under one name: its contents differ
                      else _("different files"))
             print(f"    {path}: {', '.join(names)} · {words}")
+    elif len(m.variants) > 1:
+        # TRANSLATORS: `openexpress maps regions --files`: no two variants of the map (e.g.
+        # regions) have a file of the same name
+        print("  " + _("Files with the same name in several variants: none"))
     listed = mp.listed_on_device(m, dev)
     if not listed:
         # TRANSLATORS: `openexpress maps regions --files`: the device's file GarminDevice.xml

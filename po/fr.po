@@ -7,8 +7,8 @@ msgid ""
 msgstr ""
 "Project-Id-Version: openexpress 0.10.4\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-25 13:07+0100\n"
-"PO-Revision-Date: 2026-12-25 17:04+0000\n"
+"POT-Creation-Date: 2026-12-26 00:38+0100\n"
+"PO-Revision-Date: 2026-12-26 07:16+0000\n"
 "Last-Translator: Tomasz Bojanowski "
 "<tbojanowski@users.noreply.hosted.weblate.org>\n"
 "Language-Team: French <https://hosted.weblate.org/projects/openexpress/"
@@ -3064,8 +3064,8 @@ msgstr "installée, plus récente que la version du serveur de Garmin"
 #, python-brace-format
 msgid "Map regions for {device}, as Garmin's server lists them:"
 msgstr ""
-"Régions de cartes pour {device}, telles que le serveur de Garmin les indique "
-":"
+"Régions de cartes pour {device}, telles que le serveur de Garmin les "
+"indique :"
 
 #. TRANSLATORS: `openexpress maps regions`, after the state of a map: Garmin's
 #. answer says whether the map may be removed from the device
@@ -3100,6 +3100,150 @@ msgstr "préférée"
 #, python-brace-format
 msgid "a file over 4 GiB"
 msgstr "un fichier de plus de 4 Gio"
+
+#. TRANSLATORS: `openexpress maps regions --files`, under a variant of a map: the
+#. part number of the map image of that variant, e.g. 006-D1234-28
+#: openexpress/cli.py
+#, python-brace-format
+msgid "map part number {number}"
+msgstr "référence de la carte {number}"
+
+#. TRANSLATORS: `openexpress maps regions --files`, under a variant
+#. of a map: Garmin's server gave no part number of its map image
+#: openexpress/cli.py
+#, python-brace-format
+msgid "no map part number given"
+msgstr "aucune référence de carte indiquée"
+
+#. TRANSLATORS: `openexpress maps regions --files`: in the folders where the files of
+#. the maps listed above go, the device's file GarminDevice.xml names no other file
+#: openexpress/cli.py
+#, python-brace-format
+msgid "GarminDevice.xml lists nothing else in the folders of these maps"
+msgstr "GarminDevice.xml n’indique rien d’autre dans les dossiers de ces cartes"
+
+#. TRANSLATORS: `openexpress maps regions --files`, a heading: the files that the
+#. device's file GarminDevice.xml names in the folders of the maps listed above,
+#. with a part number that is in none of Garmin's lists, follow
+#: openexpress/cli.py
+#, python-brace-format
+msgid ""
+"GarminDevice.xml also lists, in the folders of these maps, under part "
+"numbers Garmin's server does not name:"
+msgstr ""
+"GarminDevice.xml indique aussi, dans les dossiers de ces cartes, sous des "
+"références que le serveur de Garmin ne nomme pas :"
+
+#. TRANSLATORS: `openexpress maps regions --files`: Garmin's server gave no rule that
+#. says which old files to remove from the device
+#: openexpress/cli.py
+#, python-brace-format
+msgid "Cleanup rules of Garmin's server: none"
+msgstr "Règles de nettoyage du serveur de Garmin : aucune"
+
+#. TRANSLATORS: `openexpress maps regions --files`, the heading of the rules by which
+#. Garmin's server says which old files to remove from the device; each line under
+#. it has the three things in the brackets, in this order
+#: openexpress/cli.py
+#, python-brace-format
+msgid ""
+"Cleanup rules of Garmin's server (folder, folder on a memory card, files):"
+msgstr ""
+"Règles de nettoyage du serveur de Garmin (dossier, dossier sur une carte "
+"mémoire, fichiers) :"
+
+#. TRANSLATORS: `openexpress maps regions --files`: the variant of a map (e.g. a
+#. region) that is on the device, told from the device's own file GarminDevice.xml;
+#. {name}: the variant
+#: openexpress/cli.py
+#, python-brace-format
+msgid "On the device, by GarminDevice.xml: {name}"
+msgstr "Sur l’appareil, d’après GarminDevice.xml : {name}"
+
+#. TRANSLATORS: `openexpress maps regions --files`: which variant of a map (e.g. which
+#. region) is on the device cannot be told; "it" is the device's file GarminDevice.xml
+#: openexpress/cli.py
+#, python-brace-format
+msgid ""
+"On the device, by GarminDevice.xml: not known (it lists the map part numbers "
+"of more than one variant)"
+msgstr ""
+"Sur l’appareil, d’après GarminDevice.xml : inconnue (il indique les "
+"références de carte de plus d’une variante)"
+
+#. TRANSLATORS: `openexpress maps regions --files`: which variant of a map (e.g. which
+#. region) is on the device cannot be told; "it" is the device's file GarminDevice.xml
+#: openexpress/cli.py
+#, python-brace-format
+msgid ""
+"On the device, by GarminDevice.xml: not known (it lists the map part number "
+"of no variant)"
+msgstr ""
+"Sur l’appareil, d’après GarminDevice.xml : inconnue (il n’indique la "
+"référence de carte d’aucune variante)"
+
+#. TRANSLATORS: `openexpress maps regions --files`: Garmin's server names no file of an
+#. older version or of another variant to remove from the device before this map is
+#. installed
+#: openexpress/cli.py
+#, python-brace-format
+msgid ""
+"Old files Garmin's server lists to remove when the map is installed: none"
+msgstr ""
+"Anciens fichiers que le serveur de Garmin indique à supprimer lors de "
+"l’installation de la carte : aucun"
+
+#. TRANSLATORS: `openexpress maps regions --files`, a heading: the files of an older
+#. version or of another variant that Garmin's server says to remove from the device
+#. before this map is installed follow
+#: openexpress/cli.py
+#, python-brace-format
+msgid "Old files Garmin's server lists to remove when the map is installed:"
+msgstr ""
+"Anciens fichiers que le serveur de Garmin indique à supprimer lors de "
+"l’installation de la carte :"
+
+#. TRANSLATORS: `openexpress maps regions --files`: no two variants of the map (e.g.
+#. regions) have a file of the same name
+#: openexpress/cli.py
+#, python-brace-format
+msgid "Files with the same name in several variants: none"
+msgstr "Fichiers portant le même nom dans plusieurs variantes : aucun"
+
+#. TRANSLATORS: `openexpress maps regions --files`, a heading: the files that two or
+#. more variants of the map (e.g. regions) have under the same name follow
+#: openexpress/cli.py
+#, python-brace-format
+msgid "Files with the same name in several variants:"
+msgstr "Fichiers portant le même nom dans plusieurs variantes :"
+
+#. TRANSLATORS: `openexpress maps regions --files`, after a file that several
+#. variants of a map have under one name: its contents are the same in each
+#: openexpress/cli.py
+#, python-brace-format
+msgid "the same file"
+msgstr "le même fichier"
+
+#. TRANSLATORS: `openexpress maps regions --files`, after a file that several
+#. variants of a map have under one name: its contents differ
+#: openexpress/cli.py
+#, python-brace-format
+msgid "different files"
+msgstr "fichiers différents"
+
+#. TRANSLATORS: `openexpress maps regions --files`: the device's file GarminDevice.xml
+#. names no file with a part number of a file of this map
+#: openexpress/cli.py
+#, python-brace-format
+msgid "GarminDevice.xml lists none of the part numbers of these files"
+msgstr "GarminDevice.xml n’indique aucune des références de ces fichiers"
+
+#. TRANSLATORS: `openexpress maps regions --files`, a heading: the files that the
+#. device's file GarminDevice.xml names with a part number of a file of this map follow
+#: openexpress/cli.py
+#, python-brace-format
+msgid "GarminDevice.xml lists, under the part numbers of these files:"
+msgstr "GarminDevice.xml indique, sous les références de ces fichiers :"
 
 #: openexpress/cli.py
 #, python-brace-format
@@ -5267,6 +5411,20 @@ msgstr ""
 
 #: openexpress/cli.py
 #, python-brace-format
+msgid ""
+"also the files of each variant, which variant the device has by its "
+"GarminDevice.xml, the old files the server lists to remove, the files "
+"several variants have under one name, what else GarminDevice.xml lists in "
+"the folders of the maps and the server's cleanup rules"
+msgstr ""
+"aussi les fichiers de chaque variante, la variante que l’appareil possède "
+"d’après son GarminDevice.xml, les anciens fichiers que le serveur indique à "
+"supprimer, les fichiers que plusieurs variantes ont sous le même nom, ce que "
+"GarminDevice.xml indique d’autre dans les dossiers des cartes et les règles "
+"de nettoyage du serveur"
+
+#: openexpress/cli.py
+#, python-brace-format
 msgid "copy a map of your own (.img) to the device"
 msgstr "copier une de vos propres cartes (.img) sur l’appareil"
 
@@ -5799,6 +5957,19 @@ msgid ""
 msgstr ""
 "{action} : l’horloge de cet ordinateur est décalée de {minutes} min ; "
 "laissez le système régler l’heure et réessayez"
+
+#. TRANSLATORS: {action}: the name of a request to Garmin's server that is made
+#. without the user's sign-in (e.g. "Safety camera check"); the server answered
+#. that it is not allowed
+#: openexpress/connect.py
+#, python-brace-format
+msgid ""
+"{action}: Garmin's server refused the request (HTTP {status}). This request "
+"needs no sign-in, so signing in again will not help. Try again later."
+msgstr ""
+"{action} : le serveur de Garmin a refusé la demande (HTTP {status}). Cette "
+"demande ne nécessite pas de connexion, vous connecter à nouveau n’aidera "
+"donc pas. Réessayez plus tard."
 
 #: openexpress/connect.py
 #, python-brace-format

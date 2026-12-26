@@ -41,6 +41,7 @@ def check_maps_again(win) -> None:
     that it needs are read anew first, and the page after them (hidden_reading)."""
     if win.session is not None:
         service.forget_unit_info(win.session)
+    win.cameras_asked_again = True
     if not read_again(win):
         win.load_section("maps", force=True)
 
@@ -119,12 +120,14 @@ class MapsPage:
         came = {}
         # Read again quietly (the folders the device hides were read meanwhile): Garmin's
         # answers are kept, and its list of safety cameras, which never is, is not asked for a
-        # second time; what the page shows of them stays.
+        # second time; what the page shows of them stays. Not after Check Again, which reads the
+        # page quietly too on a device that hides folders: it asks for the list anew.
         sec = self.sections["maps"]
         quiet, shown = sec.loaded and sec.read_quietly, self.safety_cameras
+        kept, self.cameras_asked_again = quiet and not self.cameras_asked_again, False
 
         def cameras():
-            return shown if quiet else safety_cameras_group.read(s)
+            return shown if kept else safety_cameras_group.read(s)
 
         def work():
             # Garmin's server, then the map folder of the device for the maps that are not

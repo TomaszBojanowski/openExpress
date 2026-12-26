@@ -345,11 +345,12 @@ def test_an_activation_with_an_unknown_outcome_gives_the_command_to_copy_not_a_b
     (row,) = [w for w in descendants(sec.stack) if isinstance(w, Adw.ExpanderRow)]
     assert row.get_expanded()
     assert buttons(sec, "Safety Cameras") == ["Update", "Copy Command", "Restore…"]
-    toasts = []
+    toasts, copied = [], []
     r.win.toast = toasts.append
+    r.win.get_clipboard = lambda: types.SimpleNamespace(set=copied.append)
     (copy,) = [w for w in descendants(row) if w.get_tooltip_text() == "Copy Command"]
     copy.emit("clicked")
-    assert toasts == ["Command copied"]
+    assert copied == [command] and toasts == ["Command copied"]
     assert server.asked.count("activate 2") == 1
 
 
@@ -469,13 +470,13 @@ def test_a_device_that_takes_no_safety_cameras_is_not_asked_and_has_no_group(ope
     assert r.server.asked == []
 
 
-@pytest.mark.parametrize("offered, title", [((), "No Maps Available")])
-def test_the_group_is_there_when_garmin_offers_no_map(opened, offered, title):
+def test_the_group_is_there_when_garmin_offers_no_map(opened):
     from gi.repository import Gtk
 
-    r = opened(three_regions(), offered=offered)
+    r = opened(three_regions(), offered=())
     sec = maps_page(r)
-    assert title in [w.get_label() for w in descendants(sec.stack) if isinstance(w, Gtk.Label)]
+    assert "No Maps Available" in [w.get_label() for w in descendants(sec.stack)
+                                   if isinstance(w, Gtk.Label)]
     assert [name for name in said(sec) if name] == ["Safety Cameras"]
 
 
@@ -502,6 +503,37 @@ def test_check_again_reads_the_list_anew(opened):
                 if isinstance(w, Gtk.Button) and w.get_label() == "Check Again"]
     again.emit("clicked")
     wait(lambda: r.server.asked == ["list", "list"] and not r.win.busy, "the list asked again")
+
+
+def test_check_again_reads_the_list_anew_on_a_device_that_hides_folders_too(opened, in_the_window):
+    """A car navigator hides folders, so Check Again reads them first and then the page, quietly
+    (hidden_reading). That quiet reading asks for the list again: Check Again asks for all."""
+    from gi.repository import Gtk
+
+    r = opened(three_regions())
+    sec = maps_page(r)
+
+    def read_again(win) -> bool:  # as hidden_reading does once the folders are read
+        sec.read_quietly = True
+        try:
+            win.load_section("maps", force=True)
+        finally:
+            sec.read_quietly = False
+        return True
+
+    in_the_window("read_again", read_again)
+    (again,) = [w for w in descendants(sec.stack)
+                if isinstance(w, Gtk.Button) and w.get_label() == "Check Again"]
+    again.emit("clicked")
+    wait(lambda: r.server.asked == ["list", "list"] and not r.win.busy, "the list asked again")
+    # The next quiet reading, of the connection's own, asks nothing.
+    sec.read_quietly = True
+    try:
+        r.win.load_section("maps", force=True)
+    finally:
+        sec.read_quietly = False
+    wait(lambda: not r.win.busy, "the quiet reading")
+    assert r.server.asked == ["list", "list"]
 
 
 # --- Update ---------------------------------------------------------------------------------------
@@ -776,7 +808,6 @@ def test_an_activation_without_an_answer_is_not_sent_again_by_the_next_update(op
     _answered(r, "ok")
     wait(lambda: r.server.asked[-1] == "list" and sec.loaded, "the page read anew")
     assert activations(server) == {"activate 2": 1, "activate 1": 1}
-    assert activations(server) == {"activate 2": 1, "activate 1": 1}
 
 
 # --- Restore… -------------------------------------------------------------------------------------
@@ -1002,3 +1033,22 @@ def test_restore_in_polish(twice):
         "21.10.2026 o\u00a013:00\u00a0· przed aktualizacją 2 regionów",
         "21.10.2026 o\u00a012:00\u00a0· przed aktualizacją 1 regionu"]
     assert question.get_response_label("ok") == "Przywróć"
+
+
+def test_update_on_a_page_read_before_the_command_line_updated_the_region_activates_nothing(
+        opened):
+    """The page lists the regions when it is read. A region the command line updates after
+    that is looked at again just before its activation: refused, and the page read anew."""
+    r = opened(three_regions())
+    _put(r.folder, BEFORE)
+    errors = _errors(r)
+    sec = maps_page(r)
+    _update_with_the_engine(r)  # region 2, the smallest, as the command line does it
+    click(sec, "Update")
+    assert "region 2" in r.asked[-1].get_body()  # as the page still has it
+    _answered(r, "ok")
+    wait(lambda: errors and sec.loaded and not r.win.busy, "the error")
+    assert errors[0][1] == "Region 2 is not updated: up to date."
+    assert activations(r.server) == {"activate 2": 1}
+    assert files(r.folder) == BEFORE | written(2, SOUTH)
+    assert said(sec)["Safety Cameras"][0][1].startswith("1 region to update")

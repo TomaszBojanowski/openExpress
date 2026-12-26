@@ -303,22 +303,28 @@ class GarminClient:
             resp.status_code,
         )
 
+    @staticmethod
+    def _refusal(resp: requests.Response, what: str, kind: type[ApiError]) -> ApiError:
+        """The error, of the class `kind`, of a request made without the sign-in that the server
+        refuses (401, 403)."""
+        return kind(
+            # TRANSLATORS: {action}: the name of a request to Garmin's server that is made
+            # without the user's sign-in (e.g. "Safety camera check"); the server answered
+            # that it is not allowed
+            _("{action}: Garmin's server refused the request (HTTP {status}). This request "
+              "needs no sign-in, so signing in again will not help. Try again later.")
+            .format(action=what, status=resp.status_code),
+            resp.status_code,
+            resp.text[:500],
+        )
+
     def _check(self, resp: requests.Response, what: str,
                signed: bool = True) -> requests.Response:
         """`resp`, or the error its status stands for. `signed`: the request carried the
         sign-in; one that did not and is refused (401, 403) says nothing of the sign-in or of
         this computer's clock: the server answered, and signing in again changes nothing."""
         if resp.status_code in (401, 403) and not signed:
-            raise ApiError(
-                # TRANSLATORS: {action}: the name of a request to Garmin's server that is made
-                # without the user's sign-in (e.g. "Safety camera check"); the server answered
-                # that it is not allowed
-                _("{action}: Garmin's server refused the request (HTTP {status}). This request "
-                  "needs no sign-in, so signing in again will not help. Try again later.")
-                .format(action=what, status=resp.status_code),
-                resp.status_code,
-                resp.text[:500],
-            )
+            raise self._refusal(resp, what, ApiError)
         if resp.status_code in (401, 403):
             skew = self._clock_skew(resp, what)
             if skew is not None:
@@ -404,7 +410,7 @@ class GarminClient:
             params={"clientId": UPLOAD_CONFIG_CLIENT_ID, "enforceConsent": "False"},
             headers=h,
         )
-        return lower_keys(self._json(self._check(resp, what), what))
+        return lower_keys(self._json(self._check(resp, what, signed=False), what))
 
     def activity_matches(self, unit_id: int, external_ids: list[str]) -> dict[str, bool]:
         """Which activities (by time_created) Connect already has. Returns {id: in_connect}."""
@@ -463,6 +469,9 @@ class GarminClient:
             headers["Authorization"] = self._sign("POST", url)
         resp = self._request("POST", url, what, data=body, files=files, headers=headers)
         if resp.status_code in (401, 403):
+            if not authenticated:
+                # Unauthorized all the same: a sync stops at it and does not try the other files.
+                raise self._refusal(resp, what, Unauthorized)
             self._check(resp, what)
         try:
             parsed = lower_keys(resp.json())

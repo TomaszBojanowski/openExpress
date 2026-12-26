@@ -569,15 +569,20 @@ class Offer:
     old_files: tuple[OfferFile, ...] = ()
 
 
+def _deliverable(file: dict) -> dict | None:
+    """The download of a file of the answer that a map install takes: the first of type 1, or
+    without a type; None when the file has none."""
+    return next((d for d in file.get("deliverableoptions") or [] if d.get("type") in (1, None)),
+                None)
+
+
 def _variant(option: dict, map_name: str) -> Variant:
     files = tuple(
         OfferFile(_device_path(file.get("filename") or ""),
                   int(deliverable.get("sizeinbytes") or 0), str(file.get("partnumber") or ""),
                   download.normalize_md5(deliverable.get("md5")))
         for file in option.get("files") or []
-        # The download a map install takes (parse_maps).
-        for deliverable in [d for d in file.get("deliverableoptions") or []
-                            if d.get("type") in (1, None)][:1])
+        if (deliverable := _deliverable(file)) is not None)
     sizes = [f.size for f in files]
     return Variant(option.get("displayname") or map_name, bool(option.get("ispreferred")),
                    sum(sizes), max(sizes, default=0),
@@ -612,6 +617,12 @@ def _numbers(offer: Offer) -> set[str]:
     return {number[0] for number in numbers if number is not None}
 
 
+def _as_listed(f) -> tuple[str, str, str]:
+    """A file GarminDevice.xml lists, as `maps regions --files` says it: (part number, version,
+    path)."""
+    return f.part_number, f.version, posixpath.join(_device_path(f.path).strip("/"), f.filename)
+
+
 def variants_on_device(offer: Offer, device) -> list[Variant]:
     """The variants of `offer` whose map image the device's GarminDevice.xml lists, in any
     version of the image, with a version of its own (0.00: listed, not there). One: the
@@ -627,9 +638,7 @@ def listed_on_device(offer: Offer, device) -> list[tuple[str, str, str]]:
     images of `offer` and of its old files, in any version of them: (part number, version,
     path), in its order."""
     numbers = _numbers(offer)
-    return [(f.part_number, f.version,
-             posixpath.join(_device_path(f.path).strip("/"), f.filename))
-            for f in getattr(device, "update_files", None) or []
+    return [_as_listed(f) for f in device.update_files
             if (number := _numbered(f.part_number)) is not None and number[0] in numbers]
 
 
@@ -642,9 +651,7 @@ def listed_besides(found: list[Offer], device) -> list[tuple[str, str, str]]:
                for offer in found
                for f in (*offer.old_files, *(f for v in offer.variants for f in v.files))
                if f.path}
-    return [(f.part_number, f.version,
-             posixpath.join(_device_path(f.path).strip("/"), f.filename))
-            for f in getattr(device, "update_files", None) or []
+    return [_as_listed(f) for f in device.update_files
             if _device_path(f.path).strip("/").casefold() in folders
             and ((number := _numbered(f.part_number)) is None or number[0] not in known)]
 
@@ -965,10 +972,7 @@ def parse_maps(response: dict, *, older_device=None) -> list[UniversalMap]:
         unchecked = 0  # files without an MD5 the program can read
         listed = opt.get("files") or []
         for f in listed:
-            deliv = next(
-                (d for d in f.get("deliverableoptions") or [] if d.get("type") in (1, None)),
-                None,
-            )
+            deliv = _deliverable(f)
             if not deliv or not f.get("filename") or not (deliv.get("url") or ""):
                 continue
             md5 = download.normalize_md5(deliv.get("md5"))

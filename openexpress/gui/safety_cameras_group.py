@@ -198,14 +198,14 @@ def _not_written(win, e) -> bool:
         return False
     # TRANSLATORS: an error of the window; {error}: why; "Finish the update" is what the button
     # Finish Update of the Maps page does, "restore" what its button Restore… does
-    win.error(_("Safety Cameras Not Updated"),
-              _("Region {number} could not be written ({error}). Its files on the device may be "
-                "incomplete. Finish the update to write them without another activation, or "
-                "restore the previous files.").format(number=e.number, error=e.error))
+    body = _("Region {number} could not be written ({error}). Its files on the device may be "
+             "incomplete. Finish the update to write them without another activation, or "
+             "restore the previous files.")
+    win.error(_("Safety Cameras Not Updated"), body.format(number=e.number, error=e.error))
     return True
 
 
-def finish(win, button: Gtk.Button | None = None) -> None:
+def finish(win, button: Gtk.Button) -> None:
     """Finish Update: the regions an earlier update activated written from the files that wait
     on this computer. Nothing is activated, so nothing is asked."""
     s = win.session
@@ -308,9 +308,9 @@ def _not_restored(win, e) -> bool:
         return False
     # TRANSLATORS: an error of the window; {error}: why; "Restore again" is to choose Restore…
     # on the Maps page once more
-    win.error(_("Safety Camera Files Not Restored"),
-              _("Not every file could be put back ({error}). Restore again: it goes on where it "
-                "stopped.").format(error=e.error))
+    body = _("Not every file could be put back ({error}). Restore again: it goes on where it "
+             "stopped.")
+    win.error(_("Safety Camera Files Not Restored"), body.format(error=e.error))
     return True
 
 

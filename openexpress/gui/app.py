@@ -193,6 +193,7 @@ class MainWindow(TaskRunner, DeviceDetection, StartWindow, DevicePage, MapsPage,
         # Garmin's safety cameras of the device open, as the Maps page read them
         # (safety_cameras_group.read); None: its group is not shown.
         self.safety_cameras = None
+        self.cameras_asked_again = False  # Check Again: the next reading of the Maps page asks
         self._action_buttons: list[Gtk.Widget] = []
         # The pages waiting for the window's task, the oldest first: how each is read.
         self._page_queue: dict[str, Callable[[], None]] = {}
