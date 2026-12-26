@@ -895,7 +895,7 @@ def activities_to_sync(device: GarminDevice, storage: Storage) -> ActivitiesToSy
     """The activities of `device` not uploaded yet, from its activity folder (GarminDevice.xml)
     listed, no file read (also on a drive). None when not known: a device without a unit ID,
     or a folder or state.json that could not be read. A device never synced here is not listed.
-    Raises only DeviceNotResponding: otherwise the device opens all the same."""
+    Raises only a device that is lost (DeviceLost): otherwise the device opens all the same."""
     try:
         return _activities_to_sync(device, storage)
     except DeviceLost:

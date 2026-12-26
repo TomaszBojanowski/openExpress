@@ -68,14 +68,14 @@ PROC = Path("/proc")
 _ATTRS = "standard::name,standard::type,standard::size,time::modified"
 
 
-class NotThere(DeviceError):
+class NotFound(DeviceError):
     """What gvfs says is not there, or is no folder: an answer about the files, not a failure
     of the device."""
 
 
 def _err(e: GLib.Error, what: str) -> DeviceError:
     """What a failure of gvfs is, in its words after `what`: DeviceBusy for a refusal as busy
-    (an unmount while an operation on the device is under way), NotThere for what is not
+    (an unmount while an operation on the device is under way), NotFound for what is not
     there, else DeviceError."""
     def says(code) -> bool:
         return e.matches(Gio.io_error_quark(), code)
@@ -83,7 +83,7 @@ def _err(e: GLib.Error, what: str) -> DeviceError:
     if says(Gio.IOErrorEnum.BUSY):
         kind = DeviceBusy
     elif says(Gio.IOErrorEnum.NOT_FOUND) or says(Gio.IOErrorEnum.NOT_DIRECTORY):
-        kind = NotThere
+        kind = NotFound
     else:
         kind = DeviceError
     return kind(f"{what}: {e.message}")
@@ -671,39 +671,40 @@ class GioStorage(Storage):
 
     @_on_the_device
     def _list(self, real_path: str) -> list[Entry]:
-        """The entries of a folder. A listing that fails for another reason than a folder that
-        is not there is asked once more after LIST_AGAIN_S, once in the life of this storage;
-        then it is a folder that could not be read (FolderNotRead). A device that left its
-        place on USB is not asked again: DeviceDisconnected."""
+        """The entries of a folder. A listing that fails while the device is gone from its
+        place on USB is a device disconnected (DeviceDisconnected), not asked again. One that
+        gvfs refuses as busy, or of a folder that is not there, is passed on as it is. Any
+        other is asked once more after LIST_AGAIN_S, once in the life of this storage; then
+        the folder could not be read (FolderNotRead)."""
         # TRANSLATORS: error: the contents of a folder on the device cannot be read ({path}: the
         # folder)
         what = _("Cannot list {path}").format(path=real_path or "/")
-        try:
-            return self._list_once(real_path, what)
-        except (DeviceLost, DeviceBusy, NotThere):
-            raise
-        except DeviceError as e:
-            failed = e
-        gone = self._gone()
-        if not gone and not self._listed_again:
+        name = _listing_name(real_path, self.own_folders)
+        for again in (False, True):
+            try:
+                return self._list_once(real_path, what)
+            except DeviceLost:
+                raise
+            except DeviceError as e:
+                failed = e
+            # The words of gvfs: the error raised is the sentence for the user.
+            said = str(failed).removeprefix(f"{what}: ")
+            if self._gone():
+                log.warning("device: gone from its place on USB during a %s (%s)", name, said)
+                raise DeviceDisconnected from failed
+            if isinstance(failed, (DeviceBusy, NotFound)):
+                raise failed
+            if again or self._listed_again:
+                break
             self._listed_again = True
-            log.info("device: a %s failed, asked once more in %g s",
-                     _listing_name(real_path, self.own_folders), LIST_AGAIN_S)
-            _cut_short(LIST_AGAIN_S, self.usb)
-            gone = self._gone()
-            if not gone:
-                try:
-                    return self._list_once(real_path, what)
-                except (DeviceLost, DeviceBusy, NotThere):
-                    raise
-                except DeviceError as e:
-                    failed = e
-                gone = self._gone()
-        # The words of gvfs: the error itself is the sentence for the user.
-        log.warning("device: a %s failed (%s): %s", _listing_name(real_path, self.own_folders),
-                    str(failed).removeprefix(f"{what}: "),
-                    "the device is gone from its place on USB" if gone else "not read")
-        raise (DeviceDisconnected() if gone else FolderNotRead(real_path)) from failed
+            log.info("device: a %s failed (%s), asked once more in %g s", name, said,
+                     LIST_AGAIN_S)
+            if _cut_short(LIST_AGAIN_S, self.usb) and self._gone():
+                log.warning("device: gone from its place on USB before a %s was asked once "
+                            "more", name)
+                raise DeviceDisconnected from failed
+        log.warning("device: a %s failed (%s): not read", name, said)
+        raise FolderNotRead(real_path) from failed
 
     def _gone(self) -> bool:
         """Whether the device left the place on USB it was opened at; not known: no."""
@@ -2757,14 +2758,18 @@ def _mtp_storage(uri: str, usb: GarminUsb | None) -> GioStorage:
     storages = [GioStorage(top._f(name).get_uri()) for name in candidates]
     for st in storages:
         st.usb = usb
+    not_read = None
     for st in storages + [top]:
         try:
             found = st.resolve("GARMIN/GarminDevice.xml")
-        except FolderNotRead:
-            continue  # not the storage to open: another one may have the file
+        except FolderNotRead as e:
+            not_read = not_read or e  # another storage may have the file
+            continue
         if found is not None:
             st.device_uri, st.device_xml = uri, found
             return st
+    if not_read is not None:
+        raise not_read  # not a device without the file
     raise NotThereYet(_("GARMIN/GarminDevice.xml not found on device {uri}").format(uri=uri))
 
 
@@ -2802,7 +2807,8 @@ class DeviceSummary:
 def probe(found: FoundDevice) -> DeviceSummary:
     """Read only GarminDevice.xml of a device from find_all_devices: no session, no account,
     no server, no PTP, nothing mounted. Raises only DeviceNotResponding (nothing more is
-    asked of such a device); else without details the summary says why. One log line,
+    asked of such a device); else without details the summary says why (a device unplugged
+    meanwhile is one that cannot be read). One log line,
     without the address or the unit ID. An MTP device read keeps what was opened (`device`,
     `storage`), for the window to count its activities later."""
     summary = _probe(found)
@@ -2844,7 +2850,7 @@ def _probe(found: FoundDevice) -> DeviceSummary:
             storage = _mtp_storage(found.uri, found.usb)
     except NotThereYet:
         return DeviceSummary(found, reason=NO_DEVICE_FILE)
-    except DeviceLost:
+    except DeviceNotResponding:
         raise  # not one more device that cannot be read: nothing more is asked of it
     except Exception as e:  # noqa: BLE001 - a summary, never an error; the reason is kept
         # Its kind and message (an MTP address in it carries the serial number: filtered
@@ -2854,7 +2860,7 @@ def _probe(found: FoundDevice) -> DeviceSummary:
         return DeviceSummary(found, reason=UNREADABLE)
     try:
         device = parse(storage.read("GARMIN/GarminDevice.xml"))
-    except DeviceLost:
+    except DeviceNotResponding:
         raise
     except Exception as e:  # noqa: BLE001 - the error may quote the file; only its kind
         log.debug("device: probe could not read GarminDevice.xml (%s)", type(e).__name__)
@@ -3329,9 +3335,9 @@ def _not_answered(storage: Storage) -> str | None:
 
 
 def _cut_short(pause: float, usb: GarminUsb | None) -> str:
-    """A pause of the wait for gvfs to let the device go, ended at once when the device is
-    unplugged or the window closes (looked for every UNPLUG_POLL_S): then what ended it, as the
-    log says it; else ""."""
+    """A pause (of the wait for gvfs to let the device go, or before a listing is asked once
+    more), ended at once when the device is unplugged or the window closes (looked for every
+    UNPLUG_POLL_S): then what ended it, as the log says it; else ""."""
     while True:
         if _stop_waiting.is_set():
             return ": the window closes"

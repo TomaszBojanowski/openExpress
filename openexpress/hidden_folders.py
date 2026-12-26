@@ -119,10 +119,10 @@ def top_folders(storage: Storage) -> set[str] | None:
 def top_not_seen(folder: str, tops: set[str] | None) -> str | None:
     """The folder of the device's top level that `folder` (with `/` or `\\`) is in, or is,
     when the ordinary listing does not show it (`tops`: top_folders; a car navigator hides its
-    .System from MTP); None when it is seen, when `folder` is the top level itself, or when the
-    top level could not be listed. The one rule for the file of an update or of a map (its
-    folder: posixpath.dirname of its path) and for the folder of own maps; a folder inside a
-    folder that is seen is made for a write like any other."""
+    .System from MTP); None when it is seen, when `folder` is the top level itself, or when
+    nothing is known to be hidden (`tops` None: a USB drive). The one rule for the file of an
+    update or of a map (its folder: posixpath.dirname of its path) and for the folder of own
+    maps; a folder inside a folder that is seen is made for a write like any other."""
     parts = [p for p in folder.replace("\\", "/").split("/") if p]
     if not parts or tops is None:
         return None

@@ -1,10 +1,9 @@
 """A folder of the device that could not be listed is not an empty folder, nor one that is not
-there. Over MTP a listing that fails is asked once more after a pause, once in a connection;
-a device that is gone from its place on USB is a device disconnected, said at once. What looks a
-path up (resolve, exists, size, sizes, delete, listdir, walk_files) raises the failure instead
-of answering "not there"; a folder that really is not there is simply not there. The device,
-gvfs and
-the files are made up (gio_fake.MtpFiles, fakes.unread)."""
+there. Over MTP a listing that fails is asked once more after a pause, once in the life of a
+storage; a device that is gone from its place on USB is a device disconnected, said at once.
+What looks a path up (resolve, exists, size, sizes, delete, listdir, walk_files) raises the
+failure instead of answering "not there"; a folder that really is not there is simply not
+there. The device, gvfs and the files are made up (gio_fake.MtpFiles, fakes.unread)."""
 
 import pytest
 from fakes import NOT_READ, in_language, unread
@@ -92,8 +91,8 @@ def test_the_top_level_that_could_not_be_read_is_named_as_a_listing_names_it(dev
     assert str(error.value) == NOT_READ.format(folder="/")
 
 
-def test_only_one_listing_of_a_connection_is_asked_again(device):
-    """The second folder that does not list fails at once: the pause is once a connection."""
+def test_only_one_listing_of_a_storage_is_asked_again(device):
+    """The second folder that does not list fails at once: the pause is once for a storage."""
     st, files = device(refused(1, 2, 3))
     for folder in ("GARMIN/Activity", "GARMIN/Apps"):
         with pytest.raises(storage.DeviceError, match="could not read the folder"):
@@ -207,3 +206,86 @@ def test_a_file_written_whose_folder_then_cannot_be_read_stays_and_is_not_called
     assert str(error.value) == NOT_READ.format(folder="GARMIN/NewFiles")
     assert (device_root / "GARMIN/NewFiles/new.fit").read_bytes() == b"made-up"
     assert "deleted" not in caplog.text
+
+
+# --- what goes on beside a folder that could not be read -------------------------------------------
+
+
+def test_the_journal_after_a_background_sync_ends_quietly_when_the_device_is_gone(monkeypatch,
+                                                                                 caplog):
+    """The sync is done and said: a device unplugged while its journal is read is one line of
+    the log, never an error of the service's thread."""
+    import types
+
+    from openexpress import activity_journal, watch
+
+    def gone(*_args, **_more):
+        raise storage.DeviceDisconnected
+
+    monkeypatch.setattr(activity_journal, "at_connection", gone)
+    with caplog.at_level("INFO", logger="openexpress"):
+        watch.Watcher._journal(types.SimpleNamespace(device=None, storage=None))
+    assert "activity journal: the device is gone" in caplog.text
+
+
+def test_a_child_that_goes_while_its_folder_is_listed_is_left_out(device_root, monkeypatch):
+    """A file removed between the listing of the names and the look at each: the folder is
+    read, without it."""
+    from pathlib import Path
+
+    plain = Path.lstat
+    vanished = device_root / "GARMIN/Monitor/M1.FIT"
+
+    def lstat(self):
+        if self == vanished:
+            raise FileNotFoundError(2, "No such file or directory")
+        return plain(self)
+
+    monkeypatch.setattr(Path, "stat", lambda self, **_k: lstat(self))
+    monkeypatch.setattr(Path, "lstat", lstat)
+    st = storage.LocalStorage(device_root)
+    assert st.listdir("GARMIN/Monitor") == []
+
+
+def test_a_storage_whose_folder_could_not_be_read_is_not_a_device_without_its_file(monkeypatch):
+    """Opening: the device lists its one storage, whose top level then does not list. That is
+    said, not taken for a device without GarminDevice.xml."""
+    real, made = gio_storage.GioStorage, []
+    trees = [({"Internal/placeholder": 1}, None),  # the device: its storage
+             ({"GARMIN/GarminDevice.xml": b"<Device/>"}, refused(1, 2))]
+
+    def storage_of(uri):
+        tree, plan = trees[len(made)]
+        made.append(MtpFiles(tree, plan=plan))
+        st = real(uri)
+        st.root = made[-1].file()
+        return st
+
+    monkeypatch.setattr(gio_storage, "_cut_short", lambda seconds, usb: "")
+    monkeypatch.setattr(gio_storage, "_still_stalled", lambda usb: False)
+    monkeypatch.setattr(gio_storage, "_note_mounted", lambda *args, **more: None)
+    monkeypatch.setattr(gio_storage, "GioStorage", storage_of)
+    try:
+        with pytest.raises(storage.DeviceError) as error:
+            gio_storage._mtp_storage(URI, None)
+    finally:
+        for files in made:
+            files.clean()
+    assert str(error.value) == NOT_READ.format(folder="/")
+    assert not isinstance(error.value, gio_storage.NotThereYet)
+
+
+
+def test_the_command_lines_look_at_the_errors_goes_on_without_the_event_logs(device_root, caplog):
+    """`diagnostics` and `report` read what they can: whether the device has event logs to
+    copy is not known when a folder on the way to them could not be read."""
+    import types
+
+    from openexpress import diagnostics
+
+    st = unread(device_root, "GARMIN")
+    st.device_uri = "mtp://Made_Up_Device/"  # as a device over MTP, which may hide them
+    with caplog.at_level("INFO", logger="openexpress"):
+        read = diagnostics.read_now(types.SimpleNamespace(unit_id=1234), st)
+    assert read.hidden_logs is False
+    assert "diagnostics: the event logs not looked for (FolderNotRead)" in caplog.text

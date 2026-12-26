@@ -1118,7 +1118,8 @@ def mark_waiting(storage: Storage, maps: list[UniversalMap], device=None) -> Non
     """Sets `waiting` on the maps written to or removed from the device that the device has
     not taken in yet: it does that when it is unplugged, and only then do GarminDevice.xml and
     so Garmin's server know. Read from the files on the device against the server's list,
-    nothing remembered; none is marked when the files cannot be listed. With the `device`
+    nothing remembered; a folder of theirs that could not be read raises (FolderNotRead), and
+    any other failure of the reading marks none. With the `device`
     (its GarminDevice.xml): the maps newer there than the server knows (newer_listed), and those
     whose files go to a folder it hides inside a seen one (hidden_inside)."""
     listed = _listed_files(device)
@@ -1524,8 +1525,8 @@ def leftovers(storage: Storage, maps: list[UniversalMap],
             for e in [] if real is None else storage.listdir(real):
                 if not e.is_dir:
                     there[f"{folder}/{e.name.casefold()}"] = e.size
-    except DeviceLost:
-        raise
+    except (DeviceLost, FolderNotRead):
+        raise  # said: no file is called old, or removed, without a word of why
     except DeviceError as e:
         log.info("maps: the old files could not be checked (%s)", type(e).__name__)
         return []

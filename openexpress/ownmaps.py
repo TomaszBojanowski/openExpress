@@ -120,8 +120,8 @@ def device_map_dir(device: GarminDevice, storage: Storage) -> str | None:
 def hidden_folder(device: GarminDevice, storage: Storage) -> str | None:
     """The folder of the top level the map folder is in when ordinary MTP does not show it (a
     car navigator's .System; or one not there yet, which openExpress never makes): no map is
-    added there. None when it is seen, when the device has no map folder, or when its top
-    level cannot be listed."""
+    added there. None when it is seen, when the device has no map folder, or on a USB drive,
+    which hides nothing."""
     folder = map_dir(device)
     if folder is None:
         return None

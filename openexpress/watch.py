@@ -26,7 +26,11 @@ from openexpress.device.gio_storage import (  # noqa: E402
     garmin_usb,
     own_remount,
 )
-from openexpress.device.storage import DeviceError, DeviceNotResponding  # noqa: E402
+from openexpress.device.storage import (  # noqa: E402
+    DeviceError,
+    DeviceLost,
+    DeviceNotResponding,
+)
 from openexpress.i18n import _  # noqa: E402
 from openexpress.progress import nothing  # noqa: E402
 
@@ -212,13 +216,14 @@ class Watcher(Gio.Application):
     @staticmethod
     def _journal(s) -> None:
         """After a background sync, once it is told: the device's activity journal, when it is
-        kept (activity_journal.at_connection). A device that stops responding meanwhile ends
-        it with one line of the log: the sync is done and said."""
+        kept (activity_journal.at_connection). A device that stops responding or is unplugged
+        meanwhile ends it with one line of the log: the sync is done and said."""
         try:
             activity_journal.at_connection(s.device, s.storage,
                                            getattr(s, "ownership_error", None))
-        except DeviceNotResponding:
-            log.info("activity journal: the device stopped responding")
+        except DeviceLost as e:
+            log.info("activity journal: the device is gone or stopped responding (%s)",
+                     type(e).__name__)
 
 
 def main() -> int:

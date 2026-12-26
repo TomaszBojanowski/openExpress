@@ -448,6 +448,13 @@ def test_the_guard_sees_a_handler_that_would_take_a_stall():
         "        raise\n"
         "    except (DeviceError, OSError):\n"
         "        pass\n"
+        "def let_every_lost_device_through(storage):\n"
+        "    try:\n"
+        "        storage.listdir('y')\n"
+        "    except DeviceLost:\n"
+        "        raise\n"
+        "    except DeviceError:\n"
+        "        pass\n"
         "def raises_again(storage):\n"
         "    try:\n"
         "        storage.listdir('y')\n"
@@ -495,3 +502,16 @@ def test_every_handler_of_device_errors_lets_a_stall_through():
                 missing.append(f"{rel}:{line} ({function})")
     assert missing == []
     assert exempt == DRIVE_ONLY  # no exemption kept for a handler that is gone
+
+
+def test_a_look_at_a_device_that_was_unplugged_is_a_device_that_cannot_be_read(monkeypatch):
+    """For the list of the start page a device unplugged while gvfs still has it is one that
+    cannot be read: the other devices stay on the list."""
+    from openexpress.device.storage import DeviceDisconnected
+
+    def gone(uri, usb):
+        raise DeviceDisconnected
+
+    monkeypatch.setattr(gio_storage, "_mtp_storage", gone)
+    found = gio_storage.probe(gio_storage.FoundDevice("mtp://Made_Up_Device/", "made-up", True))
+    assert found.reason == gio_storage.UNREADABLE

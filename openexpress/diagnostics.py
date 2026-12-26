@@ -755,7 +755,7 @@ def places_path(unit_id: int, test_drive: bool = False) -> Path:
 def _look(device: GarminDevice, storage: Storage, with_files: bool) -> tuple[Seen, dict]:
     """Through the folders, when the places kept do not hold (seen_now): what is there now,
     and the note of where it is (the real paths of the files and folders found)."""
-    # A folder that cannot be listed raises (strict): what it holds is not known, never none.
+    # A folder that cannot be listed raises: what it holds is not known, never none.
     err, folders = {}, []
     for path in ERR_LOGS:
         real = storage.resolve(path, strict=True)
@@ -926,7 +926,13 @@ def read_now(device: GarminDevice, storage: Storage) -> AtOpen:
     present: list[str] = []
     entries = read_errors(storage, missed=missed, present=present)
     dumps = dumps_or_none(storage)
-    hidden = hidden_now(device, storage)
+    try:
+        hidden = hidden_now(device, storage)
+    except DeviceLost:
+        raise
+    except DeviceError as e:
+        log.info("diagnostics: the event logs not looked for (%s)", type(e).__name__)
+        hidden = False
     return AtOpen(entries, dumps or [], hidden, errors_known=not missed, error_logs=len(present),
                   dumps_known=dumps is not None)
 

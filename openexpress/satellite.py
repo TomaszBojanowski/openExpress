@@ -52,6 +52,7 @@ from openexpress.device.storage import (
     DeviceBusy,
     DeviceError,
     DeviceLost,
+    FolderNotRead,
     connection,
     is_test_drive,
 )
@@ -449,7 +450,16 @@ def _failed(unit_id: int, state: State, reason: str, apply: bool) -> Result:
 def update(device, storage, apply: bool = True) -> Result | None:
     """The satellite data of a sync: None when it is not for this device or is off; else
     what was done (Result). `apply` False: the dry run, nothing written or kept, and the device
-    never left to a PTP session."""
+    never left to a PTP session. A folder of the device that could not be read ends the look
+    with a line of the log: the sync is done by then, and the next one looks again."""
+    try:
+        return _update(device, storage, apply)
+    except FolderNotRead as e:
+        log.info("satellite data: not looked at (%s)", type(e).__name__)
+        return None
+
+
+def _update(device, storage, apply: bool) -> Result | None:
     unit = getattr(device, "unit_id", None)
     if not unit or is_test_drive(storage):
         return None

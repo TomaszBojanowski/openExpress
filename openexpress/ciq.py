@@ -1550,14 +1550,14 @@ def write_app_list(device: GarminDevice, storage: Storage, data: bytes) -> str:
             "The app list for the device could not be written ({error}), and what was written "
             "of it could not be deleted. Delete {path} on the device before you unplug it (e.g. "
             "in Files): the device could read half a list and remove apps.").format(
-            error=failure, path=path)) from failure
+            error=applog.error_text(failure), path=path)) from failure
     log.warning("apps: writing the app list failed; what was written of it is deleted")
     if before is not None:
         raise CiqError(_(
             "The app list for the device could not be written ({error}), and the list that was "
             "waiting for the device could not be put back either: it was deleted, so the app "
             "changes that were waiting for the device are lost. Make them again.").format(
-            error=failure)) from failure
+            error=applog.error_text(failure))) from failure
     raise failure
 
 

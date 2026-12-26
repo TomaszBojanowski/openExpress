@@ -416,7 +416,7 @@ class Storage(ABC):
         """Write a file, creating missing directories. Returns the real path. After a failure
         the storage cleans up what the write left under the name, as write_file does
         (_discard_partial): never half a file; the old file stays when the write never
-        started (CopyNotStarted, DeviceNotResponding)."""
+        started (CopyNotStarted, DeviceLost)."""
         with self._in_use(), self._changing():
             real = self._target(path)
             try:
@@ -431,8 +431,8 @@ class Storage(ABC):
     def write_file(self, path: str, local: Path, progress=None, keep_partial: bool = False) -> str:
         """Stream a local file to the device (large map/firmware files). After a failure the
         storage itself cleans up what the copy left under the name (_discard_partial), unless
-        the copy never started (CopyNotStarted: the old file is untouched; DeviceNotResponding:
-        a copy has no time limit, so the device stopped responding before it, and a clean-up
+        the copy never started (CopyNotStarted: the old file is untouched; DeviceLost: a copy
+        has no time limit, so the device stopped responding or left before it, and a clean-up
         would wait on it) or `keep_partial` (the caller's to keep or remove: a file other maps
         use, never deleted, or an own map, removed and said by the caller)."""
         with self._in_use(), self._changing():
@@ -489,8 +489,8 @@ class Storage(ABC):
 
     def delete_quietly(self, path: str) -> bool:
         """Delete `path` after a failure that is said already: a failure of the deletion goes
-        to the log only (one WARNING), but a stall (DeviceNotResponding) goes on. Whether it was
-        deleted."""
+        to the log only (one WARNING), but a device that is lost (DeviceLost) goes on. Whether
+        it was deleted."""
         try:
             self.delete(path)
         except DeviceLost:
@@ -532,8 +532,8 @@ class Storage(ABC):
             return self._ensure_dir(path)
 
     def size(self, path: str, strict: bool = False) -> int | None:
-        """The size of the file at `path`; None when it is not there. `strict`: a folder on
-        the way that cannot be listed raises its DeviceError (resolve)."""
+        """The size of the file at `path`; None when it is not there. `strict`: a part of
+        the way that is no folder raises its DeviceError (resolve)."""
         real = self.resolve(path, strict=True) if strict else self.resolve(path)
         if real is None:
             return None
@@ -573,7 +573,7 @@ class Storage(ABC):
 
     def delete(self, path: str, strict: bool = False) -> bool:
         """Remove the file at `path`; False when it is not there (nothing removed). `strict`:
-        a folder on the way that cannot be listed raises its DeviceError (resolve)."""
+        a part of the way that is no folder raises its DeviceError (resolve)."""
         real = self.resolve(path, strict=True) if strict else self.resolve(path)
         if real == "":
             raise DeviceError(_("Refusing to delete the root of the device storage"))
@@ -725,7 +725,10 @@ class LocalStorage(Storage):
                 try:
                     st = child.stat()
                 except FileNotFoundError:  # a link that leads nowhere
-                    st = child.lstat()
+                    try:
+                        st = child.lstat()
+                    except FileNotFoundError:
+                        continue  # gone since the folder gave its name: not in it any more
                 out.append(Entry(child.name, child.is_dir(), st.st_size, st.st_mtime,
                                  is_link=link))
         except OSError as e:

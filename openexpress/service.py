@@ -34,6 +34,7 @@ from openexpress.device.storage import (
     DeviceError,
     DeviceLost,
     DeviceNotResponding,
+    FolderNotRead,
     Storage,
     is_test_drive,
 )
@@ -2021,8 +2022,9 @@ def _install_queued_apps(s, messages, progress, errors, received: list) -> list[
     try:
         rep = ciq.install_queued(s.device, s.storage, s.client, messages, known,
                                  progress=progress)
-    except ciq.CiqError as e:
-        # E.g. an unreadable app list: the rest of the sync is not affected.
+    except (ciq.CiqError, FolderNotRead) as e:
+        # E.g. an unreadable app list, or an app folder not read: the rest of the sync is not
+        # affected.
         errors.append(f"Connect IQ: {e}")
         return []
     errors += [f"Connect IQ {name}: {err}" for name, err in rep.failed]

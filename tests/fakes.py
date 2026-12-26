@@ -313,7 +313,7 @@ def unread(device, *folders, times=None, after=0, when=None):
     list: an input/output error, as from a drive that fails. `device`: its folder, or a storage
     of it (a LocalStorage of any kind), which is returned. `after`: the first so many listings
     of each go well; `times`: only so many fail after those (None: every one); `when()`: only
-    while it says so. `asked`: how many times each was listed."""
+    while it says so."""
     import errno
     from collections import Counter
     from pathlib import Path
@@ -337,7 +337,7 @@ def unread(device, *folders, times=None, after=0, when=None):
         with mock.patch.object(Path, "iterdir", side_effect=failure):
             return plain(real_path)
 
-    storage._list, storage.asked = lists, asked
+    storage._list = lists
     return storage
 
 

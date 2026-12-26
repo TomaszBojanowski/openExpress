@@ -429,9 +429,10 @@ def note_connection(device: GarminDevice, storage: Storage | None, found=None,
                     now: datetime | None = None, counting=None) -> bool:
     """The line of this connection added to the device's log, unless it has one already (an
     opening before, by this process or another). `found`: what the window read of the error
-    logs (diagnostics.AtOpen), not read again. A device that stopped responding raises
-    (DeviceNotResponding); any other failure, also one not foreseen, is a line in the program's
-    log, never a failed opening (nor the window's reading of the error logs lost with it).
+    logs (diagnostics.AtOpen), not read again. A device that is lost raises (DeviceLost: it
+    stopped responding or was disconnected); any other failure, also one not foreseen, is a
+    line in the program's log, never a failed opening (nor the window's reading of the error
+    logs lost with it).
     `counting`: told right before the space of each kind of file is counted, which only a line
     written needs. True when a line was written."""
     if storage is None or not getattr(device, "unit_id", None):

@@ -4067,3 +4067,19 @@ def test_the_app_list_stays_as_it_is_in_polish(english, polish):
 
     with in_language("pl"):
         assert _(english) == polish
+
+
+def test_an_app_folder_not_read_stops_the_apps_of_a_sync_and_not_the_sync(iq_device):
+    """The queue of a sync: the apps are left for the next one and said among the errors."""
+    import types
+
+    from fakes import NOT_READ, unread
+
+    from openexpress import service
+
+    st, dev = iq_device
+    s = device_session(storage=unread(st, "GARMIN/APPS"), device=dev, client=CountingClient(),
+                       settings=types.SimpleNamespace(locale="en_US"))
+    errors = []
+    assert service._install_queued_apps(s, [FACE_MESSAGE], lambda m: None, errors, []) == []
+    assert errors == ["Connect IQ: " + NOT_READ.format(folder="GARMIN/APPS")]

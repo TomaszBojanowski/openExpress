@@ -298,13 +298,13 @@ def test_the_background_service_never_installs_an_offer():
 # --- the folder of the file could not be read -----------------------------------------------------
 
 
-def _not_read(monkeypatch, tmp_path):
+def _not_read(monkeypatch, tmp_path, times=None):
     from fakes import unread
 
     from openexpress import cli
 
     monkeypatch.setattr(cli, "open_storage",
-                        lambda args: unread(tmp_path / "device", "Garmin/SID"))
+                        lambda args: unread(tmp_path / "device", "Garmin/SID", times=times))
 
 
 def test_an_offer_whose_folder_could_not_be_read_is_not_taken_for_an_update(watch, monkeypatch,
@@ -323,7 +323,9 @@ def test_an_offer_whose_folder_could_not_be_read_is_not_taken_for_an_update(watc
 
 def test_install_all_writes_nothing_over_a_file_in_a_folder_that_could_not_be_read(
         watch, monkeypatch, tmp_path, capsys):
+    """The folder does not list for the check and lists again for a write: the file of the
+    device, newer than the offer, is not written over."""
     sid = watch(None, NEWER, [_entry(OLDER, "2.70")])
-    _not_read(monkeypatch, tmp_path)
+    _not_read(monkeypatch, tmp_path, times=1)
     assert main(["updates", "--install", "all", "--apply"]) == 1
     assert sid.read_bytes() == NEWER

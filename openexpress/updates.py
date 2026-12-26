@@ -1625,8 +1625,8 @@ def _install(
 
 
 def _gone(storage: Storage) -> bool:
-    """Whether the device's top level can no longer be listed: it is gone (DeviceNotResponding
-    goes on as it is)."""
+    """Whether the device's top level can no longer be listed: it is gone (a device that is
+    lost, DeviceLost, goes on as it is)."""
     try:
         storage.listdir("")
     except DeviceLost:
