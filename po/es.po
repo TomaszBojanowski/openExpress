@@ -7,8 +7,8 @@ msgid ""
 msgstr ""
 "Project-Id-Version: openexpress 0.11.0\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-26 00:38+0100\n"
-"PO-Revision-Date: 2026-12-26 07:16+0000\n"
+"POT-Creation-Date: 2026-12-26 15:55+0100\n"
+"PO-Revision-Date: 2026-12-26 17:51+0000\n"
 "Last-Translator: Tomasz Bojanowski "
 "<tbojanowski@users.noreply.hosted.weblate.org>\n"
 "Language-Team: Spanish <https://hosted.weblate.org/projects/openexpress/"
@@ -3175,13 +3175,6 @@ msgstr ""
 "Archivos antiguos que el servidor de Garmin indica para eliminar al instalar "
 "el mapa:"
 
-#. TRANSLATORS: `openexpress maps regions --files`: no two variants of the map (e.g.
-#. regions) have a file of the same name
-#: openexpress/cli.py
-#, python-brace-format
-msgid "Files with the same name in several variants: none"
-msgstr "Archivos con el mismo nombre en varias variantes: ninguno"
-
 #. TRANSLATORS: `openexpress maps regions --files`, a heading: the files that two or
 #. more variants of the map (e.g. regions) have under the same name follow
 #: openexpress/cli.py
@@ -3202,6 +3195,13 @@ msgstr "el mismo archivo"
 #, python-brace-format
 msgid "different files"
 msgstr "archivos diferentes"
+
+#. TRANSLATORS: `openexpress maps regions --files`: no two variants of the map (e.g.
+#. regions) have a file of the same name
+#: openexpress/cli.py
+#, python-brace-format
+msgid "Files with the same name in several variants: none"
+msgstr "Archivos con el mismo nombre en varias variantes: ninguno"
 
 #. TRANSLATORS: `openexpress maps regions --files`: the device's file GarminDevice.xml
 #. names no file with a part number of a file of this map
@@ -3661,6 +3661,16 @@ msgid "Restoring from the copy of {date}: {count} file"
 msgid_plural "Restoring from the copy of {date}: {count} files"
 msgstr[0] "Restaurando desde la copia del {date}: {count} archivo"
 msgstr[1] "Restaurando desde la copia del {date}: {count} archivos"
+
+#. TRANSLATORS: `openexpress safety-cameras restore`, under the files to write back
+#: openexpress/cli.py
+#, python-brace-format
+msgid ""
+"Activations on Garmin's server stay: updating a restored region again takes "
+"another activation."
+msgstr ""
+"Las activaciones en el servidor de Garmin se quedan: actualizar de nuevo una "
+"región restaurada requiere otra activación."
 
 #. TRANSLATORS: `openexpress safety-cameras restore`; {date}: when the copy was made
 #: openexpress/cli.py openexpress/gui/safety_cameras_group.py
@@ -6418,7 +6428,7 @@ msgstr "flatpak-spawn no está disponible"
 
 #. TRANSLATORS: error: the contents of a folder on the device cannot be read ({path}: the
 #. folder)
-#: openexpress/device/gio_storage.py openexpress/device/storage.py
+#: openexpress/device/gio_storage.py
 #, python-brace-format
 msgid "Cannot list {path}"
 msgstr "No se puede listar {path}"
@@ -6887,6 +6897,25 @@ msgstr "«{name}» no se escribió correctamente."
 #, python-brace-format
 msgid "The device did not say where it put “{name}”."
 msgstr "El dispositivo no indicó dónde puso «{name}»."
+
+#: openexpress/device/storage.py
+#, python-brace-format
+msgid ""
+"The device was disconnected while openExpress was working with it. Plug it "
+"back in and try again."
+msgstr ""
+"El dispositivo se desconectó mientras openExpress trabajaba con él. Vuelva a "
+"conectarlo e inténtelo de nuevo."
+
+#. TRANSLATORS: error; {folder}: a folder on the device, e.g. GARMIN/Activity
+#: openexpress/device/storage.py
+#, python-brace-format
+msgid ""
+"openExpress could not read the folder {folder} on the device, so it stopped "
+"here. Wait a moment and try again."
+msgstr ""
+"openExpress no pudo leer la carpeta {folder} del dispositivo, así que se "
+"detuvo aquí. Espere un momento e inténtelo de nuevo."
 
 #: openexpress/device/storage.py
 #, python-brace-format
@@ -10289,6 +10318,15 @@ msgid_plural "{count} regions left out"
 msgstr[0] "{count} región omitida"
 msgstr[1] "{count} regiones omitidas"
 
+#. TRANSLATORS: subtitle of a safety camera subscription on the Maps page: regions whose
+#. kind of file the device has no folder for
+#: openexpress/gui/safety_cameras_group.py
+#, python-brace-format
+msgid "{count} region not for this device"
+msgid_plural "{count} regions not for this device"
+msgstr[0] "{count} región que no es para este dispositivo"
+msgstr[1] "{count} regiones que no son para este dispositivo"
+
 #. TRANSLATORS: toast after a command was copied to the clipboard
 #: openexpress/gui/safety_cameras_group.py
 #, python-brace-format
@@ -10330,12 +10368,6 @@ msgstr "Radares actualizados"
 
 #. TRANSLATORS: an error of the window; {error}: why; "Finish the update" is what the button
 #. Finish Update of the Maps page does, "restore" what its button Restore… does
-#. TRANSLATORS: heading of an error: the update of safety cameras failed
-#: openexpress/gui/safety_cameras_group.py
-#, python-brace-format
-msgid "Safety Cameras Not Updated"
-msgstr "Radares no actualizados"
-
 #: openexpress/gui/safety_cameras_group.py
 #, python-brace-format
 msgid ""
@@ -10346,6 +10378,12 @@ msgstr ""
 "No se pudo escribir la región {number} ({error}). Puede que sus archivos en "
 "el dispositivo estén incompletos. Termine la actualización para escribirlos "
 "sin otra activación, o restaure los archivos anteriores."
+
+#. TRANSLATORS: heading of an error: the update of safety cameras failed
+#: openexpress/gui/safety_cameras_group.py
+#, python-brace-format
+msgid "Safety Cameras Not Updated"
+msgstr "Radares no actualizados"
 
 #. TRANSLATORS: progress while safety cameras are updated on the device
 #: openexpress/gui/safety_cameras_group.py
@@ -10411,12 +10449,6 @@ msgstr "Aceptar y actualizar"
 
 #. TRANSLATORS: an error of the window; {error}: why; "Restore again" is to choose Restore…
 #. on the Maps page once more
-#. TRANSLATORS: heading of an error: writing back the safety camera files failed
-#: openexpress/gui/safety_cameras_group.py
-#, python-brace-format
-msgid "Safety Camera Files Not Restored"
-msgstr "Archivos de radares no restaurados"
-
 #: openexpress/gui/safety_cameras_group.py
 #, python-brace-format
 msgid ""
@@ -10425,6 +10457,12 @@ msgid ""
 msgstr ""
 "No se pudieron restaurar todos los archivos ({error}). Restaure de nuevo: "
 "continúa donde se detuvo."
+
+#. TRANSLATORS: heading of an error: writing back the safety camera files failed
+#: openexpress/gui/safety_cameras_group.py
+#, python-brace-format
+msgid "Safety Camera Files Not Restored"
+msgstr "Archivos de radares no restaurados"
 
 #. TRANSLATORS: heading of the message when the device's safety camera files are already
 #. as the chosen copy has them
@@ -15199,8 +15237,9 @@ msgstr ""
 "resultado: puede que el servidor de Garmin la haya contado. Para enviarla de "
 "nuevo: openexpress safety-cameras update --activate-again {number}"
 
-#. TRANSLATORS: `openexpress safety-cameras update --region N`; {state}: the state of the
-#. region as the list gives it, e.g. "up to date"
+#. TRANSLATORS: `openexpress safety-cameras update --region N`, and an update of a region
+#. that changed since it was listed; {state}: the state of the region as the list gives it,
+#. e.g. "up to date"
 #: openexpress/safety_cameras.py
 #, python-brace-format
 msgid "Region {number} is not updated: {state}."
