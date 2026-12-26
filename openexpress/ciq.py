@@ -1332,7 +1332,7 @@ def _install_pass(device, storage, client, messages, known, only, progress, op: 
                     storage.delete_quietly(p)
                 report.failed += [(name, applog.error_text(e)) for _m, name in to_ack]
                 raise CiqError(_("Cannot register the apps on the device: {error}")
-                               .format(error=e)) from e
+                               .format(error=applog.error_text(e))) from e
         for m, name in to_ack:
             try:
                 _acknowledge(client, device, m)

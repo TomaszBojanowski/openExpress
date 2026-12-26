@@ -2,6 +2,7 @@ import contextlib
 import datetime
 import logging
 import uuid
+from pathlib import Path
 
 import pytest
 from fakes import RunNow, device_session, in_language, step_words
@@ -111,6 +112,22 @@ def test_install_queued_appends_new_app(iq_device):
     pending = ciq.parse_in_bin(st.read("GARMIN/APPS/IN.BIN"))
     assert [p[0] for p in pending] == [STORE_ID, PRELOADED, FACE]
     assert pending[2][1] == 3 and pending[2][2] is True  # new watch face: installed, not active
+
+
+def test_an_unforeseen_failure_of_the_app_list_is_said_without_a_path_of_this_computer(
+        iq_device, monkeypatch):
+    """The words of an error nobody foresaw may name a folder of this computer: said as the
+    log writes them."""
+    st, dev = iq_device
+
+    def broken(*_args, **_more):
+        raise RuntimeError(f"cannot open {Path.home()}/made-up/IN.BIN")
+
+    monkeypatch.setattr(ciq, "write_app_list", broken)
+    with pytest.raises(ciq.CiqError) as error:
+        ciq.install_queued(dev, st, CountingClient(), [FACE_MESSAGE], known={})
+    assert str(error.value) == (
+        "Cannot register the apps on the device: cannot open <path>")
 
 
 def test_remove_store_app_only(iq_device):

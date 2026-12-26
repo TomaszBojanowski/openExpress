@@ -2051,7 +2051,7 @@ def _trueup(s, messages, progress, errors, received: list) -> list[dict]:
         raise  # the sync stops: nothing more is asked of the device
     except Exception as e:  # noqa: BLE001
         log.warning("TrueUp failed: %s: %s", type(e).__name__, e)
-        errors.append(f"TrueUp: {e}")
+        errors.append(f"TrueUp: {applog.error_text(e)}")
         return []
     if res.stopped:
         return [trueup_stopped_step()]
