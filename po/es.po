@@ -8,7 +8,7 @@ msgstr ""
 "Project-Id-Version: openexpress 0.11.0\n"
 "Report-Msgid-Bugs-To: \n"
 "POT-Creation-Date: 2026-12-26 15:55+0100\n"
-"PO-Revision-Date: 2026-12-26 07:16+0000\n"
+"PO-Revision-Date: 2026-12-26 17:51+0000\n"
 "Last-Translator: Tomasz Bojanowski "
 "<tbojanowski@users.noreply.hosted.weblate.org>\n"
 "Language-Team: Spanish <https://hosted.weblate.org/projects/openexpress/"
@@ -3669,6 +3669,8 @@ msgid ""
 "Activations on Garmin's server stay: updating a restored region again takes "
 "another activation."
 msgstr ""
+"Las activaciones en el servidor de Garmin se quedan: actualizar de nuevo una "
+"región restaurada requiere otra activación."
 
 #. TRANSLATORS: `openexpress safety-cameras restore`; {date}: when the copy was made
 #: openexpress/cli.py openexpress/gui/safety_cameras_group.py
@@ -6897,30 +6899,23 @@ msgid "The device did not say where it put “{name}”."
 msgstr "El dispositivo no indicó dónde puso «{name}»."
 
 #: openexpress/device/storage.py
-#, fuzzy, python-brace-format
-#| msgid ""
-#| "This device was also synced by openExpress (Flatpak), last on {date}; "
-#| "files it sent are not sent again"
+#, python-brace-format
 msgid ""
 "The device was disconnected while openExpress was working with it. Plug it "
 "back in and try again."
 msgstr ""
-"Este dispositivo también lo sincronizó openExpress (Flatpak), la última vez "
-"el {date}; los archivos que este envió no se envían de nuevo"
+"El dispositivo se desconectó mientras openExpress trabajaba con él. Vuelva a "
+"conectarlo e inténtelo de nuevo."
 
 #. TRANSLATORS: error; {folder}: a folder on the device, e.g. GARMIN/Activity
 #: openexpress/device/storage.py
-#, fuzzy, python-brace-format
-#| msgctxt "updates page"
-#| msgid ""
-#| "openExpress could not read the folder {folder} this time; use “{button}” "
-#| "to try once more"
+#, python-brace-format
 msgid ""
 "openExpress could not read the folder {folder} on the device, so it stopped "
 "here. Wait a moment and try again."
 msgstr ""
-"openExpress no pudo leer la carpeta {folder} esta vez; use «{button}» para "
-"intentarlo una vez más"
+"openExpress no pudo leer la carpeta {folder} del dispositivo, así que se "
+"detuvo aquí. Espere un momento e inténtelo de nuevo."
 
 #: openexpress/device/storage.py
 #, python-brace-format
@@ -10326,12 +10321,11 @@ msgstr[1] "{count} regiones omitidas"
 #. TRANSLATORS: subtitle of a safety camera subscription on the Maps page: regions whose
 #. kind of file the device has no folder for
 #: openexpress/gui/safety_cameras_group.py
-#, fuzzy, python-brace-format
-#| msgid "{count} not on the device"
+#, python-brace-format
 msgid "{count} region not for this device"
 msgid_plural "{count} regions not for this device"
-msgstr[0] "{count} no en el dispositivo"
-msgstr[1] "{count} no en el dispositivo"
+msgstr[0] "{count} región que no es para este dispositivo"
+msgstr[1] "{count} regiones que no son para este dispositivo"
 
 #. TRANSLATORS: toast after a command was copied to the clipboard
 #: openexpress/gui/safety_cameras_group.py
