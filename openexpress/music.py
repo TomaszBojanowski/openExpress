@@ -18,7 +18,7 @@ from dataclasses import dataclass, field
 from pathlib import Path
 
 from openexpress import applog
-from openexpress.device.storage import DeviceError, DeviceNotResponding, Storage
+from openexpress.device.storage import DeviceError, DeviceLost, Storage
 from openexpress.device.xmldevice import GarminDevice
 from openexpress.errors import UserFacingError
 from openexpress.i18n import N_, _, human_size, ngettext
@@ -470,7 +470,7 @@ def _remove_emptied(storage: Storage, removed: list[str], roots: list[str]) -> l
                 continue
             if storage.remove_empty_folder(folder):
                 gone.append(folder)
-        except DeviceNotResponding as e:  # nor any other folder: the files are removed
+        except DeviceLost as e:  # nor any other folder: the files are removed
             log.info("music: empty folders left on the device (%s)", type(e).__name__)
             break
         except DeviceError as e:

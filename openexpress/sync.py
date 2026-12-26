@@ -33,7 +33,7 @@ from openexpress.connect import (
 )
 from openexpress.device import whole_reads
 from openexpress.device.storage import (
-    DeviceNotResponding,
+    DeviceLost,
     Entry,
     RemountFailed,
     Storage,
@@ -631,7 +631,7 @@ def _run_uploads(plan, device, storage, client, state, progress) -> UploadReport
     for c in acts:
         try:
             data, why = reads.read(c, state)
-        except (RemountFailed, DeviceNotResponding):
+        except (RemountFailed, DeviceLost):
             raise  # the device is not there to read: the sync stops
         except Exception as e:  # noqa: BLE001 - one unreadable file must not stop the sync
             report.failed.append((_label(c), applog.error_text(e)))
@@ -685,7 +685,7 @@ def _run_uploads(plan, device, storage, client, state, progress) -> UploadReport
         ordered = c.datatype in ORDERED_TYPES
         try:
             data, why = reads.read(c, state)
-        except (RemountFailed, DeviceNotResponding):
+        except (RemountFailed, DeviceLost):
             raise  # the device is not there to read: the sync stops
         except Exception as e:  # noqa: BLE001
             report.failed.append((label, applog.error_text(e)))
@@ -895,10 +895,10 @@ def activities_to_sync(device: GarminDevice, storage: Storage) -> ActivitiesToSy
     """The activities of `device` not uploaded yet, from its activity folder (GarminDevice.xml)
     listed, no file read (also on a drive). None when not known: a device without a unit ID,
     or a folder or state.json that could not be read. A device never synced here is not listed.
-    Raises only DeviceNotResponding: otherwise the device opens all the same."""
+    Raises only a device that is lost (DeviceLost): otherwise the device opens all the same."""
     try:
         return _activities_to_sync(device, storage)
-    except DeviceNotResponding:
+    except DeviceLost:
         raise
     except Exception as e:  # noqa: BLE001 - not known, never 0: the tile shows nothing
         log.info("activities: not counted (%s)", type(e).__name__)
@@ -1118,7 +1118,7 @@ def _run_downloads(items, storage, client, progress, state, makers: Makers) -> D
                 target = posixpath.join(it.target.path, it.device_name())  # type: ignore[union-attr]
                 # Of another size, it is deleted and not acknowledged: it comes again.
                 real = storage.write_checked(target, data)
-            except (Unauthorized, DeviceNotVerified, DeviceNotResponding):
+            except (Unauthorized, DeviceNotVerified, DeviceLost):
                 raise
             except Exception as e:  # noqa: BLE001
                 report.failed.append((label, applog.error_text(e)))

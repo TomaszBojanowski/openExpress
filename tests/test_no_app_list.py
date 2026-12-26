@@ -7,7 +7,7 @@ import logging
 import types
 
 import pytest
-from fakes import descendants, in_language
+from fakes import NOT_READ, descendants, in_language, unread
 from test_ciq_music import (  # noqa: F401 - fixtures
     FACE,
     FACE_MESSAGE,
@@ -246,3 +246,9 @@ def test_the_words_of_an_app_only_queued_in_polish():
                     "telefon może zainstalować ją wcześniej.")
 
 
+def test_an_app_folder_that_could_not_be_read_is_not_a_device_without_apps(iq_device, device_root):
+    """No app list is a device that never had an app; a folder not read says nothing of it."""
+    st, dev = iq_device
+    with pytest.raises(DeviceError) as error:
+        ciq.read_installed(dev, unread(st, "GARMIN/APPS"))
+    assert str(error.value) == NOT_READ.format(folder="GARMIN/APPS")

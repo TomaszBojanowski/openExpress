@@ -29,7 +29,7 @@ from openexpress.connect import (
 from openexpress.console import error as _error
 from openexpress.device.storage import (
     DeviceError,
-    DeviceNotResponding,
+    DeviceLost,
     LocalStorage,
     Storage,
     is_test_drive,
@@ -140,7 +140,7 @@ def _read_hidden(st, dev, needed=(), why: str = "", inside=()) -> bool:
 
         try:
             history.note_counted(dev, st)
-        except DeviceNotResponding:
+        except DeviceLost:
             raise
         except Exception as e:  # noqa: BLE001 - the log is a side line, as at the opening
             log.info("history: not counted again after the reading (%s)", type(e).__name__)
@@ -539,7 +539,7 @@ def _tell_freed(dev, st, dumps, files, problems: list[tuple[str, str]]) -> None:
     if removed:
         try:  # the connection log tells the state after it (the page of a device not connected)
             history.after_removal(dev, st, removed)
-        except DeviceNotResponding:
+        except DeviceLost:
             raise
         except (DeviceError, OSError) as e:
             log.info("free space: not counted again after the removal (%s)", type(e).__name__)
@@ -743,7 +743,7 @@ def cmd_report(args) -> int:
         return 0
     try:
         st, dev = open_device(args)
-    except DeviceNotResponding:
+    except DeviceLost:
         raise  # a stall stops what meets it
     except DeviceError as e:
         if args.path:
@@ -1372,7 +1372,7 @@ def _satellite_status(unit_id: int | None, now, storage=None) -> str | None:
         if storage is not None and state.kind == satellite.RXNETWORKS:
             try:
                 times = satellite.shown_times(storage, state)
-            except DeviceNotResponding:
+            except DeviceLost:
                 raise
             except (DeviceError, OSError) as e:
                 log.info("satellite data: not read for the status (%s)", type(e).__name__)
@@ -1457,7 +1457,7 @@ def _status_updates_online(client, s, drive: bool) -> str:
         if _read_hidden(storage, device, hidden, "updates go there", inside=inside):
             # As the window says it once it has read them.
             items = upd.offered(storage, answer, device, forget_installed=False)
-    except DeviceNotResponding:
+    except DeviceLost:
         raise
     except (ApiError, DeviceError) as e:
         return _("could not be checked: {error}").format(error=e)
@@ -3071,6 +3071,9 @@ def _safety_cameras_restore(args, st, dev) -> int:
             print(f"  + {path}")
         for path in plan.remove:
             print(f"  - {path}")
+        # TRANSLATORS: `openexpress safety-cameras restore`, under the files to write back
+        print(_("Activations on Garmin's server stay: updating a restored region again takes "
+                "another activation."))
     else:
         # TRANSLATORS: `openexpress safety-cameras restore`; {date}: when the copy was made
         print(_("The safety camera files on the device are as in the copy of {date}: nothing "

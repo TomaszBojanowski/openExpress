@@ -1052,3 +1052,38 @@ def test_update_on_a_page_read_before_the_command_line_updated_the_region_activa
     assert activations(r.server) == {"activate 2": 1}
     assert files(r.folder) == BEFORE | written(2, SOUTH)
     assert said(sec)["Safety Cameras"][0][1].startswith("1 region to update")
+
+
+def test_a_folder_that_could_not_be_read_is_said_in_the_group_and_the_maps_stay(opened):
+    """The folder of the safety cameras does not list: the group says so and offers nothing;
+    the rest of the page, which does not depend on that folder, is read."""
+    from fakes import NOT_READ, unread
+
+    r = opened(three_regions())
+    _put(r.folder, BEFORE)
+    unread(r.device, "POI")
+    sec = maps_page(r)
+    assert list(said(sec)) == ["On the Device", "Safety Cameras", "Available"]
+    assert said(sec)["Safety Cameras"] == [
+        ("Safety Camera Subscriptions", "Could not check\n" + NOT_READ.format(folder="POI"))]
+    assert buttons(sec, "Safety Cameras") == []
+    assert buttons(sec, "Available") == ["Install"]
+
+
+@pytest.mark.parametrize(("regions", "summary"), [
+    ((region(1, NORTH, reinstall=True), region(3, WEST, reinstall=True)), "2 regions left out"),
+    ((region(1, NORTH, datatype="Other_Data"),), "1 region not for this device"),
+    ((region(1, NORTH, datatype="Other_Data"), region(3, WEST, reinstall=True)),
+     "1 region left out\u00a0· 1 region not for this device")])
+def test_a_subscription_none_of_whose_regions_is_on_the_device_is_not_up_to_date(
+        opened, regions, summary):
+    """Up to date is said of regions the device has in Garmin's version, not of those
+    openExpress leaves out or the device does not take."""
+    r = opened(CameraServer(*regions))
+    assert said(maps_page(r))["Safety Cameras"][0] == ("Made-up Cameras", summary)
+
+
+def test_the_summary_in_polish_counts_the_regions_not_for_this_device(opened):
+    r = opened(CameraServer(region(1, NORTH, datatype="Other_Data"),
+                            region(2, SOUTH, datatype="Other_Data")), language="pl")
+    assert said(maps_page(r))["Fotoradary"][0][1] == "2 regiony nie dla tego urządzenia"

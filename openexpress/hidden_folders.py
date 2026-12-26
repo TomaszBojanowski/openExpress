@@ -25,8 +25,9 @@ from openexpress.device import ptp
 from openexpress.device.storage import (
     DeviceBusy,
     DeviceError,
-    DeviceNotResponding,
+    DeviceLost,
     Entry,
+    FolderNotRead,
     RemountFailed,
     Storage,
     connection,
@@ -101,14 +102,15 @@ def _key(folder: str) -> str:
 
 def top_folders(storage: Storage) -> set[str] | None:
     """The names of the folders of the device's top level that the ordinary listing shows,
-    in lower case; None when they cannot be listed, and for a device seen as a USB drive, which
-    hides nothing from its listing (a folder not there is only not there yet): then no folder is
-    taken for unseen."""
+    in lower case; None for a device seen as a USB drive, which hides nothing from its listing
+    (a folder not there is only not there yet), and for a top level that is no folder: then
+    no folder is taken for unseen. A top level that could not be read raises: what it hides is
+    not known."""
     if storage.mass_storage:
         return None
     try:
         return {e.name.casefold() for e in storage.listdir("") if e.is_dir}
-    except DeviceNotResponding:
+    except (DeviceLost, FolderNotRead):
         raise
     except DeviceError:
         return None
@@ -117,10 +119,10 @@ def top_folders(storage: Storage) -> set[str] | None:
 def top_not_seen(folder: str, tops: set[str] | None) -> str | None:
     """The folder of the device's top level that `folder` (with `/` or `\\`) is in, or is,
     when the ordinary listing does not show it (`tops`: top_folders; a car navigator hides its
-    .System from MTP); None when it is seen, when `folder` is the top level itself, or when the
-    top level could not be listed. The one rule for the file of an update or of a map (its
-    folder: posixpath.dirname of its path) and for the folder of own maps; a folder inside a
-    folder that is seen is made for a write like any other."""
+    .System from MTP); None when it is seen, when `folder` is the top level itself, or when
+    nothing is known to be hidden (`tops` None: a USB drive). The one rule for the file of an
+    update or of a map (its folder: posixpath.dirname of its path) and for the folder of own
+    maps; a folder inside a folder that is seen is made for a write like any other."""
     parts = [p for p in folder.replace("\\", "/").split("/") if p]
     if not parts or tops is None:
         return None
@@ -304,7 +306,7 @@ def read(storage: Storage, folders: Iterable[str], why: str,
     except RemountFailed:
         forget(storage)
         raise
-    except DeviceNotResponding:
+    except DeviceLost:
         raise
     except DeviceBusy as e:
         # What the connection read before stays: a later reading may find the device free.
@@ -349,7 +351,7 @@ def _also_alone(storage: Storage, why: str, progress: Callable[[str], None] | No
     except RemountFailed:
         forget(storage)
         raise
-    except DeviceNotResponding:
+    except DeviceLost:
         raise
     except DeviceError as e:
         if isinstance(e, DeviceBusy):

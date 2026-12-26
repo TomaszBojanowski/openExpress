@@ -2,6 +2,7 @@ import contextlib
 import datetime
 import logging
 import uuid
+from pathlib import Path
 
 import pytest
 from fakes import RunNow, device_session, in_language, step_words
@@ -111,6 +112,22 @@ def test_install_queued_appends_new_app(iq_device):
     pending = ciq.parse_in_bin(st.read("GARMIN/APPS/IN.BIN"))
     assert [p[0] for p in pending] == [STORE_ID, PRELOADED, FACE]
     assert pending[2][1] == 3 and pending[2][2] is True  # new watch face: installed, not active
+
+
+def test_an_unforeseen_failure_of_the_app_list_is_said_without_a_path_of_this_computer(
+        iq_device, monkeypatch):
+    """The words of an error nobody foresaw may name a folder of this computer: said as the
+    log writes them."""
+    st, dev = iq_device
+
+    def broken(*_args, **_more):
+        raise RuntimeError(f"cannot open {Path.home()}/made-up/IN.BIN")
+
+    monkeypatch.setattr(ciq, "write_app_list", broken)
+    with pytest.raises(ciq.CiqError) as error:
+        ciq.install_queued(dev, st, CountingClient(), [FACE_MESSAGE], known={})
+    assert str(error.value) == (
+        "Cannot register the apps on the device: cannot open <path>")
 
 
 def test_remove_store_app_only(iq_device):
@@ -4050,3 +4067,19 @@ def test_the_app_list_stays_as_it_is_in_polish(english, polish):
 
     with in_language("pl"):
         assert _(english) == polish
+
+
+def test_an_app_folder_not_read_stops_the_apps_of_a_sync_and_not_the_sync(iq_device):
+    """The queue of a sync: the apps are left for the next one and said among the errors."""
+    import types
+
+    from fakes import NOT_READ, unread
+
+    from openexpress import service
+
+    st, dev = iq_device
+    s = device_session(storage=unread(st, "GARMIN/APPS"), device=dev, client=CountingClient(),
+                       settings=types.SimpleNamespace(locale="en_US"))
+    errors = []
+    assert service._install_queued_apps(s, [FACE_MESSAGE], lambda m: None, errors, []) == []
+    assert errors == ["Connect IQ: " + NOT_READ.format(folder="GARMIN/APPS")]

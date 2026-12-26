@@ -6,7 +6,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: openexpress\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-26 08:43+0100\n"
+"POT-Creation-Date: 2026-12-26 15:55+0100\n"
 "PO-Revision-Date: 2026-10-11 02:36+0200\n"
 "Last-Translator: Tomasz Bojanowski\n"
 "Language-Team: none\n"
@@ -3717,6 +3717,16 @@ msgstr[0] "Przywracanie z kopii z {date}: {count} plik"
 msgstr[1] "Przywracanie z kopii z {date}: {count} pliki"
 msgstr[2] "Przywracanie z kopii z {date}: {count} plików"
 
+#. TRANSLATORS: `openexpress safety-cameras restore`, under the files to write back
+#: openexpress/cli.py
+#, python-brace-format
+msgid ""
+"Activations on Garmin's server stay: updating a restored region again takes "
+"another activation."
+msgstr ""
+"Aktywacje na serwerze Garmina zostają: ponowna aktualizacja przywróconego "
+"regionu wymaga kolejnej aktywacji."
+
 #. TRANSLATORS: `openexpress safety-cameras restore`; {date}: when the copy was made
 #: openexpress/cli.py openexpress/gui/safety_cameras_group.py
 #, python-brace-format
@@ -6450,7 +6460,7 @@ msgstr "flatpak-spawn jest niedostępny"
 
 #. TRANSLATORS: error: the contents of a folder on the device cannot be read ({path}: the
 #. folder)
-#: openexpress/device/gio_storage.py openexpress/device/storage.py
+#: openexpress/device/gio_storage.py
 #, python-brace-format
 msgid "Cannot list {path}"
 msgstr "Nie można wyświetlić zawartości {path}"
@@ -6913,6 +6923,25 @@ msgstr "Nie udało się poprawnie zapisać „{name}”."
 #, python-brace-format
 msgid "The device did not say where it put “{name}”."
 msgstr "Urządzenie nie podało, gdzie zapisało „{name}”."
+
+#: openexpress/device/storage.py
+#, python-brace-format
+msgid ""
+"The device was disconnected while openExpress was working with it. Plug it "
+"back in and try again."
+msgstr ""
+"Urządzenie zostało odłączone w trakcie pracy openExpress. Podłącz je "
+"ponownie i spróbuj jeszcze raz."
+
+#. TRANSLATORS: error; {folder}: a folder on the device, e.g. GARMIN/Activity
+#: openexpress/device/storage.py
+#, python-brace-format
+msgid ""
+"openExpress could not read the folder {folder} on the device, so it stopped "
+"here. Wait a moment and try again."
+msgstr ""
+"openExpress nie mógł odczytać folderu {folder} na urządzeniu, więc przerwał "
+"pracę w tym miejscu. Poczekaj chwilę i spróbuj ponownie."
 
 #: openexpress/device/storage.py
 #, python-brace-format
@@ -10334,6 +10363,16 @@ msgid_plural "{count} regions left out"
 msgstr[0] "{count} region pominięty"
 msgstr[1] "{count} regiony pominięte"
 msgstr[2] "{count} regionów pominiętych"
+
+#. TRANSLATORS: subtitle of a safety camera subscription on the Maps page: regions whose
+#. kind of file the device has no folder for
+#: openexpress/gui/safety_cameras_group.py
+#, python-brace-format
+msgid "{count} region not for this device"
+msgid_plural "{count} regions not for this device"
+msgstr[0] "{count} region nie dla tego urządzenia"
+msgstr[1] "{count} regiony nie dla tego urządzenia"
+msgstr[2] "{count} regionów nie dla tego urządzenia"
 
 #. TRANSLATORS: toast after a command was copied to the clipboard
 #: openexpress/gui/safety_cameras_group.py

@@ -29,7 +29,7 @@ from pathlib import Path
 from openexpress import applog, awake, download, hidden_folders, paths
 from openexpress.connect import ApiError, NetworkError, unexpected_answer_text
 from openexpress.device import whole_reads
-from openexpress.device.storage import DeviceError, DeviceNotResponding, Storage
+from openexpress.device.storage import DeviceError, DeviceLost, Storage
 from openexpress.device.xmldevice import GarminDevice
 from openexpress.errors import UserFacingError
 from openexpress.i18n import _
@@ -440,7 +440,7 @@ def copy_folder(storage: Storage, folder: str, run: Run, progress=None) -> None:
             paths.write_private(run.copy / entry.name, data)
             files[entry.name] = {"size": len(data), "sha256": _sha256(data)}
             total += len(data)
-    except DeviceNotResponding:
+    except DeviceLost:
         raise
     except DeviceError as e:
         raise SafetyCameraError(
@@ -512,7 +512,7 @@ def restore(storage: Storage, run: Run, plan: Restoring, progress=None) -> None:
                 raise DeviceError(_("Write verification of {path} failed").format(path=real))
         for path in plan.remove:
             storage.delete(path)
-    except DeviceNotResponding:
+    except DeviceLost:
         raise
     except DeviceError as e:
         raise NotRestored(
@@ -677,7 +677,7 @@ def write(storage: Storage, run: Run, region: Listed, progress, n: int, count: i
         for real, file in there:
             if _sha256(_read(storage, real)) != _sha256(file.read_bytes()):
                 raise DeviceError(_("Write verification of {path} failed").format(path=real))
-    except DeviceNotResponding:
+    except DeviceLost:
         raise
     except DeviceError as e:
         raise RegionNotWritten(_(

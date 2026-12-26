@@ -56,7 +56,32 @@ class DeviceBusy(DeviceError):
     mounted: a later session may find it free."""
 
 
-class DeviceNotResponding(DeviceError):
+class DeviceLost(DeviceError):
+    """A device that can be asked nothing more: it stopped responding, or it was disconnected.
+    Never taken for a missing file, and nothing more is read."""
+
+
+class DeviceDisconnected(DeviceLost):
+    """A device that left its place on USB while an operation was asking it."""
+
+    def __init__(self):
+        super().__init__(_("The device was disconnected while openExpress was working with "
+                           "it. Plug it back in and try again."))
+
+
+class FolderNotRead(DeviceError):
+    """A folder of a device that is there whose listing failed. What is in it is not known:
+    never taken for empty, nor for a folder that is not there."""
+
+    def __init__(self, folder: str):
+        # TRANSLATORS: error; {folder}: a folder on the device, e.g. GARMIN/Activity
+        super().__init__(_("openExpress could not read the folder {folder} on the device, so "
+                           "it stopped here. Wait a moment and try again.").format(
+                               folder=folder or "/"))
+        self.folder = folder
+
+
+class DeviceNotResponding(DeviceLost):
     """A device that stopped answering in the middle of an operation: over MTP, a step of a
     read with no answer within its time limit. gvfs stays blocked on such a device until it is
     unplugged, so this error is never taken for a missing file and nothing more is read; its
@@ -280,14 +305,15 @@ class Storage(ABC):
                 self._changing_now -= 1
 
     def resolve(self, path: str, strict: bool = False) -> str | None:
-        """Return the real path (with the correct case) or None. A folder on the way that
-        cannot be listed is taken for a missing one, unless `strict`: then its DeviceError is
-        raised (what is not known is not "not there")."""
+        """Return the real path (with the correct case) or None. A folder on the way whose
+        listing failed raises (FolderNotRead, DeviceLost: what is not known is not "not
+        there"); one that is no folder any more (a file, or gone since it was listed) is a
+        missing one, unless `strict`: then its DeviceError is raised."""
         real = ""
         for part in [p for p in path.split("/") if p]:
             try:
                 entries = self._listed(real)
-            except DeviceNotResponding:
+            except (DeviceLost, FolderNotRead):
                 raise  # not a missing folder
             except DeviceError:
                 if strict:
@@ -315,7 +341,7 @@ class Storage(ABC):
         parent, name = posixpath.split(real_path)
         try:
             return next((e for e in self._listed(parent) if e.name == name), None)
-        except DeviceNotResponding:
+        except (DeviceLost, FolderNotRead):
             raise
         except DeviceError:
             return None
@@ -390,12 +416,12 @@ class Storage(ABC):
         """Write a file, creating missing directories. Returns the real path. After a failure
         the storage cleans up what the write left under the name, as write_file does
         (_discard_partial): never half a file; the old file stays when the write never
-        started (CopyNotStarted, DeviceNotResponding)."""
+        started (CopyNotStarted, DeviceLost)."""
         with self._in_use(), self._changing():
             real = self._target(path)
             try:
                 self._write(real, data)
-            except (CopyNotStarted, DeviceNotResponding):
+            except (CopyNotStarted, DeviceLost):
                 raise
             except BaseException:
                 self._discard_partial(real)
@@ -405,15 +431,15 @@ class Storage(ABC):
     def write_file(self, path: str, local: Path, progress=None, keep_partial: bool = False) -> str:
         """Stream a local file to the device (large map/firmware files). After a failure the
         storage itself cleans up what the copy left under the name (_discard_partial), unless
-        the copy never started (CopyNotStarted: the old file is untouched; DeviceNotResponding:
-        a copy has no time limit, so the device stopped responding before it, and a clean-up
+        the copy never started (CopyNotStarted: the old file is untouched; DeviceLost: a copy
+        has no time limit, so the device stopped responding or left before it, and a clean-up
         would wait on it) or `keep_partial` (the caller's to keep or remove: a file other maps
         use, never deleted, or an own map, removed and said by the caller)."""
         with self._in_use(), self._changing():
             real = self._target(path)
             try:
                 self._write_file(real, Path(local), progress)
-            except (CopyNotStarted, DeviceNotResponding):
+            except (CopyNotStarted, DeviceLost):
                 raise
             except BaseException:
                 if not keep_partial:
@@ -463,11 +489,11 @@ class Storage(ABC):
 
     def delete_quietly(self, path: str) -> bool:
         """Delete `path` after a failure that is said already: a failure of the deletion goes
-        to the log only (one WARNING), but a stall (DeviceNotResponding) goes on. Whether it was
-        deleted."""
+        to the log only (one WARNING), but a device that is lost (DeviceLost) goes on. Whether
+        it was deleted."""
         try:
             self.delete(path)
-        except DeviceNotResponding:
+        except DeviceLost:
             raise  # a stall stops what meets it: nothing more is asked of the device
         except Exception as e:  # noqa: BLE001 - cleanup after a failure: that one is reported
             log.warning("Cannot delete %s: %s", path, e)
@@ -506,8 +532,8 @@ class Storage(ABC):
             return self._ensure_dir(path)
 
     def size(self, path: str, strict: bool = False) -> int | None:
-        """The size of the file at `path`; None when it is not there. `strict`: a folder on
-        the way that cannot be listed raises its DeviceError (resolve)."""
+        """The size of the file at `path`; None when it is not there. `strict`: a part of
+        the way that is no folder raises its DeviceError (resolve)."""
         real = self.resolve(path, strict=True) if strict else self.resolve(path)
         if real is None:
             return None
@@ -525,7 +551,7 @@ class Storage(ABC):
             if real not in listed:
                 try:
                     listed[real] = self._list(real)
-                except DeviceNotResponding:
+                except (DeviceLost, FolderNotRead):
                     raise  # not a missing folder
                 except DeviceError:
                     listed[real] = None
@@ -547,7 +573,7 @@ class Storage(ABC):
 
     def delete(self, path: str, strict: bool = False) -> bool:
         """Remove the file at `path`; False when it is not there (nothing removed). `strict`:
-        a folder on the way that cannot be listed raises its DeviceError (resolve)."""
+        a part of the way that is no folder raises its DeviceError (resolve)."""
         real = self.resolve(path, strict=True) if strict else self.resolve(path)
         if real == "":
             raise DeviceError(_("Refusing to delete the root of the device storage"))
@@ -693,15 +719,22 @@ class LocalStorage(Storage):
         if not p.is_dir():
             raise DeviceError(_("Not a directory: {path}").format(path=real_path))
         out = []
-        with _os_errors(_("Cannot list {path}").format(path=real_path or "/")):
+        try:
             for child in p.iterdir():
                 link = child.is_symlink()
                 try:
                     st = child.stat()
                 except FileNotFoundError:  # a link that leads nowhere
-                    st = child.lstat()
+                    try:
+                        st = child.lstat()
+                    except FileNotFoundError:
+                        continue  # gone since the folder gave its name: not in it any more
                 out.append(Entry(child.name, child.is_dir(), st.st_size, st.st_mtime,
                                  is_link=link))
+        except OSError as e:
+            log.warning("drive: a folder could not be listed (%s)",
+                        applog.system_words(e) or type(e).__name__)
+            raise FolderNotRead(real_path) from e
         return out
 
     def _read(self, real_path: str) -> bytes:

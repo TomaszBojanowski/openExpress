@@ -34,7 +34,8 @@ from openexpress.device import whole_reads
 from openexpress.device.storage import (
     MAIN_FOLDERS,
     DeviceError,
-    DeviceNotResponding,
+    DeviceLost,
+    FolderNotRead,
     Storage,
     connection,
     device_place,
@@ -444,7 +445,7 @@ def remember_written(storage: Storage, real: str, md5: str | None) -> None:
         return
     try:
         entry = storage.info(real)
-    except DeviceNotResponding:
+    except DeviceLost:
         raise
     except DeviceError:
         return
@@ -535,8 +536,8 @@ def presence(storage: Storage, u: SoftwareUpdate, progress=None) -> Presence:
         same = _md5_of(storage, real, size, entry.mtime,
                        byte_steps(progress, checking_file_text(), total=size)) == md5
         return Presence(MATCHES if same else MD5_DIFFERS, real)
-    except DeviceNotResponding:
-        raise
+    except (DeviceLost, FolderNotRead):
+        raise  # not known is not "not on the device": the offer would pass for an update
     except DeviceError as e:
         log.info("updates: cannot compare %s with the device: %s", u.part_number, e)
         return Presence("not compared (cannot be read)", real)
@@ -901,8 +902,8 @@ def hidden_inside(storage: Storage, device, among: set[str] | None = None) -> di
     names for its own components (UpdateFile paths, so they hold files), whose top folder the
     listing shows, and which the listing does not show itself (a fēnix keeps its voice prompts
     so). By the folder in lower case, as the device names it. One that is not named so may only
-    not be there yet: it is made for a write like any other. A device that cannot be listed:
-    none. `among`: only these folders (in lower case) are asked of the device, e.g. those the
+    not be there yet: it is made for a write like any other. A device seen as a USB drive
+    hides none. `among`: only these folders (in lower case) are asked of the device, e.g. those the
     maps write to (over MTP each listing is a round trip)."""
     if among is not None and not among:
         return {}
@@ -917,13 +918,7 @@ def hidden_inside(storage: Storage, device, among: set[str] | None = None) -> di
             named.setdefault(folder.casefold(), folder)
     hidden = {}
     for key, folder in named.items():
-        try:
-            seen = storage.resolve(folder) is not None
-        except DeviceNotResponding:
-            raise
-        except DeviceError:
-            continue  # not known: made for a write like any other
-        if not seen:
+        if storage.resolve(folder) is None:
             hidden[key] = folder
     if hidden:
         log.info("updates: %d folders the device names for its components are not listed: %s",
@@ -1220,7 +1215,7 @@ def _connection_started(device, storage) -> float | None:
 
     try:
         return history.connection_started(device, storage)
-    except DeviceNotResponding:
+    except DeviceLost:
         raise
     except Exception as e:  # noqa: BLE001 - only to tell an unplugging since a copy
         log.info("updates: the start of this connection not read (%s)", type(e).__name__)
@@ -1602,7 +1597,7 @@ def _install(
                                   keep_copy=replaced_path(u, name), drop_copy=True)
                 else:
                     _write_one(storage, u, local_files[u.key], progress, report)
-            except DeviceNotResponding:
+            except DeviceLost:
                 raise
             except (UpdateError, DeviceError) as e:
                 # One file refused: the others are written all the same (the device's own
@@ -1630,11 +1625,11 @@ def _install(
 
 
 def _gone(storage: Storage) -> bool:
-    """Whether the device's top level can no longer be listed: it is gone (DeviceNotResponding
-    goes on as it is)."""
+    """Whether the device's top level can no longer be listed: it is gone (a device that is
+    lost, DeviceLost, goes on as it is)."""
     try:
         storage.listdir("")
-    except DeviceNotResponding:
+    except DeviceLost:
         raise
     except DeviceError:
         return True
@@ -1718,7 +1713,7 @@ def _write_hidden(storage: Storage, u: SoftwareUpdate, local: Path, progress,
     except hidden_folders.ContentsNotRead as e:
         report.written.append(u)
         raise UpdateError(str(e)) from e
-    except DeviceNotResponding:
+    except DeviceLost:
         raise
     except DeviceError as e:
         raise UpdateError(str(e)) from e

@@ -1867,3 +1867,20 @@ def test_the_button_says_of_each_file_what_the_opening_said_and_what_became_of_i
         f"enough; GPES.bin ({sha(phone)}): the phone or another program had put its own file in "
         "place of the one openExpress wrote, its data 23.2 h old, Garmin's file written "
         f"({_bytes(len(served))}, {sha(served)}, its first bytes read back)")
+
+
+def test_a_folder_not_read_at_the_end_of_a_sync_is_no_error_of_the_sync(tmp_path, clock,
+                                                                        monkeypatch, caplog):
+    """The sync is done by then: the satellite data are left for the next one, with a line of
+    the log."""
+    from fakes import unread
+
+    storage, device = watch(tmp_path, {CPE: made_up_cpe(1)})
+    satellite.seen(device, storage)
+    satellite.set_on(UNIT, True)
+    server = satellite_server(monkeypatch, satellite_answer(made_up_cpe(2)))
+    unread(storage, "GARMIN/RemoteSW")
+    with caplog.at_level("INFO", logger="openexpress"):
+        assert satellite.update(device, storage) is None
+    assert server.asked == 0 and storage.writes == []
+    assert "satellite data: not looked at (FolderNotRead)" in caplog.text

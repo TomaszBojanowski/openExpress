@@ -339,3 +339,18 @@ def test_the_command_line_removes_the_folders_left_empty_over_mtp(
         files.clean()
     assert capsys.readouterr().out.splitlines()[-2:] == said
     assert "Music/Artist A/Album B" not in files.tree and "Music/Artist A" in files.tree
+
+
+# --- a folder of the music that could not be read ------------------------------------------------
+
+
+def test_a_removal_from_a_folder_that_could_not_be_read_removes_nothing_and_says_so(tmp_path):
+    from fakes import NOT_READ, unread
+
+    from openexpress.device.storage import DeviceError
+
+    drive = unread(_drive(tmp_path), "Music/Artist A")
+    with pytest.raises(DeviceError) as error:
+        music.remove(drive, ["Music/Artist A/Album B/01 Song.mp3"], ["Music"])
+    assert str(error.value) == NOT_READ.format(folder="Music/Artist A")
+    assert (tmp_path / "Music/Artist A/Album B/01 Song.mp3").exists()

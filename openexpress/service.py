@@ -30,7 +30,14 @@ from openexpress.connect import (
     Unauthorized,
     unexpected_answer_text,
 )
-from openexpress.device.storage import DeviceError, DeviceNotResponding, Storage, is_test_drive
+from openexpress.device.storage import (
+    DeviceError,
+    DeviceLost,
+    DeviceNotResponding,
+    FolderNotRead,
+    Storage,
+    is_test_drive,
+)
 from openexpress.device.xmldevice import GarminDevice, parse
 from openexpress.errors import OrdinaryStop, UserFacingError
 from openexpress.i18n import N_, _, ngettext, pgettext
@@ -2015,8 +2022,9 @@ def _install_queued_apps(s, messages, progress, errors, received: list) -> list[
     try:
         rep = ciq.install_queued(s.device, s.storage, s.client, messages, known,
                                  progress=progress)
-    except ciq.CiqError as e:
-        # E.g. an unreadable app list: the rest of the sync is not affected.
+    except (ciq.CiqError, FolderNotRead) as e:
+        # E.g. an unreadable app list, or an app folder not read: the rest of the sync is not
+        # affected.
         errors.append(f"Connect IQ: {e}")
         return []
     errors += [f"Connect IQ {name}: {err}" for name, err in rep.failed]
@@ -2041,11 +2049,11 @@ def _trueup(s, messages, progress, errors, received: list) -> list[dict]:
     stop = getattr(s, "stop_waiting", None)
     try:
         res = trueup.run(s.device, s.storage, s.client, messages, progress, stop=stop)
-    except DeviceNotResponding:
+    except DeviceLost:
         raise  # the sync stops: nothing more is asked of the device
     except Exception as e:  # noqa: BLE001
         log.warning("TrueUp failed: %s: %s", type(e).__name__, e)
-        errors.append(f"TrueUp: {e}")
+        errors.append(f"TrueUp: {applog.error_text(e)}")
         return []
     if res.stopped:
         return [trueup_stopped_step()]

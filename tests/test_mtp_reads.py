@@ -11,7 +11,7 @@ import threading
 import time
 
 import pytest
-from fakes import STALLED, in_language
+from fakes import NOT_READ, STALLED, in_language
 from gio_fake import (
     MTIME,
     GioOf,
@@ -150,14 +150,21 @@ def test_a_listing_step_with_no_answer_is_a_device_that_stopped_responding(devic
     assert files.calls.count("close") == (1 if step[0] == "close" else 0)
 
 
-@pytest.mark.parametrize("step", [("list", 1), ("portion", 1)])
-def test_a_refused_listing_says_why(device, step):
-    st, files = device(activities(3), plan={step: GioOp(says="error")})
-    with pytest.raises(storage.DeviceError) as error:
+@pytest.mark.parametrize("step", ["list", "portion"])
+def test_a_listing_refused_and_refused_again_says_why_in_the_log(device, step, monkeypatch,
+                                                                 caplog):
+    """A refusal is no stall; the listing is asked once more, and closed each time it was
+    open. The user's sentence names the folder, the log the words of gvfs."""
+    monkeypatch.setattr(gio_storage, "LIST_AGAIN_S", 0.01)
+    st, files = device(activities(3), plan={(step, 1): GioOp(says="error"),
+                                            (step, 2): GioOp(says="error")})
+    with caplog.at_level(logging.WARNING, logger="openexpress"), \
+            pytest.raises(storage.DeviceError) as error:
         st._list("GARMIN/Activity")
-    assert str(error.value) == "Cannot list GARMIN/Activity: made-up refusal"
-    assert not isinstance(error.value, storage.DeviceNotResponding)
-    assert files.calls.count("close") == (1 if step[0] == "portion" else 0)  # once open
+    assert str(error.value) == NOT_READ.format(folder="GARMIN/Activity")
+    assert not isinstance(error.value, storage.DeviceLost)
+    assert "made-up refusal" in caplog.text
+    assert files.calls.count("close") == (2 if step == "portion" else 0)  # once open
 
 
 def test_a_listing_whose_close_is_refused_is_whole(device):

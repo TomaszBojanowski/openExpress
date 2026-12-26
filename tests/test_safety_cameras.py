@@ -263,6 +263,10 @@ def updated(navigator, clock, capsys):
     return folder, server
 
 
+ACTIVATIONS_STAY = ("Activations on Garmin's server stay: updating a restored region again takes "
+                    "another activation.")
+
+
 def test_restore_without_apply_lists_what_differs_and_changes_nothing(updated, capsys):
     folder, _server = updated
     assert main(["safety-cameras", "restore"]) == 0
@@ -271,6 +275,7 @@ def test_restore_without_apply_lists_what_differs_and_changes_nothing(updated, c
         "  + POI/006-D9001-00.gpi",
         "  + POI/006-D9001-00.unl",
         "  - POI/006-D9001-00.gma",
+        ACTIVATIONS_STAY,
         "Dry run: nothing was changed. Add --apply.",
     ]
     assert _files(folder) == OLD | NEW
@@ -279,9 +284,19 @@ def test_restore_without_apply_lists_what_differs_and_changes_nothing(updated, c
 def test_restore_puts_back_the_old_file_with_its_old_unlocks_without_the_server(updated, capsys):
     folder, server = updated
     assert main(["safety-cameras", "restore", "--apply"]) == 0
-    assert capsys.readouterr().out.splitlines()[-1] == (
-        "The files are as they were before the update.")
+    out = capsys.readouterr().out.splitlines()
+    assert ACTIVATIONS_STAY in out and out[-1] == "The files are as they were before the update."
     assert _files(folder) == OLD and server.sent == []
+
+
+def test_restore_says_in_polish_that_another_update_takes_another_activation(updated, capsys):
+    from fakes import in_language
+
+    with in_language("pl"):
+        assert main(["safety-cameras", "restore"]) == 0
+    assert capsys.readouterr().out.splitlines()[-2] == (
+        "Aktywacje na serwerze Garmina zostają: ponowna aktualizacja przywróconego regionu wymaga "
+        "kolejnej aktywacji.")  # the command line keeps ordinary spaces
 
 
 def test_restore_done_again_finds_nothing_to_do(updated, capsys):
@@ -316,7 +331,7 @@ def test_restore_leaves_a_file_that_is_of_no_region_as_it_is_now(updated, capsys
     (folder / "Other.gpi").write_bytes(b"changed by the user since")
     (folder / "Added.gpi").write_bytes(b"added by the user since")
     assert main(["safety-cameras", "restore", "--apply"]) == 0
-    assert capsys.readouterr().out.splitlines()[4:6] == [
+    assert capsys.readouterr().out.splitlines()[5:7] == [
         "Neither in the copy nor written by the update, left as it is: 1 file",
         "  POI/Added.gpi"]
     assert _files(folder) == OLD | {"Other.gpi": b"changed by the user since",
@@ -333,10 +348,11 @@ def test_restore_removes_only_a_file_the_update_wrote(navigator, clock, capsys):
     (folder / "006-D9001-00.gma").write_bytes(b"written by another program since")
     capsys.readouterr()
     assert main(["safety-cameras", "restore", "--apply"]) == 0
-    assert capsys.readouterr().out.splitlines()[:5] == [
+    assert capsys.readouterr().out.splitlines()[:6] == [
         "Restoring from the copy of 2026-10-21 12:00: 2 files",
         "  + POI/006-D9001-00.gpi",
         "  + POI/006-D9001-00.unl",
+        ACTIVATIONS_STAY,
         "Neither in the copy nor written by the update, left as it is: 1 file",
         "  POI/006-D9001-00.gma"]
     assert _files(folder) == OLD | {"006-D9001-00.gma": b"written by another program since"}
@@ -949,7 +965,7 @@ def test_an_earlier_copy_removes_no_file_that_no_update_wrote(twice, capsys):
     _put(twice, mine)
     assert _restore("--copy", "2", "--apply") == 0
     said = capsys.readouterr().out.splitlines()
-    assert said[10:13] == [
+    assert said[11:14] == [
         "Neither in the copy nor written by the update, left as they are: 2 files",
         "  POI/006-D9009-00.gpi", "  POI/Mine.gpi"]
     assert _files(twice) == BEFORE | mine
@@ -1205,4 +1221,53 @@ def test_a_region_listed_with_an_unknown_outcome_is_activated_again_when_asked_f
     storage, device, client, regions = _listed_now(navigator, server, again=2)
     _update_of(storage, device, client, regions)
     assert server.asked.count("activate 2") == 2
+    assert _files(folder) == BEFORE | written(2, SOUTH)
+
+
+# --- the folder not read, or the device gone, after the activation ---------------------------------
+
+
+def test_a_folder_not_read_after_the_activation_is_said_and_finished_without_another(
+        cameras, navigator, capsys):
+    from fakes import NOT_READ, unread
+
+    folder, server = cameras
+    failing, sent = [True], []
+    server.before_activation = lambda: sent.append(1)
+    unread(navigator.device, "POI", when=lambda: failing[0] and bool(sent))
+    assert _apply() == 1
+    assert capsys.readouterr().err.splitlines()[-1] == NOT_WRITTEN.format(
+        NOT_READ.format(folder="POI"))
+    failing[0] = False
+    assert _apply() == 0
+    assert server.asked.count("activate 2") == 1
+    assert _files(folder) == BEFORE | written(2, SOUTH)
+
+
+def test_a_device_disconnected_after_the_activation_is_said_and_finished_later(
+        cameras, navigator, capsys):
+    from openexpress.device.storage import DeviceDisconnected
+
+    folder, server = cameras
+    device, gone = navigator.device, []
+    plain = device._list
+    server.before_activation = lambda: gone.append(1)
+
+    def lists(real_path):
+        if gone:
+            raise DeviceDisconnected
+        return plain(real_path)
+
+    device._list = lists
+    assert _apply() == 1
+    assert capsys.readouterr().err.splitlines()[-1] == (
+        "Error: The device was disconnected while openExpress was working with it. Plug it back "
+        "in and try again.")
+    assert _files(folder) == BEFORE
+    server.before_activation = lambda: None
+    gone.clear()
+    assert main(["safety-cameras"]) == 0
+    assert "activated, waits to be written" in capsys.readouterr().out.splitlines()[3]
+    assert _apply() == 0
+    assert server.asked.count("activate 2") == 1
     assert _files(folder) == BEFORE | written(2, SOUTH)

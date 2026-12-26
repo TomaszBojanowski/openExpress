@@ -305,6 +305,23 @@ def test_trueup_says_only_what_it_wrote(monkeypatch, result, lines, errors):
     assert said_errors == errors
 
 
+def test_a_trueup_failure_nobody_foresaw_is_said_without_a_path_of_this_computer(monkeypatch):
+    """Its words go to the window and to the record of the sync: said as the log writes them."""
+    import types
+    from pathlib import Path
+
+    from openexpress import trueup
+
+    def run(*_a, **_k):
+        raise RuntimeError(f"cannot open {Path.home()}/made-up/trueup.fit")
+
+    monkeypatch.setattr(trueup, "run", run)
+    said_errors = []
+    s = types.SimpleNamespace(device=None, storage=None, client=None)
+    assert service._trueup(s, [], lambda m: None, said_errors, []) == []
+    assert said_errors == ["TrueUp: cannot open <path>"]
+
+
 # --- one source of words ---------------------------------------------------------------------
 
 
