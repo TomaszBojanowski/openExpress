@@ -155,6 +155,8 @@ UNSIGNED = {
                 lambda c: c.safety_camera_updates(DEVICE_UNIT)),
     "camera-activation": ("/safetycameras/", "Safety camera activation",
                           lambda c: c.activate_safety_cameras(DEVICE_UNIT, "MADEUP", 991)),
+    "upload-settings": ("UnitUploadSettings", "Upload configuration",
+                        lambda c: c.upload_settings(DEVICE_UNIT)),
 }
 
 
@@ -202,3 +204,32 @@ def test_a_request_with_the_sign_in_that_is_refused_still_says_to_sign_in(status
     client = client_answering(CONSENT, response(status, b""))
     with pytest.raises(Unauthorized, match="the sign-in has expired .* Sign in again"):
         client.consent("DI_CONNECT_UPLOAD")
+
+
+UPLOADS = "https://up.example/files"
+
+
+def uploaded(client, authenticated):
+    return client.upload_file(UPLOADS, b"made-up", is_zip=False, last_file=True,
+                              authenticated=authenticated)
+
+
+@pytest.mark.parametrize("status", [401, 403])
+def test_a_refused_upload_sent_without_the_sign_in_says_so_and_still_stops_the_sync(status):
+    """Unauthorized, as before: a sync stops at it instead of trying the other files."""
+    from openexpress.connect import Unauthorized
+
+    client = client_answering("up.example", response(status, b"refused"))
+    with pytest.raises(Unauthorized) as error:
+        uploaded(client, authenticated=False)
+    assert str(error.value) == REFUSED.format(what="Upload", status=status)
+    assert error.value.status == status
+
+
+@pytest.mark.parametrize("status", [401, 403])
+def test_a_refused_upload_sent_with_the_sign_in_still_says_to_sign_in(status):
+    from openexpress.connect import Unauthorized
+
+    client = client_answering("up.example", response(status, b""))
+    with pytest.raises(Unauthorized, match="the sign-in has expired .* Sign in again"):
+        uploaded(client, authenticated=True)
