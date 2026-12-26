@@ -1114,7 +1114,7 @@ class TaskRunner:
     def progress(self, text: str) -> None:
         self._reporter(text)  # a step at most once a second (progress_reporter)
 
-    def fraction(self, done: int, total: int | None) -> None:
+    def fraction(self, done: float, total: int | None) -> None:
         if total:
             GLib.idle_add(self._show_fraction, min(1.0, done / total))
 

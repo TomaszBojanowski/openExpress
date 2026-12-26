@@ -6,7 +6,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: openexpress\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-26 00:38+0100\n"
+"POT-Creation-Date: 2026-12-26 08:40+0100\n"
 "PO-Revision-Date: 2026-10-11 02:36+0200\n"
 "Last-Translator: Tomasz Bojanowski\n"
 "Language-Team: none\n"
@@ -3215,13 +3215,6 @@ msgstr ""
 msgid "Old files Garmin's server lists to remove when the map is installed:"
 msgstr "Stare pliki, które serwer Garmina każe usunąć przy instalacji mapy:"
 
-#. TRANSLATORS: `openexpress maps regions --files`: no two variants of the map (e.g.
-#. regions) have a file of the same name
-#: openexpress/cli.py
-#, python-brace-format
-msgid "Files with the same name in several variants: none"
-msgstr "Pliki o tej samej nazwie w kilku wariantach: brak"
-
 #. TRANSLATORS: `openexpress maps regions --files`, a heading: the files that two or
 #. more variants of the map (e.g. regions) have under the same name follow
 #: openexpress/cli.py
@@ -3242,6 +3235,13 @@ msgstr "ten sam plik"
 #, python-brace-format
 msgid "different files"
 msgstr "różne pliki"
+
+#. TRANSLATORS: `openexpress maps regions --files`: no two variants of the map (e.g.
+#. regions) have a file of the same name
+#: openexpress/cli.py
+#, python-brace-format
+msgid "Files with the same name in several variants: none"
+msgstr "Pliki o tej samej nazwie w kilku wariantach: brak"
 
 #. TRANSLATORS: `openexpress maps regions --files`: the device's file GarminDevice.xml
 #. names no file with a part number of a file of this map
@@ -10376,12 +10376,6 @@ msgstr "Fotoradary zaktualizowane"
 
 #. TRANSLATORS: an error of the window; {error}: why; "Finish the update" is what the button
 #. Finish Update of the Maps page does, "restore" what its button Restore… does
-#. TRANSLATORS: heading of an error: the update of safety cameras failed
-#: openexpress/gui/safety_cameras_group.py
-#, python-brace-format
-msgid "Safety Cameras Not Updated"
-msgstr "Fotoradary nie zostały zaktualizowane"
-
 #: openexpress/gui/safety_cameras_group.py
 #, python-brace-format
 msgid ""
@@ -10392,6 +10386,12 @@ msgstr ""
 "Nie udało się zapisać regionu {number} ({error}). Jego pliki na urządzeniu "
 "mogą być niepełne. Dokończ aktualizację, aby zapisać je bez kolejnej "
 "aktywacji, albo przywróć poprzednie pliki."
+
+#. TRANSLATORS: heading of an error: the update of safety cameras failed
+#: openexpress/gui/safety_cameras_group.py
+#, python-brace-format
+msgid "Safety Cameras Not Updated"
+msgstr "Fotoradary nie zostały zaktualizowane"
 
 #. TRANSLATORS: progress while safety cameras are updated on the device
 #: openexpress/gui/safety_cameras_group.py
@@ -10457,12 +10457,6 @@ msgstr "Zaakceptuj i zaktualizuj"
 
 #. TRANSLATORS: an error of the window; {error}: why; "Restore again" is to choose Restore…
 #. on the Maps page once more
-#. TRANSLATORS: heading of an error: writing back the safety camera files failed
-#: openexpress/gui/safety_cameras_group.py
-#, python-brace-format
-msgid "Safety Camera Files Not Restored"
-msgstr "Pliki fotoradarów nie zostały przywrócone"
-
 #: openexpress/gui/safety_cameras_group.py
 #, python-brace-format
 msgid ""
@@ -10471,6 +10465,12 @@ msgid ""
 msgstr ""
 "Nie udało się przywrócić wszystkich plików ({error}). Przywróć ponownie: "
 "praca zacznie się tam, gdzie stanęła."
+
+#. TRANSLATORS: heading of an error: writing back the safety camera files failed
+#: openexpress/gui/safety_cameras_group.py
+#, python-brace-format
+msgid "Safety Camera Files Not Restored"
+msgstr "Pliki fotoradarów nie zostały przywrócone"
 
 #. TRANSLATORS: heading of the message when the device's safety camera files are already
 #. as the chosen copy has them

@@ -100,7 +100,7 @@ class Step(str):
                 for amount in (_edges(self.bytes_total) if self.bytes_total else [None])]
 
     @property
-    def measure(self) -> tuple[int | None, int | None]:
+    def measure(self) -> tuple[float | None, int | None]:
         """How far, as the bar reads it: the task the step is one of (in_task), else the bytes
         when they are known, else the count."""
         if self.task is not None:
@@ -202,7 +202,7 @@ class Reporter:
     drops the step held. May be called from any thread."""
 
     def __init__(self, show: Callable[[str], None],
-                 bar: Callable[[int, int], None] | None = None,
+                 bar: Callable[[float, int], None] | None = None,
                  later: Callable[[float, Callable[[], None]], None] | None = None,
                  every: float = 1.0, bar_every: float = 0.1,
                  clock: Callable[[], float] = time.monotonic):

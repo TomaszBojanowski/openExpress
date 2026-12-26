@@ -605,7 +605,7 @@ def _activate(run: Run, region: Listed, activate) -> None:
             raise SafetyCameraError(_(
                 "Garmin's server refused to activate region {number} (HTTP {status}). Nothing "
                 "of it was written to the device.").format(number=number, status=e.status)) from e
-        unlocks = {}  # an answer that does not read as one
+        unlocks = {}  # an error of the server, or an answer that does not read as one
         if e.status is not None and applog.is_server_error(e.status):
             # The server failed, and may have counted the activation before it did.
             why = applog.server_error_text(e.status)
@@ -627,8 +627,8 @@ def _activate(run: Run, region: Listed, activate) -> None:
     log.info("safety cameras: region %d activated, unlock: %s", number, ", ".join(unlocks))
 
 
-def write(storage: Storage, run: Run, region: Listed, progress=None, n: int = 1,
-          count: int = 1, before: int = 0, steps: int = 2) -> None:
+def write(storage: Storage, run: Run, region: Listed, progress, n: int, count: int,
+          before: int, steps: int) -> None:
     """The files of an activated region that wait in `run` written to the device, its file
     first, then its unlock files, each in the size it has here; then all of them read back and
     compared. Only then is the region updated, and its files here are removed. A failure

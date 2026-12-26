@@ -345,11 +345,12 @@ def test_an_activation_with_an_unknown_outcome_gives_the_command_to_copy_not_a_b
     (row,) = [w for w in descendants(sec.stack) if isinstance(w, Adw.ExpanderRow)]
     assert row.get_expanded()
     assert buttons(sec, "Safety Cameras") == ["Update", "Copy Command", "Restore…"]
-    toasts = []
+    toasts, copied = [], []
     r.win.toast = toasts.append
+    r.win.get_clipboard = lambda: types.SimpleNamespace(set=copied.append)
     (copy,) = [w for w in descendants(row) if w.get_tooltip_text() == "Copy Command"]
     copy.emit("clicked")
-    assert toasts == ["Command copied"]
+    assert copied == [command] and toasts == ["Command copied"]
     assert server.asked.count("activate 2") == 1
 
 
@@ -469,13 +470,13 @@ def test_a_device_that_takes_no_safety_cameras_is_not_asked_and_has_no_group(ope
     assert r.server.asked == []
 
 
-@pytest.mark.parametrize("offered, title", [((), "No Maps Available")])
-def test_the_group_is_there_when_garmin_offers_no_map(opened, offered, title):
+def test_the_group_is_there_when_garmin_offers_no_map(opened):
     from gi.repository import Gtk
 
-    r = opened(three_regions(), offered=offered)
+    r = opened(three_regions(), offered=())
     sec = maps_page(r)
-    assert title in [w.get_label() for w in descendants(sec.stack) if isinstance(w, Gtk.Label)]
+    assert "No Maps Available" in [w.get_label() for w in descendants(sec.stack)
+                                   if isinstance(w, Gtk.Label)]
     assert [name for name in said(sec) if name] == ["Safety Cameras"]
 
 
@@ -806,7 +807,6 @@ def test_an_activation_without_an_answer_is_not_sent_again_by_the_next_update(op
     assert "region 1, 1.2\u00a0kB" in r.asked[-1].get_body()
     _answered(r, "ok")
     wait(lambda: r.server.asked[-1] == "list" and sec.loaded, "the page read anew")
-    assert activations(server) == {"activate 2": 1, "activate 1": 1}
     assert activations(server) == {"activate 2": 1, "activate 1": 1}
 
 

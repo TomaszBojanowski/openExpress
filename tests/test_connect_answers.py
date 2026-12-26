@@ -216,7 +216,7 @@ def uploaded(client, authenticated):
 
 @pytest.mark.parametrize("status", [401, 403])
 def test_a_refused_upload_sent_without_the_sign_in_says_so_and_still_stops_the_sync(status):
-    """Unauthorized, as before: a sync stops at it instead of trying the other files."""
+    """Unauthorized: a sync stops at it instead of trying the other files."""
     from openexpress.connect import Unauthorized
 
     client = client_answering("up.example", response(status, b"refused"))
