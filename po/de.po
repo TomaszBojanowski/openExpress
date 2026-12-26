@@ -6,7 +6,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: openexpress\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-25 23:24+0100\n"
+"POT-Creation-Date: 2026-12-26 00:38+0100\n"
 "PO-Revision-Date: 2026-12-25 18:05+0000\n"
 "Last-Translator: Tomasz Bojanowski "
 "<tbojanowski@users.noreply.hosted.weblate.org>\n"
@@ -5884,6 +5884,16 @@ msgid ""
 msgstr ""
 "{action}: Die Uhr dieses Computers weicht um {minutes} min ab; lassen Sie "
 "das System die Zeit stellen und versuchen Sie es erneut"
+
+#. TRANSLATORS: {action}: the name of a request to Garmin's server that is made
+#. without the user's sign-in (e.g. "Safety camera check"); the server answered
+#. that it is not allowed
+#: openexpress/connect.py
+#, python-brace-format
+msgid ""
+"{action}: Garmin's server refused the request (HTTP {status}). This request "
+"needs no sign-in, so signing in again will not help. Try again later."
+msgstr ""
 
 #: openexpress/connect.py
 #, python-brace-format
