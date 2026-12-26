@@ -32,6 +32,7 @@ from gi.repository import Adw, GLib, Gtk  # noqa: E402 - imports must follow gi.
 from openexpress import i18n, paths  # noqa: E402
 from openexpress import safety_cameras as sc  # noqa: E402
 from openexpress.connect import ApiError  # noqa: E402
+from openexpress.device.storage import FolderNotRead  # noqa: E402
 from openexpress.gui.tasks import read_again_after_failure, writes_to_device  # noqa: E402
 from openexpress.gui.window_tasks import Answer, chip, confirm, icon_button, inform  # noqa: E402
 from openexpress.i18n import _, caption, human_size, ngettext, pgettext  # noqa: E402
@@ -71,8 +72,8 @@ def read(session) -> Cameras | None:
     one request to Garmin's server, then the sizes of the regions' files on the device. None:
     no group (a device that takes no safety cameras or is a USB drive, neither asked about, or
     one without a subscription). A list that could not be read is said in the group and leaves
-    the page its maps; so is a damaged record of an earlier update, with which nothing of the
-    device is updated or restored."""
+    the page its maps; so are a folder of the device that could not be read and a damaged
+    record of an earlier update, with which nothing of the device is updated or restored."""
     device = session.device
     if session.mass_storage or not sc.taken_by(device):
         return None
@@ -88,7 +89,7 @@ def read(session) -> Cameras | None:
                   for run in reversed(sc.Run.all(device.unit_id))]
         return Cameras(found, sc.listed(session.storage, device, found),
                        not sc.updated_before(device.unit_id), copies)
-    except sc.RecordDamaged as e:
+    except (FolderNotRead, sc.RecordDamaged) as e:
         return Cameras([], [], error=str(e))
 
 

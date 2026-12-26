@@ -1052,3 +1052,19 @@ def test_update_on_a_page_read_before_the_command_line_updated_the_region_activa
     assert activations(r.server) == {"activate 2": 1}
     assert files(r.folder) == BEFORE | written(2, SOUTH)
     assert said(sec)["Safety Cameras"][0][1].startswith("1 region to update")
+
+
+def test_a_folder_that_could_not_be_read_is_said_in_the_group_and_the_maps_stay(opened):
+    """The folder of the safety cameras does not list: the group says so and offers nothing;
+    the rest of the page, which does not depend on that folder, is read."""
+    from fakes import NOT_READ, unread
+
+    r = opened(three_regions())
+    _put(r.folder, BEFORE)
+    unread(r.device, "POI")
+    sec = maps_page(r)
+    assert list(said(sec)) == ["On the Device", "Safety Cameras", "Available"]
+    assert said(sec)["Safety Cameras"] == [
+        ("Safety Camera Subscriptions", "Could not check\n" + NOT_READ.format(folder="POI"))]
+    assert buttons(sec, "Safety Cameras") == []
+    assert buttons(sec, "Available") == ["Install"]
