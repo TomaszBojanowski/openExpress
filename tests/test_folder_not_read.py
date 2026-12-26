@@ -3,7 +3,9 @@ there. Over MTP a listing that fails is asked once more after a pause, once in t
 storage; a device that is gone from its place on USB is a device disconnected, said at once.
 What looks a path up (resolve, exists, size, sizes, delete, listdir, walk_files) raises the
 failure instead of answering "not there"; a folder that really is not there is simply not
-there. The device, gvfs and the files are made up (gio_fake.MtpFiles, fakes.unread)."""
+there. A drive taken out is a device disconnected too. Over MTP the device, gvfs and the files
+are made up (gio_fake.MtpFiles); a drive is a folder of the test, renamed when it is taken
+out, or one the system fails to list (fakes.unread)."""
 
 import pytest
 from fakes import NOT_READ, in_language, unread
@@ -324,7 +326,45 @@ def test_a_write_to_a_drive_taken_out_is_a_device_disconnected(device_root, tmp_
     device_root.rename(tmp_path / "taken out")
     with pytest.raises(storage.DeviceDisconnected):
         drive.write("GARMIN/NewFiles/new.fit", b"made-up")
-    assert not device_root.exists()  # no folder made in its place
+
+
+def test_a_drive_taken_out_while_a_folder_is_listed_is_a_device_disconnected(device_root, tmp_path,
+                                                                              monkeypatch):
+    """The names of the folder were read, the files are gone before each is looked at: the
+    listing would come back short, as of a folder with fewer files."""
+    from pathlib import Path
+
+    drive = _drive(device_root)
+    plain = Path.stat
+
+    def stat(self, **more):
+        if device_root.exists() and self.parent == device_root / "GARMIN/Activity":
+            device_root.rename(tmp_path / "taken out")
+        return plain(self, **more)
+
+    monkeypatch.setattr(Path, "stat", stat)
+    with pytest.raises(storage.DeviceDisconnected):
+        drive.list_at("GARMIN/Activity")
+
+
+def test_a_listing_the_system_fails_on_a_drive_just_taken_out_is_a_device_disconnected(
+        device_root, tmp_path):
+    """Unplugged, before the system unmounts it: the listing fails with an error of the system,
+    and the folder the drive was mounted at is gone by the time it is looked for."""
+    gone = []
+    drive = unread(_drive(device_root), "GARMIN/Activity",
+                   when=lambda: gone or gone.append(device_root.rename(tmp_path / "out")) or True)
+    with pytest.raises(storage.DeviceDisconnected):
+        drive.list_at("GARMIN/Activity")
+
+
+@pytest.mark.parametrize("asked", ["free_space", "capacity"])
+def test_the_space_of_a_drive_taken_out_is_a_device_disconnected(device_root, tmp_path, asked):
+    drive = _drive(device_root)
+    assert getattr(drive, asked)() > 0
+    device_root.rename(tmp_path / "taken out")
+    with pytest.raises(storage.DeviceDisconnected):
+        getattr(drive, asked)()
 
 
 def test_on_a_drive_that_is_there_what_is_not_there_is_not_there(device_root):

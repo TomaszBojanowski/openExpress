@@ -901,21 +901,39 @@ class UmsStorage(LocalStorage):
 
     def _list(self, real_path: str) -> list[Entry]:
         """As LocalStorage lists; of a drive taken out nothing is "not there": the device is
-        disconnected (DeviceDisconnected)."""
+        disconnected (DeviceDisconnected), also when it went while the folder was listed
+        (the files gone by then are left out, so the listing would come back short)."""
         try:
-            return super()._list(real_path)
+            entries = super()._list(real_path)
         except DeviceLost:
             raise
         except DeviceError as e:
             if self._taken_out():
                 raise DeviceDisconnected from e
             raise
+        if self._taken_out():
+            raise DeviceDisconnected
+        return entries
 
     def info(self, real_path: str) -> Entry | None:
         found = super().info(real_path)
         if found is None and self._taken_out():
             raise DeviceDisconnected
         return found
+
+    def free_space(self) -> int | None:
+        return self._space(super().free_space)
+
+    def capacity(self) -> int | None:
+        return self._space(super().capacity)
+
+    def _space(self, asked) -> int | None:
+        try:
+            return asked()
+        except OSError as e:
+            if self._taken_out():
+                raise DeviceDisconnected from e
+            raise
 
     @property
     def test_drive(self) -> bool:
