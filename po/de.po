@@ -6,7 +6,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: openexpress\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-26 00:38+0100\n"
+"POT-Creation-Date: 2026-12-26 08:43+0100\n"
 "PO-Revision-Date: 2026-12-26 07:16+0000\n"
 "Last-Translator: Tomasz Bojanowski "
 "<tbojanowski@users.noreply.hosted.weblate.org>\n"
@@ -3175,13 +3175,6 @@ msgstr ""
 "Alte Dateien, die Garmins Server zum Entfernen bei der Installation der "
 "Karte aufführt:"
 
-#. TRANSLATORS: `openexpress maps regions --files`: no two variants of the map (e.g.
-#. regions) have a file of the same name
-#: openexpress/cli.py
-#, python-brace-format
-msgid "Files with the same name in several variants: none"
-msgstr "Dateien mit demselben Namen in mehreren Varianten: keine"
-
 #. TRANSLATORS: `openexpress maps regions --files`, a heading: the files that two or
 #. more variants of the map (e.g. regions) have under the same name follow
 #: openexpress/cli.py
@@ -3202,6 +3195,13 @@ msgstr "dieselbe Datei"
 #, python-brace-format
 msgid "different files"
 msgstr "unterschiedliche Dateien"
+
+#. TRANSLATORS: `openexpress maps regions --files`: no two variants of the map (e.g.
+#. regions) have a file of the same name
+#: openexpress/cli.py
+#, python-brace-format
+msgid "Files with the same name in several variants: none"
+msgstr "Dateien mit demselben Namen in mehreren Varianten: keine"
 
 #. TRANSLATORS: `openexpress maps regions --files`: the device's file GarminDevice.xml
 #. names no file with a part number of a file of this map
@@ -10330,12 +10330,6 @@ msgstr "Radarkameras aktualisiert"
 
 #. TRANSLATORS: an error of the window; {error}: why; "Finish the update" is what the button
 #. Finish Update of the Maps page does, "restore" what its button Restore… does
-#. TRANSLATORS: heading of an error: the update of safety cameras failed
-#: openexpress/gui/safety_cameras_group.py
-#, python-brace-format
-msgid "Safety Cameras Not Updated"
-msgstr "Radarkameras nicht aktualisiert"
-
 #: openexpress/gui/safety_cameras_group.py
 #, python-brace-format
 msgid ""
@@ -10347,6 +10341,12 @@ msgstr ""
 "dem Gerät sind möglicherweise unvollständig. Schließen Sie das Update ab, um "
 "sie ohne weitere Aktivierung zu schreiben, oder stellen Sie die vorherigen "
 "Dateien wieder her."
+
+#. TRANSLATORS: heading of an error: the update of safety cameras failed
+#: openexpress/gui/safety_cameras_group.py
+#, python-brace-format
+msgid "Safety Cameras Not Updated"
+msgstr "Radarkameras nicht aktualisiert"
 
 #. TRANSLATORS: progress while safety cameras are updated on the device
 #: openexpress/gui/safety_cameras_group.py
@@ -10412,12 +10412,6 @@ msgstr "Akzeptieren & aktualisieren"
 
 #. TRANSLATORS: an error of the window; {error}: why; "Restore again" is to choose Restore…
 #. on the Maps page once more
-#. TRANSLATORS: heading of an error: writing back the safety camera files failed
-#: openexpress/gui/safety_cameras_group.py
-#, python-brace-format
-msgid "Safety Camera Files Not Restored"
-msgstr "Radarkamera-Dateien nicht wiederhergestellt"
-
 #: openexpress/gui/safety_cameras_group.py
 #, python-brace-format
 msgid ""
@@ -10426,6 +10420,12 @@ msgid ""
 msgstr ""
 "Nicht jede Datei konnte zurückgeschrieben werden ({error}). Starten Sie die "
 "Wiederherstellung erneut: Sie macht dort weiter, wo sie aufgehört hat."
+
+#. TRANSLATORS: heading of an error: writing back the safety camera files failed
+#: openexpress/gui/safety_cameras_group.py
+#, python-brace-format
+msgid "Safety Camera Files Not Restored"
+msgstr "Radarkamera-Dateien nicht wiederhergestellt"
 
 #. TRANSLATORS: heading of the message when the device's safety camera files are already
 #. as the chosen copy has them
@@ -15233,8 +15233,9 @@ msgstr ""
 "ist nicht bekannt: Garmins Server hat sie möglicherweise gezählt. Um sie "
 "erneut zu senden: openexpress safety-cameras update --activate-again {number}"
 
-#. TRANSLATORS: `openexpress safety-cameras update --region N`; {state}: the state of the
-#. region as the list gives it, e.g. "up to date"
+#. TRANSLATORS: `openexpress safety-cameras update --region N`, and an update of a region
+#. that changed since it was listed; {state}: the state of the region as the list gives it,
+#. e.g. "up to date"
 #: openexpress/safety_cameras.py
 #, python-brace-format
 msgid "Region {number} is not updated: {state}."
