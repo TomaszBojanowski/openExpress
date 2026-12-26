@@ -379,6 +379,9 @@ Dry run: nothing was downloaded, activated or written. Add --apply, and --accept
   the update, and openExpress never sends an activation again on its own. After an answer that
   did not come, or a server error (HTTP 5xx), the list says `activation sent before, outcome
   not known; left out`, and only `--activate-again N` sends the activation of region N again.
+- Just before a region is activated, openExpress looks at it again. A region that the window
+  or another command updated, activated or sent since it was listed is refused (`Region N is not
+  updated: …`), and when the device does not list its folder then, nothing is sent.
 - The first update of a device takes one region: the smallest that has an update, or
   `--region N`. Unplug the device and check that its safety cameras work; `--all` then updates
   every other region that has an update.

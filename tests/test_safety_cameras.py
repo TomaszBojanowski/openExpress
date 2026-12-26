@@ -1101,3 +1101,108 @@ def test_an_update_that_fails_shows_no_serial_number_no_unit_id_and_no_address_w
     said = capsys.readouterr()
     for private in (SERIAL, str(DEVICE_UNIT), "made-up-token", "example.org/cameras"):
         assert private not in said.out + said.err
+
+
+# --- a region is looked at again just before its activation --------------------------------------
+
+NOT_UPDATED = "Region 2 is not updated: {}."
+
+
+def _listed_now(navigator, server, **which) -> tuple:
+    """What an update takes of the device as it is listed now: the storage, the device, the
+    client and the regions."""
+    from openexpress.connect import GarminClient
+    from openexpress.settings import Settings
+
+    storage, client = navigator.device, GarminClient(Settings(), session=server)
+    device = parse(storage.read("GARMIN/GarminDevice.xml"))
+    found = sc.subscriptions(client.safety_camera_updates(DEVICE_UNIT))
+    plan = sc.planned(found, sc.listed(storage, device, found), DEVICE_UNIT, **which)
+    return storage, device, client, plan.regions
+
+
+def _update_of(storage, device, client, regions) -> None:
+    sc.update(storage, device, regions, http=client.http,
+              activate=lambda region: client.activate_safety_cameras(
+                  DEVICE_UNIT, region.subscription, region.number))
+
+
+def test_a_region_updated_since_it_was_listed_is_not_activated_a_second_time(cameras, navigator,
+                                                                             xdg):
+    """A window lists the regions when its page is read; the command line may update one before
+    Update is pressed there."""
+    folder, server = cameras
+    *device, listed_before = _listed_now(navigator, server)
+    assert _apply() == 0  # region 2, by another list
+    runs = _runs(xdg)
+    with pytest.raises(sc.SafetyCameraError) as error:
+        _update_of(*device, listed_before)
+    assert str(error.value) == NOT_UPDATED.format("up to date")
+    assert server.asked.count("activate 2") == 1
+    assert _files(folder) == BEFORE | written(2, SOUTH)
+    assert _runs(xdg) == runs  # the update refused leaves no copy of its own
+
+
+def test_a_region_whose_activation_got_no_answer_meanwhile_is_not_activated_again(cameras,
+                                                                                  navigator):
+    folder, server = cameras
+    *device, listed_before = _listed_now(navigator, server)
+    server.activations[2] = requests.ReadTimeout("made-up: no answer in time")
+    assert _apply() == 1
+    del server.activations[2]
+    with pytest.raises(sc.SafetyCameraError) as error:
+        _update_of(*device, listed_before)
+    assert str(error.value) == NOT_UPDATED.format(
+        "activation sent before, outcome not known; left out")
+    assert server.asked.count("activate 2") == 1 and _files(folder) == BEFORE
+
+
+def test_a_region_activated_meanwhile_that_waits_to_be_written_is_not_activated_again(
+        cut_update, navigator):
+    folder, server = cut_update("write 006-D9002-00.gpi")
+    storage, device, client, _waiting = _listed_now(navigator, server)
+    navigator.device.breaks.clear()
+    # As a list from before that update had it: to update.
+    (stale,) = [sc.Listed(r.region, r.path, r.there, r.unlocked)
+                for r in _regions(storage, server) if r.region.number == 2]
+    assert stale.state == sc.TO_UPDATE
+    with pytest.raises(sc.SafetyCameraError) as error:
+        _update_of(storage, device, client, [stale])
+    assert str(error.value) == NOT_UPDATED.format("activated, waits to be written")
+    assert server.asked.count("activate 2") == 1
+
+
+def test_a_region_whose_state_cannot_be_read_is_not_activated(cameras, navigator, monkeypatch):
+    """The folder is listed once for the copy and once more just before the activation: a
+    device that does not list it then is not asked to take anything."""
+    from openexpress.device.storage import DeviceError
+
+    folder, server = cameras
+    storage, device, client, regions = _listed_now(navigator, server)
+    list_at, listings = storage.list_at, []
+
+    def listing(real):
+        listings.append(real)
+        if len(listings) > 1:
+            raise DeviceError("made-up: the folder is not listed")
+        return list_at(real)
+
+    monkeypatch.setattr(storage, "list_at", listing)
+    with pytest.raises(DeviceError, match="the folder is not listed"):
+        _update_of(storage, device, client, regions)
+    assert not [asked for asked in server.asked if asked.startswith("activate")]
+    assert _files(folder) == BEFORE
+
+
+def test_a_region_listed_with_an_unknown_outcome_is_activated_again_when_asked_for_just_that(
+        cameras, navigator):
+    """--activate-again: the region is as it was listed, so the activation the user asked for
+    is sent."""
+    folder, server = cameras
+    server.activations[2] = requests.ReadTimeout("made-up: no answer in time")
+    assert _apply() == 1
+    del server.activations[2]
+    storage, device, client, regions = _listed_now(navigator, server, again=2)
+    _update_of(storage, device, client, regions)
+    assert server.asked.count("activate 2") == 2
+    assert _files(folder) == BEFORE | written(2, SOUTH)

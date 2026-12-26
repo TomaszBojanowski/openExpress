@@ -23,7 +23,7 @@ import re
 import shutil
 import time
 from collections.abc import Sequence
-from dataclasses import dataclass, field
+from dataclasses import dataclass, field, replace
 from pathlib import Path
 
 from openexpress import applog, awake, download, hidden_folders, paths
@@ -215,8 +215,7 @@ def listed(storage: Storage, device: GarminDevice,
     paths = {part: _path(device, region) for part, region in regions.items()}
     sizes = storage.sizes([file for path in paths.values() if path is not None
                            for file in _files(path)])
-    last = {part: (run, noted["step"]) for run in Run.all(device.unit_id)
-            for part, noted in run.regions().items()}
+    last = _last_updates(device.unit_id)
 
     def on_device(part: str, region: Region) -> Listed:
         path = paths[part]
@@ -227,6 +226,26 @@ def listed(storage: Storage, device: GarminDevice,
 
     return sorted((on_device(part, region) for part, region in regions.items()),
                   key=lambda r: r.region.number)
+
+
+def _last_updates(unit_id: int) -> dict:
+    """The update that came last to each region of the device, by the region's part number:
+    (its run, how far it got)."""
+    return {part: (run, noted["step"]) for run in Run.all(unit_id)
+            for part, noted in run.regions().items()}
+
+
+def _as_now(storage: Storage, device: GarminDevice, region: Listed) -> Listed:
+    """`region` as the device and this computer have it at this moment: its files as its folder
+    lists them now, and the update that came to it last. A folder that cannot be listed raises
+    its DeviceError: what is not known is not "not there"."""
+    real = storage.resolve(posixpath.dirname(region.path), strict=True)
+    sizes = {} if real is None else {entry.name.casefold(): entry.size
+                                     for entry in storage.list_at(real) if not entry.is_dir}
+    file, *unlocks = (posixpath.basename(path).casefold() for path in _files(region.path))
+    run, step = _last_updates(device.unit_id).get(region.region.part_number, (None, None))
+    return replace(region, there=sizes.get(file), unlocked=all(name in sizes for name in unlocks),
+                   run=run, step=step)
 
 
 def tried_text() -> str:
@@ -540,11 +559,17 @@ def choose(regions: list[Listed], unit_id: int, *, number: int | None = None,
             "Garmin's server may have counted it. To send it again: openexpress safety-cameras "
             "update --activate-again {number}").format(number=wanted))
     if region.state not in (TO_UPDATE, UNANSWERED):
-        # TRANSLATORS: `openexpress safety-cameras update --region N`; {state}: the state of the
-        # region as the list gives it, e.g. "up to date"
-        raise SafetyCameraError(_("Region {number} is not updated: {state}.").format(
-            number=wanted, state=state_text(region.state)))
+        raise _not_updated(region)
     return [region]
+
+
+def _not_updated(region: Listed) -> SafetyCameraError:
+    """The refusal to update a region that is in a state no update takes."""
+    # TRANSLATORS: `openexpress safety-cameras update --region N`, and an update of a region
+    # that changed since it was listed; {state}: the state of the region as the list gives it,
+    # e.g. "up to date"
+    return SafetyCameraError(_("Region {number} is not updated: {state}.").format(
+        number=region.region.number, state=state_text(region.state)))
 
 
 @dataclass(frozen=True)
@@ -697,6 +722,9 @@ def update(storage: Storage, device: GarminDevice, regions: list[Listed], *, htt
     """The regions updated on the device, in this order: the file of each downloaded; the
     device's folder copied to this computer; then region by region, one activation
     (`activate(region)`: the answer of Garmin's server) and its files written and read back.
+    Just before its activation a region is looked at again (_as_now): one that is no longer in
+    the state it was listed in (updated, activated or sent meanwhile, by a window or a command
+    that listed later) is refused, and one whose folder cannot be listed then is not activated.
     `done(region)`: told after each region. The first failure stops the rest; the regions done
     before it stay. The license of a subscription is the caller's to have accepted."""
     folder = folder_of(device)
@@ -722,6 +750,9 @@ def update(storage: Storage, device: GarminDevice, regions: list[Listed], *, htt
                 # for the unlock of a region ("… · 2 of 10")
                 say(Step(_("Activating region {number}").format(number=region.region.number),
                          n, len(regions)).in_task(before, steps))
+                now = _as_now(storage, device, region)
+                if now.state != region.state:
+                    raise _not_updated(now)
                 _activate(run, region, activate)
                 write(storage, run, region, progress, n, len(regions), before + 1, steps)
                 if done is not None:

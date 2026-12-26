@@ -1033,3 +1033,22 @@ def test_restore_in_polish(twice):
         "21.10.2026 o\u00a013:00\u00a0· przed aktualizacją 2 regionów",
         "21.10.2026 o\u00a012:00\u00a0· przed aktualizacją 1 regionu"]
     assert question.get_response_label("ok") == "Przywróć"
+
+
+def test_update_on_a_page_read_before_the_command_line_updated_the_region_activates_nothing(
+        opened):
+    """The page lists the regions when it is read. A region the command line updates after
+    that is looked at again just before its activation: refused, and the page read anew."""
+    r = opened(three_regions())
+    _put(r.folder, BEFORE)
+    errors = _errors(r)
+    sec = maps_page(r)
+    _update_with_the_engine(r)  # region 2, the smallest, as the command line does it
+    click(sec, "Update")
+    assert "region 2" in r.asked[-1].get_body()  # as the page still has it
+    _answered(r, "ok")
+    wait(lambda: errors and sec.loaded and not r.win.busy, "the error")
+    assert errors[0][1] == "Region 2 is not updated: up to date."
+    assert activations(r.server) == {"activate 2": 1}
+    assert files(r.folder) == BEFORE | written(2, SOUTH)
+    assert said(sec)["Safety Cameras"][0][1].startswith("1 region to update")

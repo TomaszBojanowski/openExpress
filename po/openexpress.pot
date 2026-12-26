@@ -14060,8 +14060,9 @@ msgid ""
 "safety-cameras update --activate-again {number}"
 msgstr ""
 
-#. TRANSLATORS: `openexpress safety-cameras update --region N`; {state}: the state of the
-#. region as the list gives it, e.g. "up to date"
+#. TRANSLATORS: `openexpress safety-cameras update --region N`, and an update of a region
+#. that changed since it was listed; {state}: the state of the region as the list gives it,
+#. e.g. "up to date"
 #: openexpress/safety_cameras.py
 #, python-brace-format
 msgid "Region {number} is not updated: {state}."
