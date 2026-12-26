@@ -18,7 +18,7 @@ from datetime import datetime
 from pathlib import Path
 
 from openexpress import applog, hidden_folders, paths
-from openexpress.device.storage import DeviceError, DeviceNotResponding, Storage
+from openexpress.device.storage import DeviceError, DeviceLost, Storage
 from openexpress.device.xmldevice import GarminDevice
 from openexpress.errors import sentence
 from openexpress.i18n import _
@@ -183,7 +183,7 @@ def list_own(device: GarminDevice, storage: Storage, garmin_maps: list) -> list[
             continue
         try:
             title = read_title(storage.read_start(path, HEADER_SIZE))
-        except DeviceNotResponding:
+        except DeviceLost:
             raise
         except DeviceError as e:
             log.info("own maps: the start of a file could not be read (%s)", type(e).__name__)
@@ -203,7 +203,7 @@ def overview(device: GarminDevice, storage: Storage, garmin_maps: list) -> Overv
     hidden = hidden_folder(device, storage)
     try:
         maps = list_own(device, storage, garmin_maps)
-    except DeviceNotResponding:
+    except DeviceLost:
         raise
     except DeviceError as e:
         log.info("own maps: the map folder could not be read (%s)", type(e).__name__)
@@ -305,7 +305,7 @@ def add(plan: AddPlan, device: GarminDevice, storage: Storage,
                                           keep_partial=True,
                                           checking=byte_steps(progress, checking_text(name)))
         size = plan.local.stat().st_size  # what the check compared the device's file with
-    except DeviceNotResponding:
+    except DeviceLost:
         raise
     except DeviceError as e:  # its words name the file already
         log.warning("own map: the copy failed (%s)", type(e).__name__, extra=applog.TOLD)
@@ -327,7 +327,7 @@ def _remove_leftover(storage: Storage, path: str) -> bool | None:
         return None
     try:
         storage.delete(path)
-    except DeviceNotResponding:
+    except DeviceLost:
         raise
     except (DeviceError, OSError):
         return False

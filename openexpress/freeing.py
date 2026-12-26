@@ -26,7 +26,7 @@ from openexpress.device import whole_reads
 from openexpress.device.storage import (
     MAIN_FOLDERS,
     DeviceError,
-    DeviceNotResponding,
+    DeviceLost,
     Storage,
     is_test_drive,
 )
@@ -211,7 +211,7 @@ def _copy(storage: Storage, dumps: list[Dump], where: Path, freed: Freed, progre
             data = whole_reads.whole_file(storage, path, size)
             paths.write_private(target, data)
             whole = target.read_bytes()
-        except DeviceNotResponding:
+        except DeviceLost:
             raise
         except (DeviceError, OSError) as e:
             log.warning("freeing: a memory dump not copied: %s", applog.redact(str(e)))
@@ -281,7 +281,7 @@ def _remove(storage: Storage, path: str, size: int, freed: Freed) -> None:
             log.info("freeing: a file was gone already, not counted as removed")
             freed.gone.append(path)
             return
-    except DeviceNotResponding:
+    except DeviceLost:
         raise
     except DeviceError as e:
         freed.kept.append((path, str(e)))
@@ -427,7 +427,7 @@ def updates_not_installed(client, storage: Storage, device, fresh: bool = False
         # does it), nor ever by a test drive, which carries a real device's unit ID.
         found = updates.not_installed(updates.offered(storage, answer, device,
                                                       forget_installed=False))
-    except DeviceNotResponding:
+    except DeviceLost:
         raise
     except (UserFacingError, OSError) as e:  # the dumps are freed all the same
         return [], applog.network_error_text(e)
@@ -439,7 +439,7 @@ def updates_not_installed(client, storage: Storage, device, fresh: bool = False
             u.listed_file = listed_file(storage, u)
             if u.listed_file is None:
                 continue  # gone meanwhile, or behind a link: nothing of it to remove
-        except DeviceNotResponding:
+        except DeviceLost:
             raise
         except DeviceError:
             u.listed_file = None
@@ -492,7 +492,7 @@ def plan(storage: Storage, device, client, fresh: bool = False) -> Plan:
     with storage.one_reading():
         try:
             dumps = [(path, e.size, e.mtime) for path, e in diagnostics.dump_files(storage)]
-        except DeviceNotResponding:
+        except DeviceLost:
             raise
         except DeviceError:
             dumps = None

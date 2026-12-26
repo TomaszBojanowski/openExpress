@@ -36,9 +36,12 @@ from openexpress.device import ptp, session_mark  # noqa: E402
 from openexpress.device.storage import (  # noqa: E402
     CopyNotStarted,
     DeviceBusy,
+    DeviceDisconnected,
     DeviceError,
+    DeviceLost,
     DeviceNotResponding,
     Entry,
+    FolderNotRead,
     LocalStorage,
     RemountFailed,
     Storage,
@@ -65,11 +68,25 @@ PROC = Path("/proc")
 _ATTRS = "standard::name,standard::type,standard::size,time::modified"
 
 
+class NotThere(DeviceError):
+    """What gvfs says is not there, or is no folder: an answer about the files, not a failure
+    of the device."""
+
+
 def _err(e: GLib.Error, what: str) -> DeviceError:
     """What a failure of gvfs is, in its words after `what`: DeviceBusy for a refusal as busy
-    (an unmount while an operation on the device is under way), else DeviceError."""
-    busy = e.matches(Gio.io_error_quark(), Gio.IOErrorEnum.BUSY)
-    return (DeviceBusy if busy else DeviceError)(f"{what}: {e.message}")
+    (an unmount while an operation on the device is under way), NotThere for what is not
+    there, else DeviceError."""
+    def says(code) -> bool:
+        return e.matches(Gio.io_error_quark(), code)
+
+    if says(Gio.IOErrorEnum.BUSY):
+        kind = DeviceBusy
+    elif says(Gio.IOErrorEnum.NOT_FOUND) or says(Gio.IOErrorEnum.NOT_DIRECTORY):
+        kind = NotThere
+    else:
+        kind = DeviceError
+    return kind(f"{what}: {e.message}")
 
 
 def _refused(e: GLib.Error, what: str) -> DeviceError:
@@ -352,6 +369,8 @@ def _on_the_device(method):
 # device, so with two works at once a step waits for the other one's, and some watches take more
 # than ten seconds to list one folder.
 STALL_S = 30.0
+# The pause before a listing that failed is asked once more.
+LIST_AGAIN_S = 1.0
 SLOW_STEP_S = 5.0  # a step answered after this long is noted in the log
 # The kernel's count of the USB requests of a device (urbnum in its folder of
 # /sys/bus/usb/devices) grows while anything goes to or from the device, ours or another program's,
@@ -511,6 +530,7 @@ class GioStorage(Storage):
     # at once with it, as gvfs stays blocked on the device until it is unplugged; a device
     # plugged in again is a new storage.
     _stalled: DeviceNotResponding | None = None
+    _listed_again = False  # a listing that failed was asked once more: not another one
     # For the log of a stall: when this process made the storage, and the last answer of the
     # device to it (_clock).
     _opened: float | None = None
@@ -644,16 +664,52 @@ class GioStorage(Storage):
                 GLib.PRIORITY_DEFAULT, cancellable,
                 lambda o, res: done(lambda: o.close_finish(res))),
                 what, name, context)
-        except DeviceNotResponding:
+        except DeviceLost:
             raise
         except DeviceError:
             pass
 
     @_on_the_device
     def _list(self, real_path: str) -> list[Entry]:
+        """The entries of a folder. A listing that fails for another reason than a folder that
+        is not there is asked once more after LIST_AGAIN_S, once in the life of this storage;
+        then it is a folder that could not be read (FolderNotRead). A device that left its
+        place on USB is not asked again: DeviceDisconnected."""
         # TRANSLATORS: error: the contents of a folder on the device cannot be read ({path}: the
         # folder)
         what = _("Cannot list {path}").format(path=real_path or "/")
+        try:
+            return self._list_once(real_path, what)
+        except (DeviceLost, DeviceBusy, NotThere):
+            raise
+        except DeviceError as e:
+            failed = e
+        gone = self._gone()
+        if not gone and not self._listed_again:
+            self._listed_again = True
+            log.info("device: a %s failed, asked once more in %g s",
+                     _listing_name(real_path, self.own_folders), LIST_AGAIN_S)
+            _cut_short(LIST_AGAIN_S, self.usb)
+            gone = self._gone()
+            if not gone:
+                try:
+                    return self._list_once(real_path, what)
+                except (DeviceLost, DeviceBusy, NotThere):
+                    raise
+                except DeviceError as e:
+                    failed = e
+                gone = self._gone()
+        # The words of gvfs: the error itself is the sentence for the user.
+        log.warning("device: a %s failed (%s): %s", _listing_name(real_path, self.own_folders),
+                    str(failed).removeprefix(f"{what}: "),
+                    "the device is gone from its place on USB" if gone else "not read")
+        raise (DeviceDisconnected() if gone else FolderNotRead(real_path)) from failed
+
+    def _gone(self) -> bool:
+        """Whether the device left the place on USB it was opened at; not known: no."""
+        return usb_place(self.usb) is not None and not usb_still_there(self.usb)
+
+    def _list_once(self, real_path: str, what: str) -> list[Entry]:
         context = _steps_context()  # one for all the steps of the listing
         folder = self._f(real_path)
         name = _listing_name(real_path, self.own_folders)
@@ -667,7 +723,7 @@ class GioStorage(Storage):
         try:
             while portion := self._next_portion(enum, what, name, context):
                 out.extend(_entry(info) for info in portion)
-        except DeviceNotResponding:
+        except DeviceLost:
             raise  # not closed: that would wait on the same device
         except DeviceError:
             self._close(enum, what, name, context)
@@ -738,7 +794,7 @@ class GioStorage(Storage):
                 got += len(chunk)
                 if told is not None:
                     told(got, None)
-        except DeviceNotResponding:
+        except DeviceLost:
             raise  # not closed: that would wait on the same device
         except DeviceError:
             self._close(stream, what, "read", context)
@@ -776,7 +832,7 @@ class GioStorage(Storage):
                 self._gio_pull(real_path, dest, size, what, going_on, started)
             copied = dest.stat().st_size
             done = True
-        except DeviceNotResponding:
+        except DeviceLost:
             raise  # a stall stops what meets it
         except OSError as e:
             raise DeviceError(os_said(what, e)) from e
@@ -835,7 +891,7 @@ class GioStorage(Storage):
                   answered=self._last_answer, moving=motion)
         except GioTimedOut as e:
             raise self._stall(what, started, motion) from e
-        except DeviceNotResponding:
+        except DeviceLost:
             raise
         except DeviceError as e:
             if state["error"] is not None:
@@ -964,7 +1020,7 @@ class GioStorage(Storage):
         try:
             info = self._query(real_path, "standard::size",
                                Gio.FileQueryInfoFlags.NOFOLLOW_SYMLINKS)
-        except DeviceNotResponding:
+        except DeviceLost:
             raise
         except DeviceError:
             return _UNKNOWN
@@ -995,7 +1051,7 @@ class GioStorage(Storage):
             return
         try:
             self._delete(real_path)
-        except DeviceNotResponding:
+        except DeviceLost:
             raise  # a stall stops what meets it: nothing more is asked of the device
         except Exception as e:  # noqa: BLE001 - cleanup after a failure: that one is reported
             log.warning("Cannot delete a partly copied file: %s", type(e).__name__)
@@ -1052,7 +1108,7 @@ class GioStorage(Storage):
                 attr, GLib.PRIORITY_DEFAULT, cancellable,
                 lambda f, res: done(lambda: found.append(f.query_filesystem_info_finish(res)))),
                 _("Cannot read the space on the device"), "query of the free space")
-        except DeviceNotResponding:
+        except DeviceLost:
             raise
         except DeviceError:
             return None
@@ -1109,7 +1165,7 @@ class GioStorage(Storage):
         try:
             with _unmounted(self, "refresh", "device mounted again", "the refresh"):
                 pass
-        except (RemountFailed, DeviceNotResponding):
+        except (RemountFailed, DeviceLost):
             raise  # the callers say to unplug the device and plug it in again
         except DeviceError as e:
             # Not unmounted (refused, or not in time and seen as it settled): whether gvfs
@@ -2702,7 +2758,10 @@ def _mtp_storage(uri: str, usb: GarminUsb | None) -> GioStorage:
     for st in storages:
         st.usb = usb
     for st in storages + [top]:
-        found = st.resolve("GARMIN/GarminDevice.xml")
+        try:
+            found = st.resolve("GARMIN/GarminDevice.xml")
+        except FolderNotRead:
+            continue  # not the storage to open: another one may have the file
         if found is not None:
             st.device_uri, st.device_xml = uri, found
             return st
@@ -2785,7 +2844,7 @@ def _probe(found: FoundDevice) -> DeviceSummary:
             storage = _mtp_storage(found.uri, found.usb)
     except NotThereYet:
         return DeviceSummary(found, reason=NO_DEVICE_FILE)
-    except DeviceNotResponding:
+    except DeviceLost:
         raise  # not one more device that cannot be read: nothing more is asked of it
     except Exception as e:  # noqa: BLE001 - a summary, never an error; the reason is kept
         # Its kind and message (an MTP address in it carries the serial number: filtered
@@ -2795,7 +2854,7 @@ def _probe(found: FoundDevice) -> DeviceSummary:
         return DeviceSummary(found, reason=UNREADABLE)
     try:
         device = parse(storage.read("GARMIN/GarminDevice.xml"))
-    except DeviceNotResponding:
+    except DeviceLost:
         raise
     except Exception as e:  # noqa: BLE001 - the error may quote the file; only its kind
         log.debug("device: probe could not read GarminDevice.xml (%s)", type(e).__name__)
@@ -3259,7 +3318,7 @@ def _not_answered(storage: Storage) -> str | None:
             "standard::size", Gio.FileQueryInfoFlags.NONE, GLib.PRIORITY_DEFAULT, cancellable,
             lambda f, res: done(lambda: f.query_info_finish(res))),
             ANSWER_WITHIN_S, "small question", "small question", quiet=True)
-    except DeviceNotResponding:
+    except DeviceLost:
         raise
     except GioTimedOut:
         return late
@@ -3304,7 +3363,7 @@ def _unmount_when_free(uri: str, what: str, storage: Storage) -> None:
             else:
                 _unmount(uri)
             return
-        except DeviceNotResponding:
+        except DeviceLost:
             raise
         except DeviceBusy as e:
             refused = e
@@ -3372,7 +3431,7 @@ def _remount(uri: str, storage: Storage, sleep=time.sleep) -> None:
             Gio.MountMountFlags.NONE, None, cancellable,
             lambda f, res: done(lambda: _mounted_again(f, res))),
             MOUNT_TIMEOUT_S, _("Cannot mount the device"), "mount again")
-    except DeviceNotResponding:
+    except DeviceLost:
         raise
     except DeviceError as e:
         raise RemountFailed(str(e)) from e
@@ -3382,7 +3441,7 @@ def _remount(uri: str, storage: Storage, sleep=time.sleep) -> None:
         try:
             if storage.exists("GARMIN/GarminDevice.xml"):
                 return
-        except DeviceNotResponding:
+        except DeviceLost:
             raise  # nothing to wait for: gvfs stays blocked on it
         except DeviceError:
             pass
@@ -3411,7 +3470,7 @@ def _device_state(uri: str, storage: Storage) -> str:
         return UNMOUNTED
     try:
         seen = storage.exists("GARMIN/GarminDevice.xml")
-    except DeviceNotResponding:
+    except DeviceLost:
         raise
     except (DeviceError, GLib.Error):
         seen = False

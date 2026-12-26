@@ -432,7 +432,7 @@ def at_connection(device, storage, ownership_error=None, backups: Path | None = 
     error of what connected the device (a device that stopped responding still says so).
     `progress(done, of)`: as add tells it."""
     from openexpress import activities, history
-    from openexpress.device.storage import DeviceNotResponding
+    from openexpress.device.storage import DeviceLost
 
     if not kept() or on_another_account(ownership_error) or not activities.keeps_activities(
             device):
@@ -442,7 +442,7 @@ def at_connection(device, storage, ownership_error=None, backups: Path | None = 
                    paths.default_backup_dir(), now=now,
                    test_drive=bool(getattr(storage, "test_drive", False)), keep_going=kept,
                    conn=history.connection_key(device, storage), progress=progress)
-    except DeviceNotResponding:
+    except DeviceLost:
         raise
     except Exception as e:  # noqa: BLE001 - a side line: never a failed connection
         log.info("activity journal: not written (%s)", type(e).__name__)

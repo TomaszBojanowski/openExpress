@@ -41,7 +41,7 @@ from openexpress.applog import error_text  # noqa: E402
 from openexpress.connect import ApiError, NotAccountDevice, OwnershipError  # noqa: E402
 from openexpress.device import gio_storage  # noqa: E402
 from openexpress.device.gio_storage import DeviceSummary, FoundDevice  # noqa: E402
-from openexpress.device.storage import DeviceError, DeviceNotResponding  # noqa: E402
+from openexpress.device.storage import DeviceError, DeviceLost  # noqa: E402
 from openexpress.gui import account_readings, activity_page, pictures, start  # noqa: E402
 from openexpress.gui.activities_journal import read_journal, synced  # noqa: E402
 from openexpress.gui.add_to_account import (  # noqa: E402
@@ -581,7 +581,7 @@ def read_satellite(s) -> None:
             if shown:
                 s.satellite_times = shown
             s.satellite_wanted = satellite.wanted_at_opening(state, s.device, s.storage, shown)
-    except DeviceNotResponding:
+    except DeviceLost:
         raise
     except (DeviceError, OSError) as e:
         log.info("satellite data: not read (%s)", type(e).__name__)

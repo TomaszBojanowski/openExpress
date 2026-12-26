@@ -8,6 +8,7 @@ import threading
 import pytest
 import requests
 from fakes import (
+    NOT_READ,
     PageStandIn,
     RunNow,
     descendants,
@@ -15,6 +16,7 @@ from fakes import (
     in_language,
     maps_window,
     on_the_device,
+    unread,
 )
 from fakes import children as _children
 from fakes import window as stand_in
@@ -2458,3 +2460,56 @@ def test_maps_leaves_out_a_map_whose_files_are_on_the_device_in_another_size(
             "and 1 of its files is on the device in another size)") in caplog.messages
     assert main(["--path", str(device_root), "maps"]) == 0
     assert "1 more map is available" not in capsys.readouterr().out
+
+
+# --- a folder of the maps that could not be read ------------------------------------------------
+
+
+def test_a_map_folder_that_could_not_be_read_stops_the_check(server, device_root, xdg):
+    """Which files a map keeps from a removal is read from the files on the device (a map
+    written and waiting to be taken in is known by them alone): not read, nothing is decided."""
+    put(device_root, **{"W.img": TOPO, "DEM.img": DEM, "W.gma": b"u", "J.img": TOPO})
+    with pytest.raises(DeviceError) as error:
+        waiting_maps(server, device_root, unread(device_root, "GARMIN"))
+    assert str(error.value) == NOT_READ.format(folder="GARMIN")
+
+
+def test_a_removal_whose_folder_could_not_be_read_removes_nothing_and_says_so(server, device_root,
+                                                                             xdg):
+    put(device_root, **{"W.img": TOPO, "DEM.img": DEM, "W.gma": b"u", "E.img": b"old",
+                        "E.gma": b"u"})
+    m = waiting_maps(server, device_root)
+    with pytest.raises(DeviceError) as error:
+        maps.uninstall(m["West"], list(m.values()), unread(device_root, "GARMIN"))
+    assert str(error.value) == NOT_READ.format(folder="GARMIN")
+    assert (device_root / "GARMIN/W.img").exists() and (device_root / "GARMIN/W.gma").exists()
+
+
+SHARED_NOT_WRITTEN = ("Cannot write Garmin/DEM.img, which other maps on the device also use "
+                      "(TopoActive West). Install the map again.")
+
+
+@pytest.mark.parametrize(("moment", "said"), [
+    ("an old file is removed", NOT_READ.format(folder="GARMIN")),
+    ("a file is written", SHARED_NOT_WRITTEN)])
+def test_a_folder_not_read_in_the_middle_of_an_install_is_said_and_the_install_done_again(
+        server, device_root, xdg, moment, said):
+    """The folder stops listing once an old file of the map is gone, or once its first new
+    file is there: the error does not say that nothing changed, and installing again, the
+    folder read, writes the map whole."""
+    all_maps, east = east_with_shared_dem(server, device_root)
+    garmin = device_root / "GARMIN"
+    reached = {"an old file is removed": lambda: not (garmin / "E.img").exists(),
+               "a file is written": lambda: (garmin / "DEM.img").read_bytes() == DEM}[moment]
+    failing = [True]
+    st = unread(device_root, "GARMIN", when=lambda: failing[0] and reached())
+    with pytest.raises((DeviceError, maps.MapError)) as error:
+        maps.install(east, all_maps, st, unlock_e2)
+    assert str(error.value) == said
+    assert not (garmin / "E.img").exists() and not (garmin / "E2.gma").exists()
+    failing[0] = False
+    all_maps = maps.parse_maps(maps_response(server))
+    maps.mark_waiting(st, all_maps)
+    maps.install(all_maps[1], all_maps, st, unlock_e2)
+    assert (garmin / "E2.img").read_bytes() == TOPO and (garmin / "DEM.img").read_bytes() == DEM
+    assert (garmin / "E2.gma").exists()

@@ -293,3 +293,37 @@ def test_the_background_service_never_installs_an_offer():
                 called += [f"{name}: from {node.module} import {a.name}" for a in node.names
                            if "install" in a.name]
     assert called == []
+
+
+# --- the folder of the file could not be read -----------------------------------------------------
+
+
+def _not_read(monkeypatch, tmp_path):
+    from fakes import unread
+
+    from openexpress import cli
+
+    monkeypatch.setattr(cli, "open_storage",
+                        lambda args: unread(tmp_path / "device", "Garmin/SID"))
+
+
+def test_an_offer_whose_folder_could_not_be_read_is_not_taken_for_an_update(watch, monkeypatch,
+                                                                           tmp_path, capsys):
+    """The watch leaves the component out of its list and its file is there, newer than the
+    offer: with its folder not read the check stops, it does not call the offer an update."""
+    from fakes import NOT_READ
+
+    watch(None, NEWER, [_entry(OLDER, "2.70")])
+    _not_read(monkeypatch, tmp_path)
+    assert main(["updates"]) == 1
+    said = capsys.readouterr()
+    assert said.err.splitlines()[-1] == "Error: " + NOT_READ.format(folder="Garmin/SID")
+    assert "Available updates:" not in said.out and "up to date" not in said.out
+
+
+def test_install_all_writes_nothing_over_a_file_in_a_folder_that_could_not_be_read(
+        watch, monkeypatch, tmp_path, capsys):
+    sid = watch(None, NEWER, [_entry(OLDER, "2.70")])
+    _not_read(monkeypatch, tmp_path)
+    assert main(["updates", "--install", "all", "--apply"]) == 1
+    assert sid.read_bytes() == NEWER

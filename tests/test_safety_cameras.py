@@ -1206,3 +1206,52 @@ def test_a_region_listed_with_an_unknown_outcome_is_activated_again_when_asked_f
     _update_of(storage, device, client, regions)
     assert server.asked.count("activate 2") == 2
     assert _files(folder) == BEFORE | written(2, SOUTH)
+
+
+# --- the folder not read, or the device gone, after the activation ---------------------------------
+
+
+def test_a_folder_not_read_after_the_activation_is_said_and_finished_without_another(
+        cameras, navigator, capsys):
+    from fakes import NOT_READ, unread
+
+    folder, server = cameras
+    failing, sent = [True], []
+    server.before_activation = lambda: sent.append(1)
+    unread(navigator.device, "POI", when=lambda: failing[0] and bool(sent))
+    assert _apply() == 1
+    assert capsys.readouterr().err.splitlines()[-1] == NOT_WRITTEN.format(
+        NOT_READ.format(folder="POI"))
+    failing[0] = False
+    assert _apply() == 0
+    assert server.asked.count("activate 2") == 1
+    assert _files(folder) == BEFORE | written(2, SOUTH)
+
+
+def test_a_device_disconnected_after_the_activation_is_said_and_finished_later(
+        cameras, navigator, capsys):
+    from openexpress.device.storage import DeviceDisconnected
+
+    folder, server = cameras
+    device, gone = navigator.device, []
+    plain = device._list
+    server.before_activation = lambda: gone.append(1)
+
+    def lists(real_path):
+        if gone:
+            raise DeviceDisconnected
+        return plain(real_path)
+
+    device._list = lists
+    assert _apply() == 1
+    assert capsys.readouterr().err.splitlines()[-1] == (
+        "Error: The device was disconnected while openExpress was working with it. Plug it back "
+        "in and try again.")
+    assert _files(folder) == BEFORE
+    server.before_activation = lambda: None
+    gone.clear()
+    assert main(["safety-cameras"]) == 0
+    assert "activated, waits to be written" in capsys.readouterr().out.splitlines()[3]
+    assert _apply() == 0
+    assert server.asked.count("activate 2") == 1
+    assert _files(folder) == BEFORE | written(2, SOUTH)

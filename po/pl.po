@@ -6,7 +6,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: openexpress\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-26 08:43+0100\n"
+"POT-Creation-Date: 2026-12-26 08:55+0100\n"
 "PO-Revision-Date: 2026-10-11 02:36+0200\n"
 "Last-Translator: Tomasz Bojanowski\n"
 "Language-Team: none\n"
@@ -6450,7 +6450,7 @@ msgstr "flatpak-spawn jest niedostępny"
 
 #. TRANSLATORS: error: the contents of a folder on the device cannot be read ({path}: the
 #. folder)
-#: openexpress/device/gio_storage.py openexpress/device/storage.py
+#: openexpress/device/gio_storage.py
 #, python-brace-format
 msgid "Cannot list {path}"
 msgstr "Nie można wyświetlić zawartości {path}"
@@ -6913,6 +6913,25 @@ msgstr "Nie udało się poprawnie zapisać „{name}”."
 #, python-brace-format
 msgid "The device did not say where it put “{name}”."
 msgstr "Urządzenie nie podało, gdzie zapisało „{name}”."
+
+#: openexpress/device/storage.py
+#, python-brace-format
+msgid ""
+"The device was disconnected while openExpress was working with it. Plug it "
+"back in and try again."
+msgstr ""
+"Urządzenie zostało odłączone w trakcie pracy openExpress. Podłącz je "
+"ponownie i spróbuj jeszcze raz."
+
+#. TRANSLATORS: error; {folder}: a folder on the device, e.g. GARMIN/Activity
+#: openexpress/device/storage.py
+#, python-brace-format
+msgid ""
+"openExpress could not read the folder {folder} on the device, so it stopped "
+"here. Wait a moment and try again."
+msgstr ""
+"openExpress nie mógł odczytać folderu {folder} na urządzeniu, więc przerwał "
+"pracę w tym miejscu. Poczekaj chwilę i spróbuj ponownie."
 
 #: openexpress/device/storage.py
 #, python-brace-format

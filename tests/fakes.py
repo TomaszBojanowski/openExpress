@@ -304,6 +304,43 @@ def drive_session(root, account, storage_class=None, vendor=None):
     return service.DeviceSession(storage, device, Settings(), account)
 
 
+NOT_READ = ("openExpress could not read the folder {folder} on the device, so it stopped here. "
+            "Wait a moment and try again.")
+
+
+def unread(device, *folders, times=None, after=0, when=None):
+    """A made-up device whose `folders` (their paths, in any letter case) the system cannot
+    list: an input/output error, as from a drive that fails. `device`: its folder, or a storage
+    of it (a LocalStorage of any kind), which is returned. `after`: the first so many listings
+    of each go well; `times`: only so many fail after those (None: every one); `when()`: only
+    while it says so. `asked`: how many times each was listed."""
+    import errno
+    from collections import Counter
+    from pathlib import Path
+    from unittest import mock
+
+    from openexpress.device.storage import LocalStorage
+
+    storage = device if isinstance(device, LocalStorage) else LocalStorage(device)
+    wanted = {folder.strip("/").casefold() for folder in folders}
+    plain, asked = storage._list, Counter()
+
+    def lists(real_path):
+        key = real_path.casefold()
+        if key not in wanted or (when is not None and not when()):
+            return plain(real_path)
+        asked[key] += 1
+        n = asked[key] - after
+        if n <= 0 or (times is not None and n > times):
+            return plain(real_path)
+        failure = OSError(errno.EIO, os.strerror(errno.EIO))
+        with mock.patch.object(Path, "iterdir", side_effect=failure):
+            return plain(real_path)
+
+    storage._list, storage.asked = lists, asked
+    return storage
+
+
 def stalls(root, reads=(), writes=(), lists=()):
     """The made-up device in `root` over MTP, which stops responding when it reads a file whose
     name holds one of `reads`, writes one whose name holds one of `writes`, or lists a folder

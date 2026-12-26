@@ -27,7 +27,7 @@ from pathlib import Path
 
 from openexpress import applog, course_gpx, fit, paths, service
 from openexpress.course_gpx import CourseFileError, GpxFile
-from openexpress.device.storage import DeviceError, DeviceNotResponding, Storage
+from openexpress.device.storage import DeviceError, DeviceLost, Storage
 from openexpress.device.xmldevice import DeviceFile, GarminDevice
 from openexpress.errors import UserFacingError
 from openexpress.i18n import _, ngettext
@@ -234,7 +234,7 @@ def _course(storage: Storage, path: str, size: int, copies: list[dict]) -> Cours
         described = fit.describe(data)
         if (described.name is None or not described.laps) and size > len(data):
             described = fit.describe(storage.read(path))
-    except DeviceNotResponding:
+    except DeviceLost:
         raise
     except (DeviceError, fit.FitError) as e:
         log.info("courses: a course's file could not be read (%s)", type(e).__name__)
@@ -260,7 +260,7 @@ def _waiting(storage: Storage, path: str, size: int) -> Waiting:
         name = path.rpartition("/")[2]
         try:
             gpx = course_gpx.parse(storage.read(path), Path(name))
-        except DeviceNotResponding:
+        except DeviceLost:
             raise
         except (DeviceError, CourseFileError) as e:
             log.info("courses: a waiting file could not be read (%s)", type(e).__name__)
@@ -308,7 +308,7 @@ def overview(device: GarminDevice, storage: Storage) -> Overview:
     for part, how in parts:
         try:
             read[part] = how()
-        except DeviceNotResponding:
+        except DeviceLost:
             raise
         except (DeviceError, fit.FitError) as e:
             log.info("courses: the %s could not be read (%s)", part, type(e).__name__)
@@ -485,7 +485,7 @@ def add(plan: AddPlan, device: GarminDevice, storage: Storage,
         say_to(progress)(copying_text(plan.course or plan.name))
         try:
             real = storage.write_checked(plan.path, plan.data, error=CourseError)
-        except (DeviceNotResponding, CourseError):
+        except (DeviceLost, CourseError):
             raise
         except DeviceError as e:  # its words name the file already
             log.warning("courses: the copy failed (%s)", type(e).__name__, extra=applog.TOLD)

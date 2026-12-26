@@ -354,6 +354,8 @@ def _caught(handler) -> set[str]:
 
 
 BROAD = {"Exception", "BaseException", "OSError"}
+# A handler of a stall alone, or of every device that is lost (a stall, a device disconnected).
+PASSED_ON = {"DeviceNotResponding", "DeviceLost"}
 
 
 def _asks_a_storage(nodes, in_a_storage: bool = False) -> bool:
@@ -412,7 +414,7 @@ class _Handlers(ast.NodeVisitor):
             caught = _caught(handler) if handler.type is not None else set()
             broad = handler.type is None or bool(caught & BROAD)
             in_a_storage = bool(self.storages) and self.storages[-1]
-            if "DeviceNotResponding" in caught:
+            if caught & PASSED_ON:
                 passed_on = True
             elif not passed_on and ("DeviceError" in caught or (
                     broad and _asks_a_storage(node.body, in_a_storage)

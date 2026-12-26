@@ -28,7 +28,7 @@ from openexpress import applog, paths
 from openexpress.device.storage import (
     MAIN_FOLDERS,
     DeviceError,
-    DeviceNotResponding,
+    DeviceLost,
     Entry,
     Storage,
     is_test_drive,
@@ -193,7 +193,7 @@ def count(device: GarminDevice, storage: Storage) -> dict[str, int]:
     for folder in walked:
         try:
             found = folders.files(folder, deep=folder not in MAIN_FOLDERS)
-        except DeviceNotResponding:
+        except DeviceLost:
             raise
         except DeviceError as e:
             log.info("history: a folder not listed (%s)", type(e).__name__)
@@ -221,7 +221,7 @@ def count(device: GarminDevice, storage: Storage) -> dict[str, int]:
             try:
                 real = folders.resolve(u.path)
                 entries = folders.entries(real) if real is not None else []
-            except DeviceNotResponding:
+            except DeviceLost:
                 raise
             except DeviceError:
                 unknown.add("updates")
@@ -242,7 +242,7 @@ def space(storage: Storage) -> tuple[int | None, int | None]:
     for ask in (storage.capacity, storage.free_space):
         try:
             value = ask()
-        except DeviceNotResponding:
+        except DeviceLost:
             raise
         except DeviceError:
             value = None
@@ -375,7 +375,7 @@ def _hidden_logs(device: GarminDevice, storage: Storage, found) -> bool | None:
         return bool(found.hidden_logs)
     try:
         return diagnostics.hidden_now(device, storage)
-    except DeviceNotResponding:
+    except DeviceLost:
         raise
     except DeviceError:
         return None
@@ -448,7 +448,7 @@ def note_connection(device: GarminDevice, storage: Storage | None, found=None,
         now = now or datetime.now()
         line = _line(device, storage, found, now, key, via, counting)
         written = _append(where, line)
-    except DeviceNotResponding:
+    except DeviceLost:
         raise
     except Exception as e:  # noqa: BLE001 - the log is a side line: never a failed opening
         log.info("history: no line for this connection (%s)", type(e).__name__)
@@ -682,7 +682,7 @@ def note_removed(device: GarminDevice, storage: Storage, removed: list[tuple[str
     via = _via(storage)
     try:
         key = _key(device, storage, via)
-    except DeviceNotResponding:
+    except DeviceLost:
         raise
     except Exception as e:  # noqa: BLE001 - as below
         log.info("history: not put right by what was removed (%s)", type(e).__name__)

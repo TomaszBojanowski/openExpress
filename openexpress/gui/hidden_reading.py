@@ -25,7 +25,7 @@ import time
 from dataclasses import dataclass
 
 from openexpress import applog, hidden_folders, satellite
-from openexpress.device.storage import DeviceError, DeviceNotResponding, connection
+from openexpress.device.storage import DeviceError, DeviceLost, connection
 from openexpress.gui.window_tasks import asking, count_again, wait_for_the_question
 
 log = logging.getLogger(__name__)
@@ -258,7 +258,7 @@ def _satellite_reading(s, wanted: str):
                     s.satellite = found
             else:
                 s.satellite_times = satellite.times_in(session)
-        except DeviceNotResponding:
+        except DeviceLost:
             raise
         except (DeviceError, OSError) as e:
             log.info("satellite data: not read at the opening (%s)", type(e).__name__)

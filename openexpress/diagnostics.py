@@ -26,7 +26,7 @@ from openexpress import applog, paths
 from openexpress.device import whole_reads
 from openexpress.device.storage import (
     DeviceError,
-    DeviceNotResponding,
+    DeviceLost,
     Entry,
     Storage,
     is_test_drive,
@@ -187,7 +187,7 @@ def read_errors(storage: Storage, at: dict[str, int] | None = None,
             continue
         try:
             out += parse_err_log(storage.read_at(real), name)
-        except DeviceNotResponding:
+        except DeviceLost:
             raise
         except DeviceError as e:
             log.info("diagnostics: %s not read (%s)", name, type(e).__name__)
@@ -205,7 +205,7 @@ def read_errors(storage: Storage, at: dict[str, int] | None = None,
                 missed.append(name)
                 continue
             out += parse_err_log(storage.read(path), name)
-        except DeviceNotResponding:
+        except DeviceLost:
             raise
         except DeviceError as e:
             log.info("diagnostics: %s not read (%s)", name, type(e).__name__)
@@ -523,7 +523,7 @@ def dumps_or_none(storage: Storage) -> list[tuple[str, int]] | None:
     be listed. A device that stopped responding raises."""
     try:
         return dumps_on_device(storage)
-    except DeviceNotResponding:
+    except DeviceLost:
         raise
     except DeviceError:
         return None
@@ -861,7 +861,7 @@ def _written_since(storage: Storage, folders: list[str], err_logs: list[str],
         return any(is_dump(e, in_dump_folder=True)
                    and posixpath.join(where, e.name).casefold() not in kept
                    for e in storage.list_at(where))
-    except DeviceNotResponding:
+    except DeviceLost:
         raise
     except DeviceError:
         return True
@@ -951,7 +951,7 @@ def at_open(device: GarminDevice, storage: Storage) -> AtOpen:
     copying = copy_on()
     try:
         seen = seen_now(device, storage, with_files=copying)
-    except DeviceNotResponding:
+    except DeviceLost:
         raise
     except DeviceError as e:
         log.info("diagnostics: the folders not listed (%s)", type(e).__name__)
@@ -974,7 +974,7 @@ def at_open(device: GarminDevice, storage: Storage) -> AtOpen:
         try:
             found.copied = copy_files(device, storage, now,
                                       found=seen.files if seen is not None else None)
-        except DeviceNotResponding:
+        except DeviceLost:
             raise
         except (DeviceError, OSError) as e:
             log.info("diagnostics: the copy failed (%s: %s)", type(e).__name__, e)

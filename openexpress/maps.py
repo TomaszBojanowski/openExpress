@@ -38,7 +38,13 @@ from openexpress import (
     updates,
 )
 from openexpress.connect import ApiError, unexpected_answer_text
-from openexpress.device.storage import DeviceError, DeviceNotResponding, Storage, connection
+from openexpress.device.storage import (
+    DeviceError,
+    DeviceLost,
+    FolderNotRead,
+    Storage,
+    connection,
+)
 from openexpress.errors import UserFacingError
 from openexpress.i18n import _, country_name, human_size
 from openexpress.progress import (
@@ -842,7 +848,7 @@ def cleanup_plan(storage: Storage, device, maps: list[UniversalMap]) -> list[Cle
                             storage.read_start(path, ownmaps.HEADER_SIZE)) is not None)):
                     continue
                 found.setdefault(path.casefold(), CleanupFile(path, entry.size))
-    except DeviceNotResponding:
+    except DeviceLost:
         raise
     except DeviceError as e:
         log.info("maps: the cleanup rules could not be checked (%s)", type(e).__name__)
@@ -1164,8 +1170,10 @@ def mark_waiting(storage: Storage, maps: list[UniversalMap], device=None) -> Non
                 if not e.is_dir:
                     path = posixpath.join(folder, e.name)
                     present[path.casefold()], spelled[path.casefold()] = e.size, path
-    except DeviceNotResponding:
-        raise  # the device stopped answering: nothing more is asked of it
+    except (DeviceLost, FolderNotRead):
+        # Nothing more is asked of a device that is lost; and a folder that could not be read
+        # says nothing of its maps: none of them would keep its files from a removal.
+        raise
     except Exception as e:  # noqa: BLE001 - only shown: the map check goes on without it
         log.warning("maps: cannot read the map files on the device, none is marked as "
                     "waiting for unplugging: %s", e)
@@ -1471,8 +1479,8 @@ def unlisted(storage: Storage, device, maps: list[UniversalMap]) -> list[Unliste
                 title = ownmaps.read_title(storage.read_start(path, ownmaps.HEADER_SIZE))
                 found.append(UnlistedMap(title or image.name, path,
                                          (image.size or 0) + (unlock.size or 0)))
-    except DeviceNotResponding:
-        raise
+    except (DeviceLost, FolderNotRead):
+        raise  # a map not seen would not keep the old files it may use
     except DeviceError as e:
         log.info("maps: those Garmin's answer does not name could not be read (%s)",
                  type(e).__name__)
@@ -1516,7 +1524,7 @@ def leftovers(storage: Storage, maps: list[UniversalMap],
             for e in [] if real is None else storage.listdir(real):
                 if not e.is_dir:
                     there[f"{folder}/{e.name.casefold()}"] = e.size
-    except DeviceNotResponding:
+    except DeviceLost:
         raise
     except DeviceError as e:
         log.info("maps: the old files could not be checked (%s)", type(e).__name__)
@@ -2029,7 +2037,7 @@ def _install_hidden(m: UniversalMap, all_maps: list[UniversalMap], removing: lis
             SPACE_MARGIN, progress=progress, copying=copying_text(m.name),
             checking=checking_text(m.name), sleep=sleep, unlock_tries=UNLOCK_TRIES,
             unlock_pause=UNLOCK_PAUSE_S)
-    except DeviceNotResponding:
+    except DeviceLost:
         raise
     except hidden_folders.UnlockFailed as e:  # the map's files are there: said as for any map
         raise UnlockNotWritten(e.path, e.error) from e
@@ -2066,14 +2074,14 @@ def _write_shared(storage: Storage, f: MapFile, local: Path, told,
     is never deleted."""
     try:
         return _write_checked(storage, f, local, told, checked, keep=True)
-    except DeviceNotResponding:
+    except DeviceLost:
         raise  # not tried again
     except Exception as e:  # noqa: BLE001 - any failure gets the one retry
         log.warning("map install: writing a file other maps use failed, trying once more: %s",
                     e)
     try:
         return _write_checked(storage, f, local, told, checked, keep=True)
-    except DeviceNotResponding:
+    except DeviceLost:
         raise
     except Exception as e:
         raise MapError(_("Cannot write {path}, which other maps on the device also use "
@@ -2110,7 +2118,7 @@ def _write_unlock(storage: Storage, path: str, data: bytes, progress, sleep) -> 
         try:
             # Of another size (or other bytes on a drive) it is deleted: tried again.
             return storage.write_checked(path, data)
-        except DeviceNotResponding:
+        except DeviceLost:
             raise  # not tried again
         except DeviceError as e:
             log.warning("map install: writing an unlock file failed (try %d of %d): %s",

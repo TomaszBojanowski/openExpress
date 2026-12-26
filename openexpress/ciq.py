@@ -28,7 +28,8 @@ from openexpress.connect import ApiError, GarminClient, lower_keys
 from openexpress.device import ptp
 from openexpress.device.storage import (
     DeviceError,
-    DeviceNotResponding,
+    DeviceLost,
+    FolderNotRead,
     RemountFailed,
     Storage,
     replug_text,
@@ -829,10 +830,10 @@ class Operation:
                 try:
                     names = frozenset(e.name.casefold() for e in self.storage.list_at(real)
                                       if not e.is_dir)
-                except DeviceNotResponding:
+                except (DeviceLost, FolderNotRead):
                     raise
                 except DeviceError:
-                    pass  # not shown, as a folder that cannot be listed
+                    pass  # not shown, as a folder that is no folder any more
             self._files[path.casefold()] = names
         return self._files[path.casefold()]
 
@@ -849,7 +850,7 @@ class Operation:
         if self._hides is None:
             try:
                 apps = parse_out_bin(self.storage.read(_config_path(self.device, False))).apps
-            except DeviceNotResponding:
+            except (DeviceLost, FolderNotRead):
                 raise
             except (DeviceError, CiqError):
                 apps = []
@@ -899,7 +900,7 @@ def prepare_app_dir(device: GarminDevice, storage: Storage, datatype: str,
     op.copy_first()  # creating the folder is a change too
     try:
         real = storage.make_dir(path)
-    except DeviceNotResponding:
+    except (DeviceLost, FolderNotRead):
         raise  # not a refusal to remember
     except DeviceError as e:
         log.info("Cannot install apps on this device over USB (%s): %s", path, e)
@@ -1306,7 +1307,7 @@ def _install_pass(device, storage, client, messages, known, only, progress, op: 
                     new_entries.append(entry)
                     new_paths.append(real)
                 to_ack.append((m, name))
-            except (ApiError, AppListCopyError, DeviceNotResponding):
+            except (ApiError, AppListCopyError, DeviceLost):
                 raise
             except Exception as e:  # noqa: BLE001
                 report.failed.append((name, applog.error_text(e)))
@@ -1324,7 +1325,7 @@ def _install_pass(device, storage, client, messages, known, only, progress, op: 
         if new_entries and not registered:
             try:
                 write_app_list(device, storage, build_in_bin(state.listed + new_entries))
-            except DeviceNotResponding:
+            except DeviceLost:
                 raise  # nothing more is asked of the device, nothing is acknowledged
             except Exception as e:
                 for p in new_paths:
@@ -1408,7 +1409,7 @@ def _install_hidden(device, storage, state, hidden: list[_Hidden], new_entries, 
                     sent.append(h)
                 except ptp.PtpWriteError as e:
                     fail(h, _with_leftovers(e, _ptp_delete(session, e.handle, h.path)))
-                except DeviceNotResponding:
+                except DeviceLost:
                     raise
                 except (DeviceError, CiqError) as e:
                     fail(h, e)
@@ -1421,7 +1422,7 @@ def _install_hidden(device, storage, state, hidden: list[_Hidden], new_entries, 
                     session.send_file(store, parent.handle, posixpath.basename(in_path),
                                       build_in_bin(entries), verify_content=True)
                     registered = True
-                except DeviceNotResponding:
+                except DeviceLost:
                     raise
                 except (DeviceError, CiqError) as e:
                     left = (_ptp_delete(session, e.handle, in_path)
@@ -1446,7 +1447,7 @@ def _install_hidden(device, storage, state, hidden: list[_Hidden], new_entries, 
             report.for_phone += [h.name for h in hidden]
         if broken:
             return False
-    except DeviceNotResponding:
+    except DeviceLost:
         raise
     except DeviceError as e:
         broken_off(e)  # the session broke
@@ -1495,7 +1496,7 @@ def _ptp_delete(session, handle: int | None, path: str) -> list[str]:
         return []
     try:
         session.delete(handle)
-    except DeviceNotResponding:
+    except DeviceLost:
         raise
     except DeviceError as e:
         log.warning("Cannot delete the unfinished file %s on the device: %s", path, e)
@@ -1523,14 +1524,14 @@ def write_app_list(device: GarminDevice, storage: Storage, data: bytes) -> str:
     # longer names.
     try:
         return _write_list_checked(storage, path, data)
-    except DeviceNotResponding:
+    except DeviceLost:
         raise  # putting it right would ask the same device
     except Exception as e:  # noqa: BLE001 - any failure: the list is put right, then raised
         failure = e
     if before is not None:
         try:
             _write_list_checked(storage, path, before)
-        except DeviceNotResponding:
+        except DeviceLost:
             raise  # unplugging it is what helps, not deleting the list by hand
         except Exception as e:  # noqa: BLE001 - then it goes (below)
             log.warning("apps: the app list that waited could not be written back: %s",
@@ -1541,7 +1542,7 @@ def write_app_list(device: GarminDevice, storage: Storage, data: bytes) -> str:
     try:
         if storage.exists(path):
             storage.delete(path)
-    except DeviceNotResponding:
+    except DeviceLost:
         raise  # unplugging it is what helps, not deleting the list by hand
     except Exception as e:  # noqa: BLE001 - said, with what to do
         log.warning("apps: a half written app list could not be deleted: %s", type(e).__name__)
@@ -1737,7 +1738,7 @@ def _remove_hidden(device, storage, state: InstalledState, app: InstalledApp) ->
                 session.send_file(store, parent.handle, posixpath.basename(in_path), in_bin,
                                   verify_content=True)
                 finished = True
-            except DeviceNotResponding:
+            except DeviceLost:
                 raise
             except DeviceError as e:
                 left = (_ptp_delete(session, e.handle, in_path)
@@ -1750,7 +1751,7 @@ def _remove_hidden(device, storage, state: InstalledState, app: InstalledApp) ->
                 try:
                     session.delete(settings.handle)
                     removed.append(settings_path)
-                except DeviceNotResponding:
+                except DeviceLost:
                     raise
                 except DeviceError as e:  # the app is removed all the same
                     log.warning("apps remove over PTP: the settings file of %s was not "
@@ -1765,7 +1766,7 @@ def _remove_hidden(device, storage, state: InstalledState, app: InstalledApp) ->
                 else None)
         usb = replug_text(e)
         raise CiqError(usb if said is None else said + "\n" + usb) from e
-    except DeviceNotResponding:
+    except DeviceLost:
         raise
     except DeviceError as e:
         # The session broke (or could not start); the device is mounted again.
@@ -1958,7 +1959,7 @@ def save_app_list_copy(device: GarminDevice, storage: Storage,
         return None
     try:
         data = storage.read(_config_path(device, False))
-    except DeviceNotResponding:
+    except DeviceLost:
         raise
     except DeviceError as e:
         raise AppListCopyError(_("Cannot read the app list of the device to make a copy of "

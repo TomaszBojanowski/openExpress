@@ -30,7 +30,13 @@ from openexpress.connect import (
     Unauthorized,
     unexpected_answer_text,
 )
-from openexpress.device.storage import DeviceError, DeviceNotResponding, Storage, is_test_drive
+from openexpress.device.storage import (
+    DeviceError,
+    DeviceLost,
+    DeviceNotResponding,
+    Storage,
+    is_test_drive,
+)
 from openexpress.device.xmldevice import GarminDevice, parse
 from openexpress.errors import OrdinaryStop, UserFacingError
 from openexpress.i18n import N_, _, ngettext, pgettext
@@ -2041,7 +2047,7 @@ def _trueup(s, messages, progress, errors, received: list) -> list[dict]:
     stop = getattr(s, "stop_waiting", None)
     try:
         res = trueup.run(s.device, s.storage, s.client, messages, progress, stop=stop)
-    except DeviceNotResponding:
+    except DeviceLost:
         raise  # the sync stops: nothing more is asked of the device
     except Exception as e:  # noqa: BLE001
         log.warning("TrueUp failed: %s: %s", type(e).__name__, e)

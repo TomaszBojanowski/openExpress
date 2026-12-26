@@ -51,7 +51,7 @@ from openexpress import applog, cache, paths
 from openexpress.device.storage import (
     DeviceBusy,
     DeviceError,
-    DeviceNotResponding,
+    DeviceLost,
     connection,
     is_test_drive,
 )
@@ -458,7 +458,7 @@ def update(device, storage, apply: bool = True) -> Result | None:
         if apply:
             try:
                 _look_for_rx(unit, device, storage)  # offered when found, off: nothing written
-            except DeviceNotResponding:
+            except DeviceLost:
                 raise
             except DeviceError as e:  # the sync is done; the next one looks again
                 log.info("satellite data: not looked for (%s)", type(e).__name__)
@@ -490,7 +490,7 @@ def update(device, storage, apply: bool = True) -> Result | None:
         if storage.read_at(real) != data:
             storage.delete_quietly(real)
             raise DeviceError("the file read back differs from the one written")
-    except DeviceNotResponding:
+    except DeviceLost:
         raise
     except DeviceError as e:
         log.info("satellite data: %s not written (%s)", NAME, type(e).__name__)
@@ -592,7 +592,7 @@ def note_files(storage) -> None:
     be read is only said."""
     try:
         _note_files(storage)
-    except DeviceNotResponding:
+    except DeviceLost:
         raise
     except DeviceError as e:
         log.info("satellite files in %s: not read (%s)", RX_FOLDER, type(e).__name__)
@@ -619,7 +619,7 @@ def _note_session_files(items, read) -> None:
     try:
         words = _files_words([(i.name, i.size, i.hidden, functools.partial(read, i.handle))
                               for i in items if not i.is_dir])
-    except DeviceNotResponding:
+    except DeviceLost:
         raise
     except DeviceError as e:
         words = f"not read ({type(e).__name__})"
@@ -868,7 +868,7 @@ def _connection(device, storage) -> str | None:
 
     try:
         return history.connection_key(device, storage)
-    except DeviceNotResponding:
+    except DeviceLost:
         raise
     except Exception as e:  # noqa: BLE001 - not known: a write then counts as not seen taken
         log.info("satellite data: the connection not told (%s)", type(e).__name__)
@@ -890,7 +890,7 @@ def _rx_write(session, store, folder, items, spec: RxFile, data: bytes) -> None:
         session.delete(item.handle)
     try:
         new = session.send_file(store, folder.handle, spec.name, data)
-    except DeviceNotResponding:
+    except DeviceLost:
         raise
     except DeviceError as e:
         handle = getattr(e, "handle", None)
@@ -1010,7 +1010,7 @@ def _rx_update(unit_id: int, device, storage, state: State, apply: bool) -> Resu
                 written += len(data)
                 said[-1] += (f", Garmin's file written ({applog.size(len(data))}, "
                              f"{sha_words(data)}, its first bytes read back)")
-    except DeviceNotResponding:
+    except DeviceLost:
         raise
     except DeviceBusy:  # no session was had: nothing was tried to be written
         log.info("satellite data: no session of our own now, the device is busy: nothing checked")
