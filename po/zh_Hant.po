@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: openexpress 0.18.0\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-26 08:43+0100\n"
+"POT-Creation-Date: 2026-12-26 15:55+0100\n"
 "PO-Revision-Date: 2026-12-25 17:05+0000\n"
 "Last-Translator: 李奕寯 <eeeee@users.noreply.hosted.weblate.org>\n"
 "Language-Team: Chinese (Traditional Han script) <https://hosted.weblate.org/"
@@ -3359,6 +3359,14 @@ msgid "Restoring from the copy of {date}: {count} file"
 msgid_plural "Restoring from the copy of {date}: {count} files"
 msgstr[0] ""
 
+#. TRANSLATORS: `openexpress safety-cameras restore`, under the files to write back
+#: openexpress/cli.py
+#, python-brace-format
+msgid ""
+"Activations on Garmin's server stay: updating a restored region again takes "
+"another activation."
+msgstr ""
+
 #. TRANSLATORS: `openexpress safety-cameras restore`; {date}: when the copy was made
 #: openexpress/cli.py openexpress/gui/safety_cameras_group.py
 #, python-brace-format
@@ -5814,7 +5822,7 @@ msgstr ""
 
 #. TRANSLATORS: error: the contents of a folder on the device cannot be read ({path}: the
 #. folder)
-#: openexpress/device/gio_storage.py openexpress/device/storage.py
+#: openexpress/device/gio_storage.py
 #, python-brace-format
 msgid "Cannot list {path}"
 msgstr ""
@@ -6216,6 +6224,21 @@ msgstr ""
 #: openexpress/device/ptp.py
 #, python-brace-format
 msgid "The device did not say where it put “{name}”."
+msgstr ""
+
+#: openexpress/device/storage.py
+#, python-brace-format
+msgid ""
+"The device was disconnected while openExpress was working with it. Plug it "
+"back in and try again."
+msgstr ""
+
+#. TRANSLATORS: error; {folder}: a folder on the device, e.g. GARMIN/Activity
+#: openexpress/device/storage.py
+#, python-brace-format
+msgid ""
+"openExpress could not read the folder {folder} on the device, so it stopped "
+"here. Wait a moment and try again."
 msgstr ""
 
 #: openexpress/device/storage.py
@@ -9417,6 +9440,15 @@ msgstr[0] ""
 msgid "{count} region left out"
 msgid_plural "{count} regions left out"
 msgstr[0] ""
+
+#. TRANSLATORS: subtitle of a safety camera subscription on the Maps page: regions whose
+#. kind of file the device has no folder for
+#: openexpress/gui/safety_cameras_group.py
+#, fuzzy, python-brace-format
+#| msgid "this device"
+msgid "{count} region not for this device"
+msgid_plural "{count} regions not for this device"
+msgstr[0] "此裝置"
 
 #. TRANSLATORS: toast after a command was copied to the clipboard
 #: openexpress/gui/safety_cameras_group.py

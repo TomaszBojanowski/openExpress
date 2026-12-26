@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: openexpress 0.9.1\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-26 08:43+0100\n"
+"POT-Creation-Date: 2026-12-26 15:55+0100\n"
 "PO-Revision-Date: 2026-12-26 14:50+0000\n"
 "Last-Translator: prajzner <prajzner@users.noreply.hosted.weblate.org>\n"
 "Language-Team: Czech <https://hosted.weblate.org/projects/openexpress/"
@@ -3727,6 +3727,14 @@ msgstr[0] "Obnovení z kopie z {date}: {count} soubor"
 msgstr[1] "Obnovení z kopie z {date}: {count} soubory"
 msgstr[2] "Obnovení z kopie z {date}: {count} souborů"
 
+#. TRANSLATORS: `openexpress safety-cameras restore`, under the files to write back
+#: openexpress/cli.py
+#, python-brace-format
+msgid ""
+"Activations on Garmin's server stay: updating a restored region again takes "
+"another activation."
+msgstr ""
+
 #. TRANSLATORS: `openexpress safety-cameras restore`; {date}: when the copy was made
 #: openexpress/cli.py openexpress/gui/safety_cameras_group.py
 #, python-brace-format
@@ -6447,7 +6455,7 @@ msgstr "flatpak-spawn není dostupný"
 
 #. TRANSLATORS: error: the contents of a folder on the device cannot be read ({path}: the
 #. folder)
-#: openexpress/device/gio_storage.py openexpress/device/storage.py
+#: openexpress/device/gio_storage.py
 #, python-brace-format
 msgid "Cannot list {path}"
 msgstr "Nelze vypsat obsah {path}"
@@ -6914,6 +6922,32 @@ msgstr "„{name}“ nebylo správně zapsáno."
 #, python-brace-format
 msgid "The device did not say where it put “{name}”."
 msgstr "Zařízení nesdělilo, kam uložilo „{name}“."
+
+#: openexpress/device/storage.py
+#, fuzzy, python-brace-format
+#| msgid ""
+#| "This device was also synced by openExpress (Flatpak), last on {date}; "
+#| "files it sent are not sent again"
+msgid ""
+"The device was disconnected while openExpress was working with it. Plug it "
+"back in and try again."
+msgstr ""
+"Toto zařízení synchronizoval také openExpress (Flatpak), naposledy {date}; "
+"již odeslané soubory se znovu neodesílají"
+
+#. TRANSLATORS: error; {folder}: a folder on the device, e.g. GARMIN/Activity
+#: openexpress/device/storage.py
+#, fuzzy, python-brace-format
+#| msgctxt "updates page"
+#| msgid ""
+#| "openExpress could not read the folder {folder} this time; use “{button}” "
+#| "to try once more"
+msgid ""
+"openExpress could not read the folder {folder} on the device, so it stopped "
+"here. Wait a moment and try again."
+msgstr ""
+"openExpress tentokrát nemohl přečíst složku {folder}, pro opakování pokusu "
+"klikněte na „{button}“"
 
 #: openexpress/device/storage.py
 #, python-brace-format
@@ -10331,6 +10365,17 @@ msgid_plural "{count} regions left out"
 msgstr[0] "{count} vynechaný region"
 msgstr[1] "{count} vynechané regiony"
 msgstr[2] "{count} vynechaných regionů"
+
+#. TRANSLATORS: subtitle of a safety camera subscription on the Maps page: regions whose
+#. kind of file the device has no folder for
+#: openexpress/gui/safety_cameras_group.py
+#, fuzzy, python-brace-format
+#| msgid "{count} not on the device"
+msgid "{count} region not for this device"
+msgid_plural "{count} regions not for this device"
+msgstr[0] "{count} není v zařízení"
+msgstr[1] "{count} není v zařízení"
+msgstr[2] "{count} není v zařízení"
 
 #. TRANSLATORS: toast after a command was copied to the clipboard
 #: openexpress/gui/safety_cameras_group.py
