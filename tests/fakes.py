@@ -2062,13 +2062,14 @@ class MapServer(RecordingSession):
     from then on); `activations`: what each activation answers in turn (the last one from then
     on): an HTTP status, the bytes of an answer, an exception, or None for the unlock file
     Garmin/UNLOCK.gma; `old_files` (as offered_map takes files): those every answer lists to
-    remove apart from the maps. The files
+    remove apart from the maps; `rules`: the cleanup rules every answer gives. The files
     of every map of the catalogs are there to download. `asked`: what was asked, in order
     ("maps", "activate", "get NAME"); `sent_to`: the address of each request; `activated`: the
     body of each activation."""
 
-    def __init__(self, *catalogs, activations=(None,), old_files=()):
+    def __init__(self, *catalogs, activations=(None,), old_files=(), rules=()):
         super().__init__()
+        self.rules = list(rules)
         self.old_files = [{"fileName": path, "partNumber": part, "sizeInBytes": len(data)}
                           for path, part, data in old_files]
         self.catalogs, self.activations = list(catalogs), list(activations)
@@ -2090,7 +2091,8 @@ class MapServer(RecordingSession):
         if "maps/universal/update" in url:
             self.asked.append("maps")
             return response(body={"maps": in_turn(self.catalogs),
-                                  "filesToRemove": self.old_files})
+                                  "filesToRemove": self.old_files,
+                                  "directoriesToRemove": self.rules})
         if "maps/universal/activate" in url:
             self.asked.append("activate")
             self.activated.append(kw["json"])
