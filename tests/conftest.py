@@ -201,6 +201,40 @@ def pytest_configure(config):
                    "not the tests' no")
 
 
+# The window-width tests (test_narrow_window.py) make about 1300 windows, and a window a test
+# destroys stays in memory until its process ends: all of them in one process take many
+# gigabytes. More than MOST_WIDTH_TESTS of them in one process with a display stop the run before
+# its first test:
+#   OPENEXPRESS_TESTS_ALL_WINDOWS=1  run them all in one process all the same.
+ALL_WINDOWS = "OPENEXPRESS_TESTS_ALL_WINDOWS"
+MOST_WIDTH_TESTS = 300
+
+
+def width_tests_refusal(items, environ) -> str | None:
+    """Why the run of `items` is refused, or None: too many of the window-width tests for one
+    process, in whatever file they were collected (a file that imports them with `*` runs them
+    as its own). Not without a display (they are skipped), nor in a worker of pytest-xdist
+    (each collects all and runs its share), nor when asked for (ALL_WINDOWS)."""
+    if (environ.get(NO_DISPLAY) == "1" or environ.get(ALL_WINDOWS) == "1"
+            or environ.get("PYTEST_XDIST_WORKER")):
+        return None
+    count = sum(1 for item in items
+                if getattr(getattr(item, "function", None), "__module__", "") == "test_narrow_window")
+    if count <= MOST_WIDTH_TESTS:
+        return None
+    return (f"{count} tests of tests/test_narrow_window.py in one process: each window they "
+            f"destroy stays in memory until it ends, which takes many gigabytes. Run at most "
+            f"{MOST_WIDTH_TESTS} of them at a time (-k, or the rest of the tests with "
+            f"--ignore=tests/test_narrow_window.py), or all of them with {ALL_WINDOWS}=1.")
+
+
+@pytest.hookimpl(trylast=True)  # after the plugins that leave tests out (-k, a part of a file)
+def pytest_collection_modifyitems(config, items):
+    refusal = width_tests_refusal(items, os.environ)
+    if refusal is not None:
+        raise pytest.UsageError(refusal)
+
+
 # The long stress tests (e.g. of gio_storage._wait) run only when asked for:
 #   OPENEXPRESS_TESTS_STRESS=1      also the tests marked `stress`; a short version of each is
 #                                   in the ordinary run.

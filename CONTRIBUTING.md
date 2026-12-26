@@ -2,8 +2,14 @@
 
 ## Development
 ```bash
-python3 -m pytest
+python3 -m pytest --ignore=tests/test_narrow_window.py
+OPENEXPRESS_TESTS_ALL_WINDOWS=1 python3 -m pytest tests/test_narrow_window.py
 ```
+
+The second command runs the window-width tests: about 1300 windows in one process, which takes
+many gigabytes of memory, because a window a test destroys stays in memory until its process
+ends. Without the variable, more than 300 of them in one process with a display stop the run
+before its first test, with a message that says so; `-k` runs fewer of them at a time.
 
 What the tests need:
 
