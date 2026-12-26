@@ -3071,6 +3071,9 @@ def _safety_cameras_restore(args, st, dev) -> int:
             print(f"  + {path}")
         for path in plan.remove:
             print(f"  - {path}")
+        # TRANSLATORS: `openexpress safety-cameras restore`, under the files to write back
+        print(_("Activations on Garmin's server stay: updating a restored region again takes "
+                "another activation."))
     else:
         # TRANSLATORS: `openexpress safety-cameras restore`; {date}: when the copy was made
         print(_("The safety camera files on the device are as in the copy of {date}: nothing "

@@ -6,7 +6,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: openexpress\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-26 08:55+0100\n"
+"POT-Creation-Date: 2026-12-26 15:53+0100\n"
 "PO-Revision-Date: 2026-10-11 02:36+0200\n"
 "Last-Translator: Tomasz Bojanowski\n"
 "Language-Team: none\n"
@@ -3716,6 +3716,16 @@ msgid_plural "Restoring from the copy of {date}: {count} files"
 msgstr[0] "Przywracanie z kopii z {date}: {count} plik"
 msgstr[1] "Przywracanie z kopii z {date}: {count} pliki"
 msgstr[2] "Przywracanie z kopii z {date}: {count} plików"
+
+#. TRANSLATORS: `openexpress safety-cameras restore`, under the files to write back
+#: openexpress/cli.py
+#, python-brace-format
+msgid ""
+"Activations on Garmin's server stay: updating a restored region again takes "
+"another activation."
+msgstr ""
+"Aktywacje na serwerze Garmina zostają: ponowna aktualizacja przywróconego "
+"regionu wymaga kolejnej aktywacji."
 
 #. TRANSLATORS: `openexpress safety-cameras restore`; {date}: when the copy was made
 #: openexpress/cli.py openexpress/gui/safety_cameras_group.py
