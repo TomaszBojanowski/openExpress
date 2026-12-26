@@ -118,6 +118,8 @@
           (software updates, maps, safety cameras), openExpress no longer tells you to sign in again.</li>
           <li><em>Options on one line.</em> On the Maps page, --apply and --accept-license in the text under
           a safety camera region are no longer split between two lines.</li>
+          <li><em>Check Again.</em> On a car navigator, Check Again on the Maps page now reads the
+          safety cameras again.</li>
           <li><em>Devices.</em> Edge 850 added to the list of devices reported working by users.</li>
           <li><em>Thanks.</em> Thanks to vorador for the Edge 850 report (#135).</li>
         </ul>
