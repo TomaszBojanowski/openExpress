@@ -414,6 +414,7 @@ def _declared(device: GarminDevice) -> set[str]:
 # Connections noted by this process: (the log, key).
 _noted: set[tuple[str, str]] = set()
 LOCK = "records.lock"
+_holding = threading.local()  # `records`: whether this thread holds LOCK
 
 
 @contextmanager
@@ -422,9 +423,17 @@ def records_locked():
     (note_connection, note_counted), a removal from the device with the copies it keeps
     (freeing.remove_dumps) and Forget Device (forget._delete) take it, one at a time. A lock
     file of its own, outside the device's folder, so that taking it never makes that folder
-    again."""
-    with paths.folder_locked(paths.data_dir(), LOCK):
+    again. Within the block the same thread takes it again at once: a removal under it is noted
+    as it goes (note_written)."""
+    if getattr(_holding, "records", False):
         yield
+        return
+    with paths.folder_locked(paths.data_dir(), LOCK):
+        _holding.records = True
+        try:
+            yield
+        finally:
+            _holding.records = False
 
 
 def forgotten(unit_id: int) -> None:
@@ -568,16 +577,17 @@ def _rewrite(where: Path, data: bytes, change) -> None:
     paths.write_private(where, b"".join(line + b"\n" for line in out))
 
 
-def _put_right(where: Path, key: str, fix) -> bool:
-    """The last valid line of the log, when it is the line of the connection `key`, put right in
-    place by `fix(item)` (the line as written, with the fields this version does not know);
-    every other line as it was. False when the last line is of another connection."""
+def _put_right(where: Path, key: str | None, fix) -> bool:
+    """The last valid line of the log, when it is the line of the connection `key` (None:
+    of any), put right in place by `fix(item)` (the line as written, with the fields this version
+    does not know); every other line as it was. False when the last line is of another
+    connection."""
     try:
         data = where.read_bytes()
     except FileNotFoundError:
         return False
     lines = [(raw, parsed) for raw, parsed in _raw_lines(data) if parsed is not None]
-    if not lines or lines[-1][1]["conn"] != key:
+    if not lines or (key is not None and lines[-1][1]["conn"] != key):
         return False
     last = len(lines) - 1
     item = json.loads(lines[last][0])
@@ -668,9 +678,10 @@ def counted_after(line: dict, when: datetime) -> bool:
     return _aware(line["counted"]) > when.astimezone()
 
 
-def _changed_after(line: dict, when: datetime) -> bool:
-    """Whether the program wrote to the device ("changed") after `when`."""
-    return "changed" in line and _aware(line["changed"]) > when.astimezone()
+def _changed_after(line: dict, when: datetime, by=("changed",)) -> bool:
+    """Whether the space was read after a write of the program ("changed") after `when`; `by`:
+    the times of the line that tell it."""
+    return any(key in line and _aware(line[key]) > when.astimezone() for key in by)
 
 
 def note_changed(device: GarminDevice, storage: Storage,
@@ -724,6 +735,25 @@ def _note_change(device: GarminDevice, storage: Storage, now: datetime, change) 
         return False
 
 
+def note_written(device: GarminDevice, storage: Storage) -> None:
+    """A file was written to the device or removed from it, whoever did it (the window, the
+    command line, the background sync: storage.on_written): the last line of its log says when
+    ("written"), so that the kinds of file counted before it are known to be from before it
+    (last_count). Nothing is asked of the device: its free space and its memory dumps in the
+    line stay as they were read ("changed" says when they were read after a write)."""
+    if not device.unit_id:
+        return
+
+    def fix(line: dict) -> None:
+        line["written"] = _counted_text(datetime.now())
+
+    try:
+        with records_locked():
+            _put_right(path(device.unit_id, is_test_drive(storage)), None, fix)
+    except Exception as e:  # noqa: BLE001 - the log is a side line: never the write's result lost
+        log.info("history: a write not noted (%s)", type(e).__name__)
+
+
 def last_count(lines: list[dict]) -> tuple[dict | None, bool]:
     """The newest line whose kinds of file were counted (the window counts them only on the page
     Device Status, so it may be of an earlier connection), and whether the program wrote to the
@@ -731,7 +761,8 @@ def last_count(lines: list[dict]) -> tuple[dict | None, bool]:
     for n in range(len(lines) - 1, -1, -1):
         if lines[n]["categories"]:
             when = _aware(lines[n].get("counted", lines[n]["time"]))
-            return lines[n], any(_changed_after(line, when) for line in lines[n:])
+            return lines[n], any(_changed_after(line, when, by=("changed", "written"))
+                                 for line in lines[n:])
     return None, False
 
 
@@ -872,7 +903,7 @@ def valid(raw: str) -> dict | None:
         if not isinstance(item["hidden"], bool):
             return None
         line["hidden"] = item["hidden"]
-    for key in ("counted", "changed"):
+    for key in ("counted", "changed", "written"):
         if key in item:
             try:
                 datetime.fromisoformat(item[key])

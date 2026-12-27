@@ -17,7 +17,7 @@ from urllib.parse import urlsplit
 
 import requests
 
-from openexpress import answers, applog, known_devices, paths, satellite, sync
+from openexpress import answers, applog, history, known_devices, paths, satellite, sync
 from openexpress.auth import store
 from openexpress.connect import (
     ApiError,
@@ -304,8 +304,9 @@ def read_device(storage: Storage, found_now: bool, refuse=None) -> GarminDevice:
     window open it: what is private about it hidden in the log at once (applog.hide_device);
     then `refuse(storage, device)`, which raises for what a command does not do with it;
     then, for a device found now (not a folder given by hand, which may be a copy), which
-    keys a drive gives said in the log without them, and the device remembered with them
-    (known_devices.seen)."""
+    keys a drive gives said in the log without them, the device remembered with them
+    (known_devices.seen), and each write to it from now on noted in its device log
+    (history.note_written)."""
     device = parse(storage.read("GARMIN/GarminDevice.xml"))
     storage.own_folders = own_folders(device)
     usb = getattr(storage, "usb", None)
@@ -319,6 +320,7 @@ def read_device(storage: Storage, found_now: bool, refuse=None) -> GarminDevice:
         known_devices.seen(device.unit_id, device.description, device.part_number,
                            device.software_version_str, "ums" if storage.mass_storage else "mtp",
                            **drive_keys(drive))
+        storage.on_written = lambda: history.note_written(device, storage)
         from openexpress import updates
 
         updates.log_components(device)

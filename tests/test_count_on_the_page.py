@@ -11,8 +11,10 @@ from datetime import timedelta
 
 import pytest
 from fakes import (
+    COURSE,
     CameraServer,
     background_ended,
+    background_sync,
     descendants,
     iterate,
     program_style,
@@ -216,6 +218,43 @@ def test_a_write_from_another_page_counts_nothing_and_makes_the_count_an_older_o
     clock.current += timedelta(minutes=1)
     watch.music.set()
     wait(lambda: "before" not in said(win) and "Counting" not in said(win), "counted")
+
+
+@pytest.mark.parametrize("page", ["not opened yet", "opened before"])
+def test_the_page_after_a_background_sync_that_wrote_says_its_count_is_from_before(
+        opened, watch, clock, monkeypatch, page):
+    """The background service is another process: the window learns of it from the device log."""
+    counted_before(clock)
+    win = opened()
+    when = "yesterday, 12:00"
+    if page == "opened before":
+        watch.music.set()
+        open_status(win)
+        wait(lambda: said(win) == "Counted just now", "the first count")
+        win.select_section("watch")
+        watch.music.clear()
+        when = "1 min ago"
+    clock.current += timedelta(minutes=1)
+    with monkeypatch.context() as patched:
+        assert background_sync(SlowWatch(watch.root), [COURSE], patched) == [COURSE["messageid"]]
+    open_status(win)
+    wait(watch.in_music.is_set, "the count at Music")
+    wait(lambda: said(win) == f"Counted {when}, before the latest changes · Counting…",
+         "the count said to be from before")
+    watch.music.set()
+    wait(lambda: said(win) == "Counted just now", "counted")
+
+
+def test_a_count_during_which_a_background_sync_wrote_is_from_before_it(opened, watch, clock,
+                                                                        monkeypatch):
+    win = opened()
+    open_status(win)
+    wait(watch.in_music.is_set, "the count at Music")
+    clock.current += timedelta(minutes=1)
+    with monkeypatch.context() as patched:
+        background_sync(SlowWatch(watch.root), [COURSE], patched)
+    watch.music.set()
+    wait(lambda: said(win) == "Counted 1 min ago, before the latest changes", "counted")
 
 
 def test_a_write_while_the_page_is_open_is_counted_once_it_ends(opened, watch, clock):

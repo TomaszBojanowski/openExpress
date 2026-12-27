@@ -16,6 +16,7 @@ import posixpath
 import shutil
 import threading
 from abc import ABC, abstractmethod
+from collections.abc import Callable
 from contextlib import contextmanager, nullcontext
 from dataclasses import dataclass
 from pathlib import Path
@@ -171,6 +172,9 @@ class Storage(ABC):
     # The folders its device names in its GarminDevice.xml, in lower case (service.read_device):
     # the log names a slow listing by them.
     own_folders: frozenset[str] = frozenset()
+    # Called after each file written or removed, also by a session of our own (exclusive_ptp):
+    # the device log then tells it (service.read_device); None: nobody is told.
+    on_written: Callable[[], None] | None = None
     # The changes of the device's files (_changing): begun or ended so far, and under way.
     _changes = 0
     _changing_now = 0
@@ -304,6 +308,10 @@ class Storage(ABC):
                 self._changes += 1
                 self._changing_now -= 1
 
+    def _written(self) -> None:
+        if self.on_written is not None:
+            self.on_written()
+
     def resolve(self, path: str, strict: bool = False) -> str | None:
         """Return the real path (with the correct case) or None. A folder on the way whose
         listing failed raises (FolderNotRead, DeviceLost: what is not known is not "not
@@ -426,7 +434,8 @@ class Storage(ABC):
             except BaseException:
                 self._discard_partial(real)
                 raise
-            return real
+        self._written()
+        return real
 
     def write_file(self, path: str, local: Path, progress=None, keep_partial: bool = False) -> str:
         """Stream a local file to the device (large map/firmware files). After a failure the
@@ -445,7 +454,8 @@ class Storage(ABC):
                 if not keep_partial:
                     self._discard_partial(real)
                 raise
-            return real
+        self._written()
+        return real
 
     def write_checked(self, path: str, data: bytes, *, error: type[Exception] = DeviceError) -> str:
         """write, then the size of the file on the device checked: another size (or one not
@@ -581,6 +591,7 @@ class Storage(ABC):
             return False
         with self._changing():
             self._delete(real)
+        self._written()
         return True
 
     def remove_empty_folder(self, path: str) -> bool:

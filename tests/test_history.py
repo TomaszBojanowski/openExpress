@@ -13,9 +13,10 @@ from datetime import datetime, timedelta
 
 import pytest
 from conftest import DEVICE_XML
+from fakes import COURSE, background_sync
 from fakes import window as stand_in
 
-from openexpress import history, paths
+from openexpress import history, paths, service
 from openexpress.device.storage import DeviceError, LocalStorage
 from openexpress.device.xmldevice import parse
 
@@ -571,6 +572,140 @@ def test_a_write_after_the_count_makes_it_an_older_one_until_the_next(root, cloc
     history.note_counted(dev, st)
     line, changed = history.last_count(history.read(UNIT).lines)
     assert not changed and history.counted_time(line) == clock.current
+
+
+@pytest.mark.parametrize("command", [["music", "add", "NEW", "--apply"],
+                                     ["music", "remove", "song", "--apply"]],
+                         ids=["a file written", "a file removed"])
+def test_diagnostics_counts_again_after_a_command_that_wrote_to_the_device(
+        root, tmp_path, clock, monkeypatch, capsys, command):
+    from openexpress import cli, music
+
+    monkeypatch.setattr(music, "SPACE_MARGIN", 0)
+    xml = root / "GARMIN" / "GarminDevice.xml"
+    xml.write_text(xml.read_text().replace(
+        "<Path>Music</Path>", "<Path>Music</Path><FileExtension>mp3</FileExtension>"))
+    new = tmp_path / "new.mp3"
+    new.write_bytes(b"ID3" + b"n" * 997)
+    st = Device(root)
+    monkeypatch.setattr(service, "open_device_or_drive", lambda **_kw: st)
+    assert cli.main(["--lang", "en", "diagnostics"]) == 0  # the storage of this connection counted
+    clock.current += timedelta(minutes=1)
+    counts, real = [], history.count
+    monkeypatch.setattr(history, "count", lambda *a: counts.append(1) or real(*a))
+    argv = [str(new) if part == "NEW" else part for part in command]
+    assert cli.main(["--lang", "en", *argv[:-1]]) == 0  # the dry run
+    assert history.last_count(history.read(UNIT).lines)[1] is False
+    assert cli.main(["--lang", "en", *argv]) == 0
+    line, changed = history.last_count(history.read(UNIT).lines)
+    assert changed and counts == [] and line["categories"]["music"] == KINDS["music"]
+    clock.current += timedelta(minutes=1)
+    capsys.readouterr()
+    assert cli.main(["--lang", "en", "diagnostics"]) == 0
+    said = capsys.readouterr().out
+    assert counts == [1] and "  Counted just now\n" in said
+    assert history.last_count(history.read(UNIT).lines)[1] is False
+
+
+@pytest.mark.parametrize("queue", [[COURSE], []], ids=["a course written", "nothing written"])
+def test_a_background_sync_makes_the_count_an_older_one_only_when_it_wrote(root, clock,
+                                                                           monkeypatch, queue):
+    st = Device(root)
+    history.note_connection(device_of(st), st)
+    clock.current += timedelta(minutes=1)
+    assert background_sync(st, queue, monkeypatch) == [m["messageid"] for m in queue]
+    assert history.last_count(history.read(UNIT).lines)[1] is bool(queue)
+
+
+def test_a_write_is_noted_without_asking_the_device(root, clock):
+    st = Device(root)
+    history.note_connection(service.read_device(st, found_now=True), st)
+    clock.current += timedelta(minutes=1)
+
+    def asked():
+        st.lists, st.reads = [], []
+        st.write("GARMIN/NewFiles/a.fit", b"a")
+        st.delete("GARMIN/NewFiles/a.fit")
+        return st.lists, st.reads
+
+    noted = asked()
+    assert history.last_count(history.read(UNIT).lines)[1]
+    st.on_written = None
+    assert asked() == noted
+
+
+def test_a_removal_of_memory_dumps_under_the_lock_of_the_records_is_noted(root, clock):
+    from openexpress import diagnostics, freeing
+
+    st = Device(root)
+    history.note_connection(service.read_device(st, found_now=True), st)
+    for name, days in (("RAM.zip", 1), ("RAM_bak1.zip", 2)):
+        when = (clock.current - timedelta(days=days)).timestamp()
+        os.utime(root / "GARMIN" / "Debug" / "dump" / name, (when, when))
+    clock.current += timedelta(minutes=1)
+    question = freeing.dump_plan([(path, e.size, e.mtime)
+                                  for path, e in diagnostics.dump_files(st)])
+    assert len(freeing.remove_dumps(st, UNIT, question).removed) == 1
+    assert history.last_count(history.read(UNIT).lines)[1]
+
+
+@pytest.mark.parametrize("work", ["reads", "writes", "deletes", "writes, then fails"])
+def test_a_session_of_our_own_that_wrote_is_noted_once_the_device_is_mounted_again(
+        root, clock, monkeypatch, work):
+    import contextlib
+
+    from ptp_fake import STORAGE, FakeDevice
+
+    from openexpress.device import gio_storage, ptp
+
+    st = Device(root)
+    history.note_connection(service.read_device(st, found_now=True), st)
+    clock.current += timedelta(minutes=1)
+    device = FakeDevice()
+    device.add("GARMIN/Apps/old.prg", b"app")
+    seen = []
+
+    def changed():
+        return history.last_count(history.read(UNIT).lines)[1]
+
+    @contextlib.contextmanager
+    def unmounted(*_args):
+        try:
+            yield 0.0
+        finally:
+            seen.append(changed())
+
+    monkeypatch.setattr(gio_storage, "_unmounted", unmounted)
+    monkeypatch.setattr(ptp.LibusbTransport, "open", lambda *_place: device)
+    with contextlib.suppress(DeviceError), gio_storage._exclusive(st) as session:
+        old = session.lookup(STORAGE, "GARMIN/Apps/old.prg")
+        if "writes" in work:
+            session.send_object(STORAGE, old.parent, "new.prg", b"new")
+        if work == "deletes":
+            session.delete(old.handle)
+        if "fails" in work:
+            raise DeviceError("made-up failure")
+    assert seen == [False] and changed() is (work != "reads")
+
+
+def test_a_write_to_a_folder_given_by_hand_is_not_noted(root, clock):
+    st = Device(root)
+    history.note_connection(service.read_device(st, found_now=False), st)
+    clock.current += timedelta(minutes=1)
+    st.write("GARMIN/NewFiles/a.fit", b"a")
+    assert not history.last_count(history.read(UNIT).lines)[1]
+
+
+def test_a_write_whose_note_fails_is_a_write_all_the_same(root, clock, monkeypatch):
+    st = Device(root)
+    history.note_connection(service.read_device(st, found_now=True), st)
+
+    def full(*_args):
+        raise OSError(28, "No space left on device")
+
+    monkeypatch.setattr(history, "_rewrite", full)
+    st.write("GARMIN/NewFiles/a.fit", b"a")
+    assert st.read("GARMIN/NewFiles/a.fit") == b"a"
 
 
 def test_a_write_on_a_later_connection_makes_an_earlier_count_an_older_one(root, clock):

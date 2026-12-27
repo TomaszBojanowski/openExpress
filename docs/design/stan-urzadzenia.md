@@ -117,7 +117,10 @@ data".
   folder: a listing given up stays in gvfs as a job that never ends, and the device cannot be
   unmounted then. Half a count is not kept.
 - **The command line and the background sync** count at a connection as they open the device;
-  `openexpress diagnostics` counts also when the window left it uncounted or wrote since.
+  `openexpress diagnostics` counts also when the window left it uncounted or openExpress wrote since.
+- **A write since:** each file openExpress writes to the device or removes from it, by the window, the
+  command line or the background sync, is noted with its time in the device log, without asking the
+  device anything; a count from before it is then shown as "before the latest changes".
 - **Categories:** Maps, Activities, Music and Audio, Apps, Courses and Locations, Updates and
   Satellite Data, Logs and Memory Dumps, System (the capacity minus the free space minus
   the files listed: the device's hidden files and what its file system keeps), and the free part.

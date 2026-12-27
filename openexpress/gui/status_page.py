@@ -526,26 +526,35 @@ def count_storage(win) -> None:
     log.info("device status: the storage is counted")
     _storage_again(win, counting=True)
 
+    def show(kinds: status.Kinds, counting: bool, **space) -> None:
+        if win.session is s and win.status_facts is not None:
+            win.status_facts = replace(win.status_facts, categories=kinds.sizes,
+                                       counted_at=kinds.at, changed=kinds.changed, **space)
+            _storage_again(win, counting)
+
     def count():
         try:
+            # The page read before may not know of a write of the command line or of the
+            # background sync since.
+            GLib.idle_add(show, status.last_kinds(s), True)
             counted = status.recount(s.device, s.storage, stop=stop)
             # In the session before a task waiting for it goes on; a device unplugged meanwhile
             # keeps what it had.
-            return counted if win.session is s and status.counted_again(s, counted) else None
+            if win.session is s and status.counted_again(s, counted):
+                return status.last_kinds(s)
+            return None
         finally:
             counting.set()
 
-    def done(counted) -> None:
+    def done(kinds) -> None:
         if win.session is not s:
             return
-        if counted is not None:
-            s.count_wanted = False
-            render_space(win)
-            if win.status_facts is not None:
-                win.status_facts = replace(
-                    win.status_facts, categories=counted.categories, counted_at=counted.at,
-                    changed=False, free=s.space[0], capacity=s.space[1])
-        _storage_again(win, counting=False)
+        if kinds is None:
+            _storage_again(win, counting=False)
+            return
+        s.count_wanted = False
+        render_space(win)
+        show(kinds, False, free=s.space[0], capacity=s.space[1])
 
     def failed(e) -> bool:
         if win.session is s:

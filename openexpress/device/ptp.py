@@ -574,6 +574,7 @@ class Session:
         self._broken = False  # the conversation is out of step; send nothing more
         self._empty = 0  # reads in a row that brought nothing
         self.other_parent = 0  # objects Garmin's listing named in another folder, left out
+        self.wrote = False  # an object was sent or deleted
 
     @property
     def broken(self) -> bool:
@@ -871,6 +872,7 @@ class Session:
             self._ok(SEND_OBJECT, data_out=data, answer_ms=answer_limit_ms(size))
         except PtpError as e:
             raise PtpWriteError(str(e), handle) from e
+        self.wrote = True
         return handle
 
     def make_folder(self, storage: int, parent: int, name: str) -> int:
@@ -887,3 +889,4 @@ class Session:
     def delete(self, handle: int, size: int | None = None) -> None:
         """Delete an object; `size`: its, when known (a large one may take longer)."""
         self._ok(DELETE_OBJECT, handle, 0, answer_ms=answer_limit_ms(size))
+        self.wrote = True
