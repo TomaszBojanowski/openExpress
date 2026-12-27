@@ -289,6 +289,28 @@ def test_forget_names_the_activity_journal_that_goes_too(store, utc, capsys, lan
     assert said in capsys.readouterr().out.splitlines()
 
 
+@pytest.mark.parametrize(("language", "said"), [
+    ("en", ("Backups of the safety camera files will also be deleted. Without them, you cannot "
+            "restore the previous files or finish an interrupted update.")),
+    ("pl", ("Usunięte zostaną też kopie plików fotoradarów. Bez nich nie przywrócisz poprzednich "
+            "plików ani nie dokończysz przerwanej aktualizacji."))])
+def test_forget_names_the_copies_of_the_safety_cameras_that_go_too(store, utc, capsys, language,
+                                                                   said):
+    from fakes import in_language
+
+    from openexpress import safety_cameras
+    from openexpress.cli import main
+
+    two_remembered()
+    copy = safety_cameras.Run.begin(FENIX).where / safety_cameras.COPY_LIST
+    with in_language(language):
+        assert main(["devices", "--forget", "2"]) == 0
+        assert said not in capsys.readouterr().out.splitlines()  # no whole copy
+        copy.write_text("damaged")  # not read: a damaged one goes too
+        assert main(["devices", "--forget", "2"]) == 0
+    assert said in capsys.readouterr().out.splitlines()
+
+
 def test_forget_with_apply_removes_the_entry_and_the_sync_state(store, utc, capsys):
     """--forget N --apply: the entry goes, and with it the device's own folder (its sync
     state): connected again, it is a new device."""

@@ -1605,6 +1605,8 @@ def cmd_devices(args) -> int:
                 "first sync again."))
         if kept.journal:
             print(forget.journal_text(kept))
+        if kept.cameras:
+            print(forget.cameras_text())
         if kept.pending:
             lost = str(forget.PendingFiles(kept.pending))
             print(lost if args.discard_pending else f"{lost} {anyway}")

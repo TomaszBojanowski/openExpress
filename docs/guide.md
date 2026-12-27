@@ -99,12 +99,13 @@ known, its **Primary Wearable**.
 
 **Forget Device** at the bottom of that page removes what this installation keeps of the device:
 what was uploaded from it, its last sync, its connection log, its activity journal, the maps of your
-own copied to it and the copies of its diagnostic files. Connected again, it is a new device, and
-its first sync asks again whether to upload everything or new data only. While files of it are not
-uploaded yet, it is forgotten only once you tick that they are discarded; its backups go only when
-you tick that too. Nothing changes on the device or on your Garmin account. From the command line,
-with the device unplugged: `openexpress devices --forget N --apply` (without `--apply` it only says
-what would go).
+own copied to it, the copies of its diagnostic files and the copies of its safety camera files.
+Without those, you cannot restore the previous safety camera files or finish an interrupted update.
+Connected again, it is a new device, and its first sync asks again whether to upload everything or
+new data only. While files of it are not uploaded yet, it is forgotten only once you tick that they
+are discarded; its backups go only when you tick that too. Nothing changes on the device or on your
+Garmin account. From the command line, with the device unplugged:
+`openexpress devices --forget N --apply` (without `--apply` it only says what would go).
 
 ### While the device is read
 
