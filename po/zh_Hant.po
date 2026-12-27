@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: openexpress 0.18.0\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-26 19:13+0100\n"
+"POT-Creation-Date: 2026-12-27 03:02+0100\n"
 "PO-Revision-Date: 2026-12-25 17:05+0000\n"
 "Last-Translator: 李奕寯 <eeeee@users.noreply.hosted.weblate.org>\n"
 "Language-Team: Chinese (Traditional Han script) <https://hosted.weblate.org/"
@@ -556,6 +556,11 @@ msgid_plural ""
 msgstr[0] ""
 msgstr[1] ""
 
+#: openexpress/ciq.py
+#, python-brace-format
+msgid "Not queued by Garmin Connect yet: {names}. Try again in a moment."
+msgstr ""
+
 #. TRANSLATORS: on the Apps page and in `openexpress apps`, without a full stop
 #: openexpress/ciq.py
 #, python-brace-format
@@ -845,6 +850,13 @@ msgstr ""
 
 #: openexpress/ciq.py
 #, python-brace-format
+msgid ""
+"{name} was removed from the device, but not from the app list of your Garmin "
+"account: {error}"
+msgstr ""
+
+#: openexpress/ciq.py
+#, python-brace-format
 msgid "An unfinished file may have been left on the device: {paths}."
 msgid_plural "Unfinished files may have been left on the device: {paths}."
 msgstr[0] ""
@@ -1072,6 +1084,15 @@ msgstr ""
 msgid "Read the application key and download signing data from {file}"
 msgstr ""
 
+#. TRANSLATORS: `openexpress setup --from-installer` given a file without the data
+#. map downloads need
+#: openexpress/cli.py
+#, python-brace-format
+msgid ""
+"Read the application key from {file}, without the download signing data: map "
+"downloads will not work"
+msgstr ""
+
 #: openexpress/cli.py
 #, python-brace-format
 msgid "Saved download URL signing data from {file}"
@@ -1262,6 +1283,13 @@ msgid ""
 "files listed; that cannot be undone."
 msgstr ""
 
+#. TRANSLATORS: under "Space to free on the device:" when the device's folder of memory
+#. dumps could not be listed
+#: openexpress/cli.py
+#, python-brace-format
+msgid "older memory dumps: not known (their folder could not be listed)"
+msgstr ""
+
 #. TRANSLATORS: `diagnostics --free-space`: the files of updates the device did not
 #. install could not be looked for; {why}: the error, as the command line tells it
 #: openexpress/cli.py
@@ -1273,13 +1301,6 @@ msgstr ""
 #: openexpress/cli.py
 #, python-brace-format
 msgid "Space to free on the device:"
-msgstr ""
-
-#. TRANSLATORS: under "Space to free on the device:" when the device's folder of memory
-#. dumps could not be listed
-#: openexpress/cli.py
-#, python-brace-format
-msgid "older memory dumps: not known (their folder could not be listed)"
 msgstr ""
 
 #. TRANSLATORS: under "Space to free on the device:" when a dump's time is not known
@@ -1908,7 +1929,7 @@ msgid "still being written: unplug the device and plug it in again"
 msgstr ""
 
 #. TRANSLATORS: a note under a row of `openexpress activities`: the activity's file is damaged
-#: openexpress/cli.py
+#: openexpress/cli.py openexpress/convert.py
 #, python-brace-format
 msgid "damaged file"
 msgstr ""
@@ -2427,7 +2448,7 @@ msgstr[1] ""
 
 #. TRANSLATORS: dry run of sync: a data type or a file of the queue that is left out;
 #. {reason} says why
-#: openexpress/cli.py
+#: openexpress/cli.py openexpress/service.py
 #, python-brace-format
 msgid "skipped: {reason}"
 msgstr ""
@@ -2513,11 +2534,6 @@ msgstr ""
 #: openexpress/cli.py
 #, python-brace-format
 msgid "damaged: {count} B after the end do not belong to a FIT file"
-msgstr ""
-
-#: openexpress/cli.py
-#, python-brace-format
-msgid "Warning: Garmin Connect did not confirm processing of {item}"
 msgstr ""
 
 #: openexpress/cli.py
@@ -2755,19 +2771,19 @@ msgid ""
 "accept the licenses above)."
 msgstr ""
 
-#: openexpress/cli.py
-#, python-brace-format
-msgid "Copied {count} file."
-msgid_plural "Copied {count} files."
-msgstr[0] ""
-msgstr[1] ""
-
 #. TRANSLATORS: `openexpress updates --install PART --hidden-folder-trial --apply`, after
 #. the copy; {path}: the copy on this computer of the file the update replaced
 #: openexpress/cli.py
 #, python-brace-format
 msgid "The file {name} replaced is kept at {path} (SHA-256 {sha256})."
 msgstr ""
+
+#: openexpress/cli.py
+#, python-brace-format
+msgid "Copied {count} file."
+msgid_plural "Copied {count} files."
+msgstr[0] ""
+msgstr[1] ""
 
 #. TRANSLATORS: `openexpress maps regions`: the state of a map as Garmin's server gives
 #. it, after the map's name and version ("City Navigator 2027.30: installed; …")
@@ -3031,6 +3047,14 @@ msgstr ""
 msgid "Removed {path} ({size})."
 msgstr ""
 
+#. TRANSLATORS: `openexpress maps cleanup`; {map}: a map on the device
+#: openexpress/cli.py
+#, python-brace-format
+msgid ""
+"There are old map files, but {map} may still use them: its version on the "
+"device is not known."
+msgstr ""
+
 #. TRANSLATORS: `openexpress maps cleanup` with nothing to do
 #: openexpress/cli.py
 #, python-brace-format
@@ -3284,6 +3308,13 @@ msgstr ""
 #: openexpress/cli.py openexpress/gui/safety_cameras_group.py
 #, python-brace-format
 msgid "Unplug the device and check that its safety cameras work."
+msgstr ""
+
+#: openexpress/cli.py
+#, python-brace-format
+msgid ""
+"The other regions were not updated this time. Run the command again to "
+"update them."
 msgstr ""
 
 #: openexpress/cli.py
@@ -3733,12 +3764,6 @@ msgstr ""
 #: openexpress/cli.py
 #, python-brace-format
 msgid ""
-"The server has not queued the app yet; run `openexpress sync` in a moment."
-msgstr ""
-
-#: openexpress/cli.py
-#, python-brace-format
-msgid ""
 "To remove it only from the app list of your Garmin account, use --forget."
 msgstr ""
 
@@ -4004,6 +4029,11 @@ msgstr[1] ""
 msgid "The courses on the device could not be read."
 msgstr ""
 
+#: openexpress/cli.py
+#, python-brace-format
+msgid "The files waiting for the device could not be read."
+msgstr ""
+
 #. TRANSLATORS: CLI heading above the list of the device's courses
 #: openexpress/cli.py
 #, python-brace-format
@@ -4015,11 +4045,6 @@ msgstr[1] ""
 #: openexpress/cli.py
 #, python-brace-format
 msgid "No courses on the device."
-msgstr ""
-
-#: openexpress/cli.py
-#, python-brace-format
-msgid "The files waiting for the device could not be read."
 msgstr ""
 
 #. TRANSLATORS: CLI heading above the GPX files copied to the device that it has not
@@ -4167,6 +4192,18 @@ msgstr ""
 msgid "Audiobooks: {count} ({size})"
 msgstr ""
 
+#. TRANSLATORS: `openexpress music add`, below the tracks left out; --convert is an option
+#. typed as it is; {formats}: e.g. "FLAC and OGG"
+#: openexpress/cli.py
+#, python-brace-format
+msgid "Add --convert to convert {formats} files to MP3."
+msgstr ""
+
+#: openexpress/cli.py
+#, python-brace-format
+msgid "Tracks to convert to MP3: {count}"
+msgstr ""
+
 #: openexpress/cli.py
 #, python-brace-format
 msgid "Error: each TEXT must have at least {count} characters: {texts}"
@@ -4209,6 +4246,12 @@ msgid_plural "Found {count} playable files; {to_copy} to copy ({size})."
 msgstr[0] ""
 msgstr[1] ""
 
+#: openexpress/cli.py openexpress/gui/music_page.py
+#, python-brace-format
+msgid ""
+"A playlist with this name is already on the device and will be replaced."
+msgstr ""
+
 #. TRANSLATORS: CLI: the playlist file written on the device after the music was copied
 #. ({path}: its path)
 #: openexpress/cli.py
@@ -4223,15 +4266,14 @@ msgid_plural "Playlist “{name}”: {count} tracks, {to_copy} to copy ({size})"
 msgstr[0] ""
 msgstr[1] ""
 
-#: openexpress/cli.py openexpress/gui/music_page.py
-#, python-brace-format
-msgid ""
-"A playlist with this name is already on the device and will be replaced."
-msgstr ""
-
 #: openexpress/cli.py openexpress/gui/music_page.py openexpress/music.py
 #, python-brace-format
 msgid "The playlist has no tracks that can be added."
+msgstr ""
+
+#: openexpress/cli.py
+#, python-brace-format
+msgid "Nothing on the device matches “{text}”; nothing was removed."
 msgstr ""
 
 #: openexpress/cli.py
@@ -5213,6 +5255,13 @@ msgstr ""
 
 #: openexpress/cli.py
 #, python-brace-format
+msgid ""
+"convert the tracks the device does not play (FLAC, OGG, Opus, ALAC) to MP3 "
+"with ffmpeg; the originals stay as they are"
+msgstr ""
+
+#: openexpress/cli.py
+#, python-brace-format
 msgid "copy the files to the device (and write the playlist with --playlist)"
 msgstr ""
 
@@ -5347,6 +5396,14 @@ msgstr ""
 msgid ""
 "Internal error: this device was not checked against your Garmin account. "
 "Nothing was transferred."
+msgstr ""
+
+#. TRANSLATORS: an error of a sync or of an app installation, after the name of a course,
+#. workout or app
+#: openexpress/connect.py
+#, python-brace-format
+msgid ""
+"Garmin Connect has no file for it and removed it from the queue; add it again"
 msgstr ""
 
 #: openexpress/connect.py
@@ -5595,6 +5652,43 @@ msgstr ""
 msgid ""
 "{what}: Garmin's server gave an answer openExpress does not understand; try "
 "again later"
+msgstr ""
+
+#. TRANSLATORS: after "The device does not play FLAC files."; ffmpeg: the name of a program
+#: openexpress/convert.py
+#, python-brace-format
+msgid ""
+"Converting to MP3 needs ffmpeg, which is not installed on this computer."
+msgstr ""
+
+#. TRANSLATORS: joins names of file formats: {formats} is "FLAC" or "FLAC, OGG", {last} is
+#. "Opus"
+#: openexpress/convert.py
+#, python-brace-format
+msgid "{formats} and {last}"
+msgstr ""
+
+#: openexpress/convert.py
+#, python-brace-format
+msgid "ffmpeg on this computer cannot create MP3 files."
+msgstr ""
+
+#. TRANSLATORS: in brackets after a track that could not be converted to MP3: the
+#. program ffmpeg was ended by the system, e.g. for lack of memory
+#: openexpress/convert.py
+#, python-brace-format
+msgid "ffmpeg stopped unexpectedly"
+msgstr ""
+
+#: openexpress/convert.py
+#, python-brace-format
+msgid "There is not enough space on this computer to convert the music."
+msgstr ""
+
+#. TRANSLATORS: a step before music is copied: tracks converted to MP3 ("… · 3 of 5")
+#: openexpress/convert.py
+#, python-brace-format
+msgid "Converting music"
 msgstr ""
 
 #: openexpress/course_gpx.py openexpress/music.py openexpress/ownmaps.py
@@ -5991,6 +6085,13 @@ msgstr ""
 msgid ""
 "The Garmin device is connected as a USB drive, but this version (Flatpak) "
 "has no access to /run/media, where the system mounted it."
+msgstr ""
+
+#: openexpress/device/gio_storage.py
+#, python-brace-format
+msgid ""
+"The Garmin device is connected as a USB drive, but openExpress cannot read "
+"GARMIN/GarminDevice.xml on it. Unplug the cable and plug it in again."
 msgstr ""
 
 #. TRANSLATORS: added once the wait for a device on USB ran out: this user may not open
@@ -6407,6 +6508,15 @@ msgid_plural ""
 msgstr[0] ""
 msgstr[1] ""
 
+#. TRANSLATORS: added to the question before a device is forgotten: its activity
+#. journal (Preferences: "Activity Journal") goes with it
+#: openexpress/forget.py
+#, python-brace-format
+msgid "Its activity journal, {count} activity, is deleted too."
+msgid_plural "Its activity journal, {count} activities, is deleted too."
+msgstr[0] ""
+msgstr[1] ""
+
 #. TRANSLATORS: why a file is still on the device after its removal: the device said it
 #. removed it, but the file is there
 #: openexpress/freeing.py
@@ -6464,7 +6574,7 @@ msgstr ""
 
 #. TRANSLATORS: subtitle of "Primary Training Device" when the account could not be asked
 #: openexpress/gui/account_readings.py openexpress/gui/device_page.py
-#: openexpress/gui/safety_cameras_group.py
+#: openexpress/gui/safety_cameras_group.py openexpress/gui/status_page.py
 #, python-brace-format
 msgid "Could not check"
 msgstr ""
@@ -6659,6 +6769,18 @@ msgstr[1] ""
 #: openexpress/gui/activities_page.py openexpress/gui/activities_since.py
 #, python-brace-format
 msgid "Activities Not Read"
+msgstr ""
+
+#. TRANSLATORS: heading of the Activities page when the activities of the device could
+#. not be read into the activity journal, or the journal not written
+#: openexpress/gui/activities_since.py
+#, python-brace-format
+msgid "Could Not Check for New Activities"
+msgstr ""
+
+#: openexpress/gui/activities_since.py
+#, python-brace-format
+msgid "The activity journal could not be updated; the log says why"
 msgstr ""
 
 #. TRANSLATORS: the names of the tiles on top of the page of an activity
@@ -7352,6 +7474,15 @@ msgstr[1] ""
 msgid "Apps Not Installed"
 msgstr ""
 
+#. TRANSLATORS: heading of the message after some of the apps chosen were
+#. installed and others not (the text says which and why)
+#: openexpress/gui/apps_page.py
+#, fuzzy, python-brace-format
+#| msgctxt "map state"
+#| msgid "not installed"
+msgid "Not All Apps Installed"
+msgstr "未安裝"
+
 #: openexpress/gui/apps_page.py
 #, python-brace-format
 msgid "Queued in Garmin Connect"
@@ -7362,11 +7493,6 @@ msgstr ""
 #: openexpress/gui/apps_page.py
 #, python-brace-format
 msgid "Installed {names}"
-msgstr ""
-
-#: openexpress/gui/apps_page.py
-#, python-brace-format
-msgid "Queued; it will be installed on the next sync"
 msgstr ""
 
 #: openexpress/gui/apps_page.py
@@ -7448,6 +7574,13 @@ msgstr ""
 #: openexpress/gui/apps_page.py
 #, python-brace-format
 msgid "The app and its settings will be deleted from the device."
+msgstr ""
+
+#. TRANSLATORS: heading of the message after an app was removed from the
+#. device and the account could not be asked to take it off its list
+#: openexpress/gui/apps_page.py
+#, python-brace-format
+msgid "Still in Your Account"
 msgstr ""
 
 #. TRANSLATORS: toasts after an app was removed from the device ({name}: its
@@ -8294,15 +8427,6 @@ msgid ""
 "again whether to upload everything or new data only."
 msgstr ""
 
-#. TRANSLATORS: added to the question before a device is forgotten: its activity
-#. journal (Preferences: "Activity Journal") goes with it
-#: openexpress/gui/forget_device.py
-#, python-brace-format
-msgid "Its activity journal, {count} activity, is deleted too."
-msgid_plural "Its activity journal, {count} activities, is deleted too."
-msgstr[0] ""
-msgstr[1] ""
-
 #: openexpress/gui/forget_device.py
 #, python-brace-format
 msgid "Discard the file not uploaded yet"
@@ -8652,6 +8776,90 @@ msgid_plural "{count} files · {size}"
 msgstr[0] ""
 msgstr[1] ""
 
+#. TRANSLATORS: {formats}: e.g. "FLAC" or "FLAC, OGG and Opus"
+#: openexpress/gui/music_page.py
+#, python-brace-format
+msgid "The device does not play {formats} files."
+msgstr ""
+
+#: openexpress/gui/music_page.py
+#, python-brace-format
+msgid "Convert {count} Track to MP3"
+msgid_plural "Convert {count} Tracks to MP3"
+msgstr[0] ""
+
+#. TRANSLATORS: after "The device does not play FLAC files.", under the switch that
+#. converts them to MP3
+#: openexpress/gui/music_page.py
+#, python-brace-format
+msgid "Without converting, they will be skipped."
+msgstr ""
+
+#. TRANSLATORS: under the switch that converts music to MP3; ALAC is a file format
+#: openexpress/gui/music_page.py
+#, python-brace-format
+msgid ""
+"The device may not play ALAC files; without converting they are copied as "
+"they are."
+msgstr ""
+
+#. TRANSLATORS: heading of the message when no track of a playlist can be added
+#: openexpress/gui/music_page.py
+#, python-brace-format
+msgid "No Tracks to Add"
+msgstr ""
+
+#. TRANSLATORS: after "The device does not play FLAC files.": the user's own music files
+#: openexpress/gui/music_page.py
+#, python-brace-format
+msgid "The originals stay as they are."
+msgstr ""
+
+#: openexpress/gui/music_page.py
+#, python-brace-format
+msgid "Convert {count} Track to MP3?"
+msgid_plural "Convert {count} Tracks to MP3?"
+msgstr[0] ""
+
+#. TRANSLATORS: button: converts the tracks to MP3, then copies them to the device
+#: openexpress/gui/music_page.py
+#, python-brace-format
+msgid "Convert and Copy"
+msgstr ""
+
+#. TRANSLATORS: heading of the message after some of the music files were removed from the
+#. device and others could not be (they are listed below, each with why)
+#: openexpress/gui/music_page.py
+#, python-brace-format
+msgid "Not All Music Removed"
+msgstr ""
+
+#. TRANSLATORS: heading of the error when music, a podcast, an audiobook
+#. or a playlist could not be removed from the device
+#: openexpress/gui/music_page.py
+#, python-brace-format
+msgid "Music Not Removed"
+msgstr ""
+
+#: openexpress/gui/music_page.py
+#, python-brace-format
+msgid "Converting Music…"
+msgstr ""
+
+#. TRANSLATORS: heading of the error when music, podcasts or audiobooks
+#. could not be copied to the device
+#: openexpress/gui/music_page.py
+#, python-brace-format
+msgid "Music Not Copied"
+msgstr ""
+
+#. TRANSLATORS: heading of the message after music was copied without the tracks that could
+#. not be converted to MP3 (they are listed below, each with why)
+#: openexpress/gui/music_page.py
+#, python-brace-format
+msgid "Not All Music Copied"
+msgstr ""
+
 #. TRANSLATORS: the Music page of a device without music
 #: openexpress/gui/music_page.py
 #, python-brace-format
@@ -8722,6 +8930,11 @@ msgstr ""
 
 #: openexpress/gui/music_page.py
 #, python-brace-format
+msgid "Nothing new to copy"
+msgstr ""
+
+#: openexpress/gui/music_page.py
+#, python-brace-format
 msgid "Copying Music…"
 msgstr ""
 
@@ -8731,18 +8944,6 @@ msgid "Copied {count} file"
 msgid_plural "Copied {count} files"
 msgstr[0] ""
 msgstr[1] ""
-
-#. TRANSLATORS: heading of the error when music, podcasts or audiobooks
-#. could not be copied to the device
-#: openexpress/gui/music_page.py
-#, python-brace-format
-msgid "Music Not Copied"
-msgstr ""
-
-#: openexpress/gui/music_page.py
-#, python-brace-format
-msgid "Nothing new to copy"
-msgstr ""
 
 #: openexpress/gui/music_page.py
 #, python-brace-format
@@ -8764,6 +8965,20 @@ msgstr ""
 #: openexpress/gui/music_page.py
 #, python-brace-format
 msgid "Playlists (.m3u, .m3u8)"
+msgstr ""
+
+#: openexpress/gui/music_page.py
+#, python-brace-format
+msgid "About {size} will be copied to the device ({count} file already there)."
+msgid_plural ""
+"About {size} will be copied to the device ({count} files already there)."
+msgstr[0] ""
+
+#. TRANSLATORS: in the question before music is copied, some of it converted to MP3
+#. first; {size}: e.g. 1.2 GB
+#: openexpress/gui/music_page.py
+#, python-brace-format
+msgid "About {size} will be copied to the device."
 msgstr ""
 
 #: openexpress/gui/music_page.py
@@ -8806,12 +9021,6 @@ msgid_plural "{count} files to copy ({size})"
 msgstr[0] ""
 msgstr[1] ""
 
-#. TRANSLATORS: toast after a playlist was added to the device
-#: openexpress/gui/music_page.py
-#, python-brace-format
-msgid "Added the playlist {name}"
-msgstr ""
-
 #. TRANSLATORS: heading of the error when a playlist could not be added to
 #. the device
 #: openexpress/gui/music_page.py
@@ -8819,10 +9028,10 @@ msgstr ""
 msgid "Playlist Not Added"
 msgstr ""
 
-#. TRANSLATORS: heading of the message when no track of a playlist can be added
+#. TRANSLATORS: toast after a playlist was added to the device
 #: openexpress/gui/music_page.py
 #, python-brace-format
-msgid "No Tracks to Add"
+msgid "Added the playlist {name}"
 msgstr ""
 
 #: openexpress/gui/music_page.py
@@ -8846,13 +9055,6 @@ msgstr ""
 #: openexpress/gui/music_page.py
 #, python-brace-format
 msgid "{path} will be removed from the device; its music stays."
-msgstr ""
-
-#. TRANSLATORS: heading of the error when music, a podcast, an audiobook
-#. or a playlist could not be removed from the device
-#: openexpress/gui/music_page.py
-#, python-brace-format
-msgid "Music Not Removed"
 msgstr ""
 
 #. TRANSLATORS: in the popover of the server state button, in place of the parts of
@@ -10193,6 +10395,15 @@ msgstr ""
 msgid "Copied, not installed by the device"
 msgstr ""
 
+#. TRANSLATORS: a row of "Free Up Space" when the files of updates the device did not
+#. install could not be looked for
+#: openexpress/gui/status_page.py
+#, fuzzy, python-brace-format
+#| msgctxt "tab"
+#| msgid "Updates"
+msgid "Update Files"
+msgstr "更新"
+
 #. TRANSLATORS: button and answer that copy the older memory dumps to this computer, then
 #. remove them from the device
 #: openexpress/gui/status_page.py
@@ -10682,6 +10893,11 @@ msgstr[1] ""
 msgid "Not All Updates Installed"
 msgstr ""
 
+#: openexpress/gui/updates_page.py
+#, python-brace-format
+msgid "Files copied to the device."
+msgstr ""
+
 #. TRANSLATORS: heading of the error message when installing an update failed
 #: openexpress/gui/updates_page.py
 #, python-brace-format
@@ -10847,11 +11063,6 @@ msgstr ""
 #: openexpress/gui/updates_page.py
 #, python-brace-format
 msgid "The device did not allow creating the folder"
-msgstr ""
-
-#: openexpress/gui/updates_page.py
-#, python-brace-format
-msgid "Files copied to the device."
 msgstr ""
 
 #: openexpress/gui/updates_page.py
@@ -11534,6 +11745,14 @@ msgstr[1] ""
 #, python-brace-format
 msgctxt "upload state"
 msgid "Uploaded"
+msgstr ""
+
+#. TRANSLATORS: on the tile of an activity: Garmin did not accept its file, which is not
+#. sent again
+#: openexpress/gui/words.py
+#, python-brace-format
+msgctxt "upload state"
+msgid "Rejected by Garmin"
 msgstr ""
 
 #. TRANSLATORS: on the tile of an activity: its upload to Garmin Connect failed and is tried
@@ -12607,6 +12826,13 @@ msgstr ""
 msgid "the device rejected the last file (CPE_BAD.bin)"
 msgstr ""
 
+#. TRANSLATORS: `openexpress sync --apply`, and a toast in the window: one of the two
+#. files of satellite data was written; {reason} says why the other was not
+#: openexpress/gui/words.py
+#, python-brace-format
+msgid "Satellite data partly updated ({size}): {reason}"
+msgstr ""
+
 #. TRANSLATORS: `openexpress sync --apply`, and a toast in the window: the satellite data
 #. written to the device
 #: openexpress/gui/words.py
@@ -13530,6 +13756,23 @@ msgstr ""
 msgid "This device does not play music, podcasts or audiobooks."
 msgstr ""
 
+#. TRANSLATORS: in brackets after a track that cannot be added
+#: openexpress/music.py
+#, python-brace-format
+msgid "format not supported by the device"
+msgstr ""
+
+#: openexpress/music.py
+#, python-brace-format
+msgid "This device does not play MP3 files."
+msgstr ""
+
+#. TRANSLATORS: a size in brackets that is not exact: "5 files to copy (about 34 MB)"
+#: openexpress/music.py
+#, python-brace-format
+msgid "about {size}"
+msgstr ""
+
 #: openexpress/music.py
 #, python-brace-format
 msgid "(replaces the file on the device: {old} → {new})"
@@ -13576,11 +13819,6 @@ msgstr ""
 
 #: openexpress/music.py
 #, python-brace-format
-msgid "format not supported by the device"
-msgstr ""
-
-#: openexpress/music.py
-#, python-brace-format
 msgid "{count} track cannot be added:"
 msgid_plural "{count} tracks cannot be added:"
 msgstr[0] ""
@@ -13592,6 +13830,21 @@ msgid ""
 "openExpress installed as a Flatpak can read music only from the Music and "
 "Downloads folders."
 msgstr ""
+
+#: openexpress/music.py
+#, python-brace-format
+msgid "{count} file could not be removed:"
+msgid_plural "{count} files could not be removed:"
+msgstr[0] ""
+
+#. TRANSLATORS: after the music files that could not be removed from the device, each
+#. with the reason
+#: openexpress/music.py
+#, python-brace-format
+msgid "The device may still be using it; restart the device and try again."
+msgid_plural ""
+"The device may still be using them; restart the device and try again."
+msgstr[0] ""
 
 #. TRANSLATORS: state of Garmin's servers, at the bottom of the side panel
 #: openexpress/netstatus.py
@@ -14523,6 +14776,20 @@ msgid_plural "{count} files from Garmin Connect: {types}"
 msgstr[0] ""
 msgstr[1] ""
 
+#. TRANSLATORS: a line of the details of "Last Sync" and of the end of
+#. `openexpress sync --apply`; {item}: the type and the name of a file
+#: openexpress/service.py
+#, python-brace-format
+msgid "Warning: Garmin Connect did not confirm processing of {item}"
+msgstr ""
+
+#. TRANSLATORS: a line of the details of "Last Sync" and of the end of
+#. `openexpress sync --apply`; {types}: kinds of data, e.g. "HRV status, sleep"
+#: openexpress/service.py
+#, python-brace-format
+msgid "Not uploaded, no consent given in Garmin Connect: {types}"
+msgstr ""
+
 #: openexpress/service.py
 #, python-brace-format
 msgid "{count} file was already in Garmin Connect"
@@ -14771,7 +15038,27 @@ msgstr ""
 
 #: openexpress/service.py
 #, python-brace-format
+msgid "Garmin does not accept data of the type {type} from this device."
+msgstr ""
+
+#: openexpress/service.py
+#, python-brace-format
 msgid "Checking for files from Garmin Connect…"
+msgstr ""
+
+#. TRANSLATORS: an error of a sync, after the name of the file; {reason}: what
+#. Garmin's server says, e.g. "HTTP 413"
+#: openexpress/service.py
+#, python-brace-format
+msgid "Garmin did not accept the file ({reason}); it will not be sent again"
+msgstr ""
+
+#. TRANSLATORS: an error of a sync; {types}: kinds of data, e.g. "HRV status, sleep"
+#: openexpress/service.py
+#, python-brace-format
+msgid ""
+"{types}: not uploaded because your consent could not be checked; try again "
+"later"
 msgstr ""
 
 #: openexpress/service.py
@@ -14845,6 +15132,12 @@ msgstr ""
 #: openexpress/sync.py
 #, python-brace-format
 msgid "diagnostics/telemetry (--include-diagnostics)"
+msgstr ""
+
+#. TRANSLATORS: sync dry run, after "skipped: "; {consents}: technical names
+#: openexpress/sync.py
+#, python-brace-format
+msgid "your consent could not be checked ({consents})"
 msgstr ""
 
 #: openexpress/sync.py
@@ -14997,6 +15290,13 @@ msgid ""
 "Warning: installing an update erases the data stored on this device. "
 "openExpress cannot sync this device: sync it with the Garmin Connect app "
 "first, or the data not uploaded yet is lost."
+msgstr ""
+
+#: openexpress/updates.py
+#, python-brace-format
+msgid ""
+"Could not check whether installing an update erases the data stored on this "
+"device. Sync it first to be safe."
 msgstr ""
 
 #: openexpress/updates.py
@@ -15299,6 +15599,13 @@ msgstr ""
 #, python-brace-format
 msgid "In progress…"
 msgstr ""
+
+#. TRANSLATORS: title of a notification of the background sync, over what it did
+#: openexpress/watch.py
+#, fuzzy, python-brace-format
+#| msgid "{device} synced"
+msgid "{device} synced with errors"
+msgstr "{device} 已同步"
 
 #. TRANSLATORS: title of a notification of the background sync, over what it did
 #: openexpress/watch.py
