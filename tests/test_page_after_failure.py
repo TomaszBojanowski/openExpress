@@ -193,7 +193,8 @@ def _window(monkeypatch, session=None):
         raise DeviceError(GONE)
 
     win.run_task, win.fails = run_task, fails
-    win._install_apps = lambda apps, allowed=(): MainWindow._install_apps(win, apps, allowed)
+    win._install_apps = lambda apps, allowed=(), updating=False: (
+        MainWindow._install_apps(win, apps, allowed, updating))
     return win
 
 

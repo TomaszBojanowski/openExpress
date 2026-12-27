@@ -169,10 +169,10 @@ def test_window_asks_before_installing_an_app_with_new_permissions():
 
     asked, installed = [], []
     win = stand_in(
-        run_task=RunNow(), confirm_permissions=lambda apps, asking: asked.append(
+        run_task=RunNow(), confirm_permissions=lambda apps, asking, updating: asked.append(
             ([a.name for a in apps], [a.name for a in asking])),
-        _install_apps=lambda apps, allowed=(): installed.append(([a.name for a in apps],
-                                                                 set(allowed))))
+        _install_apps=lambda apps, allowed=(), updating=False: installed.append(
+            ([a.name for a in apps], set(allowed))))
     plain = store_app(STORE_ID, "Connect IQ Store", "watch-app")
     MainWindow.install_apps(win, [plain, FACE_IT])
     assert asked == [(["Connect IQ Store", "Face It"], ["Face It"])] and installed == []
@@ -188,7 +188,7 @@ def _question(monkeypatch, apps, asking):
 
     shown, installed = [], []
     monkeypatch.setattr(Adw.AlertDialog, "present", lambda self, parent: shown.append(self))
-    win = stand_in(_install_apps=lambda apps, allowed=(): installed.append(
+    win = stand_in(_install_apps=lambda apps, allowed=(), updating=False: installed.append(
         ([a.name for a in apps], set(allowed))))
     MainWindow.confirm_permissions(win, apps, asking)
     (dialog,) = shown

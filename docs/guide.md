@@ -213,6 +213,10 @@ connected device; no login is needed.
   all` prints the same and ends with exit code 1). It stops at once only when the device stops
   answering or is unplugged, or at the first file a car navigator's hidden folder does not take
   (below).
+- After a software, map or app update started from the window, a notification tells you that you can
+  unplug the device or that some updates were not installed. If the device is connected as a USB
+  drive, the first notification appears only after a software update, once the drive has been
+  ejected.
 - An update openExpress copied that the server still offers: until the device has been seen
   unplugged since, the row says when it was copied and whether the device changed or refused the
   file (the same size, other bytes), and offers **Reinstall**. Once it has been seen unplugged (a
@@ -337,6 +341,10 @@ update names the version offered and what the update downloads. A map that is ne
 than the version Garmin offers says so, and `openexpress maps install` does not replace it with the
 older one. Removing it takes its files as the device lists them, and its unlock file; while the
 device does not list them all (for a moment after it is plugged in), it cannot be removed.
+
+**Update All**, shown when more than one map can be updated, asks once with the list and the total
+size, then installs the maps one after another, the smallest first. A map that fails does not stop
+the others, and the message at the end says which ones were not updated and why.
 
 Garmin's map service answers now and then from an older list, which may leave out a map the device
 has. Such a map stays on the page and in `openexpress maps`, with its name and size, as *not on

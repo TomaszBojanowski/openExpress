@@ -42,6 +42,8 @@ from openexpress.gui.window_tasks import (  # noqa: E402
     show_aged,
     show_line,
     still_in_window,
+    tell_updates_end,
+    withdraw_updates_notice,
     wrapping_row,
 )
 from openexpress.gui.words import (  # noqa: E402
@@ -230,6 +232,7 @@ def _install_task(win, s, chosen):
             return
         if not mass_storage:
             tell_update_done(win, s, rep)
+            tell_updates_end(s, not rep.failed)
             return
         if rep.failed:
             from openexpress import updates as upd
@@ -237,11 +240,14 @@ def _install_task(win, s, chosen):
             # TRANSLATORS: heading of the message after some of the updates were copied and
             # others were not (the list says which and why)
             win.error(_("Not All Updates Installed"), upd.failed_text(rep))
+            win.eject_device(s, bike_accessory, all_copied=False)
+            return
         win.eject_device(s, bike_accessory)
 
     def failed(e) -> bool:
         from openexpress import updates as upd
 
+        tell_updates_end(s, False)
         if (before := upd.installed_before(e)) is not None:
             win._show_installed(s, before.written)
             # TRANSLATORS: heading of the message after some of the updates were copied and
@@ -802,13 +808,16 @@ class UpdatesPage:
                 cancel=_("Later"), default="eject")
 
     def eject_device(self, s, bike_accessory: bool = False,
-                     button: Gtk.Button | None = None, files: bool = False) -> None:
+                     button: Gtk.Button | None = None, files: bool = False,
+                     all_copied: bool = True) -> None:
         """Eject the drive of a device in mass storage mode; then the cable can go out. When
         the system refuses, why, that the cable must stay in, and Try Again. `button`: the
         Eject of the Updates page, which spins meanwhile; `files`: after a sync wrote the
         files of Garmin Connect's queue to it, not an update. Otherwise an update copied to it
-        waits: it is to stay unplugged. Seen unplugged later (gio_storage), that is kept with
-        the device: an update it has not installed by then it will not install so."""
+        waits: it is to stay unplugged, and a notification says how it ended (tell_updates_end;
+        `all_copied`: no update chosen with it was refused). Seen unplugged later (gio_storage),
+        that is kept with the device: an update it has not installed by then it will not install
+        so."""
         update_waits = not files
 
         def ejected(_result):
@@ -818,15 +827,20 @@ class UpdatesPage:
             inform(self, "ejected", _("Done"),
                    ejected_text(update_waits) + ("\n\n" + still if still else ""),
                    then=(lambda: tell_update_finish(self)) if bike_accessory else None)
+            if not files:
+                tell_updates_end(s, all_copied, ejected=True)
 
         def failed(e) -> bool:
+            if not files:
+                tell_updates_end(s, False)
             if isinstance(e, DriveNotMounted):
                 self.error(_("Device Not Mounted"), str(e))
                 return True
             confirm(self, "eject-retry", _("Device Not Ejected"),
                     f"{e}\n\n{not_ejected_text(files=files)}",
                     Answer("retry", _("Try Again"),
-                           lambda: self.eject_device(s, bike_accessory, files=files),
+                           lambda: self.eject_device(s, bike_accessory, files=files,
+                                                     all_copied=all_copied),
                            look="suggested"),
                     cancel=_("Close"))
             return True
@@ -834,6 +848,7 @@ class UpdatesPage:
         unit_id = getattr(getattr(s, "device", None), "unit_id", None)
 
         def unplugged() -> None:
+            GLib.idle_add(withdraw_updates_notice)  # told in any thread
             if unit_id:
                 known_devices.note_unplugged(unit_id)
 

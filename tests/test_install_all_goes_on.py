@@ -153,7 +153,7 @@ def test_a_device_that_stopped_answering_stops_the_install(watch, downloads, mon
 def test_a_device_gone_stops_the_install(watch, downloads, monkeypatch):
     storage, by = _offered(watch)
     _refusing(monkeypatch, "D0000300.sid", DeviceError("made-up: the device is gone"))
-    monkeypatch.setattr(updates, "_gone", lambda storage: True)
+    monkeypatch.setattr(updates, "gone", lambda storage: True)
     with pytest.raises(DeviceError):
         updates.install([by["006-D0003-00"], by["006-B0000-00"]], storage)
     assert not (watch / "GARMIN" / "GUPDATE.GSP").exists()

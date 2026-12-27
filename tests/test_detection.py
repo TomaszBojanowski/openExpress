@@ -23,6 +23,8 @@ from fakes import (
     replace_in_window,
     row_words,
     start_section,
+    told_notices,
+    turn_until,
     window_methods,
 )
 from fakes import window as stand_in
@@ -351,6 +353,25 @@ def test_after_an_unplug_the_pages_tell_the_usb_state_at_once(monkeypatch):
     for page in win.sections.values():  # before any later poll of USB
         assert page.state == "empty"
         assert page.notices[-1][0] == connect, "the words from before the device was opened"
+
+
+@pytest.mark.parametrize("closed_before", [False, True])
+def test_the_notice_after_updates_goes_with_an_unplugged_device(monkeypatch, closed_before):
+    """Also when the window had closed the device before (it stopped responding)."""
+    from openexpress.gui.app import MainWindow
+    from openexpress.gui.window_tasks import tell_updates_end
+
+    shown = told_notices(monkeypatch)
+    win = unplug_window(monkeypatch, [gio_storage.ABSENT])
+    replace_in_window(monkeypatch, "garmin_usb", lambda mount: mount.uri == NUMERIC)
+    tell_updates_end(device_session(mass_storage=False, device=types.SimpleNamespace(
+        description="Made-up Watch")), False)
+    if closed_before:
+        win.session = None
+    MainWindow._on_mount_removed(win, None, FakeMount(PHONE))
+    assert len(shown) == 1
+    MainWindow._on_mount_removed(win, None, FakeMount(NUMERIC))
+    assert shown == {}
 
 
 def test_a_device_still_starting_is_told_at_once_too(monkeypatch):
@@ -3006,6 +3027,53 @@ def test_a_failed_eject_says_so_and_offers_to_try_again(drive_window, monkeypatc
     assert mount.ejected == 2
     assert [(d.get_heading(), d.get_body()) for d in dialogs[2:]] == [
         ("Done", EJECTED_UPDATE_TEXT)]
+
+
+COPIED = ("The updates have been copied. The device will finish installing them after you unplug it "
+          "and may restart.")
+CAN_GO_OUT = ("You can now unplug Varia RTL515", COPIED)
+NOT_ALL_INSTALLED = ("Some updates were not installed", "Open openExpress to see what to do.")
+
+
+@pytest.mark.needs_display
+def test_the_notice_of_a_drive_comes_once_it_is_ejected_and_stays_until_it_is_unplugged(
+        drive_window, monkeypatch):
+    """The unmount that comes with the ejection does not take it back: the cable is still in."""
+    from openexpress.gui.app import MainWindow
+
+    shown = told_notices(monkeypatch)
+    s, mount, dialogs, _asked = installed_on_a_drive(drive_window, monkeypatch,
+                                                     refusal="Target is busy")
+    assert list(shown.values()) == [NOT_ALL_INSTALLED]
+    mount.refusal = None
+    dialogs[-1].emit("response", "retry")
+    assert list(shown.values()) == [CAN_GO_OUT]
+    drive_window.session = s
+    MainWindow._on_mount_removed(drive_window, None, mount)
+    assert drive_window.session is None and list(shown.values()) == [CAN_GO_OUT]
+    clock = Clock()
+    shutil.rmtree(drive_window.world.root / "1-4")  # unplugged
+    assert gio_storage.ejected_drive_waits(clock=clock)
+    clock.now += gio_storage.USB_GAP_S
+    assert not gio_storage.ejected_drive_waits(clock=clock)
+    assert turn_until(lambda: not shown)
+
+
+@pytest.mark.needs_display
+@pytest.mark.parametrize(("ejected", "said"), [
+    (dict(all_copied=False), [NOT_ALL_INSTALLED]), (dict(files=True), [])],
+    ids=["some-updates-refused", "files-of-a-sync"])
+def test_the_notice_of_a_drive_ejected_after_other_writes(drive_window, monkeypatch, ejected, said):
+    from gi.repository import Adw
+
+    from openexpress.gui.app import MainWindow
+
+    shown = told_notices(monkeypatch)
+    s = drive_session(drive_window, monkeypatch)
+    ejects_at_once(monkeypatch)
+    monkeypatch.setattr(Adw.AlertDialog, "present", lambda self, parent: None)
+    MainWindow.eject_device(stand_in(session=s, updates_cache=[], run_task=RunNow()), s, **ejected)
+    assert list(shown.values()) == said
 
 
 @pytest.mark.needs_display

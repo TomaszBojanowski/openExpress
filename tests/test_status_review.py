@@ -3579,6 +3579,184 @@ def test_the_update_of_the_last_map_takes_the_old_file_the_maps_shared(review):
         assert (s.storage.root / path).read_bytes() == data
 
 
+# Three made-up maps with an update, each of one file: (name, its old file, its new one). In the
+# order of their names; by size: Trails, Coast, Alps.
+ALPS, COAST, TRAILS = THREE_MAPS = [
+    (f"Made-up {name}", (f"Garmin/D902{n}019A.img", f"006-D902{n}-19", b"old " * 200),
+     (f"Garmin/D902{n}020A.img", f"006-D902{n}-20", b"new " * size))
+    for n, (name, size) in enumerate([("Alps", 900_000), ("Coast", 500_000), ("Trails", 20_000)])]
+
+
+def _offers(*maps) -> list[dict]:
+    """Garmin's new version of each of `maps` (of THREE_MAPS), on the device in its old one."""
+    return [{**offered_map(name, [new], state=1, remove=[old[0]]),
+             "eulaUrls": ["https://example.org/license"]} for name, old, new in maps]
+
+
+def _maps_to_update(r, *maps, activations=(None,)):
+    """The made-up watch opened with the old version of each of `maps`; its session and the server
+    that offers their new ones."""
+    server = MapServer(_offers(*maps), activations=list(activations)).holds(
+        *(new for _name, _old, new in maps))
+    return _watch_with_maps(r, server, [old for _name, old, _new in maps]), server
+
+
+def _update_all_button(r):
+    """Update All of the Maps page, read to its end; None when it has none."""
+    from gi.repository import Gtk
+
+    from openexpress.i18n import _
+
+    _maps_shown(r)
+    found = [w for w in descendants(r.win.sections["maps"].stack)
+             if isinstance(w, Gtk.Button) and w.get_label() == _("Update All")]
+    assert len(found) <= 1
+    return found[0] if found else None
+
+
+def _ask_update_all(r):
+    """Update All clicked: its question, once it can be answered."""
+    asked = len(r.asked)
+    _update_all_button(r).emit("clicked")
+    wait(lambda: len(r.asked) > asked, "the question")
+    dialog = r.asked[-1]
+    assert turn_until(lambda: dialog.get_mapped() and dialog.get_response_enabled("ok"), 30)
+    return dialog
+
+
+def _update_all(r) -> None:
+    """Update All clicked and accepted, run to its end and the page read again after it."""
+    dialog, before = _ask_update_all(r), r.win.maps_cache
+    _click_answer(dialog, "ok")
+    wait(lambda: r.win.maps_cache is not before and not r.win.busy, "the page read again")
+
+
+def _on_the_watch(s, *maps) -> list[str]:
+    """Which version of each of `maps` the watch holds: "old", "new", both or none."""
+    return ["+".join(word for word, (path, _part, data) in (("old", old), ("new", new))
+                     if (s.storage.root / path).exists()
+                     and (s.storage.root / path).read_bytes() == data)
+            for _name, old, new in maps]
+
+
+@pytest.mark.parametrize(("maps", "shown"), [([ALPS], False), ([ALPS, COAST], True)],
+                         ids=["one", "two"])
+def test_update_all_is_there_for_more_than_one_map(review, maps, shown):
+    r = review("en", WIDE)
+    _maps_to_update(r, *maps)
+    assert (_update_all_button(r) is not None) == shown
+
+
+@pytest.mark.parametrize("language", ["en", "pl"])
+def test_the_maps_page_with_update_all_fits_the_narrowest_window(review, language):
+    with gtk_complaints(("Adwaita", "Gtk", "GLib", "GLib-GObject")) as said:
+        r = review(language, NARROWEST)
+        _maps_to_update(r, *THREE_MAPS)
+        button = _update_all_button(r)
+        check(r, said, "maps-update-all")
+        assert button.get_width() >= button.get_child().get_layout().get_pixel_size()[0]
+
+
+def test_update_all_asks_once_and_updates_the_smallest_map_first(review, monkeypatch):
+    """One question: each map with its version and size, all of them together, their license
+    once, and that a large map takes long. Then each map, the smallest first."""
+    r = review("en", WIDE)
+    said = _toasts(monkeypatch)
+    s, server = _maps_to_update(r, *THREE_MAPS)
+    before = len(r.asked)
+    dialog = _ask_update_all(r)
+    assert dialog.get_heading() == "Install Updates?"
+    assert dialog.get_body().replace("\u00a0", " ") == (
+        "Made-up Trails · 2026.20 · 80.0 kB\n"
+        "Made-up Coast · 2026.20 · 2.0 MB\n"
+        "Made-up Alps · 2026.20 · 3.6 MB\n\n"
+        "Size: 5.7 MB\n\n"
+        "License: https://example.org/license\n\n"
+        "Copying large maps over USB can take tens of minutes.")
+    cache = r.win.maps_cache
+    _click_answer(dialog, "ok")
+    wait(lambda: r.win.maps_cache is not cache and not r.win.busy, "the page read again")
+    assert len(r.asked) == before + 1
+    assert [a["installedMaps"][0]["mapImagePartNumber"] for a in server.activated] == [
+        "006-D9022-20", "006-D9021-20", "006-D9020-20"]
+    assert _on_the_watch(s, *THREE_MAPS) == ["new"] * 3
+    assert said == ["Updates ready: unplug the device to install them"]
+    assert r.win.get_visible_dialog() is None
+    assert _update_all_button(r) is None
+
+
+def test_update_all_cancelled_changes_nothing(review):
+    r = review("en", WIDE)
+    s, server = _maps_to_update(r, *THREE_MAPS)
+    _click_answer(_ask_update_all(r), "cancel")
+    iterate(0.2)
+    assert not r.win.busy and server.asked == ["maps"]
+    assert _on_the_watch(s, *THREE_MAPS) == ["old"] * 3
+
+
+def test_a_map_that_fails_leaves_the_others_to_update_all(review, monkeypatch):
+    """The activation of the first map is refused each time: the other two are updated, and the
+    message names the one that was not, with why."""
+    map_pauses(monkeypatch)
+    r = review("en", WIDE)
+    s, _server = _maps_to_update(r, *THREE_MAPS, activations=[500, 500, 500, 500, None])
+    _update_all(r)
+    said = _close_error(r, "Not All Updates Installed")
+    assert said.startswith("Files copied to the device.\n\n1 update was not installed:\n"
+                           "Made-up Trails 2026.20: Garmin's server did not activate the map")
+    assert _on_the_watch(s, *THREE_MAPS) == ["new", "new", "old"]
+
+
+def test_update_all_with_every_map_failed_does_not_say_that_files_were_copied(review, monkeypatch):
+    map_pauses(monkeypatch)
+    r = review("en", WIDE)
+    s, _server = _maps_to_update(r, ALPS, COAST, activations=[500])
+    _update_all(r)
+    said = _close_error(r, "Update Not Installed")
+    assert said.startswith("2 updates were not installed:\n")
+    assert _on_the_watch(s, ALPS, COAST) == ["old", "old"]
+
+
+@pytest.mark.parametrize("told", ["lost", "gone"])
+def test_a_device_lost_stops_update_all(review, monkeypatch, told):
+    """The watch goes as the second map is written, told as a device lost or as an error with
+    nothing left to list: the third is not tried, and the message says that files were copied."""
+    from openexpress import maps as mp
+    from openexpress.device.storage import DeviceDisconnected, DeviceError
+
+    r = review("en", WIDE)
+    s, _server = _maps_to_update(r, *THREE_MAPS)
+    tried, install = [], mp.install
+
+    def until_unplugged(m, *args, **kw):
+        tried.append(m.name)
+        if len(tried) == 1:
+            return install(m, *args, **kw)
+        if told == "lost":
+            raise DeviceDisconnected
+        s.storage.root.rename(r.root / "unplugged")
+        raise DeviceError("Cannot write the map")
+
+    monkeypatch.setattr(mp, "install", until_unplugged)
+    _click_answer(_ask_update_all(r), "ok")
+    wait(lambda: len(tried) == 2 and r.win.get_visible_dialog() is not None and
+         r.win.get_visible_dialog().get_heading() == "Not All Updates Installed", "the message")
+    assert tried == ["Made-up Trails", "Made-up Coast"]
+    why = str(DeviceDisconnected()) if told == "lost" else "Cannot write the map"
+    assert r.win.get_visible_dialog().get_body() == f"{why}\n\nFiles copied to the device."
+    wait(lambda: not r.win.busy, "the window free")
+
+
+def test_update_all_without_the_data_of_garmin_express_says_what_is_missing(review):
+    r = review("en", WIDE)
+    s, server = _maps_to_update(r, ALPS, COAST)
+    s.client.consumer = None
+    asked = len(r.asked)
+    _update_all_button(r).emit("clicked")
+    assert "Choose Installer" in _close_error(r, "Setup Missing")
+    assert len(r.asked) == asked and server.asked == ["maps"]
+
+
 def _states_of_the_servers(win) -> list[str]:
     """Each state of Garmin's servers from now on, as the dot of `win` would show it."""
     from openexpress import netstatus

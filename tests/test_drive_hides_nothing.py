@@ -103,13 +103,13 @@ def test_install_all_on_a_drive_goes_on_after_a_file_refused(drive, downloads, m
 def test_a_drive_whose_top_level_cannot_be_listed_is_gone(drive, monkeypatch):
     """Install All stops then (the drive was unplugged), as for any device."""
     storage = UmsStorage(drive, WHERE, PLACES["its place on USB known"])
-    assert not updates._gone(storage)
+    assert not updates.gone(storage)
 
     def gone(self, path):
         raise DeviceError("made-up: no such device")
 
     monkeypatch.setattr(UmsStorage, "listdir", gone)
-    assert updates._gone(storage)
+    assert updates.gone(storage)
 
 
 def test_a_map_into_a_top_folder_not_on_the_drive_yet_is_not_taken_for_hidden(drive):

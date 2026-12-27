@@ -91,7 +91,8 @@ def _tasks():
 # error (an update not installed, a device not ejected).
 GENERAL = {("activity_page", "open_activity"), ("detection", "refresh_device"),
            ("detection", "open_choice"), ("device_page", "_load"), ("hidden_reading", "_start"),
-           ("updates_page", "install"), ("updates_page", "eject_device")}
+           ("maps_page", "confirm_update_all"), ("updates_page", "install"),
+           ("updates_page", "eject_device")}
 
 
 def test_every_task_that_changes_something_names_what_did_not_happen():

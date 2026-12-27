@@ -38,6 +38,7 @@ PLACES = {
     "map-install": (None, "360 *; 620 *; 1000 *"),
     "map-old-files": ("en 360", ""),
     "map-remove": ("en 360", ""),
+    "map-update-all": ("en 620", "360 *"),
     "music-convert": ("en 360", "360 pl"),
     "music-copy": ("en 360", ""),
     "music-remove": ("en 360", ""),
