@@ -779,9 +779,10 @@ choose under Free Up Space.
   device that keeps no error logs or memory dumps shows no summary but says so in one sentence,
   and its row Device Status says "No diagnostic data"; error logs or dumps that could not be
   read are shown as *Not known*, never as *None*.
-- **Storage:** the space of each kind of file, counted when the device was connected (and again
-  after anything was written to it or removed from it), the largest first (a kind the device holds
-  none of is left out) and the free space last; the kinds with a page of their own lead to it.
+- **Storage:** the space of each kind of file, counted when you open this page (and again after
+  anything is written to the device or removed from it while the page is open); until then the
+  last count is shown, with its date. The largest comes first (a kind the device holds none of is
+  left out) and the free space last; the kinds with a page of their own lead to it.
 - **Crashes and Updates:** each crash once, from the device's error logs, its boot log, the copies
   on this computer and its connection log, with its details inside; the software updates, from its
   connection log (see [What is kept of each device](privacy.md#what-is-kept-of-each-device)); and
@@ -812,9 +813,10 @@ The device page leads there from its rows **Device Storage** and **Device Status
 
 A remembered device that is not connected has the row **Device Status** under **Tools** of its
 view, when this computer has records of it: the same page from those records only, as of its
-last connection (said in a banner on top): its storage then, its crashes and updates, its
-copies and its memory dumps as that connection counted them. What needs the device (Free Up
-Space, copying its crash logs and memory dumps, the report) is left out until it is connected.
+last connection (said in a banner on top): its free space then, the space of each kind of file
+as last counted (with the date of that count), its crashes and updates, its copies and its memory
+dumps as that connection counted them. What needs the device (Free Up Space, copying its crash
+logs and memory dumps, the report) is left out until it is connected.
 
 ## Sync details
 
