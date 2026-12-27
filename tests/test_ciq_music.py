@@ -3933,6 +3933,7 @@ def test_music_playlist_copies_what_it_can_and_says_what_it_left_out(iq_device, 
     assert main(command) == 0
     assert capsys.readouterr().out.splitlines() == [
         "Playlist “Run”: 3 tracks, 1 to copy (203 B)", *left_out,
+        "Add --convert to convert FLAC files to MP3.",
         "Dry run: nothing was changed. Add --apply."]
     assert music.list_playlists(dev, st) == []
 
@@ -3959,7 +3960,8 @@ def test_music_playlist_without_a_track_to_add_is_an_error(iq_device, device_roo
     said = capsys.readouterr()
     assert said.out.splitlines() == [
         "Playlist “Morning run”: 0 tracks, 0 to copy (0 B)", "2 tracks cannot be added:",
-        "• gone.mp3 (file not found)", "• lossless.flac (format not supported by the device)"]
+        "• gone.mp3 (file not found)", "• lossless.flac (format not supported by the device)",
+        "Add --convert to convert FLAC files to MP3."]
     assert "The playlist has no tracks that can be added." in said.err
     assert music.list_playlists(dev, st) == []
 
@@ -4101,13 +4103,13 @@ def test_the_window_with_nothing_the_device_plays_says_why(iq_device, tmp_path):
     from fakes import window_methods
 
     st, dev = iq_device
-    (tmp_path / "2.flac").write_bytes(b"made-up audio")
+    (tmp_path / "2.wma").write_bytes(b"made-up audio")
     shown = []
     win = stand_in(session=device_session(storage=st, device=dev), run_task=RunNow(),
                    error=lambda title, text, private=False: shown.append((title, text, private)))
     window_methods(win, ["add_music"])
-    win.add_music([tmp_path / "2.flac"], "track")
-    why = "1 track cannot be added:\n• 2.flac (format not supported by the device)"
+    win.add_music([tmp_path / "2.wma"], "track")
+    why = "1 track cannot be added:\n• 2.wma (format not supported by the device)"
     assert shown == [("No Tracks to Add", why, True)]
 
 

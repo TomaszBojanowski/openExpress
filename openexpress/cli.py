@@ -4117,6 +4117,40 @@ def match_music_paths(device_paths: list[str], roots: list[str], patterns: list[
     return list(out)
 
 
+def _print_skipped(plan, can_convert: list[str], in_flatpak: bool = False) -> None:
+    """The tracks left out and why; `can_convert`: the formats of those --convert would add."""
+    from openexpress import convert, music
+
+    for line in music.skipped_lines(plan.skipped, in_flatpak):
+        print(line)
+    if can_convert:
+        # TRANSLATORS: `openexpress music add`, below the tracks left out; --convert is an option
+        # typed as it is; {formats}: e.g. "FLAC and OGG"
+        print(_("Add --convert to convert {formats} files to MP3.").format(
+            formats=convert.joined(can_convert)))
+
+
+def _print_to_convert(plan) -> None:
+    """How many tracks of the plan are converted first; MusicError without ffmpeg."""
+    from openexpress import convert, music
+
+    tracks = plan.to_convert
+    if not tracks:
+        return
+    if convert.program() is None:
+        raise music.MusicError(convert.no_program_text())
+    print(_("Tracks to convert to MP3: {count}").format(count=len(tracks)))
+
+
+def _not_converted(plan) -> int:
+    """The end of a copy without the tracks that could not be converted."""
+    from openexpress import music
+
+    for line in music.skipped_lines(plan.lost):
+        print(line)
+    return 1
+
+
 def cmd_music(args) -> int:
     from openexpress import music
 
@@ -4157,16 +4191,22 @@ def cmd_music(args) -> int:
         return 0
 
     if cmd == "add":
+        if args.convert:
+            music.refuse_mp3(dev)
         tracks = music.scan([Path(p) for p in args.paths], dev, forced_kind=args.kind)
+        can_convert = [] if args.convert else music.formats(tracks.converted or [])
+        if args.convert:
+            tracks = tracks.converted or tracks
         plan = music.plan_copy(tracks, dev, st, tracks.left_out)
         # Asked before anything is copied: a device without playlists refuses it here.
         replaces = bool(args.playlist) and music.replaces_playlist(dev, st, args.playlist)
+        size = music.about_size(plan.size, plan.about)
         if plan.already:
             print(ngettext("Found {count} playable file; {to_copy} to copy ({size}), "
                            "{already} already on the device.",
                            "Found {count} playable files; {to_copy} to copy ({size}), "
                            "{already} already on the device.", len(tracks)).format(
-                count=len(tracks), to_copy=len(plan.to_copy), size=human_size(plan.size),
+                count=len(tracks), to_copy=len(plan.to_copy), size=size,
                 already=len(plan.already)))
         else:
             # TRANSLATORS: `openexpress music add`, when none of the files found is on the device
@@ -4174,7 +4214,7 @@ def cmd_music(args) -> int:
             print(ngettext("Found {count} playable file; {to_copy} to copy ({size}).",
                            "Found {count} playable files; {to_copy} to copy ({size}).",
                            len(tracks)).format(count=len(tracks), to_copy=len(plan.to_copy),
-                                               size=human_size(plan.size)))
+                                               size=size))
         for t, dest in plan.to_copy[: (None if args.verbose else 15)]:
             note = music.replaced_note(plan, t, dest)
             print(f"  ~ {dest}  {note}" if note else f"  + {dest}")
@@ -4185,8 +4225,8 @@ def cmd_music(args) -> int:
         if plan.replaced:
             # Also when the list above is cut short.
             print(music.replaced_text(plan))
-        for line in music.skipped_lines(plan):
-            print(line)
+        _print_skipped(plan, can_convert)
+        _print_to_convert(plan)
         if not tracks:
             return 1  # nothing the device plays: no playlist of it either
         if replaces:
@@ -4196,41 +4236,53 @@ def cmd_music(args) -> int:
             print(_("Dry run: nothing was changed. Add --apply."))
             return 0
         with _progress() as progress:
+            music.convert_tracks(plan, progress)
             music.copy(plan, st, progress=progress)
-        if args.playlist:
-            dests = [d for _t, d in plan.to_copy + plan.already]
+        if args.playlist and plan.dests:
             # TRANSLATORS: CLI: the playlist file written on the device after the music was copied
             # ({path}: its path)
             print(_("Playlist: {path}").format(
-                path=music.write_playlist(dev, st, args.playlist, dests)))
+                path=music.write_playlist(dev, st, args.playlist, plan.dests)))
+        if plan.lost:
+            return _not_converted(plan)
         print(_("Done."))
         # A file asked for by its name was not added; one found in a folder is only told.
         named = {Path(p).name for p in args.paths if Path(p).expanduser().is_file()}
         return 1 if any(name in named for name, _why in tracks.left_out) else 0
 
     if cmd == "playlist":
+        if args.convert:
+            music.refuse_mp3(dev)
         plan = music.plan_playlist(Path(args.m3u), dev, st, args.name)
+        can_convert = [] if args.convert or plan.converted is None else music.formats(
+            plan.converted.copy.tracks)
+        if args.convert:
+            plan = plan.converted or plan
         count = len(plan.device_paths)
         print(ngettext("Playlist “{name}”: {count} track, {to_copy} to copy ({size})",
                        "Playlist “{name}”: {count} tracks, {to_copy} to copy ({size})",
                        count).format(name=plan.name, count=count, to_copy=len(plan.copy.to_copy),
-                                     size=human_size(plan.copy.size)))
+                                     size=music.about_size(plan.copy.size, plan.copy.about)))
         if plan.copy.replaced:
             print(music.replaced_text(plan.copy))
         if plan.replaces:
             print(_("A playlist with this name is already on the device and "
                     "will be replaced."))
-        for line in music.skipped_lines(plan, paths.in_flatpak()):
-            print(line)
+        _print_skipped(plan, can_convert, paths.in_flatpak())
+        _print_to_convert(plan.copy)
         if not plan.device_paths:
             raise music.MusicError(_("The playlist has no tracks that can be added."))
         if not args.apply:
             print(_("Dry run: nothing was changed. Add --apply."))
             return 0
         with _progress() as progress:
-            path = music.add_playlist(plan, dev, st, progress=progress)
-        print(_("Playlist: {path}").format(path=path))
-        return 0
+            music.convert_tracks(plan.copy, progress)
+            # Without a track that could be converted nothing is added.
+            path = (music.add_playlist(plan, dev, st, progress=progress) if plan.can_be_added
+                    else None)
+        if path:
+            print(_("Playlist: {path}").format(path=path))
+        return _not_converted(plan.copy) if plan.copy.lost else 0
 
     # remove
     items = music.list_device(dev, st)
@@ -4785,6 +4837,9 @@ def build_parser() -> argparse.ArgumentParser:
     m.add_argument("--as", dest="kind", choices=["track", "podcast", "audiobook"],
                    help=_("treat all files as this kind (default: detect from genre tag)"))
     m.add_argument("--playlist", metavar="NAME", help=_("also create a playlist with these files"))
+    m.add_argument("--convert", action="store_true",
+                   help=_("convert the tracks the device does not play (FLAC, OGG, Opus, ALAC) "
+                          "to MP3 with ffmpeg; the originals stay as they are"))
     m.add_argument("--apply", action="store_true",
                    help=_("copy the files to the device (and write the playlist with --playlist)"))
     m = msub.add_parser("playlist", help=_("copy a local .m3u/.m3u8 playlist and its tracks"))
@@ -4792,6 +4847,9 @@ def build_parser() -> argparse.ArgumentParser:
     m.add_argument("--name",
                    help=_("the playlist's name on the device (default: its name without "
                           "extension)"))
+    m.add_argument("--convert", action="store_true",
+                   help=_("convert the tracks the device does not play (FLAC, OGG, Opus, ALAC) "
+                          "to MP3 with ffmpeg; the originals stay as they are"))
     m.add_argument("--apply", action="store_true",
                    help=_("copy the tracks and write the playlist to the device"))
     m = msub.add_parser("remove", help=_("remove files or playlists whose name, artist or "

@@ -3,6 +3,7 @@ device view and the start page fit, in English and in longer languages.
 
 The real window, on the tests' hidden display, holds stand-ins: an Edge 1050 with a beta
 update, long component names, maps, apps and music. Nothing asks a device or a server."""
+import contextlib
 import json
 import math
 import os
@@ -4688,3 +4689,87 @@ def test_every_answer_of_a_question_fits_the_narrowest_window_whole(narrow_windo
     shown = drawn(dialog, widest)
     assert not shown.get_layout().is_ellipsized(), f"{language}: {widest!r} has an ellipsis"
     dialog.force_close()
+
+
+# A folder for pictures of the questions about music converted to MP3 (none: none are saved).
+CONVERT_SHOTS = os.environ.get("OPENEXPRESS_CONVERT_SHOTS")
+
+
+@pytest.mark.parametrize("scheme", ["light", "dark"] if CONVERT_SHOTS else ["light"])
+@pytest.mark.parametrize("width", [NARROWEST, 760] if CONVERT_SHOTS else [NARROWEST])
+@pytest.mark.parametrize("language", LANGUAGES)
+def test_the_questions_about_converting_music_fit(narrow_window, monkeypatch, language, width,
+                                                  scheme):
+    """The switch below the question before music is copied, with every format named, and the
+    question when the device plays none: whole in the narrowest window; the switch changes the
+    words of the question open. With OPENEXPRESS_CONVERT_SHOTS, a picture of each, also with one format
+    alone and in a wider window."""
+    from pathlib import Path
+
+    from gi.repository import Adw, Gtk
+
+    from openexpress import convert, music
+    from openexpress.gui.window_tasks import descendants
+
+    monkeypatch.setattr(convert, "program", lambda: "/made/up/ffmpeg")
+    manager = Adw.StyleManager.get_default()
+    manager.set_color_scheme(Adw.ColorScheme.FORCE_DARK if scheme == "dark"
+                             else Adw.ColorScheme.FORCE_LIGHT)
+    win = narrow_window(language, width=width)
+    win.navigation.set_animate_transitions(False)
+    win.navigation.push(win.device_view)
+    win.select_section(_fill(win, "music"))
+    monkeypatch.setattr(win.session.storage, "one_reading", contextlib.nullcontext, raising=False)
+
+    def track(name, format_=""):
+        return (music.Track(Path(f"/made/up/{name}"), "", "", False, "track", 8_000_000,
+                            format=format_, plays=not format_, about=bool(format_)), name)
+
+    def shown(name, plan, converted):
+        monkeypatch.setattr(music, "scan", lambda *a, **kw: types.SimpleNamespace(
+            left_out=[], converted=types.SimpleNamespace(left_out=[], plan=converted), plan=plan))
+        monkeypatch.setattr(music, "plan_copy", lambda tracks, *a: tracks.plan)
+        win.add_music([], "track")
+        assert turn_until(lambda: win.get_visible_dialog() is not None and not win.busy)
+        _iterate(0.4)
+        return look(name)
+
+    def look(name):
+        dialog = win.get_visible_dialog()
+        assert isinstance(dialog, Adw.AlertDialog)
+        if width == NARROWEST:
+            assert dialog.measure(Gtk.Orientation.HORIZONTAL, -1)[0] <= NARROWEST
+        if CONVERT_SHOTS:
+            window_picture(win, Path(CONVERT_SHOTS) / f"{scheme}-{width}-{language}-{name}.png")
+        return dialog
+
+    plays = [track(f"{n}.mp3") for n in range(12)]
+    flac = [track(f"{n}.flac", "FLAC") for n in range(5)]
+    mixed = [*flac[:3], track("6.ogg", "OGG"), track("7.opus", "Opus")]
+    for name, others in (("1-off", mixed), ("7-off-flac", flac))[:2 if CONVERT_SHOTS else 1]:
+        dialog = shown(name, music.CopyPlan(to_copy=plays),
+                       music.CopyPlan(to_copy=[*plays, *others]))
+        before = dialog.get_heading(), dialog.get_body()
+        (row,) = [w for w in descendants(dialog) if isinstance(w, Adw.SwitchRow)]
+        assert not row.get_active()
+        row.set_active(True)
+        _iterate(0.4)
+        assert dialog.get_heading() == ngettext("Copy {count} File?", "Copy {count} Files?",
+                                                17).format(count=17)
+        assert dialog.get_body() != before[1]
+        look(name.replace("off", "on"))
+        dialog.force_close()
+        _iterate(0.3)
+    for name, others in (("3-none-plays-mixed", mixed),
+                         ("8-none-plays", flac))[:2 if CONVERT_SHOTS else 1]:
+        dialog = shown(name, music.CopyPlan(), music.CopyPlan(to_copy=others))
+        assert dialog.get_heading() == ngettext(
+            "Convert {count} Track to MP3?", "Convert {count} Tracks to MP3?", 5).format(count=5)
+        dialog.force_close()
+        _iterate(0.3)
+    monkeypatch.setattr(convert, "program", lambda: None)
+    for name, first in (("4-no-ffmpeg", plays), ("9-none-plays-no-ffmpeg", [])):
+        shown(name, music.CopyPlan(to_copy=first),
+              music.CopyPlan(to_copy=[*first, *mixed])).force_close()
+        _iterate(0.3)
+    manager.set_color_scheme(Adw.ColorScheme.DEFAULT)

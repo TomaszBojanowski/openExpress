@@ -3,6 +3,7 @@ window and its button, found by its words, clicked. libadwaita 1.9 says "closed"
 "response", so an answer that reads what "closed" lets go of fails here, where emitting only
 "response" would pass. Every device, app and update is made up."""
 
+import contextlib
 import types
 import uuid
 
@@ -603,9 +604,23 @@ def _music_copy(ctx):
 
     ctx.monkeypatch.setattr(music, "scan", lambda paths, device, forced_kind=None: music.Scanned())
     ctx.monkeypatch.setattr(music, "plan_copy", lambda tracks, device, storage, left_out:
-                            types.SimpleNamespace(to_copy=["one"]))
+                            types.SimpleNamespace(to_copy=["one"], to_convert=[]))
     win = _escape_window(ctx, _copy_summary=lambda plan: "1 file", fraction=lambda *a: None)
+    win.session.storage = types.SimpleNamespace(one_reading=contextlib.nullcontext)
     MainWindow.add_music(win, [Path("/made/up/Song.mp3")], "track")
+
+
+def _music_convert(ctx):
+    from pathlib import Path
+
+    from openexpress import convert, music
+    from openexpress.gui.music_page import ask_to_convert
+
+    ctx.monkeypatch.setattr(convert, "program", lambda: "/made/up/ffmpeg")
+    track = music.Track(Path("/made/up/Song.flac"), "", "", False, "track", 10, format="FLAC",
+                        plays=False, about=True)
+    ask_to_convert(_escape_window(ctx), music.CopyPlan(to_copy=[(track, "Music/Song.mp3")]), "",
+                   _note(ctx, "convert"))
 
 
 def _playlist_add(ctx):
@@ -613,7 +628,8 @@ def _playlist_add(ctx):
     from openexpress.gui.app import MainWindow
 
     ctx.monkeypatch.setattr(music, "plan_playlist", lambda path, device, storage:
-                            types.SimpleNamespace(device_paths=["Music/Song.mp3"], name="Mine"))
+                            types.SimpleNamespace(device_paths=["Music/Song.mp3"], name="Mine",
+                                                  converted=None))
     win = _escape_window(ctx, _playlist_summary=lambda plan, flatpak: "1 track",
                          fraction=lambda *a: None)
     MainWindow.add_playlist(win, "/made/up/Mine.m3u")
@@ -818,7 +834,8 @@ OPENERS = {
     "safety-cameras-updated": _safety_cameras_updated,
     "safety-cameras-restore": _safety_cameras_restore,
     "safety-cameras-nothing-to-restore": _safety_cameras_nothing_to_restore,
-    "music-copy": _music_copy, "playlist-add": _playlist_add, "music-remove": _music_remove,
+    "music-copy": _music_copy, "music-convert": _music_convert,
+    "playlist-add": _playlist_add, "music-remove": _music_remove,
     "cache-clear": _cache_clear, "activity-journal-delete": _journal_delete,
     "update-install": _update_install, "update-install-all": _update_install_all,
     "eject-ask": _eject_ask, "ejected": _ejected,
@@ -883,6 +900,7 @@ def test_the_error_message_logs_its_words_unless_private(click, monkeypatch, in_
 # Their words carry names of the user's files, maps, music or courses: only the name of the
 # dialog goes to the log. An error() whose words do, too (the music page's).
 PRIVATE_DIALOGS = {"course-add", "course-remove", "own-map-add", "own-map-remove", "music-copy",
+                   "music-convert",
                    "playlist-add", "music-remove", "backup-incomplete"}
 PRIVATE_ERRORS = {"music_page.py"}
 

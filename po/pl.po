@@ -6,7 +6,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: openexpress\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-26 22:51+0100\n"
+"POT-Creation-Date: 2026-12-27 02:52+0100\n"
 "PO-Revision-Date: 2026-10-11 02:36+0200\n"
 "Last-Translator: Tomasz Bojanowski\n"
 "Language-Team: none\n"
@@ -2130,7 +2130,7 @@ msgid "still being written: unplug the device and plug it in again"
 msgstr "jeszcze zapisywany: odłącz urządzenie i podłącz je ponownie"
 
 #. TRANSLATORS: a note under a row of `openexpress activities`: the activity's file is damaged
-#: openexpress/cli.py
+#: openexpress/cli.py openexpress/convert.py
 #, python-brace-format
 msgid "damaged file"
 msgstr "plik uszkodzony"
@@ -4665,6 +4665,18 @@ msgstr "Podcasty: {count} ({size})"
 msgid "Audiobooks: {count} ({size})"
 msgstr "Audiobooki: {count} ({size})"
 
+#. TRANSLATORS: `openexpress music add`, below the tracks left out; --convert is an option
+#. typed as it is; {formats}: e.g. "FLAC and OGG"
+#: openexpress/cli.py
+#, python-brace-format
+msgid "Add --convert to convert {formats} files to MP3."
+msgstr "Dodaj --convert, aby przekonwertować pliki {formats} na MP3."
+
+#: openexpress/cli.py
+#, python-brace-format
+msgid "Tracks to convert to MP3: {count}"
+msgstr "Utwory do przekonwertowania na MP3: {count}"
+
 #: openexpress/cli.py
 #, python-brace-format
 msgid "Error: each TEXT must have at least {count} characters: {texts}"
@@ -5831,6 +5843,15 @@ msgstr "utwórz także listę odtwarzania z tymi plikami"
 
 #: openexpress/cli.py
 #, python-brace-format
+msgid ""
+"convert the tracks the device does not play (FLAC, OGG, Opus, ALAC) to MP3 "
+"with ffmpeg; the originals stay as they are"
+msgstr ""
+"przekonwertuj na MP3 programem ffmpeg utwory, których urządzenie nie "
+"odtwarza (FLAC, OGG, Opus, ALAC); oryginały zostaną bez zmian"
+
+#: openexpress/cli.py
+#, python-brace-format
 msgid "copy the files to the device (and write the playlist with --playlist)"
 msgstr "skopiuj pliki na urządzenie (i zapisz listę odtwarzania z --playlist)"
 
@@ -6257,6 +6278,45 @@ msgid ""
 msgstr ""
 "{what}: serwer Garmina odpowiedział w sposób, którego openExpress nie "
 "rozumie; spróbuj ponownie później"
+
+#. TRANSLATORS: after "The device does not play FLAC files."; ffmpeg: the name of a program
+#: openexpress/convert.py
+#, python-brace-format
+msgid ""
+"Converting them to MP3 needs the program ffmpeg, which is not on this "
+"computer."
+msgstr ""
+"Konwersja na MP3 wymaga programu ffmpeg, którego nie ma na tym komputerze."
+
+#. TRANSLATORS: joins names of file formats: {formats} is "FLAC" or "FLAC, OGG", {last} is
+#. "Opus"
+#: openexpress/convert.py
+#, python-brace-format
+msgid "{formats} and {last}"
+msgstr "{formats} i {last}"
+
+#: openexpress/convert.py
+#, python-brace-format
+msgid "The ffmpeg on this computer cannot make MP3 files."
+msgstr "Program ffmpeg na tym komputerze nie potrafi zapisać plików MP3."
+
+#. TRANSLATORS: in brackets after a track that could not be converted to MP3: the
+#. program ffmpeg was ended by the system, e.g. for lack of memory
+#: openexpress/convert.py
+#, python-brace-format
+msgid "ffmpeg stopped unexpectedly"
+msgstr "ffmpeg niespodziewanie zakończył działanie"
+
+#: openexpress/convert.py
+#, python-brace-format
+msgid "There is not enough space on this computer to convert the music."
+msgstr "Na tym komputerze brakuje miejsca, aby przekonwertować muzykę."
+
+#. TRANSLATORS: a step before music is copied: tracks converted to MP3 ("… · 3 of 5")
+#: openexpress/convert.py
+#, python-brace-format
+msgid "Converting music"
+msgstr "Konwertowanie muzyki"
 
 #: openexpress/course_gpx.py openexpress/music.py openexpress/ownmaps.py
 #, python-brace-format
@@ -9583,6 +9643,82 @@ msgstr[0] "{count} plik · {size}"
 msgstr[1] "{count} pliki · {size}"
 msgstr[2] "{count} plików · {size}"
 
+#. TRANSLATORS: {formats}: e.g. "FLAC" or "FLAC, OGG and Opus"
+#: openexpress/gui/music_page.py
+#, python-brace-format
+msgid "The device does not play {formats} files."
+msgstr "Urządzenie nie odtwarza plików {formats}."
+
+#: openexpress/gui/music_page.py
+#, python-brace-format
+msgid "Convert {count} Track to MP3"
+msgid_plural "Convert {count} Tracks to MP3"
+msgstr[0] "Przekonwertuj {count} utwór na MP3"
+msgstr[1] "Przekonwertuj {count} utwory na MP3"
+msgstr[2] "Przekonwertuj {count} utworów na MP3"
+
+#. TRANSLATORS: after "The device does not play FLAC files.", under the switch that
+#. converts them to MP3
+#: openexpress/gui/music_page.py
+#, python-brace-format
+msgid "Without converting they are left out."
+msgstr "Bez konwersji zostaną pominięte."
+
+#. TRANSLATORS: under the switch that converts music to MP3; ALAC is a file format
+#: openexpress/gui/music_page.py
+#, python-brace-format
+msgid ""
+"The device may not play ALAC files; without converting they are copied as "
+"they are."
+msgstr ""
+"Urządzenie może nie odtwarzać plików ALAC; bez konwersji zostaną skopiowane "
+"bez zmian."
+
+#. TRANSLATORS: heading of the message when no track of a playlist can be added
+#: openexpress/gui/music_page.py
+#, python-brace-format
+msgid "No Tracks to Add"
+msgstr "Brak utworów do dodania"
+
+#. TRANSLATORS: after "The device does not play FLAC files.": the user's own music files
+#: openexpress/gui/music_page.py
+#, python-brace-format
+msgid "The originals stay as they are."
+msgstr "Oryginały zostaną bez zmian."
+
+#: openexpress/gui/music_page.py
+#, python-brace-format
+msgid "Convert {count} Track to MP3?"
+msgid_plural "Convert {count} Tracks to MP3?"
+msgstr[0] "Przekonwertować {count} utwór na MP3?"
+msgstr[1] "Przekonwertować {count} utwory na MP3?"
+msgstr[2] "Przekonwertować {count} utworów na MP3?"
+
+#. TRANSLATORS: button: converts the tracks to MP3, then copies them to the device
+#: openexpress/gui/music_page.py
+#, python-brace-format
+msgid "Convert and Copy"
+msgstr "Konwertuj i skopiuj"
+
+#: openexpress/gui/music_page.py
+#, python-brace-format
+msgid "Converting Music…"
+msgstr "Konwertowanie muzyki…"
+
+#. TRANSLATORS: heading of the error when music, podcasts or audiobooks
+#. could not be copied to the device
+#: openexpress/gui/music_page.py
+#, python-brace-format
+msgid "Music Not Copied"
+msgstr "Nie skopiowano muzyki"
+
+#. TRANSLATORS: heading of the message after music was copied without the tracks that could
+#. not be converted to MP3 (they are listed below, each with why)
+#: openexpress/gui/music_page.py
+#, python-brace-format
+msgid "Not All Music Copied"
+msgstr "Nie skopiowano całej muzyki"
+
 #. TRANSLATORS: the Music page of a device without music
 #: openexpress/gui/music_page.py
 #, python-brace-format
@@ -9653,6 +9789,11 @@ msgstr "Wybierz pliki zapisane na tym komputerze"
 
 #: openexpress/gui/music_page.py
 #, python-brace-format
+msgid "Nothing new to copy"
+msgstr "Brak nowych plików do skopiowania"
+
+#: openexpress/gui/music_page.py
+#, python-brace-format
 msgid "Copying Music…"
 msgstr "Kopiowanie muzyki…"
 
@@ -9663,24 +9804,6 @@ msgid_plural "Copied {count} files"
 msgstr[0] "Skopiowano {count} plik"
 msgstr[1] "Skopiowano {count} pliki"
 msgstr[2] "Skopiowano {count} plików"
-
-#. TRANSLATORS: heading of the error when music, podcasts or audiobooks
-#. could not be copied to the device
-#: openexpress/gui/music_page.py
-#, python-brace-format
-msgid "Music Not Copied"
-msgstr "Nie skopiowano muzyki"
-
-#. TRANSLATORS: heading of the message when no track of a playlist can be added
-#: openexpress/gui/music_page.py
-#, python-brace-format
-msgid "No Tracks to Add"
-msgstr "Brak utworów do dodania"
-
-#: openexpress/gui/music_page.py
-#, python-brace-format
-msgid "Nothing new to copy"
-msgstr "Brak nowych plików do skopiowania"
 
 #: openexpress/gui/music_page.py
 #, python-brace-format
@@ -9704,6 +9827,28 @@ msgstr "Wybierz listę odtwarzania do dodania na urządzenie"
 #, python-brace-format
 msgid "Playlists (.m3u, .m3u8)"
 msgstr "Listy odtwarzania (.m3u, .m3u8)"
+
+#: openexpress/gui/music_page.py
+#, python-brace-format
+msgid "About {size} will be copied to the device ({count} file already there)."
+msgid_plural ""
+"About {size} will be copied to the device ({count} files already there)."
+msgstr[0] ""
+"Na urządzenie zostanie skopiowane około {size} ({count} plik jest już na "
+"urządzeniu)."
+msgstr[1] ""
+"Na urządzenie zostanie skopiowane około {size} ({count} pliki są już na "
+"urządzeniu)."
+msgstr[2] ""
+"Na urządzenie zostanie skopiowane około {size} ({count} plików jest już na "
+"urządzeniu)."
+
+#. TRANSLATORS: in the question before music is copied, some of it converted to MP3
+#. first; {size}: e.g. 1.2 GB
+#: openexpress/gui/music_page.py
+#, python-brace-format
+msgid "About {size} will be copied to the device."
+msgstr "Na urządzenie zostanie skopiowane około {size}."
 
 #: openexpress/gui/music_page.py
 #, python-brace-format
@@ -9757,18 +9902,18 @@ msgstr[0] "Do skopiowania: {count} plik ({size})"
 msgstr[1] "Do skopiowania: {count} pliki ({size})"
 msgstr[2] "Do skopiowania: {count} plików ({size})"
 
-#. TRANSLATORS: toast after a playlist was added to the device
-#: openexpress/gui/music_page.py
-#, python-brace-format
-msgid "Added the playlist {name}"
-msgstr "Dodano listę odtwarzania {name}"
-
 #. TRANSLATORS: heading of the error when a playlist could not be added to
 #. the device
 #: openexpress/gui/music_page.py
 #, python-brace-format
 msgid "Playlist Not Added"
 msgstr "Nie dodano listy odtwarzania"
+
+#. TRANSLATORS: toast after a playlist was added to the device
+#: openexpress/gui/music_page.py
+#, python-brace-format
+msgid "Added the playlist {name}"
+msgstr "Dodano listę odtwarzania {name}"
 
 #: openexpress/gui/music_page.py
 #, python-brace-format
@@ -14845,6 +14990,17 @@ msgstr "To urządzenie nie odtwarza muzyki, podcastów ani audiobooków."
 #, python-brace-format
 msgid "format not supported by the device"
 msgstr "format nieobsługiwany przez urządzenie"
+
+#: openexpress/music.py
+#, python-brace-format
+msgid "This device does not play MP3 files."
+msgstr "To urządzenie nie odtwarza plików MP3."
+
+#. TRANSLATORS: a size in brackets that is not exact: "5 files to copy (about 34 MB)"
+#: openexpress/music.py
+#, python-brace-format
+msgid "about {size}"
+msgstr "około {size}"
 
 #: openexpress/music.py
 #, python-brace-format

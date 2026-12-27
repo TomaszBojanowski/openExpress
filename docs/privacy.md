@@ -236,6 +236,11 @@ The map data is © OpenStreetMap contributors, under the Open Database License.
   memory dump, a file of a backup or of a sync) is copied whole into the cache first
   (`device-reads`, readable only by you) and read there. The copy is deleted as soon as it is
   read; one left by a run that ended during the copy is deleted at a later start of openExpress.
+- Music converted to MP3 is made in the cache (`converted-music`, readable only by you) by the
+  `ffmpeg` of your computer or of the Flatpak, and deleted once it is copied; what a run that was
+  killed left is deleted at a later conversion. To know a converted track on the device without
+  converting it again, the cache keeps `converted-music.json` (at most 20,000 entries): a hash of
+  the file's path, size and time on your computer, and the size of its MP3. No name is kept.
 - A folder is created in a place the file manager does not show only for a software update:
   when the device's `GarminDevice.xml` names the folder for its own components inside a folder
   that is seen (such as `GARMIN`), Garmin's server sends an update for it, and the device does

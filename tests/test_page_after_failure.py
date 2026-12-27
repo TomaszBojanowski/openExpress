@@ -3,6 +3,7 @@ failure, since a part may be done (a map's files written but not its unlock file
 two copied, the waiting app list gone); the error is said over the page as read. All data is
 made up."""
 
+import contextlib
 import types
 from pathlib import Path
 
@@ -265,7 +266,8 @@ def switch_app(win, monkeypatch):
 def copy_music(win, monkeypatch):
     from openexpress.gui.app import MainWindow
 
-    plan = music.CopyPlan(to_copy=[(types.SimpleNamespace(size=100), "Music/one.mp3")])
+    plan = music.CopyPlan(to_copy=[(music.Track(Path("one.mp3"), "", "", False, "track", 100), "Music/one.mp3")])
+    win.session.storage = types.SimpleNamespace(one_reading=contextlib.nullcontext)
     monkeypatch.setattr(music, "scan", lambda paths, device, forced_kind=None: music.Scanned())
     monkeypatch.setattr(music, "plan_copy", lambda tracks, device, storage, skipped: plan)
     monkeypatch.setattr(music, "copy", win.fails)
@@ -276,7 +278,8 @@ def copy_music(win, monkeypatch):
 def add_playlist(win, monkeypatch):
     from openexpress.gui.app import MainWindow
 
-    plan = types.SimpleNamespace(name="Morning run", device_paths=["Music/one.mp3"])
+    plan = music.PlaylistPlan("Morning run", False, music.CopyPlan(dests=["Music/one.mp3"]),
+                              device_paths=["Music/one.mp3"])
     monkeypatch.setattr(music, "plan_playlist", lambda path, device, storage: plan)
     monkeypatch.setattr(music, "add_playlist", win.fails)
     MainWindow.add_playlist(win, Path("Morning run.m3u8"))

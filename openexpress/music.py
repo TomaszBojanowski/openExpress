@@ -13,11 +13,12 @@ import logging
 import os
 import posixpath
 import re
+import shutil
 from collections.abc import Callable
-from dataclasses import dataclass, field
+from dataclasses import dataclass, field, replace
 from pathlib import Path
 
-from openexpress import applog
+from openexpress import applog, cache, convert
 from openexpress.device.storage import DeviceError, DeviceLost, Storage
 from openexpress.device.xmldevice import GarminDevice
 from openexpress.errors import UserFacingError
@@ -61,14 +62,25 @@ class Track:
     kind: str
     size: int
     disc: int | None = None
+    # Of a track to convert to MP3: its format (convert.format_of), whether the device lists that
+    # format too, whether `size` is only about that of the MP3, and the MP3 once it is made.
+    format: str = ""
+    plays: bool = True
+    about: bool = False
+    made: Path | None = None
+
+    @property
+    def name(self) -> str:
+        """The name of its file on the device."""
+        return self.local.stem + ".mp3" if self.format else self.local.name
 
     def device_path(self, device: GarminDevice) -> str:
         base = media_dir(device, self.kind)
         if self.kind == "track":
             artist = "Various Artists" if self.compilation else (self.artist or "Unknown")
-            parts = [base, safe(artist), safe(self.album or "Unknown"), safe(self.local.name)]
+            parts = [base, safe(artist), safe(self.album or "Unknown"), safe(self.name)]
         else:
-            parts = [base, safe(self.album or self.artist or "Unknown"), safe(self.local.name)]
+            parts = [base, safe(self.album or self.artist or "Unknown"), safe(self.name)]
         return posixpath.join(*[p for p in parts if p])
 
 
@@ -115,15 +127,20 @@ def classify(genre: str, forced: str | None) -> str:
     return "track"
 
 
-def read_tags(path: Path) -> dict:
+def _opened(path: Path):
+    """The file as mutagen reads it; None when it does not."""
     try:
         import mutagen
     except ImportError:
-        return {}
+        return None
     try:
-        f = mutagen.File(path, easy=True)
+        return mutagen.File(path, easy=True)
     except Exception:  # noqa: BLE001
-        return {}
+        return None
+
+
+def read_tags(f) -> dict:
+    """The tags of a file (_opened)."""
     if not f or not f.tags:
         return {}
 
@@ -154,11 +171,13 @@ def _disc_number(value: str) -> int | None:
 
 class Scanned(list):
     """The tracks found (a list of Track), and `left_out`: the audio files and the folders that
-    cannot be added, each a name and why."""
+    cannot be added, each a name and why. `converted`: the same with the tracks that can be
+    converted to MP3 among them (Track.format), None when there are none."""
 
     def __init__(self):
         super().__init__()
         self.left_out: list[tuple[str, str]] = []
+        self.converted: Scanned | None = None
 
 
 def _files_under(folder: Path, left_out: list[tuple[str, str]]) -> list[Path]:
@@ -180,11 +199,15 @@ def _files_under(folder: Path, left_out: list[tuple[str, str]]) -> list[Path]:
     return sorted(p for p in found if p.is_file())
 
 
-def scan(paths: list[Path], device: GarminDevice, forced_kind: str | None = None) -> Scanned:
-    """Finds audio files under `paths` that the watch can play, and names those it cannot."""
+def scan(paths: list[Path], device: GarminDevice, forced_kind: str | None = None,
+         known: dict[str, int] | None = None) -> Scanned:
+    """Finds audio files under `paths` that the watch can play, and names those it cannot.
+    `known`: convert.known_sizes, when the caller has read them."""
     if forced_kind:
         media_dir(device, forced_kind)  # raises when the device takes none
-    tracks = Scanned()
+    tracks, converted = Scanned(), Scanned()
+    if known is None:
+        known = convert.known_sizes()
     # (file, folders between the scanned directory and the file); None for files given directly
     files: list[tuple[Path, tuple[str, ...] | None]] = []
     for p in paths:
@@ -196,22 +219,34 @@ def scan(paths: list[Path], device: GarminDevice, forced_kind: str | None = None
                       for x in _files_under(p, tracks.left_out)]
         else:
             raise MusicError(_("Not found: {path}").format(path=p))
+    converted.left_out += tracks.left_out
     for f, folders in files:
-        tags = read_tags(f)
+        opened = _opened(f)
+        tags, info = read_tags(opened), getattr(opened, "info", None)
         kind = classify(tags.get("genre", ""), forced_kind)
         if not device.targets(KINDS[kind]):
             kind = "track"  # e.g. a podcast on a device with a folder for music only
         extension = f.suffix.lower().lstrip(".")
-        if extension not in supported_extensions(device, kind):
+        played = supported_extensions(device, kind)
+        plays = extension in played
+        # ALAC is in a file of a kind the device lists, which may mean AAC only.
+        format_ = convert.format_of(extension, info) if "mp3" in played else ""
+        if format_ and plays and format_ != "ALAC":
+            format_ = ""
+        if not plays:
             if folders is None or extension in AUDIO:
                 # TRANSLATORS: in brackets after a track that cannot be added
-                tracks.left_out.append((f.name, _("format not supported by the device")))
-            continue
+                left = (f.name, _("format not supported by the device"))
+                tracks.left_out.append(left)
+                if not format_:
+                    converted.left_out.append(left)
+            if not format_:
+                continue
         # Folder names are a fallback only inside a scanned library (…/Artist/Album/file).
         folders = folders or ()
         folder_album = folders[-1] if len(folders) >= 1 else ""
         folder_artist = folders[-2] if len(folders) >= 2 and forced_kind is None else ""
-        tracks.append(Track(
+        track = Track(
             local=f,
             artist=tags.get("artist") or folder_artist,
             album=tags.get("album") or folder_album,
@@ -219,8 +254,28 @@ def scan(paths: list[Path], device: GarminDevice, forced_kind: str | None = None
             kind=kind,
             size=f.stat().st_size,
             disc=tags.get("disc"),
-        ))
+        )
+        if plays:
+            tracks.append(track)
+        if format_:
+            size, about = convert.size_of(f, info, known)
+            track = replace(track, format=format_, plays=plays, size=size, about=about)
+        converted.append(track)
+    if any(t.format for t in converted):
+        tracks.converted = converted
     return tracks
+
+
+def formats(tracks: list[Track], plays: bool = False) -> list[str]:
+    """The formats of the tracks to convert among `tracks`: those the device does not list, or
+    (`plays`) lists."""
+    return list(dict.fromkeys(t.format for t in tracks if t.format and t.plays == plays))
+
+
+def refuse_mp3(device: GarminDevice) -> None:
+    """MusicError for a device that plays no MP3: nothing is converted for it."""
+    if not any("mp3" in supported_extensions(device, kind) for kind in supported_kinds(device)):
+        raise MusicError(_("This device does not play MP3 files."))
 
 
 @dataclass
@@ -259,10 +314,33 @@ class CopyPlan:
     # Of `to_copy`: the files that are on the device with another size, and that size.
     replaced: dict[str, int] = field(default_factory=dict)
     skipped: list[tuple[str, str]] = field(default_factory=list)  # (name, reason)
+    dests: list[str] = field(default_factory=list)  # of every track, in their order
+    # Of the tracks to convert: those that could not be, and why; the folder of the others.
+    lost: list[tuple[str, str]] = field(default_factory=list)
+    folder: Path | None = None
 
     @property
     def size(self) -> int:
         return sum(t.size for t, _ in self.to_copy)
+
+    @property
+    def about(self) -> bool:
+        """Whether the size is only about right."""
+        return any(t.about for t, _ in self.to_copy)
+
+    @property
+    def tracks(self) -> list[Track]:
+        return [t for t, _ in self.to_copy + self.already]
+
+    @property
+    def to_convert(self) -> list[Track]:
+        return [t for t, _ in self.to_copy if t.format and t.made is None]
+
+
+def about_size(size: int, about: bool) -> str:
+    """The size as people read it; of tracks not converted yet, "about" it."""
+    # TRANSLATORS: a size in brackets that is not exact: "5 files to copy (about 34 MB)"
+    return _("about {size}").format(size=human_size(size)) if about else human_size(size)
 
 
 def replaced_note(plan: CopyPlan, track: Track, dest: str) -> str:
@@ -270,7 +348,7 @@ def replaced_note(plan: CopyPlan, track: Track, dest: str) -> str:
     if dest not in plan.replaced:
         return ""
     return _("(replaces the file on the device: {old} → {new})").format(
-        old=human_size(plan.replaced[dest]), new=human_size(track.size))
+        old=human_size(plan.replaced[dest]), new=about_size(track.size, track.about))
 
 
 def replaced_text(plan: CopyPlan) -> str:
@@ -287,12 +365,24 @@ def _with_name(dest: str, name: str) -> str:
     return posixpath.join(parent, name) if parent else name
 
 
+def _as_on_the_device(track: Track, device: GarminDevice, storage: Storage) -> Track:
+    """A track to convert that was copied as it is before (ALAC) stays as it is."""
+    if track.format and track.plays:
+        original = replace(track, format="", size=track.local.stat().st_size, about=False)
+        if storage.size(original.device_path(device)) == original.size:
+            return original
+    return track
+
+
 def plan_copy(tracks: list[Track], device: GarminDevice, storage: Storage,
               skipped: list[tuple[str, str]] = ()) -> CopyPlan:
     """What copying `tracks` does; `skipped`: what was left out of them (Scanned.left_out)."""
     plan = CopyPlan(skipped=list(skipped))
+    tracks = [_as_on_the_device(t, device, storage) for t in tracks]
     used: set[str] = set()
-    for t in tracks:
+    dests: dict[int, str] = {}
+    # The converted ones last, so that none takes the name of a file copied as it is.
+    for i, t in sorted(enumerate(tracks), key=lambda numbered: bool(numbered[1].format)):
         dest = t.device_path(device)
         if dest.casefold() in used:
             # e.g. "01 Intro.mp3" on both discs of an album
@@ -305,6 +395,10 @@ def plan_copy(tracks: list[Track], device: GarminDevice, storage: Storage,
                 dest = _with_name(dest, f"{stem} ({n}){ext}")
                 n += 1
         used.add(dest.casefold())
+        dests[i] = dest
+    for i, t in enumerate(tracks):
+        dest = dests[i]
+        plan.dests.append(dest)
         on_device = storage.size(dest)
         if on_device == t.size:
             plan.already.append((t, dest))
@@ -313,6 +407,44 @@ def plan_copy(tracks: list[Track], device: GarminDevice, storage: Storage,
         if on_device is not None:
             plan.replaced[dest] = on_device  # copying writes over it
     return plan
+
+
+def convert_tracks(plan: CopyPlan, progress: Callable[[str], None] | None = None) -> None:
+    """Makes the MP3 of every track of the plan that needs one, before anything is copied: the
+    plan then has their exact sizes; one that could not be made goes to `lost`, one the device
+    has already to `already`. The files stay until the plan is copied."""
+    tracks = plan.to_convert
+    if not tracks:
+        return
+    with cache.using():
+        folder = plan.folder = convert.new_folder()
+        files = [(t.local, folder / f"{n}.mp3") for n, t in enumerate(tracks, 1)]
+        try:
+            reasons = convert.to_mp3(files, sum(t.size for t in tracks), progress)
+        except BaseException as e:
+            shutil.rmtree(folder, ignore_errors=True)
+            if isinstance(e, convert.ConvertError):
+                raise MusicError(str(e)) from e
+            raise
+    made = iter(zip(files, reasons, strict=True))
+    to_copy, plan.to_copy = plan.to_copy, []
+    for t, dest in to_copy:
+        if t.format:
+            (_source, mp3), why = next(made)
+            if why:
+                mp3.unlink(missing_ok=True)
+                plan.lost.append((t.local.name, why))
+                plan.dests.remove(dest)
+                plan.replaced.pop(dest, None)
+                continue
+            t = replace(t, made=mp3, size=mp3.stat().st_size, about=False)
+            if plan.replaced.get(dest) == t.size:
+                del plan.replaced[dest]
+                plan.already.append((t, dest))
+                continue
+        plan.to_copy.append((t, dest))
+    if not any(t.made for t, _dest in plan.to_copy):
+        shutil.rmtree(folder, ignore_errors=True)
 
 
 def copied_before_text(count: int) -> str:
@@ -324,7 +456,20 @@ def copied_before_text(count: int) -> str:
 def copy(plan: CopyPlan, storage: Storage,
          progress: Callable[[str], None] | None = None) -> list[str]:
     """`progress`: how many files and bytes, never a file nor a track - the names are the
-    user's own ("Copying music · 3 of 25 · 120 MB of 1.2 GB")."""
+    user's own ("Copying music · 3 of 25 · 120 MB of 1.2 GB"). Of the tracks converted
+    (convert_tracks) the MP3s are copied, then removed from this computer, also when it
+    fails."""
+    if plan.folder is None:
+        return _copy(plan, storage, progress)
+    with cache.using():
+        try:
+            return _copy(plan, storage, progress)
+        finally:
+            shutil.rmtree(plan.folder, ignore_errors=True)
+
+
+def _copy(plan: CopyPlan, storage: Storage,
+          progress: Callable[[str], None] | None) -> list[str]:
     storage.require_space(plan.size, SPACE_MARGIN, error=MusicError)
     written = []
     say = say_to(progress)
@@ -340,7 +485,7 @@ def copy(plan: CopyPlan, storage: Storage,
         say(Step(head, n, count, bytes_done=before, bytes_total=size))
         try:
             real = storage.write_file_checked(
-                dest, t.local, told, error=MusicError,
+                dest, t.made or t.local, told, error=MusicError,
                 checking=byte_steps(progress, checking, before=before, total=size, n=n,
                                     count=count))
         except MusicError as e:
@@ -401,6 +546,14 @@ class PlaylistPlan:
     skipped: list[tuple[str, str]] = field(default_factory=list)  # (entry, reason)
     # Device paths in the order of the playlist (a track listed twice appears twice).
     device_paths: list[str] = field(default_factory=list)
+    # The same with the tracks that can be converted to MP3; None when there are none.
+    converted: PlaylistPlan | None = None
+
+    @property
+    def can_be_added(self) -> list[str]:
+        """device_paths without the tracks that could not be converted."""
+        there = set(self.copy.dests)
+        return [p for p in self.device_paths if p in there]
 
 
 def plan_playlist(m3u: Path, device: GarminDevice, storage: Storage,
@@ -409,44 +562,57 @@ def plan_playlist(m3u: Path, device: GarminDevice, storage: Storage,
     `name`: the playlist's on the device; none: the file's, without its extension.
 
     Entries that are missing or in a format the device does not play are skipped with a
-    reason instead of stopping the whole playlist. Nothing is written.
+    reason instead of stopping the whole playlist; `converted` of the plan has those that can
+    be converted to MP3. Nothing is written.
     """
     m3u = Path(m3u)
     name = name or m3u.stem
     replaces = replaces_playlist(device, storage, name)  # before the playlist is read
-    tracks: dict[Path, Track] = {}  # one copy per local file, however often it is listed
-    order: list[Path] = []
-    skipped: list[tuple[str, str]] = []
+    known = convert.known_sizes()
+    scanned: dict[Path, Scanned] = {}  # one copy per local file, however often it is listed
+    entries: list[Path | tuple[str, str]] = []  # a file, or one that is missing and why
     for entry in read_m3u(m3u):
         if not entry.is_file():
             # TRANSLATORS: in brackets after a track of a playlist that cannot be added: its file is
             # missing
-            skipped.append((entry.name, _("file not found")))
+            entries.append((entry.name, _("file not found")))
             continue
         key = entry.resolve()
-        if key not in tracks:
-            found = scan([entry], device)
-            if not found:
-                skipped += found.left_out
-                continue
-            tracks[key] = found[0]
-        order.append(key)
-    copy_plan = plan_copy(list(tracks.values()), device, storage)
-    dest = {t.local.resolve(): d for t, d in copy_plan.to_copy + copy_plan.already}
-    return PlaylistPlan(name, replaces, copy_plan, skipped,
-                        [dest[key] for key in order])
+        if key not in scanned:
+            scanned[key] = scan([entry], device, known=known)
+        entries.append(key)
+
+    def planned(found: dict[Path, Scanned]) -> PlaylistPlan:
+        tracks = {key: one[0] for key, one in found.items() if one}
+        copy_plan = plan_copy(list(tracks.values()), device, storage)
+        dest = dict(zip(tracks, copy_plan.dests, strict=True))
+        skipped = []
+        for entry in entries:
+            if isinstance(entry, tuple):
+                skipped.append(entry)
+            elif entry not in dest:
+                skipped += found[entry].left_out
+        return PlaylistPlan(name, replaces, copy_plan, skipped,
+                            [dest[e] for e in entries if not isinstance(e, tuple) and e in dest])
+
+    with storage.one_reading():
+        plan = planned(scanned)
+        if any(found.converted for found in scanned.values()):
+            plan.converted = planned({key: found.converted or found
+                                      for key, found in scanned.items()})
+    return plan
 
 
-def skipped_lines(plan: PlaylistPlan | CopyPlan, in_flatpak: bool = False) -> list[str]:
+def skipped_lines(skipped: list[tuple[str, str]], in_flatpak: bool = False) -> list[str]:
     """The tracks that are left out, each with its reason; [] when none. `in_flatpak`: of a
     playlist, whose files the Flatpak may not see."""
-    if not plan.skipped:
+    if not skipped:
         return []
     lines = [ngettext("{count} track cannot be added:", "{count} tracks cannot be added:",
-                      len(plan.skipped)).format(count=len(plan.skipped))]
-    lines += [f"• {name} ({reason})" for name, reason in plan.skipped[:10]]
-    if len(plan.skipped) > 10:
-        more = len(plan.skipped) - 10
+                      len(skipped)).format(count=len(skipped))]
+    lines += [f"• {name} ({reason})" for name, reason in skipped[:10]]
+    if len(skipped) > 10:
+        more = len(skipped) - 10
         lines.append(ngettext("… and {count} more", "… and {count} more",
                               more).format(count=more))
     if in_flatpak:
@@ -458,10 +624,10 @@ def skipped_lines(plan: PlaylistPlan | CopyPlan, in_flatpak: bool = False) -> li
 def add_playlist(plan: PlaylistPlan, device: GarminDevice, storage: Storage,
                  progress: Callable[[str], None] | None = None) -> str:
     """Copy the missing tracks, then write the playlist. Returns its device path."""
-    if not plan.device_paths:
+    if not plan.can_be_added:
         raise MusicError(_("The playlist has no tracks that can be added."))
     copy(plan.copy, storage, progress)
-    return write_playlist(device, storage, plan.name, plan.device_paths)
+    return write_playlist(device, storage, plan.name, plan.can_be_added)
 
 
 def kind_roots(device: GarminDevice) -> list[str]:
