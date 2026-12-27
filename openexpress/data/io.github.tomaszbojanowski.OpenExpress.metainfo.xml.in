@@ -121,7 +121,7 @@
           accept and apps that weren't installed are now listed with the reason.</li>
           <li><em>Exit codes.</em> Commands now end with exit code 1 when an error kept them from
           doing part of what you asked for. The exception is satellite data in openexpress sync: if
-          it can't be downloaded, the exit code is still 0.</li>
+          it can't be updated, the exit code is still 0.</li>
           <li><em>Removing music.</em> On the command line, if the device won't let go of one file,
           the others are still removed.</li>
           <li><em>Playlists.</em> openexpress music add --playlist keeps your files in order, even
