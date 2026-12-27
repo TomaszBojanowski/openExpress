@@ -5,6 +5,7 @@ of some hundreds of files does for most of a minute, and the device answers one 
 time (gvfs over MTP)."""
 
 import json
+import shutil
 import threading
 import types
 from datetime import timedelta
@@ -335,6 +336,75 @@ def test_leaving_the_page_stops_the_count_and_coming_back_begins_it_again(opened
     assert last_line()["categories"] == {}  # half a count is never kept
     win.select_section("status")
     wait(lambda: said(win) == "Counted just now", "counted once it is open again")
+
+
+@pytest.mark.parametrize("stopped_by", ["another page", "a task"])
+def test_a_count_stopped_half_way_leaves_the_last_one_with_its_date(opened, watch, clock,
+                                                                    stopped_by):
+    watch.music.set()
+    win = opened()
+    open_status(win)
+    wait(lambda: said(win) == "Counted just now", "the first count")
+    before = last_line()
+    (watch.root / "Music" / "song.mp3").unlink()
+    win.select_section("watch")
+    watch.music.clear()
+    clock.current += timedelta(minutes=5)
+    win.select_section("status")
+    wait(watch.in_music.is_set, "the second count at Music")
+    if stopped_by == "another page":
+        win.select_section("watch")
+    else:
+        go_on = threading.Event()
+        win.run_task("Reading…", lambda: go_on.wait(20))
+    watch.music.set()
+    wait(win.session.counting.is_set, "the count stopped")
+    assert last_line() == before
+    assert said(win) == "Counted 5 min ago"
+    assert win.status_facts.categories == before["categories"]
+    if stopped_by == "a task":
+        go_on.set()
+        wait(lambda: said(win) == "Counted just now", "counted after the task")
+
+
+def test_the_storage_of_one_device_is_never_shown_for_another(opened, watch, clock, tmp_path,
+                                                              monkeypatch):
+    """The first one was counted yesterday, and is being counted again when it is unplugged and
+    another one is opened: neither the log of the first nor that count is told of the other."""
+    from openexpress import service
+    from openexpress.gui import detection
+    from openexpress.gui.connected import close_as_unplugged
+
+    counted_before(clock)
+    win = opened()
+    open_status(win)
+    wait(watch.in_music.is_set, "the count of the first at Music")
+    first = win.session
+    shutil.copytree(watch.root, tmp_path / "other")
+    (tmp_path / "other" / "Music" / "song.mp3").write_bytes(b"m" * 41)
+    xml = tmp_path / "other" / "GARMIN" / "GarminDevice.xml"
+    xml.write_text(xml.read_text().replace(str(UNIT), str(UNIT + 1)))
+    other = SlowWatch(tmp_path / "other")
+    other.device_uri, other.usb.address = "mtp://made-up-other/", 8
+    second = service.DeviceSession(other, service.read_device(other, found_now=True),
+                                   first.settings, first.client)
+    try:
+        close_as_unplugged(win)
+        monkeypatch.setattr(detection, "detect_devices", lambda current_uri=None: second)
+        win.refresh_device()
+        wait(lambda: win.session is second and not win.busy, "the other one opened")
+        open_status(win)
+        wait(other.in_music.is_set, "the count of the other at Music")
+        assert said(win) == "Counting…" and win.status_facts.categories == {}
+        watch.music.set()
+        wait(first.counting.is_set, "the count of the first ended")
+        assert said(win) == "Counting…" and win.status_facts.categories == {}
+        other.music.set()
+        wait(lambda: said(win) == "Counted just now", "the other one counted")
+        assert win.status_facts.categories["music"] == 41 + 1
+        assert history.read(UNIT + 1).lines[-1]["categories"]["music"] == 41 + 1
+    finally:
+        other.music.set()
 
 
 def test_the_page_opened_again_is_counted_again(opened, watch, clock):
