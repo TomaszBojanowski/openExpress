@@ -199,11 +199,6 @@ class UniversalMap:
     # (mark_waiting), the files of the maps the server sees there left out. Any: another version
     # of it, not known which, so it is not offered (passed_over).
     other_sizes: int = 0
-    # A map the server calls not installed while the device lists its image in a later version
-    # (mark_waiting): Garmin's server answers from an older and a newer catalog by turns, and the
-    # older one does not know the files of the newer version. Its state is then 3, as the server
-    # gives it when it does know them.
-    newer_listed: bool = False
     # Those of its files, by their paths in lower case, that an install leaves as they are on the
     # device (mark_waiting): a map newer there has them too, and the answer knows only their
     # older version.
@@ -217,7 +212,7 @@ class UniversalMap:
     older_maps: bool = False
 
     # The states of the server ("installationState"): 0 not installed, 1 installed, 2 partly
-    # on the device, 3 a newer version on the device (also newer_listed).
+    # on the device, 3 a newer version on the device (also set by _mark_newer).
 
     @property
     def listed(self) -> bool:
@@ -1079,14 +1074,16 @@ def _listed_files(device) -> dict[str, list[ListedFile]]:
 
 
 def _mark_newer(maps: list[UniversalMap], listed: dict[str, list[ListedFile]]) -> None:
-    """Sets `newer_listed` on the maps the server calls not installed whose image the device
-    lists (`listed`, _listed_files) in a later version. Only the image tells: other files may be
-    those of another map on the device too."""
+    """Sets state 3 on the maps the server calls not installed whose image the device lists
+    (`listed`, _listed_files) in a later version: Garmin's server answers from an older and a
+    newer catalog by turns, and the older one does not know the files of the newer version; when
+    it does know them, it gives that state itself. Only the image tells: other files may be those
+    of another map on the device too."""
     for m in maps:
         image = _numbered(m.identifier.get("mapimagepartnumber"))
         if m.state == 0 and image is not None and any(
                 e.end > image[1] for e in listed.get(image[0], ())):
-            m.newer_listed, m.state = True, 3
+            m.state = 3
 
 
 def _files_in_any_version(m: UniversalMap, listed: dict[str, list[ListedFile]]) -> set[str]:
@@ -1120,7 +1117,7 @@ def mark_waiting(storage: Storage, maps: list[UniversalMap], device=None) -> Non
     so Garmin's server know. Read from the files on the device against the server's list,
     nothing remembered; a folder of theirs that could not be read raises (FolderNotRead), and
     any other failure of the reading marks none. With the `device`
-    (its GarminDevice.xml): the maps newer there than the server knows (newer_listed), and those
+    (its GarminDevice.xml): the maps newer there than the server knows (_mark_newer), and those
     whose files go to a folder it hides inside a seen one (hidden_inside)."""
     listed = _listed_files(device)
     _mark_newer(maps, listed)

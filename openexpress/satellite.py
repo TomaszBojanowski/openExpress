@@ -26,11 +26,11 @@ Only a device that had such a file of its own is offered it; seen once, it is re
 rxnetworks kind that the ordinary listing shows (an Edge 1050 keeps GPES.bin so) are found at an
 opening, read through the file manager, on an MTP device (they are written in a PTP session of our
 own, as the hidden ones). A device with GARMIN/RemoteSW and none of them shown is looked at in a
-PTP session at a sync, at most once in RECHECK (the phone may give it the files later). The
-feature is off until it is turned on for the device. Garmin's files are kept in the
-cache for 4 hours, as the server says they may be; after its answer 429 nothing is asked of it
-until the time it gave (blocked.json beside them). The requests carry no account and nothing of
-the device.
+PTP session at a sync, or by the window after the opening, at most once in RECHECK (the phone may
+give it the files later). The feature is off until it is turned on for the device. Garmin's files
+are kept in the cache for 4 hours, as the server says they may be; after its answer 429 nothing is
+asked of it until the time it gave (blocked.json beside them). The requests carry no account and
+nothing of the device.
 
 Has: nothing of the window."""
 
@@ -313,8 +313,8 @@ def seen(device, storage) -> State | None:
     seen with CPE.BIN of the format now is remembered); None for any other device, and for a copy
     of a device's files (a test drive). Reads CPE.BIN of the format's size only, and CPE_BAD.bin
     after a file was written; files of the rxnetworks kind only when the ordinary listing shows
-    them (_offer_shown). Hidden ones are looked for at a sync (update): the opening never opens
-    a PTP session."""
+    them (_offer_shown). It opens no PTP session: hidden ones are looked for at a sync (update)
+    and, by the window, after the opening (wanted_at_opening, look_in)."""
     unit = getattr(device, "unit_id", None)
     if not unit or is_test_drive(storage):
         return None

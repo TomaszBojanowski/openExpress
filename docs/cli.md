@@ -33,7 +33,7 @@ the two are separate installations, see
 | `openexpress maps regions` | every map with the variants Garmin's server lists for it (for a road map, its regions): their sizes, the largest file of each and the one the server prefers; read from the server's answer alone. `--files`: also the files of each variant, the old files the server lists to remove and which variant the device has by its `GarminDevice.xml` ([details](#maps-regions)) |
 | `openexpress maps install NAME [--apply]` | install a map assigned to the device (download, activation, write) |
 | `openexpress maps install NAME --hidden-folder-trial [--apply]` | a trial: install a map whose files go to a folder the device hides from the file manager (a car navigator's `.System`), over a direct USB connection; see [Maps on a car navigator](guide.md#maps-on-a-car-navigator-a-trial) |
-| `openexpress maps update [--apply]`, `maps remove NAME [--apply]` | update and remove maps |
+| `openexpress maps update [--apply]`, `maps remove NAME [--apply]` | update and remove maps; `maps update` stops at the first map it cannot install (one that Garmin's server does not activate is only skipped), while **Update All** in the window goes on with the others |
 | `openexpress maps cleanup [--apply]` | old map files that Garmin lists to remove and no map on the device uses: what they take, and their removal |
 | `openexpress maps add FILE.img [--name NAME] [--apply]` | copy a map of your own (e.g. made from OpenStreetMap data) to the device; never overwrites a file |
 | `openexpress maps remove --own NAME [--apply]` | remove a map of your own that was copied with `maps add` |
@@ -332,7 +332,7 @@ Cleanup rules of Garmin's server: none
 `openexpress safety-cameras` (experimental) lists the safety camera subscriptions Garmin's server
 has for the connected device, each with its regions. It needs no Garmin account: the server knows
 the device by its Unit ID. The window has the same in the group **Safety Cameras** of the Maps
-page ([guide](guide.md#safety-cameras-experimental)).
+page ([guide](guide.md#safety-cameras-experimental)), but not for a device connected as a USB drive.
 
 The list and the dry run of an update, with made-up numbers:
 
@@ -500,7 +500,7 @@ fēnix 8 Solar
 
 | Code | Meaning |
 |---|---|
-| 0 | done (also a dry run); also when types of data are not uploaded because of the settings of your account, or files that cannot be used were left out of a folder, both told; also when `sync` could not update the satellite data, which it reports |
+| 0 | done (also a dry run); also when types of data are not uploaded because of the settings of your account, or files that cannot be used were left out of a folder or a playlist, both told; also when `sync` could not update the satellite data, which it reports |
 | 1 | an error or a refusal: the device, the account, a server or the network, or a value the command checks itself (e.g. an unknown part in `cache --only`); the message says why; for `fit inspect`, a file that is not a whole FIT file (cut short, damaged, not FIT) or cannot be read; for `diagnostics --free-space --apply`, a file the device kept, a copy that failed, files changed since they were listed, or the update server not asked again before an update file was removed (then none of those is removed), or memory dumps or update files that could not be looked for; also a part of what was asked for that was not done, told by name: files Garmin did not accept or whose consent could not be checked (`sync`), apps not installed, no music file that can be added, a track that could not be converted to MP3, a music file the device did not let go (`music remove`), a file `backup` copied before it was whole, regions left for another `safety-cameras update` |
 | 2 | a wrong command line: an unknown command or option, a value that is not one of the choices, not a number or out of its range (e.g. `setup --environment`, `devices --forget`, `solar --days 40`), `--key` without `--secret`, `diagnostics --free-space` with `--crash-logs` or `--dumps`, `updates --hidden-folder-trial` with `--install all`, or a missing argument |
 | 3 | the first sync with this program waits for a choice: `openexpress baseline --apply` or `openexpress sync --apply --all` |

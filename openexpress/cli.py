@@ -1312,7 +1312,8 @@ def _masked_field(value) -> str:
 def cmd_status(args) -> int:
     """Print what this installation knows now: the login, the Garmin devices connected (name,
     USB mode, whether on the account), the last sync of each and what the last check of its
-    updates found. Reads only the devices' GarminDevice.xml and the files this installation
+    updates found. Of the devices it reads their GarminDevice.xml, the names of their activity
+    files and the times of the satellite data files they show; the rest is what this installation
     keeps; with --online it asks the account's device list and the update server too,
     keeping nothing of their answers (a car navigator's hidden folder is read for its updates
     then, as the window reads it: _read_hidden)."""

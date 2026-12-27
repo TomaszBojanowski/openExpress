@@ -1,6 +1,6 @@
 """The keyboard's focus of a drawing that takes keys and clicks: the calendar of the year
-(gui/activities_calendar.py) and the chart of an activity (gui/activity_chart.py); and of a
-map (gui/activity_map.py), which draws itself.
+(gui/activities_calendar.py), the chart of an activity (gui/activity_chart.py) and its elevation
+profile (gui/activity_profile.py); and of a map (gui/activity_map.py), which draws itself.
 Has: nothing of the window."""
 from __future__ import annotations
 

@@ -184,7 +184,7 @@ class MainWindow(TaskRunner, DeviceDetection, StartWindow, DevicePage, MapsPage,
         self._map_check_session = None
         self.map_answer_at: float | None = None  # as update_answer_at, for the maps
         # The lines of the Maps and Updates pages that end with the age of the answer they come
-        # from (device_page.show_aged): {page: (what sets the line, its words without the
+        # from (window_tasks.show_aged): {page: (what sets the line, its words without the
         # age)}, told again once a minute.
         self.aged_lines: dict = {}
         # The old files Garmin's cleanup rules would take, from the maps read for the device
