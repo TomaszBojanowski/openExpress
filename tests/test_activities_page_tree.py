@@ -792,6 +792,32 @@ def test_show_all_goes_back_when_the_activities_cannot_be_read(tmp_path, monkeyp
     assert page_tree(section) == before
 
 
+def test_show_more_on_the_page_of_show_all_after_a_sync_elsewhere(tmp_path):
+    """A sync of the background service or the command line, seen in last_sync.json, draws the
+    page of what is new again beneath the page of Show All, whose button still adds rows."""
+    from gi.repository import Adw, Gtk
+
+    from openexpress.gui.activities_journal import synced
+
+    answer(True)
+    many = {f"2026-08-{n % 28 + 1:02}-{n // 28:02}-00-00.fit": run(1) for n in range(61)}
+    win, section = page_of(write_device(tmp_path / "device", many))
+    navigation(win)
+    click(section, "Show All")
+    sheet = win.activities_sheet
+
+    def shown(kind) -> list:
+        return [w for g in sheet.groups for w in descendants(g) if isinstance(w, kind)]
+
+    for rows, label in ((60, "Show 1 More"), (61, None)):
+        synced(win)
+        (more,) = [w for w in shown(Gtk.Button) if (w.get_label() or "").startswith("Show ")]
+        more.emit("clicked")
+        assert len(shown(Adw.ActionRow)) == rows
+        assert [w.get_label() for w in shown(Gtk.Button)
+                if (w.get_label() or "").startswith("Show ")] == ([label] if label else [])
+
+
 def test_the_page_of_show_all_goes_with_the_device_view(tmp_path, backups, monkeypatch,
                                                        in_warsaw):
     """The device gone or its pages drawn anew: the page Show All pushed goes, as the page of

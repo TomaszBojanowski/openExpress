@@ -225,8 +225,11 @@ class ActivitiesPage:
         sec = self.sections["activities"]
         # The groups of the drawing before are gone (the section cleared): none of them is
         # pointed at any more, so that nothing below moves or removes one of them.
-        self.activities_list = self.activities_more = self.activities_note = None
-        self.activities_sheet = self.activities_progress = None
+        # But for the list of the page Show All pushed above this one: it stays as it is.
+        self.activities_note = self.activities_progress = None
+        if not (activities_since.shown(self)
+                and isinstance(self.activities_sheet, activities_since.Sheet)):
+            self.activities_list = self.activities_more = self.activities_sheet = None
         self.activities_gap, self.activities_year_groups = None, []
         if activities_since.shown(self):
             activities_since.show(self, sec, found)
