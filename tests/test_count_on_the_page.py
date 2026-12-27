@@ -188,6 +188,25 @@ def test_the_page_shows_the_last_count_with_its_date_until_the_new_one(opened, w
     wait(lambda: said(win) == "Counted just now", "the storage counted")
 
 
+def test_a_fresh_count_is_kept_with_its_date_for_the_next_start_of_the_program(opened, watch,
+                                                                               clock):
+    counted_before(clock)
+    watch.music.set()
+    first = opened()
+    clock.current += timedelta(hours=1)  # the count has a date of its own, not the connection's
+    open_status(first)
+    wait(lambda: said(first) == "Counted just now", "the storage counted")
+    first.destroy()
+    clock.current += timedelta(days=1)
+    watch.usb.address += 1  # plugged in anew
+    watch.music.clear()
+    win = opened()
+    open_status(win)
+    wait(watch.in_music.is_set, "the count at Music")
+    assert said(win) == "Counted yesterday, 13:00 · Counting…"
+    assert win.status_facts.categories["music"] == SONG + 1  # not the 5 MB counted before it
+
+
 def write(win, watch, work=lambda: None) -> None:
     """A task of another page that writes to the device: a megabyte less is free after it."""
     from openexpress.gui.tasks import writes_to_device
