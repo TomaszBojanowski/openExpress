@@ -397,7 +397,7 @@ def copy_crash_logs(r, monkeypatch, s) -> None:
 
 def write_another_file(r, s) -> None:
     """Another file written to the device in the same session (as a map, a song, an app): the
-    page is read again with the space of now."""
+    page is read again with the space of now and its storage counted."""
     from openexpress.gui.tasks import writes_to_device
 
     facts = r.win.status_facts
@@ -414,7 +414,8 @@ def write_another_file(r, s) -> None:
     sec = r.win.sections["status"]
     wait(lambda: r.win.status_facts is not facts and not r.win.busy
          and sec.stack.get_visible_child_name() == "content" and r.win.status_facts.free
-         != facts.free, "the page with the space after another write")
+         != facts.free and not r.win.session.count_wanted,
+         "the page with the space after another write")
 
 
 def refresh_on_the_page(r, shape_name: str):
@@ -427,7 +428,8 @@ def refresh_on_the_page(r, shape_name: str):
     sec = r.win.sections["status"]
     wait(lambda: r.win.session is s and not r.win.busy and sec.loaded
          and sec.stack.get_visible_child_name() in ("content", "info")
-         and not getattr(r.win.status_facts, "task_running", False), "the page refreshed")
+         and not getattr(r.win.status_facts, "task_running", False)
+         and not s.count_wanted, "the page refreshed")
     return s
 
 

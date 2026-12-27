@@ -4,6 +4,8 @@ information: the page's icon and its name, why in one sentence (Device Status: t
 it); never the page of an error with Try Again, which stays for an error (an ownership not
 known). A made-up device that declares none of it; nothing reaches a device or a server."""
 
+from datetime import datetime
+
 import pytest
 from fakes import device_session, page_window, window_methods
 
@@ -88,7 +90,7 @@ def test_device_status_without_diagnostic_data():
     facts = status.Facts(free=1_000_000, capacity=4_000_000, categories={}, counted_at=None,
                          crashes=[], errors_known=True, dumps=[], events=[], hidden_logs=False,
                          copies=(0, 0, None), has_diagnostics=False)
-    status_page._empty_page(sec, facts)
+    status_page._empty_page(sec, facts, datetime(2026, 10, 30, 12, 0))
     assert told(sec) == ("info", sec.icon, sec.title,
                          ("This device keeps no error logs or memory dumps that openExpress can "
                           "read"))
