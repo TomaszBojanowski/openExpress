@@ -40,7 +40,7 @@ from openexpress.errors import OrdinaryStop, UserFacingError, WindowClosed  # no
 from openexpress.gui import stalled  # noqa: E402
 from openexpress.gui.gui_settings import MIN_WINDOW  # noqa: E402
 from openexpress.gui.words import answer_age_line, answer_age_text, space_text  # noqa: E402
-from openexpress.i18n import _, ngettext  # noqa: E402
+from openexpress.i18n import _, caption, ngettext  # noqa: E402
 from openexpress.progress import Reporter, Step, TimedWait, Waiting  # noqa: E402
 from openexpress.settings import SetupError  # noqa: E402
 
@@ -597,6 +597,14 @@ def wait_for_the_diagnostics(session, fn) -> None:
     if not session.diagnostics_reading.wait(DEVICE_WAIT_S):
         log.info("task: the diagnostics still not read after %d s, it goes on",
                  DEVICE_WAIT_S)
+
+
+def count_under_way(session) -> bool:
+    """Whether the storage is being counted for the page Device Status (status_page.count_storage):
+    a task begun now waits until the folder being listed is, on a slow device with much music
+    most of a minute."""
+    return (session is not None and session.stop_count is not None
+            and not session.counting.is_set())
 
 
 def wait_for_the_count(session) -> None:
@@ -1180,7 +1188,7 @@ class TaskRunner:
         returns true, under `failed_title` (error_heading). While busy: a toast only.
         `device`: False when the task writes nothing to the device (no "keep it plugged in").
         `in_page`: as set_busy. `button`: spins at once, the bar with `title` after
-        TEXT_AFTER_MS."""
+        TEXT_AFTER_MS, or at once when the task has to wait (count_under_way)."""
         if self.busy:
             log.info("task %s: not started, another one is running", task_name(fn))
             self.toast(_("Another operation is in progress"))
@@ -1191,8 +1199,15 @@ class TaskRunner:
         has_device = device and self.session is not None
         started = self.session
         restore, reveal = None, [0]
-        if button is None:
-            self.set_busy(True, title, device=has_device, in_page=in_page)
+        # What it waits for first, beside its own words; those alone once it goes on.
+        waits = count_under_way(started)
+        # TRANSLATORS: on the bar at the bottom of the window, after the words of a task that
+        # waits for it ("Copying…"): the program adds up how much space each category of file
+        # takes on the device (the categories of the page Device Status)
+        words = caption(title, _("Counting Storage by Category…")) if waits else title
+        if button is None or waits:
+            self.set_busy(True, words, device=has_device, in_page=in_page)
+            restore = show_working(button) if button is not None else None
         else:
             self.busy = True  # no other task meanwhile
             restore = show_working(button)
@@ -1223,6 +1238,8 @@ class TaskRunner:
             try:
                 wait_for_the_diagnostics(started, fn)
                 wait_for_the_count(started)
+                if waits:
+                    GLib.idle_add(show_label, self, title)
                 result = fn()
             except Exception as e:  # noqa: BLE001 - every failure of a task is shown
                 if isinstance(e, WindowClosed):  # said here: the window's loop may have ended

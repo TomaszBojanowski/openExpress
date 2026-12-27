@@ -288,6 +288,40 @@ def test_a_write_waits_for_the_folder_being_listed_never_for_the_whole_count(ope
     wait(lambda: not win.busy and said(win) == "Counted just now", "counted after it")
 
 
+@pytest.mark.parametrize("from_a_button", [False, True], ids=["a task", "a button's task"])
+def test_a_write_that_waits_for_the_count_says_so_at_once_and_the_window_stays_free(
+        opened, watch, from_a_button):
+    from gi.repository import Gtk
+
+    from openexpress.gui.tasks import writes_to_device
+
+    win = opened()
+    open_status(win)
+    wait(watch.in_music.is_set, "the count at Music")
+    writing, go_on = threading.Event(), threading.Event()
+
+    def task():
+        writing.set()
+        assert go_on.wait(20)
+
+    win.run_task("Copying…", writes_to_device(task), lambda _r: None,
+                 button=Gtk.Button(label="Copy") if from_a_button else None)
+    # In the same turn of the loop as the click.
+    assert win.busy and win.action_bar.get_reveal_child() and win.unplug_label.get_visible()
+    assert win.progress_label.get_text().replace("\u00a0", " ") == (
+        "Copying… · Counting Storage by Category…")
+    win.select_section("watch")
+    iterate(0.2)
+    assert win.pages.get_visible_child_name() == "watch"
+    assert win.busy_spinner.get_visible() and not writing.is_set()
+    assert "Counting" in win.progress_label.get_text()
+    watch.music.set()
+    wait(writing.is_set, "the write")
+    wait(lambda: win.progress_label.get_text() == "Copying…", "only the write's own words")
+    go_on.set()
+    wait(lambda: not win.busy, "the write done")
+
+
 def test_leaving_the_page_stops_the_count_and_coming_back_begins_it_again(opened, watch, clock):
     counted_before(clock)
     win = opened()

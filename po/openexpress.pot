@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: openexpress 0.23.0\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-27 12:17+0100\n"
+"POT-Creation-Date: 2026-12-27 15:02+0100\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -1437,7 +1437,10 @@ msgstr ""
 
 #. TRANSLATORS: while `openexpress diagnostics` adds up how much space each category of
 #. file takes on the device (the categories of the page Device Status)
-#: openexpress/cli.py
+#. TRANSLATORS: on the bar at the bottom of the window, after the words of a task that
+#. waits for it ("Copying…"): the program adds up how much space each category of file
+#. takes on the device (the categories of the page Device Status)
+#: openexpress/cli.py openexpress/gui/window_tasks.py
 #, python-brace-format
 msgid "Counting Storage by Category…"
 msgstr ""
