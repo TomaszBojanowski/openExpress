@@ -871,14 +871,17 @@ def test_tracks_that_may_be_on_the_device_already_are_not_refused_for_want_of_sp
 
 
 @needs_ffmpeg
-def test_alac_on_the_device_under_another_name_stays_too(plays_m4a, iq_device, lib):
-    """Two discs with a track of the same name: the second was copied as "x (2).m4a"."""
+@pytest.mark.parametrize("second_sound", ["lossless.m4a", "sound.m4a"])
+def test_alac_on_the_device_under_another_name_stays_too(plays_m4a, iq_device, lib, sounds,
+                                                         second_sound):
+    """Two discs with a track of the same name: the second (ALAC, or AAC, which is never
+    converted) was copied as "x (2).m4a"."""
     import mutagen
 
     st, _dev = iq_device
     folder = lib(x_m4a="lossless.m4a")
-    (folder / "disc 2").mkdir()
-    second = mutagen.File(shutil.copy(folder / "x.m4a", folder / "disc 2/x.m4a"), easy=True)
+    (folder / "y disc 2").mkdir()  # after x.m4a
+    second = mutagen.File(shutil.copy(sounds / second_sound, folder / "y disc 2/x.m4a"), easy=True)
     second["comment"] = "the second disc " * 500  # of another size
     second.save()
     music.copy(music.plan_copy(music.scan([folder], plays_m4a), plays_m4a, st), st)

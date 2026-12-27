@@ -400,7 +400,7 @@ def _as_on_the_device(tracks: list[Track], device: GarminDevice,
                  if t.format else t for i, t in enumerate(tracks) if t.plays}
     names = _names(list(originals.values()), device, {})
     there = {i: dest for (i, t), dest in zip(originals.items(), names, strict=True)
-             if tracks[i].format and storage.size(dest) == t.size}
+             if storage.size(dest) == t.size}
     return [originals[i] if i in there else t for i, t in enumerate(tracks)], there
 
 
