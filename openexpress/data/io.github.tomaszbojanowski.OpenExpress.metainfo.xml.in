@@ -106,6 +106,27 @@
   </supports>
   <content_rating type="oars-1.1"/>
   <releases>
+    <release version="0.23.0" date="2026-12-27">
+      <description translate="no">
+        <p>openExpress can now convert music your device can't play to MP3 as it copies it, and it
+        tells you when something you asked for wasn't done.</p>
+        <ul>
+          <li><em>Music converted to MP3.</em> If your device can't play some of the files you
+          choose (FLAC, OGG, Opus), the window offers to convert them. On the command line, add
+          --convert to openexpress music add or openexpress music playlist. ALAC files can be
+          converted too if you ask for it. Tags and covers are kept, and your own files stay as they
+          are. This needs ffmpeg, which is already included in the Flatpak.</li>
+          <li><em>Skipped files are named.</em> Music that can't be added, files Garmin didn't
+          accept and apps that weren't installed are now listed with the reason.</li>
+          <li><em>Exit codes.</em> Commands now end with exit code 1 when an error kept them from
+          doing part of what you asked for.</li>
+          <li><em>Removing music.</em> If the device won't let go of one file, the others are still
+          removed.</li>
+          <li><em>Playlists.</em> openexpress music add --playlist keeps your files in order, even
+          when some of them are already on the device.</li>
+        </ul>
+      </description>
+    </release>
     <release version="0.22.2" date="2026-12-26">
       <description translate="no">
         <p>A maintenance release: openExpress no longer treats a folder it couldn't read as
