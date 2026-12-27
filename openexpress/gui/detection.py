@@ -84,7 +84,12 @@ from openexpress.gui.navigation import (
 )
 from openexpress.gui.navigation import plan as detection_plan
 from openexpress.gui.tasks import forget_on_refresh, lets_the_window_close
-from openexpress.gui.window_tasks import asking, read_space, wait_for_the_question
+from openexpress.gui.window_tasks import (
+    asking,
+    read_space,
+    wait_for_the_question,
+    withdraw_updates_notice,
+)
 from openexpress.i18n import N_, _
 
 log = logging.getLogger(__name__)
@@ -536,7 +541,10 @@ class DeviceDetection:
             # gvfs reports two mounts of one device: the pages are empty after the first.
             log.info("mount removed (%s): a Garmin device, no device is open, nothing to do",
                      where)
-            note_drive_place(garmin_ums(mount))  # a watch may go into Garmin USB mode now
+            drive = garmin_ums(mount)
+            note_drive_place(drive)  # a watch may go into Garmin USB mode now
+            if not ejected_by_us(drive):
+                withdraw_updates_notice()
             return
         if (not ours and s is not None
                 and usb_still_there(getattr(s.storage, "usb", None))):
@@ -556,10 +564,13 @@ class DeviceDetection:
             log.info("mount removed (%s): %s, showing no device (a task is running: %s)",
                      where, "the open device" if ours else "a Garmin device",
                      bool(self.busy))
-            if ours and s.mass_storage:
+            drive = getattr(s.storage, "usb", None) if ours and s.mass_storage else None
+            if drive is not None:
                 # Its place on USB, kept: a watch goes into its Garmin USB mode once it is
                 # ejected and comes back as 091e:0003.
-                note_drive_place(getattr(s.storage, "usb", None))
+                note_drive_place(drive)
+            if not ejected_by_us(drive):  # unmounted by its ejection: the cable is still in
+                withdraw_updates_notice()
             close_as_unplugged(self)
         else:
             log.info("mount removed (%s): not the open device, ignored", where)

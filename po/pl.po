@@ -6,7 +6,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: openexpress\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-27 19:23+0100\n"
+"POT-Creation-Date: 2026-12-27 21:06+0100\n"
 "PO-Revision-Date: 2026-10-11 02:36+0200\n"
 "Last-Translator: Tomasz Bojanowski\n"
 "Language-Team: none\n"
@@ -9582,17 +9582,17 @@ msgstr "Zaktualizować {name}?"
 msgid "Install {name}?"
 msgstr "Zainstalować {name}?"
 
-#. TRANSLATORS: progress of a map install ({name}: the map)
-#: openexpress/gui/maps_page.py
-#, python-brace-format
-msgid "Installing {name}…"
-msgstr "Instalowanie {name}…"
-
 #. TRANSLATORS: toast after a map of Garmin was installed; {name}: the map's name
 #: openexpress/gui/maps_page.py
 #, python-brace-format
 msgid "Copied {name}; unplug the device to load it"
 msgstr "Skopiowano {name}; odłącz urządzenie, aby ją wczytać"
+
+#. TRANSLATORS: progress of a map install ({name}: the map)
+#: openexpress/gui/maps_page.py
+#, python-brace-format
+msgid "Installing {name}…"
+msgstr "Instalowanie {name}…"
 
 #. TRANSLATORS: button that accepts the license agreement and installs the map or
 #. update
@@ -12204,6 +12204,37 @@ msgstr "Nie wysunięto urządzenia"
 #, ignore-reused, python-brace-format
 msgid "Ejecting the Device…"
 msgstr "Wysuwanie urządzenia…"
+
+#. TRANSLATORS: title of a notification: the updates started from the window are copied to
+#. the device ({device}: its name) and its cable can go out
+#: openexpress/gui/window_tasks.py
+#, python-brace-format
+msgid "You can now unplug {device}"
+msgstr "Możesz już odłączyć urządzenie {device}"
+
+#. TRANSLATORS: text of the notification "You can now unplug {device}"
+#: openexpress/gui/window_tasks.py
+#, python-brace-format
+msgid ""
+"The updates have been copied. The device will finish installing them after "
+"you unplug it and may restart."
+msgstr ""
+"Skopiowano aktualizacje. Urządzenie dokończy ich instalację po odłączeniu "
+"i może się uruchomić ponownie."
+
+#. TRANSLATORS: title of a notification: of the updates of the device's software, maps or
+#. apps started from the window, one or more (or all) were not installed
+#: openexpress/gui/window_tasks.py
+#, python-brace-format
+msgid "Some updates were not installed"
+msgstr "Nie zainstalowano niektórych aktualizacji"
+
+#. TRANSLATORS: text of the notification "Some updates were not installed"; a click on it
+#. opens the window of openExpress
+#: openexpress/gui/window_tasks.py
+#, python-brace-format
+msgid "Open openExpress to see what to do."
+msgstr "Otwórz openExpress, aby zobaczyć, co zrobić."
 
 #. TRANSLATORS: on the bar at the bottom of a device's view, for a few seconds after it
 #. is connected: the program reads from the device the crashes it logged

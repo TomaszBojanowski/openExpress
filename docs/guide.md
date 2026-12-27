@@ -213,6 +213,9 @@ connected device; no login is needed.
   all` prints the same and ends with exit code 1). It stops at once only when the device stops
   answering or is unplugged, or at the first file a car navigator's hidden folder does not take
   (below).
+- When an update of the software, maps or apps started from the window ends, a notification says that
+  you can unplug the device (a USB drive: once it is ejected), or that some updates were not
+  installed.
 - An update openExpress copied that the server still offers: until the device has been seen
   unplugged since, the row says when it was copied and whether the device changed or refused the
   file (the same size, other bytes), and offers **Reinstall**. Once it has been seen unplugged (a

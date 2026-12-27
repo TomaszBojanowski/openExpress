@@ -140,7 +140,7 @@ def test_allowing_the_new_permissions_of_an_app(click, words, installed):
     asking = types.SimpleNamespace(name="Face It", app_id=uuid.UUID(int=8), version_name="2.0",
                                    permissions_changed=True, permissions=("Positioning",))
     got = []
-    win = _window(_install_apps=lambda apps, allowed=(): got.append(
+    win = _window(_install_apps=lambda apps, allowed=(), updating=False: got.append(
         ([a.name for a in apps], set(allowed))))
     MainWindow.confirm_permissions(win, [plain, asking], [asking])
     click(words, until=lambda: got == installed and not click.shown[-1].get_mapped())
@@ -196,8 +196,8 @@ def test_trying_again_to_eject_after_a_sync_says_the_files(click, in_the_window)
 
     in_the_window("eject", refuse)
     win = _window(run_task=RunNow())
-    win.eject_device = (lambda s, bike_accessory=False, button=None, files=False:
-                        MainWindow.eject_device(win, s, bike_accessory, button, files=files))
+    win.eject_device = (lambda s, bike_accessory=False, button=None, files=False, all_copied=True:
+                        MainWindow.eject_device(win, s, bike_accessory, button, files, all_copied))
     win.eject_device(win.session, files=True)
     assert "may not see the files from Garmin Connect" in click.shown[-1].get_body()
     click("Try Again", until=lambda: len(tries) == 2)
@@ -217,8 +217,8 @@ def test_trying_again_to_eject(click, in_the_window):
 
     in_the_window("eject", refuse)
     win = _window(run_task=RunNow())
-    win.eject_device = (lambda s, bike_accessory=False, button=None, files=False:
-                        MainWindow.eject_device(win, s, bike_accessory, button, files=files))
+    win.eject_device = (lambda s, bike_accessory=False, button=None, files=False, all_copied=True:
+                        MainWindow.eject_device(win, s, bike_accessory, button, files, all_copied))
     win.eject_device(win.session)
     assert tries == [1]
     click("Try Again", until=lambda: len(tries) == 2)
@@ -698,8 +698,8 @@ def _eject_window(ctx, eject):
 
     ctx.in_the_window("eject", eject)
     win = _escape_window(ctx, error=lambda title, text: ctx.effects.append(("error", title)))
-    win.eject_device = (lambda s, bike_accessory=False, button=None, files=False:
-                        MainWindow.eject_device(win, s, bike_accessory, button, files=files))
+    win.eject_device = (lambda s, bike_accessory=False, button=None, files=False, all_copied=True:
+                        MainWindow.eject_device(win, s, bike_accessory, button, files, all_copied))
     return win
 
 

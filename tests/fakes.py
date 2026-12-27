@@ -62,6 +62,28 @@ class Waits:
         return False
 
 
+def told_notices(monkeypatch) -> dict:
+    """The notifications the window's application shows now: {its ID: (title, body)}."""
+    from gi.repository import Gio
+
+    class Notice:
+        @classmethod
+        def new(cls, title):
+            notice = cls()
+            notice.title = title
+            return notice
+
+        def set_body(self, body):
+            self.body = body
+
+    shown = {}
+    monkeypatch.setattr(Gio, "Notification", Notice)
+    monkeypatch.setattr(Gio.Application, "get_default", lambda: types.SimpleNamespace(
+        send_notification=lambda key, n: shown.update({key: (n.title, n.body)}),
+        withdraw_notification=lambda key: shown.pop(key, None)))
+    return shown
+
+
 class RunNow:
     """The window's run_task (gui/window_tasks.py), run at once: the work (in a thread,
     waited for, with `thread=True`), then done or failed; an error `failed` does not take goes

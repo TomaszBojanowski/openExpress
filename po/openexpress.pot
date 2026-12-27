@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: openexpress 0.23.0\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-27 19:23+0100\n"
+"POT-Creation-Date: 2026-12-27 21:06+0100\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -8716,16 +8716,16 @@ msgstr ""
 msgid "Install {name}?"
 msgstr ""
 
-#. TRANSLATORS: progress of a map install ({name}: the map)
-#: openexpress/gui/maps_page.py
-#, python-brace-format
-msgid "Installing {name}…"
-msgstr ""
-
 #. TRANSLATORS: toast after a map of Garmin was installed; {name}: the map's name
 #: openexpress/gui/maps_page.py
 #, python-brace-format
 msgid "Copied {name}; unplug the device to load it"
+msgstr ""
+
+#. TRANSLATORS: progress of a map install ({name}: the map)
+#: openexpress/gui/maps_page.py
+#, python-brace-format
+msgid "Installing {name}…"
 msgstr ""
 
 #. TRANSLATORS: button that accepts the license agreement and installs the map or
@@ -11122,6 +11122,35 @@ msgstr ""
 #: openexpress/gui/updates_page.py
 #, ignore-reused, python-brace-format
 msgid "Ejecting the Device…"
+msgstr ""
+
+#. TRANSLATORS: title of a notification: the updates started from the window are copied to
+#. the device ({device}: its name) and its cable can go out
+#: openexpress/gui/window_tasks.py
+#, python-brace-format
+msgid "You can now unplug {device}"
+msgstr ""
+
+#. TRANSLATORS: text of the notification "You can now unplug {device}"
+#: openexpress/gui/window_tasks.py
+#, python-brace-format
+msgid ""
+"The updates have been copied. The device will finish installing them after "
+"you unplug it and may restart."
+msgstr ""
+
+#. TRANSLATORS: title of a notification: of the updates of the device's software, maps or
+#. apps started from the window, one or more (or all) were not installed
+#: openexpress/gui/window_tasks.py
+#, python-brace-format
+msgid "Some updates were not installed"
+msgstr ""
+
+#. TRANSLATORS: text of the notification "Some updates were not installed"; a click on it
+#. opens the window of openExpress
+#: openexpress/gui/window_tasks.py
+#, python-brace-format
+msgid "Open openExpress to see what to do."
 msgstr ""
 
 #. TRANSLATORS: on the bar at the bottom of a device's view, for a few seconds after it

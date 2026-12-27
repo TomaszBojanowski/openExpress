@@ -9,8 +9,9 @@ while no task runs), the name of a task in the log (task_name), the collection o
 cycles after it (collect_garbage), an error nobody expected, in the log (log_unexpected), the
 questions and messages of the window, which close as Cancel (confirm, Answer, inform), one file
 of this computer chosen (choose_local_file), a switch of a setting saved or put back with why
-(switch_saved, not_saved_text), and a line of a page told with the age of the answer of Garmin's
-update server it comes from (show_aged, aged_lines_again, show_line).
+(switch_saved, not_saved_text), the notification after updates were copied, or were not
+(tell_updates_end, withdraw_updates_notice), and a line of a page told with the age of the
+answer of Garmin's update server it comes from (show_aged, aged_lines_again, show_line).
 
 Has: the task under way (busy, _waiting, _task_lets_close, _task_over_usb, _reporter), the action
 buttons, the questions open that hold what the window starts by itself (_questions_open,
@@ -55,7 +56,43 @@ DIALOG_MARGINS = 108
 # A short hex string standing alone (also after "_"): a serial number or an ID that
 # applog.redact leaves when nothing registered it (from 16 digits on, it is redact's).
 _SHORT_HEX = re.compile(r"(^|[^0-9A-Za-z])[0-9A-Fa-f]{8,15}([^0-9A-Za-z]|$)")
+UPDATES_NOTICE = "updates"  # the ID of the notification after updates: one at a time
 LONG_WAIT_S = 20  # after this, the label says that the wait can take a while
+
+
+def tell_updates_end(s, ok: bool, ejected: bool = False) -> None:
+    """The notification after updates of the software, the maps or the apps of the device of
+    session `s`: the cable can go out (`ok`: every one of them was copied), or some were not
+    installed. A click on it opens the window. Nothing is said of a drive not `ejected`: its
+    cable cannot go out yet."""
+    app = Gio.Application.get_default()
+    if app is None or (ok and s.mass_storage and not ejected):
+        return
+    if ok:
+        # TRANSLATORS: title of a notification: the updates started from the window are copied to
+        # the device ({device}: its name) and its cable can go out
+        title = _("You can now unplug {device}").format(device=s.device.description)
+        # TRANSLATORS: text of the notification "You can now unplug {device}"
+        text = _("The updates have been copied. The device will finish installing them after "
+                 "you unplug it and may restart.")
+    else:
+        # TRANSLATORS: title of a notification: of the updates of the device's software, maps or
+        # apps started from the window, one or more (or all) were not installed
+        title = _("Some updates were not installed")
+        # TRANSLATORS: text of the notification "Some updates were not installed"; a click on it
+        # opens the window of openExpress
+        text = _("Open openExpress to see what to do.")
+    notice = Gio.Notification.new(title)
+    notice.set_body(text)
+    app.send_notification(UPDATES_NOTICE, notice)
+
+
+def withdraw_updates_notice() -> None:
+    """The notification of tell_updates_end taken back: the device is unplugged, or the next
+    write to it begins."""
+    app = Gio.Application.get_default()
+    if app is not None:
+        app.withdraw_notification(UPDATES_NOTICE)
 
 
 def answer_at(win, page: str) -> float | None:
@@ -1194,6 +1231,8 @@ class TaskRunner:
             log.info("task %s: not started, another one is running", task_name(fn))
             self.toast(_("Another operation is in progress"))
             return
+        if getattr(fn, "writes_to_device", False):
+            withdraw_updates_notice()
         # The window may close during it (_on_close_request).
         self._task_lets_close = bool(getattr(fn, "lets_the_window_close", False))
         self._task_over_usb = bool(getattr(fn, "leaves_the_file_manager", False))

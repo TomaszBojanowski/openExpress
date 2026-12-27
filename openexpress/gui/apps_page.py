@@ -22,7 +22,7 @@ from openexpress.gui.tasks import (  # noqa: E402
     read_again_after_failure,
     writes_to_device,
 )
-from openexpress.gui.window_tasks import Answer, confirm, inform  # noqa: E402
+from openexpress.gui.window_tasks import Answer, confirm, inform, tell_updates_end  # noqa: E402
 from openexpress.gui.words import space_text  # noqa: E402
 from openexpress.i18n import _, caption, human_size, ngettext  # noqa: E402
 from openexpress.settings import language_tag  # noqa: E402
@@ -132,7 +132,7 @@ class AppsPage:
             f"{space}\n{refused}" if refused else space))
         if updates:
             # TRANSLATORS: button above the apps on the device: installs every available app update
-            b = self._button(_("Update All"), lambda: self.install_apps(updates),
+            b = self._button(_("Update All"), lambda: self.install_apps(updates, updating=True),
                              "suggested-action")
             g.set_header_suffix(b)
         for a in state.store_apps:
@@ -164,7 +164,8 @@ class AppsPage:
             icons[a.app_id] = self._app_icon(row)
             if a.app_id in upd:
                 row.add_suffix(self._button(_("Update"),
-                                            lambda u=upd[a.app_id]: self.install_apps([u]),
+                                            lambda u=upd[a.app_id]: self.install_apps(
+                                                [u], updating=True),
                                             "suggested-action"))
             if a.removable:
                 # TRANSLATORS: tooltip of the trash button of an app or map row ({name}: its name)
@@ -447,18 +448,18 @@ class AppsPage:
                       # be restored from a copy of the app list
                       failed_title=_("Order Not Restored"))
 
-    def install_apps(self, apps) -> None:
-        """Install or update these apps; those with new permissions only once the user
-        allows them (one question for all of them, as Garmin Express asks before each)."""
+    def install_apps(self, apps, updating: bool = False) -> None:
+        """Install or update (`updating`) these apps; those with new permissions only once the
+        user allows them (one question for all of them, as Garmin Express asks before each)."""
         from openexpress import ciq
 
         asking = ciq.needs_consent(apps)
         if asking:
-            self.confirm_permissions(apps, asking)
+            self.confirm_permissions(apps, asking, updating)
             return
-        self._install_apps(apps)
+        self._install_apps(apps, updating=updating)
 
-    def confirm_permissions(self, apps, asking) -> None:
+    def confirm_permissions(self, apps, asking, updating: bool = False) -> None:
         from openexpress import ciq
 
         count = len(asking)
@@ -473,18 +474,19 @@ class AppsPage:
         answers = [Answer(
             # TRANSLATORS: button of the confirmation about new permissions: skip the apps that
             # ask for them and install or update only the others
-            "others", _("Skip These Apps"), lambda: self._install_apps(others))] if others else []
+            "others", _("Skip These Apps"), lambda: self._install_apps(
+                others, updating=updating))] if others else []
         # TRANSLATORS: button of the confirmation about new permissions: install the apps and allow
         # what they ask for
-        answers.append(Answer("allow", _("Allow"), lambda: self._install_apps(apps, allowed),
-                              look="suggested"))
+        answers.append(Answer("allow", _("Allow"), lambda: self._install_apps(
+            apps, allowed, updating), look="suggested"))
         confirm(self, "app-permissions", ngettext(
             # TRANSLATORS: heading of the confirmation before installing apps that ask for new
             # permissions ({count}: how many apps, more than one)
             "Allow New Permissions?", "Allow New Permissions for {count} Apps?",
             count).format(count=count), body, *answers)
 
-    def _install_apps(self, apps, allowed=()) -> None:
+    def _install_apps(self, apps, allowed=(), updating: bool = False) -> None:
         from openexpress import ciq
 
         s = self.session
@@ -525,9 +527,17 @@ class AppsPage:
                 # comma-separated)
                 self.toast(_("Installed {names}").format(names=", ".join(rep.installed)))
             self.load_section("apps", force=True)
+            if updating:
+                tell_updates_end(s, not (rep.failed or rep.for_phone or rep.not_queued
+                                         or rep.needs_consent))
+
+        def failed(_e) -> bool:
+            if updating:
+                tell_updates_end(s, False)
+            return False
 
         self.run_task(_("Installing Apps…"), writes_to_device(work), done,
-                      read_again_after_failure(self, "apps"),
+                      read_again_after_failure(self, "apps", failed),
                       # TRANSLATORS: heading of the error when apps could not be installed or
                       # updated on the device
                       failed_title=_("Apps Not Installed"))

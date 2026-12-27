@@ -30,6 +30,7 @@ from openexpress.gui.window_tasks import (  # noqa: E402
     confirm,
     show_aged,
     show_line,
+    tell_updates_end,
     wrapping_row,
 )
 from openexpress.gui.words import free_after_text, space_text, update_state_text  # noqa: E402
@@ -585,7 +586,18 @@ class MapsPage:
                    # TRANSLATORS: heading of the confirmation before a map is installed ({name}: the
                    # map)
                    else _("Install {name}?")).format(name=m.name)
-        def unlock_not_written(e) -> bool:
+        updating = m.installed
+
+        def installed(_rep) -> None:
+            # TRANSLATORS: toast after a map of Garmin was installed; {name}: the map's name
+            self.toast(_("Copied {name}; unplug the device to load it").format(name=m.name))
+            self.load_section("maps", force=True)
+            if updating:
+                tell_updates_end(s, True)
+
+        def failed(e) -> bool:
+            if updating:
+                tell_updates_end(s, False)
             # The words of the window ("come back to this page"), not the command line's.
             if not isinstance(e, mp.UnlockNotWritten):
                 return False
@@ -597,11 +609,8 @@ class MapsPage:
                 # TRANSLATORS: progress of a map install ({name}: the map)
                 _("Installing {name}…").format(name=m.name),
                 writes_to_device(lambda: _install(s, m, self.maps_cache, self.progress)),
-                # TRANSLATORS: toast after a map of Garmin was installed; {name}: the map's name
-                lambda rep: (self.toast(_("Copied {name}; unplug the device to load it")
-                                        .format(name=m.name)),
-                             self.load_section("maps", force=True)),
-                read_again_after_failure(self, "maps", unlock_not_written),
+                installed,
+                read_again_after_failure(self, "maps", failed),
                 failed_title=_("Map Not Installed"),
             )
 
@@ -719,9 +728,11 @@ def confirm_update_all(win, updates) -> None:
             win.toast(update_state_text("ready", waiting=len(written),
                                         mass_storage=s.mass_storage))
         win.load_section("maps", force=True)
+        tell_updates_end(s, not failed)
 
     def stopped(e) -> bool:
         not_all(error_text(e))
+        tell_updates_end(s, False)
         return True
 
     body = "\n\n".join([
