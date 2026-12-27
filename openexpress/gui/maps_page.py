@@ -14,6 +14,9 @@ gi.require_version("Adw", "1")
 from gi.repository import Adw, GLib, Gtk  # noqa: E402 - imports must follow gi.require_version
 
 from openexpress import answers, service  # noqa: E402
+from openexpress.applog import error_text  # noqa: E402
+from openexpress.device.storage import DeviceLost  # noqa: E402
+from openexpress.errors import UserFacingError  # noqa: E402
 from openexpress.gui import safety_cameras_group  # noqa: E402
 from openexpress.gui.hidden_reading import read_again  # noqa: E402
 from openexpress.gui.tasks import (  # noqa: E402
@@ -27,8 +30,9 @@ from openexpress.gui.window_tasks import (  # noqa: E402
     confirm,
     show_aged,
     show_line,
+    wrapping_row,
 )
-from openexpress.gui.words import free_after_text, space_text  # noqa: E402
+from openexpress.gui.words import free_after_text, space_text, update_state_text  # noqa: E402
 from openexpress.i18n import _, caption, human_size  # noqa: E402
 
 log = logging.getLogger(__name__)
@@ -222,8 +226,14 @@ class MapsPage:
         g = sec.group(_("On the Device"))
         # The list is what Garmin's server said when the page was opened; a device that has
         # just been plugged in may not have named all its map files yet.
-        g.set_header_suffix(self._button(
-            _("Check Again"), lambda: check_maps_again(self)))
+        again = self._button(_("Check Again"), lambda: check_maps_again(self))
+        updates = [m for m in installed if m.update_available and mp.can_install(m)]
+        if len(updates) > 1:
+            # TRANSLATORS: button above the maps on the device: installs the update of each
+            update_all = self._button(_("Update All"), lambda: confirm_update_all(self, updates),
+                                      "suggested-action")
+            again = wrapping_row([update_all, again], 6, halign=Gtk.Align.END)
+        g.set_header_suffix(again)
         # When the server's answer the maps below come from came, if not of now.
         show_aged(self, "maps", _age_line(g))
         if free is not None and total:
@@ -516,12 +526,7 @@ class MapsPage:
             self.error(_("Map Not Installed"), mp.cannot_install_message(m))
             return
         s = self.session
-        if not (s.client.consumer and s.client.consumer.url_salt):
-            # TRANSLATORS: heading of an error: the one-time setup (files read from Garmin Express)
-            # is not done
-            self.error(_("Setup Missing"),
-                       _("Downloading maps needs data from the Garmin Express installer for "
-                         "Windows: choose it in Preferences (Choose Installer…)."))
+        if _setup_missing(self):
             return
         removing = mp.removal_list(self.maps_cache, m, rewriting=True)
 
@@ -591,11 +596,7 @@ class MapsPage:
             self.run_task(
                 # TRANSLATORS: progress of a map install ({name}: the map)
                 _("Installing {name}…").format(name=m.name),
-                writes_to_device(lambda: mp.install(
-                    m, self.maps_cache, s.storage,
-                    activate=lambda ident: s.client.activate_maps(s.device.raw, [ident]),
-                    session=s.client.http, progress=self.progress,
-                    url_salt=s.client.consumer.url_salt)),
+                writes_to_device(lambda: _install(s, m, self.maps_cache, self.progress)),
                 # TRANSLATORS: toast after a map of Garmin was installed; {name}: the map's name
                 lambda rep: (self.toast(_("Copied {name}; unplug the device to load it")
                                         .format(name=m.name)),
@@ -649,6 +650,91 @@ class MapsPage:
                 _("These files will be removed from the device:") + "\n" + "\n".join(files)
                 + _cleanup_paragraph(self),
                 Answer("ok", _("Remove"), remove, look="destructive"))
+
+
+def _setup_missing(win) -> bool:
+    """Without the data of Garmin's installer no map can be downloaded: the error that says so."""
+    consumer = win.session.client.consumer
+    if consumer and consumer.url_salt:
+        return False
+    # TRANSLATORS: heading of an error: the one-time setup (files read from Garmin Express)
+    # is not done
+    win.error(_("Setup Missing"),
+              _("Downloading maps needs data from the Garmin Express installer for "
+                "Windows: choose it in Preferences (Choose Installer…)."))
+    return True
+
+
+def _install(s, m, all_maps, progress):
+    """The map `m`, one of `all_maps`, installed on the device of session `s` (maps.install)."""
+    from openexpress import maps as mp
+
+    return mp.install(m, all_maps, s.storage,
+                      activate=lambda ident: s.client.activate_maps(s.device.raw, [ident]),
+                      session=s.client.http, progress=progress,
+                      url_salt=s.client.consumer.url_salt)
+
+
+def confirm_update_all(win, updates) -> None:
+    """Update All: one question for the maps `updates`, then each of them installed, the
+    smallest first (an install that stops leaves as many of them done as can be). The space is
+    checked before each (maps.install). A map that fails leaves the others to go on, a device
+    that is gone stops them."""
+    from openexpress import maps as mp
+    from openexpress import updates as upd
+
+    if _setup_missing(win):
+        return
+    s, all_maps = win.session, win.maps_cache
+    updates = sorted(updates, key=lambda m: m.size)
+    written: list = []
+    failed: list[tuple[str, str, str]] = []
+
+    def work():
+        for m in updates:
+            try:
+                _install(s, m, all_maps, win.progress)
+            except DeviceLost:
+                raise
+            except Exception as e:
+                if upd.gone(s.storage):
+                    raise
+                log.warning("maps: %s not updated (%s), the others go on", m.name,
+                            type(e).__name__,
+                            exc_info=None if isinstance(e, UserFacingError) else e)
+                failed.append((m.name, m.version, e.window_text if isinstance(
+                    e, mp.UnlockNotWritten) else error_text(e)))
+            else:
+                written.append(m)
+
+    def not_all(*why: str) -> None:
+        win.error(_("Not All Updates Installed") if written else _("Update Not Installed"),
+                  "\n\n".join([*why, *([_("Files copied to the device.")] if written else []),
+                               *([upd.not_installed_lines(failed)] if failed else [])]))
+
+    def done(_result) -> None:
+        if failed:
+            not_all()
+        else:
+            win.toast(update_state_text("ready", waiting=len(written),
+                                        mass_storage=s.mass_storage))
+        win.load_section("maps", force=True)
+
+    def stopped(e) -> bool:
+        not_all(error_text(e))
+        return True
+
+    body = "\n\n".join([
+        "\n".join(caption(m.name, m.version, human_size(m.size)) for m in updates),
+        _("Size: {size}").format(size=human_size(sum(m.size for m in updates))),
+        *(_("License: {url}").format(url=url)
+          for url in dict.fromkeys(url for m in updates for url in m.eula_urls)),
+        _("Copying large maps over USB can take tens of minutes.")]) + _cleanup_paragraph(win)
+    confirm(win, "map-update-all", _("Install Updates?"), body,
+            Answer("ok", _("Accept and Install"), lambda: win.run_task(
+                _("Installing Updates…"), writes_to_device(work), done,
+                read_again_after_failure(win, "maps", stopped)), look="suggested"),
+            wide=True)  # room for the name of a map and its size on one line
 
 
 def _old_files_body(files) -> str:

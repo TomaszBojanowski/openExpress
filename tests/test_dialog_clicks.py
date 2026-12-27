@@ -538,6 +538,16 @@ def _map_install(ctx):
     MainWindow._ask_install_map(_maps_window(ctx), m, 1000, 1000, 5000, [])
 
 
+def _map_update_all(ctx):
+    from openexpress.gui.maps_page import confirm_update_all
+
+    win = _maps_window(ctx)
+    win.session.client = types.SimpleNamespace(consumer=types.SimpleNamespace(url_salt="made up"))
+    confirm_update_all(win, [
+        types.SimpleNamespace(size=1000, eula_urls=[], name=f"TopoActive Made-up {part}",
+                              version="2026.20") for part in ("North", "South")])
+
+
 def _map_remove(ctx):
     from openexpress import maps
     from openexpress.gui.app import MainWindow
@@ -829,6 +839,7 @@ OPENERS = {
     "first-sync": _first_sync, "forget-device": _forget_device, "own-map-add": _own_map_add,
     "course-add": _course_add, "course-remove": _course_remove,
     "own-map-remove": _own_map_remove, "map-install": _map_install, "map-remove": _map_remove,
+    "map-update-all": _map_update_all,
     "map-old-files": _map_old_files,
     "safety-cameras-update": _safety_cameras_update,
     "safety-cameras-updated": _safety_cameras_updated,

@@ -338,6 +338,10 @@ than the version Garmin offers says so, and `openexpress maps install` does not 
 older one. Removing it takes its files as the device lists them, and its unlock file; while the
 device does not list them all (for a moment after it is plugged in), it cannot be removed.
 
+**Update All**, shown when more than one map can be updated, asks once with the list and the total
+size, then installs the maps one after another, the smallest first. A map that fails does not stop
+the others, and the message at the end says which ones were not updated and why.
+
 Garmin's map service answers now and then from an older list, which may leave out a map the device
 has. Such a map stays on the page and in `openexpress maps`, with its name and size, as *not on
 Garmin's current list*, and nothing can be done with it until the service names it again.

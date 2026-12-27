@@ -1002,16 +1002,21 @@ def hidden_inside_reason(u: SoftwareUpdate) -> str:
 
 def failed_text(report: InstallReport) -> str:
     """The updates not installed and why, the others having been (InstallReport.failed): in the
-    window's message and on the command line. Those not installed for one reason are said in
-    one line."""
+    window's message and on the command line."""
+    return not_installed_lines([(u.title, u.version, why) for u, why in report.failed])
+
+
+def not_installed_lines(failed: list[tuple[str, str, str]]) -> str:
+    """The updates not installed, each (name, version, why). Those not installed for one reason
+    are said in one line."""
     # TRANSLATORS: after updates were copied: the head of the list of those that were not
     head = ngettext("{count} update was not installed:", "{count} updates were not installed:",
-                    len(report.failed)).format(count=len(report.failed))
-    by_reason: dict[str, list[SoftwareUpdate]] = {}
-    for u, why in report.failed:
-        by_reason.setdefault(why, []).append(u)
+                    len(failed)).format(count=len(failed))
+    by_reason: dict[str, list[tuple[str, str]]] = {}
+    for name, version, why in failed:
+        by_reason.setdefault(why, []).append((name, version))
     lines = []
-    for why, (u, *others) in by_reason.items():
+    for why, ((name, version), *others) in by_reason.items():
         if not others:
             # TRANSLATORS: an update not installed and why ({why}: the error's words)
             line = pgettext("update not installed", "{name} {version}: {why}")
@@ -1020,7 +1025,7 @@ def failed_text(report: InstallReport) -> str:
             # and version, {count}: how many others, {why}: the error's words
             line = ngettext("{name} {version} and {count} more: {why}",
                             "{name} {version} and {count} more: {why}", len(others))
-        lines.append(line.format(name=u.title, version=u.version, count=len(others), why=why))
+        lines.append(line.format(name=name, version=version, count=len(others), why=why))
     return "\n".join([head, *lines])
 
 
@@ -1616,7 +1621,7 @@ def _install(
             except (UpdateError, DeviceError) as e:
                 # One file refused: the others are written all the same (the device's own
                 # software does not depend on an add-on), unless the device is gone.
-                if _gone(storage):
+                if gone(storage):
                     raise
                 log.info("software update: %s %s not installed (%s), the others go on",
                          u.part_number, u.version, type(e).__name__)
@@ -1638,7 +1643,7 @@ def _install(
     return report
 
 
-def _gone(storage: Storage) -> bool:
+def gone(storage: Storage) -> bool:
     """Whether the device's top level can no longer be listed: it is gone (a device that is
     lost, DeviceLost, goes on as it is)."""
     try:

@@ -139,25 +139,26 @@ class OneStopList(Gtk.ListBox):
         return row is not None and row.grab_focus()
 
 
-def wrapping_row(widgets, spacing: int, **props) -> Gtk.Widget:
-    """The widgets side by side and centred, `spacing` apart; those that do not fit the width
-    of the window (MIN_WINDOW at the narrowest) go on to the next line, centred too, `spacing`
-    below."""
+def wrapping_row(widgets, spacing: int, halign: Gtk.Align = Gtk.Align.CENTER,
+                 **props) -> Gtk.Widget:
+    """The widgets side by side at `halign` (centred, or at the end), `spacing` apart; those
+    that do not fit the width of the window (MIN_WINDOW at the narrowest) go on to the next
+    line, placed so too, `spacing` below."""
     if WRAP_BOX is not None:
-        row = WRAP_BOX(child_spacing=spacing, line_spacing=spacing, align=0.5,
-                       halign=Gtk.Align.CENTER, **props)
+        row = WRAP_BOX(child_spacing=spacing, line_spacing=spacing,
+                       align=1.0 if halign == Gtk.Align.END else 0.5, halign=halign, **props)
         for widget in widgets:
             row.append(widget)
         return row
     row = PlainFlow(selection_mode=Gtk.SelectionMode.NONE, homogeneous=False,
                     column_spacing=spacing, row_spacing=spacing, min_children_per_line=1,
-                    max_children_per_line=max(1, len(widgets)), halign=Gtk.Align.CENTER, **props)
+                    max_children_per_line=max(1, len(widgets)), halign=halign, **props)
     row.add_css_class("oe-wrap")  # no room of its own around each widget (start.CSS)
     for widget in widgets:
         row.append(widget)
         place = widget.get_parent()  # the FlowBoxChild it is put in
         place.set_focusable(False)  # the widget itself takes the focus, as in a box
-        place.set_halign(Gtk.Align.CENTER)
+        place.set_halign(halign)
     return row
 
 
