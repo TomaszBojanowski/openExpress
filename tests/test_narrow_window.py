@@ -1483,6 +1483,7 @@ def test_a_tile_its_title_its_numbers_then_its_state_and_day(narrow_window, cloc
 
 
 STATES = {"uploaded": ["uploaded"] * 5, "waiting": ["waiting"] * 5,
+          "rejected": ["rejected"] * 5,
           "mixed": ["waiting", "uploaded", "uploaded", "waiting", "uploaded"]}
 
 

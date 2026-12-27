@@ -266,8 +266,8 @@ def copy_music(win, monkeypatch):
     from openexpress.gui.app import MainWindow
 
     plan = music.CopyPlan(to_copy=[(types.SimpleNamespace(size=100), "Music/one.mp3")])
-    monkeypatch.setattr(music, "scan", lambda paths, device, forced_kind=None: [])
-    monkeypatch.setattr(music, "plan_copy", lambda tracks, device, storage: plan)
+    monkeypatch.setattr(music, "scan", lambda paths, device, forced_kind=None: music.Scanned())
+    monkeypatch.setattr(music, "plan_copy", lambda tracks, device, storage, skipped: plan)
     monkeypatch.setattr(music, "copy", win.fails)
     MainWindow.add_music(win, [Path("one.mp3")], "track")
     return "music", "Music Not Copied"

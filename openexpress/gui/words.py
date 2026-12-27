@@ -706,11 +706,15 @@ def earlier_text(count: int) -> str:
 
 def upload_state_text(state: str) -> str:
     """The upload state of a tile: "uploaded" (the sync's record has the file), "waiting"
-    (kept to upload again)."""
+    (kept to upload again), "rejected" (Garmin did not accept it)."""
     if state == "uploaded":
         # TRANSLATORS: on the tile of an activity: Garmin Connect has this activity, as far as
         # this computer's syncs know
         return pgettext("upload state", "Uploaded")
+    if state == "rejected":
+        # TRANSLATORS: on the tile of an activity: Garmin did not accept its file, which is not
+        # sent again
+        return pgettext("upload state", "Rejected by Garmin")
     # TRANSLATORS: on the tile of an activity: its upload to Garmin Connect failed and is tried
     # again at the next sync
     return pgettext("upload state", "Not uploaded yet")
@@ -1902,6 +1906,11 @@ def satellite_stop_reason(why: str | None) -> str:
 def satellite_result(result) -> str:
     """What was done of the satellite data (satellite.Result, not of a dry run): a line of
     `openexpress sync`, and the toast after the button of the row Satellite Data."""
+    if result.kind == "updated" and result.reason is not None:
+        # TRANSLATORS: `openexpress sync --apply`, and a toast in the window: one of the two
+        # files of satellite data was written; {reason} says why the other was not
+        return _("Satellite data updated ({size}); not all of them: {reason}").format(
+            size=human_size(result.size), reason=satellite_reason(result.reason))
     if result.kind == "updated":
         # TRANSLATORS: `openexpress sync --apply`, and a toast in the window: the satellite data
         # written to the device

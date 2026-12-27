@@ -408,7 +408,7 @@ def test_the_notification_of_the_background_sync_says_what_the_row_says(monkeypa
     monkeypatch.setattr(watch.GLib, "idle_add", lambda fn, *args: shown.append(args))
     watch.Watcher()._sync()
     told = last_sync.describe(summary.record(record["unit_id"]))
-    assert shown[-1] == ("Test watch synced", told.notification)
+    assert shown[-1] == ("Test watch synced with errors", told.notification)
     assert told.notification.splitlines() == [
         "3 new files, 1 uploaded", "Files from the device: activities ×3",
         "1 file was rejected by Garmin", "1 file could not be uploaded",

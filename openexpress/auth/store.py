@@ -84,6 +84,17 @@ def load() -> ConnectAuth:
     return auth
 
 
+def damaged() -> str | None:
+    """That the saved sign-in is damaged, in words; None: it reads, or there is none."""
+    if not _path().exists():
+        return None
+    try:
+        load()
+    except NotLoggedIn as e:
+        return str(e)
+    return None
+
+
 def save(auth: ConnectAuth) -> None:
     paths.write_private(_path(), json.dumps(asdict(auth), indent=2))
     _forget_the_account()

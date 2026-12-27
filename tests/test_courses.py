@@ -3,6 +3,7 @@ offered them, what is read of the device (its courses with their origin, the fil
 saved locations), the plan and the copy of a file, the removal of a course or of a waiting file,
 and the record of the copies. Made-up files on a folder taken as the device; no device."""
 
+import dataclasses
 import json
 import time
 
@@ -664,3 +665,18 @@ def test_courses_remove_matches_a_name_without_letter_case_or_diacritics():
 
     wanted = "cwiczenia lyzwy"
     assert cli._name_key("Ćwiczenia ŁYŻWY") == cli._name_key(wanted) == wanted
+
+
+def test_courses_remove_says_the_folder_was_not_read_never_that_no_course_has_the_name(
+        courses_cli, monkeypatch, capsys):
+    from openexpress import courses
+
+    real = courses.overview
+
+    def unread(*a, **kw):
+        return dataclasses.replace(real(*a, **kw), courses=[], unreadable=("courses",))
+
+    monkeypatch.setattr(courses, "overview", unread)
+    assert run(courses_cli, "remove", "river", "--apply") == 1
+    said = capsys.readouterr().err
+    assert "The courses on the device could not be read." in said and "is named" not in said

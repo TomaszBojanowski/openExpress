@@ -224,6 +224,7 @@ def render_account_row(win) -> None:
         button.set_label(_("Choose Installer…"))
     elif auth is None:
         row.set_title(_("Not Signed In"))
+        row.set_subtitle(store.damaged() or "")
         button.set_label(_("Sign In"))
     else:
         row.set_title(GLib.markup_escape_text(auth.display))

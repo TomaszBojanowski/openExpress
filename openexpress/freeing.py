@@ -467,6 +467,11 @@ class Plan:
     why: str | None
 
     @property
+    def unchecked(self) -> bool:
+        """Whether which dumps are the older or the update files are not known."""
+        return self.older is None or self.why is not None
+
+    @property
     def older(self) -> list[Dump] | None:
         """The dumps but the newest; None: not known (older_dumps)."""
         return older_dumps(self.dumps)

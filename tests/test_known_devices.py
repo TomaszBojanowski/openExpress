@@ -2,6 +2,7 @@
 data folder. All unit IDs here are made up."""
 
 import calendar
+import json
 import logging
 import stat
 from pathlib import Path
@@ -263,6 +264,29 @@ def test_forget_without_apply_forgets_nothing(store, utc, capsys):
         FORGOTTEN_WITH_IT,
         "Dry run: nothing was forgotten. Add --apply to forget it."]
     assert set(known_devices.load()) == {FENIX, 3000000003}
+
+
+@pytest.mark.parametrize(("language", "said"), [
+    ("en", "Its activity journal, 2 activities, is deleted too."),
+    ("pl", "Jego dziennik aktywności, 2 aktywności, też zostanie usunięty.")])
+def test_forget_names_the_activity_journal_that_goes_too(store, utc, capsys, language, said):
+    """The journal may hold activities the device has deleted since: said before it goes."""
+    from fakes import in_language
+
+    from openexpress import activity_journal
+    from openexpress.cli import main
+
+    two_remembered()
+    where = activity_journal.path(FENIX)
+    where.parent.mkdir(parents=True, exist_ok=True)
+    where.write_text("".join(json.dumps(
+        {"v": 1, "kind": "activity", "key": f"made up {n}", "from": "device",
+         "file": {"name": f"{n}.fit", "size": 1000}, "seen": "2026-10-21T12:00:00+02:00",
+         "start": 1100000000 + n, "utc_offset": 0, "sport": 1}) + "\n" for n in range(2)))
+    assert activity_journal.count(where) == 2
+    with in_language(language):
+        assert main(["devices", "--forget", "2"]) == 0
+    assert said in capsys.readouterr().out.splitlines()
 
 
 def test_forget_with_apply_removes_the_entry_and_the_sync_state(store, utc, capsys):

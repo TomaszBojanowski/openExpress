@@ -250,11 +250,14 @@ The map data is © OpenStreetMap contributors, under the Open Database License.
 
 - Activities that Garmin Connect already has (e.g. from the phone) are detected and skipped;
   duplicates are rejected by the server.
+- A file Garmin does not accept is not sent again. The sync says so, with the reason when Garmin
+  gives one, and ends as one with errors.
 - Nothing is uploaded unless the Garmin account has given the consent to upload data from devices
   and has device sync turned on; both are checked before every sync. Files from Garmin Connect are
   still written to the device.
 - A data type one of whose upload locations needs a further consent is not uploaded at all, to any
-  of its locations, until that consent is given.
+  of its locations, until that consent is given; the sync names such data. A consent that could
+  not be checked keeps the data back too, and the sync ends with an error.
 
 ## What Garmin is asked about a device
 

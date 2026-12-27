@@ -192,13 +192,20 @@ def make_client(settings: Settings, need_auth: bool) -> GarminClient:
 
 def cmd_setup(args) -> int:
     settings = Settings.load()
+    missing = False  # a file asked for that is not there
     if args.from_installer:
         from openexpress.installer import consumer_from_installer
 
         consumer = consumer_from_installer(Path(args.from_installer))
         save_consumer(consumer)
-        print(_("Read the application key and download signing data from {file}").format(
-            file=Path(args.from_installer).name))
+        if consumer.url_salt:
+            print(_("Read the application key and download signing data from {file}").format(
+                file=Path(args.from_installer).name))
+        else:
+            # TRANSLATORS: `openexpress setup --from-installer` given a file without the data
+            # map downloads need
+            print(_("Read the application key from {file}, without the download signing data: map "
+                    "downloads will not work").format(file=Path(args.from_installer).name))
     elif args.from_dll:
         from openexpress.installer import refuse_macos_installer
 
@@ -210,6 +217,8 @@ def cmd_setup(args) -> int:
         try:
             consumer = load_consumer()
         except SetupError:
+            if args.utilities_dll:
+                raise  # its data are saved with the key
             consumer = None
     util = Path(args.utilities_dll) if args.utilities_dll else (
         Path(args.from_dll).with_name("Utilities.dll") if args.from_dll else None)
@@ -220,6 +229,7 @@ def cmd_setup(args) -> int:
         else:
             print(_("Warning: {path} not found; map downloads will not work").format(path=util),
                   file=sys.stderr)
+            missing = args.utilities_dll is not None
     if consumer and (args.from_dll or args.key or args.utilities_dll):
         save_consumer(consumer)
         # No part of the key is printed: it comes from the user's own installer.
@@ -255,7 +265,7 @@ def cmd_setup(args) -> int:
         print(_("Activity journal: on") if settings.activity_journal
               # TRANSLATORS: `openexpress setup --activity-journal on|off`: the answer saved
               else _("Activity journal: off"))
-    return 0
+    return 1 if missing else 0
 
 
 def _diagnostics_copy_text(on: bool) -> str:
@@ -388,15 +398,17 @@ def _free_space_command(st, dev, apply: bool) -> int:
         # TRANSLATORS: `openexpress diagnostics --free-space` without --apply
         print(_("Dry run: nothing was copied or removed. Add --apply to copy and remove the "
                 "files listed; that cannot be undone."))
-        return 0
+        return 1 if plan.unchecked else 0
     if (not plan.older or plan.dumps_plan is None) and not plan.updates:
         _print_free_space(plan)  # nothing it may remove, and why
-        return 0
+        return 1 if plan.unchecked else 0
+    if plan.dumps is None:
+        print(_("older memory dumps: not known (their folder could not be listed)"))
     if plan.why is not None:
         # TRANSLATORS: `diagnostics --free-space`: the files of updates the device did not
         # install could not be looked for; {why}: the error, as the command line tells it
         print(_("update files: not checked ({why})").format(why=plan.why))
-    return _free_space(st, dev, plan, client)
+    return _free_space(st, dev, plan, client) or (1 if plan.unchecked else 0)
 
 
 def _count_size(items) -> str:
@@ -453,7 +465,8 @@ def _print_free_space(plan) -> None:
         # install could not be looked for; {why}: the error, as the command line tells it
         print("  " + _("update files: not checked ({why})").format(why=plan.why))
     if not plan.size and not plan.updates:
-        print("  " + _("nothing to remove"))
+        if not plan.unchecked:
+            print("  " + _("nothing to remove"))
     else:
         print("  " + _("in all: {size}").format(size=human_size(plan.size)))
 
@@ -1279,6 +1292,8 @@ def cmd_status(args) -> int:
         auth = None
     print(_("Garmin Connect: signed in as {account}").format(account=auth.masked_display)
           if auth is not None else _("Garmin Connect: not signed in"))
+    if auth is None and (why := store.damaged()):
+        print("  " + why)
     summaries = gio_storage.distinct_devices(
         [gio_storage.probe(f) for f in gio_storage.find_all_devices()])
     if not summaries:
@@ -1556,6 +1571,8 @@ def cmd_devices(args) -> int:
                 "last sync, its connection log, your own maps copied to it and "
                 "the copies of its diagnostic files. Its next sync with this program will be a "
                 "first sync again."))
+        if kept.journal:
+            print(forget.journal_text(kept))
         if kept.pending:
             lost = str(forget.PendingFiles(kept.pending))
             print(lost if args.discard_pending else f"{lost} {anyway}")
@@ -1817,16 +1834,14 @@ def _queue_file_words(found, makers) -> str:
 
 
 def _print_sync_steps(summary, unit_id: int):
-    """The steps of a sync in the words of the details under "Last Sync", its errors and
-    the uploads Connect did not confirm. Its words (last_sync.Told)."""
+    """The steps of a sync in the words of the details under "Last Sync" and its errors. Its
+    words (last_sync.Told)."""
     from openexpress import last_sync
 
     told = last_sync.describe(summary.record(unit_id))
     said = [text for text, _warning in told.steps]
     # TRANSLATORS: after a sync, under its steps: an error of the sync; {error} says what went wrong
     said += ["  " + _("Error: {error}").format(error=error) for error in summary.errors]
-    said += ["  " + _("Warning: Garmin Connect did not confirm processing of {item}").format(
-        item=label) for label in summary.not_confirmed]
     if said:
         print("\n" + "\n".join(said))
     return told
@@ -1906,6 +1921,7 @@ def cmd_backup(args) -> int:
         from openexpress.backup import incomplete_text
 
         print(incomplete_text(res.incomplete))
+        return 1
     return 0
 
 
@@ -2281,7 +2297,10 @@ def cmd_updates(args) -> int:
         print(_("License (EULA): {url}").format(url=e))
     for warning in upd.copy_warnings(chosen):
         print(_(warning))
-    if _loses_data_on_update(client, dev):
+    loses = _loses_data_on_update(client, dev)
+    if loses is None:
+        print(_(upd.DATA_LOSS_UNKNOWN))
+    elif loses:
         print(_(upd.DATA_LOSS_WARNING_DRIVE if getattr(st, "mass_storage", False)
                 and not _drive_synced(client, dev) else upd.DATA_LOSS_WARNING_CLI))
     if not args.apply:
@@ -2290,10 +2309,16 @@ def cmd_updates(args) -> int:
         return 0
     with _progress() as progress:
         tried = {"hidden_trial": _hidden_trial_folder()} if trial else {}
-        rep = upd.install(chosen, st, session=client.http, progress=progress,
-                          unit_id=dev.unit_id, offered=items, **tried)
+        try:
+            rep = upd.install(chosen, st, session=client.http, progress=progress,
+                              unit_id=dev.unit_id, offered=items, **tried)
+        except BaseException as e:  # Ctrl+C too
+            if (before := upd.installed_before(e)) is not None:
+                _print_copied(before)
+                print(upd.stopped_text(before, getattr(st, "mass_storage", False)))
+            raise
     n = len(rep.written)
-    print("\n" + ngettext("Copied {count} file.", "Copied {count} files.", n).format(count=n))
+    _print_copied(rep)
     for u, kept in rep.kept:
         # TRANSLATORS: `openexpress updates --install PART --hidden-folder-trial --apply`, after
         # the copy; {path}: the copy on this computer of the file the update replaced
@@ -2340,9 +2365,14 @@ def _hidden_trial_folder() -> Path:
     return paths.data_dir() / "hidden-folder-trial"
 
 
-def _loses_data_on_update(client, dev) -> bool:
+def _print_copied(rep) -> None:
+    n = len(rep.written)
+    print("\n" + ngettext("Copied {count} file.", "Copied {count} files.", n).format(count=n))
+
+
+def _loses_data_on_update(client, dev) -> bool | None:
     """Whether Garmin files the device (unit-info, asked here once) as a kind that loses the
-    data it holds when its software is updated. A failed request only means no warning."""
+    data it holds when its software is updated; None: the request failed."""
     from openexpress import updates as upd
 
     if not dev.unit_id:
@@ -2351,7 +2381,7 @@ def _loses_data_on_update(client, dev) -> bool:
         info = _unit_info(client, dev)
     except ApiError as e:  # only for a warning; the text may quote the answer
         log.info("updates: unit-info failed (%s), no data-loss check", type(e).__name__)
-        return False
+        return None
     return upd.loses_data_on_update(info)
 
 
@@ -2638,6 +2668,11 @@ def _maps_cleanup(args, dev, st, all_maps) -> int:
     from openexpress import maps as mp
 
     old = mp.leftovers(st, all_maps, mp.unlisted(st, dev, all_maps))
+    if old.held is not None:
+        # TRANSLATORS: `openexpress maps cleanup`; {map}: a map on the device
+        print(_("There are old map files, but {map} may still use them: its version on the device "
+                "is not known.").format(map=old.held))
+        return 0
     if not old:
         # TRANSLATORS: `openexpress maps cleanup` with nothing to do
         print(_("No old map files to remove."))
@@ -2755,8 +2790,14 @@ def cmd_maps(args) -> int:
             if m.would_update and m.restricted is True:
                 print(_("{name}: Garmin does not offer this map in your account's country; "
                         "not updated.").format(name=m.name))
+        for m in all_maps:
+            if m.unseen or m.waiting:
+                print(f"{m.name}: {m.status}")
         if not targets:
-            print(_("All installed maps are up to date."))
+            # Never "up to date" beside a map that is not, or whose files are not seen.
+            if not any(m.would_update or m.incomplete or m.unseen or m.waiting
+                       for m in all_maps):
+                print(_("All installed maps are up to date."))
             if incomplete:
                 print(_incomplete_maps_text(incomplete))
             return 0
@@ -2984,12 +3025,25 @@ def _safety_cameras_update(args, st, dev, client, found, regions) -> int:
         finally:
             said()
         print(_("Unplug the device and check that its safety cameras work."))
+        done = {r.region.number for r in plan.finish}
+        asked = args.region if args.activate_again is None else args.activate_again
+        if (asked is not None and asked not in done) or (args.all and any(
+                r.state == sc.TO_UPDATE for r in regions)):
+            _error(_("The other regions were not updated this time. Run the command again to "
+                     "update them."))
+            return 1
         return 0
 
     chosen, left, licenses = plan.regions, plan.left, plan.licenses
+    unknown = ([r for r in regions if r.state == sc.UNANSWERED]
+               if args.region is None and args.activate_again is None else [])
+    for r in unknown:
+        print(sc.not_updated(r))
+    left_out = 1 if args.all and unknown else 0
     if not chosen:
-        print(_("No region has an update."))
-        return 0
+        if not unknown:
+            print(_("No region has an update."))
+        return left_out
     print(_("This is an experimental feature."))
     # TRANSLATORS: `openexpress safety-cameras update`, before anything is done, after "It has
     # been tried on one car navigator model so far."; {folder}: the device's folder of safety
@@ -3037,7 +3091,7 @@ def _safety_cameras_update(args, st, dev, client, found, regions) -> int:
     print(_("Unplug the device and check that its safety cameras work."))
     if left:
         print(more)
-    return 0
+    return left_out
 
 
 def _safety_cameras_restore(args, st, dev) -> int:
@@ -3287,8 +3341,10 @@ def _remove_app_directly(args, dev, st, state, app, api) -> int:
 def _forget_and_say_removed(args, dev, app, api, removed: list) -> None:
     """After `apps remove` deleted the app's files (`removed`): with --forget the app goes
     from the account's app list too; then how many files were deleted."""
+    from openexpress import ciq
+
     if args.forget:
-        api.forget(dev, [app.app_id])
+        ciq.forget_removed(api, dev, app)
         msg = ngettext("Removed {count} file. Also removed from the app list of your Garmin "
                        "account.",
                        "Removed {count} files. Also removed from the app list of your Garmin "
@@ -3509,9 +3565,9 @@ def cmd_apps(args) -> int:
                     "this device over USB yet; they will be installed by the phone or Garmin "
                     "Express.").format(
                 names=", ".join(for_phone)))
-        if not rep.installed and not rep.failed and not rep.for_phone:
-            print(_("The server has not queued the app yet; run `openexpress sync` in a moment."))
-        return 0 if not rep.failed and not skipped else 1
+        if rep.not_queued:
+            print(ciq.not_queued_text(rep.not_queued))
+        return 0 if not rep.failed and not rep.not_queued and not skipped else 1
 
     app = _find_app(state.apps, args.name, APP_TYPE_OPTIONS.get(getattr(args, "type", None)),
                     also={a.app_id: a.name for a in account})
@@ -3833,12 +3889,19 @@ def _waiting_line(waiting) -> str:
     return "  " + " · ".join(parts)
 
 
+def _courses_unread() -> list[tuple[str, str]]:
+    """The parts of courses.Overview.unreadable a name is looked for in, and what is said."""
+    return [("courses", _("The courses on the device could not be read.")),
+            ("waiting", _("The files waiting for the device could not be read."))]
+
+
 def _courses_lines(seen) -> list[str]:
     """The lines of `courses`: the device's courses, the GPX files waiting for it and how many
     saved locations it keeps."""
     lines = []
+    unread = dict(_courses_unread())
     if "courses" in seen.unreadable:
-        lines.append(_("The courses on the device could not be read."))
+        lines.append(unread["courses"])
     elif seen.courses:
         # TRANSLATORS: CLI heading above the list of the device's courses
         lines.append(ngettext("{count} course on the device:", "{count} courses on the device:",
@@ -3847,7 +3910,7 @@ def _courses_lines(seen) -> list[str]:
     else:
         lines.append(_("No courses on the device."))
     if "waiting" in seen.unreadable:
-        lines.append(_("The files waiting for the device could not be read."))
+        lines.append(unread["waiting"])
     elif seen.waiting:
         # TRANSLATORS: CLI heading above the GPX files copied to the device that it has not
         # made courses of yet (it does when it is unplugged)
@@ -3918,6 +3981,10 @@ def _courses_remove(args, dev, st, seen) -> int:
 
     found = ([item for item in shown if wanted in names(item)]
              or [item for item in shown if any(wanted in n for n in names(item))])
+    unread = [text for part, text in _courses_unread() if part in seen.unreadable]
+    if not found and unread:
+        _error(" ".join(unread))
+        return 1
     if len(found) != 1:
         listed = ", ".join(item.title if item.title == item.filename
                            else f"{item.title} ({item.filename})" for item in found)
@@ -4091,7 +4158,9 @@ def cmd_music(args) -> int:
 
     if cmd == "add":
         tracks = music.scan([Path(p) for p in args.paths], dev, forced_kind=args.kind)
-        plan = music.plan_copy(tracks, dev, st)
+        plan = music.plan_copy(tracks, dev, st, tracks.left_out)
+        # Asked before anything is copied: a device without playlists refuses it here.
+        replaces = bool(args.playlist) and music.replaces_playlist(dev, st, args.playlist)
         if plan.already:
             print(ngettext("Found {count} playable file; {to_copy} to copy ({size}), "
                            "{already} already on the device.",
@@ -4116,6 +4185,13 @@ def cmd_music(args) -> int:
         if plan.replaced:
             # Also when the list above is cut short.
             print(music.replaced_text(plan))
+        for line in music.skipped_lines(plan):
+            print(line)
+        if not tracks:
+            return 1  # nothing the device plays: no playlist of it either
+        if replaces:
+            print(_("A playlist with this name is already on the device and "
+                    "will be replaced."))
         if not args.apply:
             print(_("Dry run: nothing was changed. Add --apply."))
             return 0
@@ -4128,7 +4204,9 @@ def cmd_music(args) -> int:
             print(_("Playlist: {path}").format(
                 path=music.write_playlist(dev, st, args.playlist, dests)))
         print(_("Done."))
-        return 0
+        # A file asked for by its name was not added; one found in a folder is only told.
+        named = {Path(p).name for p in args.paths if Path(p).expanduser().is_file()}
+        return 1 if any(name in named for name, _why in tracks.left_out) else 0
 
     if cmd == "playlist":
         plan = music.plan_playlist(Path(args.m3u), dev, st, args.name)
@@ -4158,7 +4236,12 @@ def cmd_music(args) -> int:
     items = music.list_device(dev, st)
     pls = music.list_playlists(dev, st)
     roots = music.kind_roots(dev)
-    matches = match_music_paths([i.path for i in items] + pls, roots, args.paths)
+    found = [i.path for i in items] + pls
+    for pattern in args.paths:
+        if not match_music_paths(found, roots, [pattern]):
+            raise music.MusicError(_("Nothing on the device matches “{text}”; nothing was "
+                                     "removed.").format(text=pattern))
+    matches = match_music_paths(found, roots, args.paths)
     print(_("Files to remove: {count}").format(count=len(matches)))
     for m in matches:
         print(f"  - {m}")

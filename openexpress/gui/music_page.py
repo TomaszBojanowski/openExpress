@@ -153,7 +153,7 @@ class MusicPage:
 
         def plan():
             tracks = music.scan(files, s.device, forced_kind=None if kind == "track" else kind)
-            return music.plan_copy(tracks, s.device, s.storage)
+            return music.plan_copy(tracks, s.device, s.storage, tracks.left_out)
 
         def copy(p):
             self.run_task(
@@ -165,6 +165,9 @@ class MusicPage:
                 read_again_after_failure(self, "music"), failed_title=_("Music Not Copied"))
 
         def ask_copy(p):
+            if not p.to_copy and p.skipped:
+                self.error(_("No Tracks to Add"), "\n".join(music.skipped_lines(p)), private=True)
+                return
             if not p.to_copy:
                 self.toast(_("Nothing new to copy"))
                 return
@@ -199,8 +202,8 @@ class MusicPage:
             # TRANSLATORS: in the question before music is copied, when none of it is on the
             # device yet; {size}: e.g. 1.2 GB
             text = _("{size} will be copied to the device.").format(size=human_size(plan.size))
-        replaced = music.replaced_text(plan)
-        return f"{text}\n\n{replaced}" if replaced else text
+        parts = [text, music.replaced_text(plan), "\n".join(music.skipped_lines(plan))]
+        return "\n\n".join(part for part in parts if part)
 
     @staticmethod
     def _playlist_summary(plan, in_flatpak: bool = False) -> str:

@@ -1556,6 +1556,8 @@ def drive_volume(volume) -> tuple[str, GarminUsb, bool] | None:
 # A drive may come a moment after its USB device: the window looks for them again a few times
 # (gui/detection.py, look_again_for_drives).
 _without_drive: frozenset[UsbAddress] = frozenset()
+# Whether the last look found a mounted Garmin drive whose GarminDevice.xml does not read.
+_drive_without_xml = False
 
 
 def drives_without_a_volume() -> frozenset[UsbAddress]:
@@ -1646,8 +1648,11 @@ def _drive_of_unsupported(mount) -> bool:
 def find_ums_devices() -> list[FoundDevice]:
     """The mounted Garmin devices in mass storage mode that have GARMIN/GarminDevice.xml, in
     any letter case, then those that are not mounted (_unmounted_drives, `mounted` False).
-    Only the folder listings on the way to that file are read."""
+    Only the folder listings on the way to that file are read. Whether a mounted one lacks it
+    or cannot be read is kept for drive_notice_text."""
+    global _drive_without_xml
     found = []
+    without_xml = False
     usb_seen: set[UsbAddress] = set()  # the USB addresses of the drives looked at
     for mount in Gio.VolumeMonitor.get().get_mounts():
         usb = garmin_ums(mount)
@@ -1680,9 +1685,11 @@ def find_ums_devices() -> list[FoundDevice]:
             # No path in the log: it has the user name.
             log.info("device: a Garmin drive (USB %s) without GARMIN/GarminDevice.xml, skipped",
                      usb.usb_id)
+            without_xml = True
             continue
         found.append(FoundDevice(root.get_uri(), mount.get_name(), True, mount.get_volume(),
                                  usb, kind="ums"))
+    _drive_without_xml = without_xml
     found += _unmounted_drives(seen=usb_seen)
     return found
 
@@ -2451,11 +2458,17 @@ def flatpak_drive_text() -> str:
 
 
 def drive_notice_text() -> str:
-    """A Garmin drive on USB that cannot be opened: ejected by openExpress, not mounted, or
-    out of the sandbox's sight (the same words in the window and on the command line)."""
+    """A Garmin drive on USB that cannot be opened: ejected by openExpress, not mounted, out
+    of the sandbox's sight, or mounted without a GarminDevice.xml that reads (the same words in
+    the window and on the command line)."""
     if ejected_drive_waits():
         return ejected_text()
-    return flatpak_drive_text() if drive_hidden_in_sandbox() else drive_not_mounted_text()
+    if drive_hidden_in_sandbox():
+        return flatpak_drive_text()
+    if _drive_without_xml:
+        return _("The Garmin device is connected as a USB drive, but openExpress cannot read "
+                 "GARMIN/GarminDevice.xml on it. Unplug the cable and plug it in again.")
+    return drive_not_mounted_text()
 
 
 def _vfs():

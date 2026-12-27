@@ -41,6 +41,10 @@ PODCAST_WORDS = ("podcast", "подкаст")
 AUDIOBOOK_WORDS = ("audiobook", "audio book", "hörbuch", "hoerbuch", "spoken word", "speech",
                    "audiobooki", "książka", "livre audio", "audiolibro")
 _BAD = re.compile(r'[<>:"/\\|?*\x00-\x1f]')
+# The files of a folder that are audio: one of them the device does not play is said, a cover
+# or a text beside them is not.
+AUDIO = frozenset(("aac", "adts", "aif", "aiff", "alac", "ape", "flac", "m4a", "m4b", "m4p", "mp3",
+                   "mpc", "oga", "ogg", "opus", "wav", "wma", "wv"))
 SPACE_MARGIN = 20 * 1024 * 1024
 
 
@@ -148,9 +152,39 @@ def _disc_number(value: str) -> int | None:
     return n if n > 0 else None
 
 
-def scan(paths: list[Path], device: GarminDevice, forced_kind: str | None = None) -> list[Track]:
-    """Finds audio files under `paths` that the watch can play."""
-    tracks = []
+class Scanned(list):
+    """The tracks found (a list of Track), and `left_out`: the audio files and the folders that
+    cannot be added, each a name and why."""
+
+    def __init__(self):
+        super().__init__()
+        self.left_out: list[tuple[str, str]] = []
+
+
+def _files_under(folder: Path, left_out: list[tuple[str, str]]) -> list[Path]:
+    """Every file under `folder`, linked folders too (each folder once); one that cannot be
+    read goes to `left_out`."""
+    seen: set[str] = set()
+    found = []
+
+    def not_read(e: OSError) -> None:
+        left_out.append((Path(e.filename).name, applog.system_words(e) or type(e).__name__))
+
+    for where, folders, names in os.walk(folder, followlinks=True, onerror=not_read):
+        real = os.path.realpath(where)
+        if real in seen:
+            folders.clear()
+            continue
+        seen.add(real)
+        found += [Path(where, name) for name in names]
+    return sorted(p for p in found if p.is_file())
+
+
+def scan(paths: list[Path], device: GarminDevice, forced_kind: str | None = None) -> Scanned:
+    """Finds audio files under `paths` that the watch can play, and names those it cannot."""
+    if forced_kind:
+        media_dir(device, forced_kind)  # raises when the device takes none
+    tracks = Scanned()
     # (file, folders between the scanned directory and the file); None for files given directly
     files: list[tuple[Path, tuple[str, ...] | None]] = []
     for p in paths:
@@ -159,13 +193,19 @@ def scan(paths: list[Path], device: GarminDevice, forced_kind: str | None = None
             files.append((p, None))
         elif p.is_dir():
             files += [(x, x.relative_to(p).parent.parts)
-                      for x in sorted(x for x in p.rglob("*") if x.is_file())]
+                      for x in _files_under(p, tracks.left_out)]
         else:
             raise MusicError(_("Not found: {path}").format(path=p))
     for f, folders in files:
         tags = read_tags(f)
         kind = classify(tags.get("genre", ""), forced_kind)
-        if f.suffix.lower().lstrip(".") not in supported_extensions(device, kind):
+        if not device.targets(KINDS[kind]):
+            kind = "track"  # e.g. a podcast on a device with a folder for music only
+        extension = f.suffix.lower().lstrip(".")
+        if extension not in supported_extensions(device, kind):
+            if folders is None or extension in AUDIO:
+                # TRANSLATORS: in brackets after a track that cannot be added
+                tracks.left_out.append((f.name, _("format not supported by the device")))
             continue
         # Folder names are a fallback only inside a scanned library (…/Artist/Album/file).
         folders = folders or ()
@@ -218,6 +258,7 @@ class CopyPlan:
     already: list[tuple[Track, str]] = field(default_factory=list)
     # Of `to_copy`: the files that are on the device with another size, and that size.
     replaced: dict[str, int] = field(default_factory=dict)
+    skipped: list[tuple[str, str]] = field(default_factory=list)  # (name, reason)
 
     @property
     def size(self) -> int:
@@ -246,8 +287,10 @@ def _with_name(dest: str, name: str) -> str:
     return posixpath.join(parent, name) if parent else name
 
 
-def plan_copy(tracks: list[Track], device: GarminDevice, storage: Storage) -> CopyPlan:
-    plan = CopyPlan()
+def plan_copy(tracks: list[Track], device: GarminDevice, storage: Storage,
+              skipped: list[tuple[str, str]] = ()) -> CopyPlan:
+    """What copying `tracks` does; `skipped`: what was left out of them (Scanned.left_out)."""
+    plan = CopyPlan(skipped=list(skipped))
     used: set[str] = set()
     for t in tracks:
         dest = t.device_path(device)
@@ -322,6 +365,12 @@ def _playlist_path(device: GarminDevice, name: str) -> str:
     return posixpath.join(files[0].path.strip("/"), safe(name) + ".m3u8")
 
 
+def replaces_playlist(device: GarminDevice, storage: Storage, name: str) -> bool:
+    """Whether a playlist of this name is on the device; MusicError for a device without
+    playlists."""
+    return storage.resolve(_playlist_path(device, name)) is not None
+
+
 def write_playlist(device: GarminDevice, storage: Storage, name: str,
                    device_paths: list[str]) -> str:
     path = _playlist_path(device, name)
@@ -332,7 +381,8 @@ def write_playlist(device: GarminDevice, storage: Storage, name: str,
 def read_m3u(path: Path) -> list[Path]:
     """Reads a local .m3u/.m3u8 playlist; relative entries are relative to the playlist."""
     out = []
-    for line in path.read_text(encoding="utf-8", errors="replace").splitlines():
+    # Programs of Windows begin the file with a mark of UTF-8, which is no part of its line.
+    for line in path.read_text(encoding="utf-8-sig", errors="replace").splitlines():
         line = line.strip()
         if not line or line.startswith("#"):
             continue
@@ -363,7 +413,7 @@ def plan_playlist(m3u: Path, device: GarminDevice, storage: Storage,
     """
     m3u = Path(m3u)
     name = name or m3u.stem
-    target = _playlist_path(device, name)  # before the playlist is read
+    replaces = replaces_playlist(device, storage, name)  # before the playlist is read
     tracks: dict[Path, Track] = {}  # one copy per local file, however often it is listed
     order: list[Path] = []
     skipped: list[tuple[str, str]] = []
@@ -377,18 +427,19 @@ def plan_playlist(m3u: Path, device: GarminDevice, storage: Storage,
         if key not in tracks:
             found = scan([entry], device)
             if not found:
-                skipped.append((entry.name, _("format not supported by the device")))
+                skipped += found.left_out
                 continue
             tracks[key] = found[0]
         order.append(key)
     copy_plan = plan_copy(list(tracks.values()), device, storage)
     dest = {t.local.resolve(): d for t, d in copy_plan.to_copy + copy_plan.already}
-    return PlaylistPlan(name, storage.resolve(target) is not None, copy_plan, skipped,
+    return PlaylistPlan(name, replaces, copy_plan, skipped,
                         [dest[key] for key in order])
 
 
-def skipped_lines(plan: PlaylistPlan, in_flatpak: bool = False) -> list[str]:
-    """The tracks of the playlist that are left out, each with its reason; [] when none."""
+def skipped_lines(plan: PlaylistPlan | CopyPlan, in_flatpak: bool = False) -> list[str]:
+    """The tracks that are left out, each with its reason; [] when none. `in_flatpak`: of a
+    playlist, whose files the Flatpak may not see."""
     if not plan.skipped:
         return []
     lines = [ngettext("{count} track cannot be added:", "{count} tracks cannot be added:",

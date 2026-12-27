@@ -128,6 +128,13 @@ class Registration:
     status: str  # e.g. "active" or "retired"; "" when not told
 
 
+def no_file_text() -> str:
+    """The error of an item of the queue without a file (GarminClient.download_message)."""
+    # TRANSLATORS: an error of a sync or of an app installation, after the name of a course,
+    # workout or app
+    return _("Garmin Connect has no file for it and took it off the queue; add it again")
+
+
 @dataclass
 class UploadResult:
     status: int

@@ -367,3 +367,123 @@ def test_the_command_line_says_a_drive_taken_out_and_ends_with_1(iq_device, monk
     assert capsys.readouterr().err.splitlines()[-1] == (
         "Error: The device was disconnected while openExpress was working with it. Plug it back "
         "in and try again.")
+
+
+# --- what is left out is said ----------------------------------------------------------------------
+
+
+@pytest.fixture
+def add(iq_device, monkeypatch, xdg, capsys):
+    """add(*options): `openexpress music add` on the made-up watch (MP3 music and podcasts); its
+    exit code, the lines it said and its error."""
+    storage, dev = iq_device
+    monkeypatch.setattr(cli, "open_device", lambda args: (storage, dev))
+
+    def run(*options):
+        code = main(["music", "add", *map(str, options)])
+        said = capsys.readouterr()
+        return code, said.out.splitlines(), said.err.splitlines()
+
+    run.root, run.device = storage.root, dev
+    return run
+
+
+def _library(root: Path, *names) -> Path:
+    for name in names:
+        (root / "lib" / name).parent.mkdir(parents=True, exist_ok=True)
+        (root / "lib" / name).write_bytes(b"made-up audio")
+    return root / "lib"
+
+
+NO_FORMAT = "format not supported by the device"
+
+
+def test_music_add_names_the_audio_files_it_leaves_out(add, tmp_path):
+    """Audio of a format the device does not declare; a cover or a text of the folder is none."""
+    lib = _library(tmp_path, "a/1.mp3", "a/2.flac", "a/3.ogg", "a/cover.jpg", "a/notes.txt")
+    code, said, _err = add(lib, "--apply")
+    assert code == 0 and said[-1] == "Done."
+    at = said.index("2 tracks cannot be added:")
+    assert said[at + 1:at + 3] == [f"• 2.flac ({NO_FORMAT})", f"• 3.ogg ({NO_FORMAT})"]
+    assert not any("cover" in line or "notes" in line for line in said)
+
+
+def test_music_add_with_nothing_the_device_plays_ends_with_1_and_no_playlist(add, tmp_path):
+    lib = _library(tmp_path, "1.flac")
+    before = sorted(add.root.rglob("*"))
+    code, said, _err = add(lib, "--playlist", "Run", "--apply")
+    assert code == 1 and f"• 1.flac ({NO_FORMAT})" in said and "Done." not in said
+    assert sorted(add.root.rglob("*")) == before
+
+
+def test_music_add_says_the_playlist_it_replaces(add, tmp_path):
+    lib = _library(tmp_path, "1.mp3")
+    (add.root / "Music").mkdir(exist_ok=True)
+    (add.root / "Music/Run.m3u8").write_text("Music/old.mp3\n")
+    code, said, _err = add(lib, "--playlist", "Run")
+    assert code == 0
+    assert "A playlist with this name is already on the device and will be replaced." in said
+
+
+def test_music_add_with_a_playlist_a_device_does_not_take_copies_nothing(add, tmp_path,
+                                                                         monkeypatch):
+    lib = _library(tmp_path, "1.mp3")
+    monkeypatch.setattr(add.device, "files", [f for f in add.device.files
+                                              if f.datatype != "MEDIA_PLAYLIST"])
+    code, _said, err = add(lib, "--playlist", "Run", "--apply")
+    assert code == 1 and err[-1] == "Error: This device does not support playlists"
+    assert not list((add.root / "Music").rglob("*.mp3"))
+
+
+def test_a_podcast_goes_with_the_music_on_a_device_without_podcasts(add, tmp_path, monkeypatch):
+    lib = _library(tmp_path, "1.mp3")
+    monkeypatch.setattr(music, "read_tags", lambda path: {"genre": "Podcast"})
+    assert music.scan([lib], add.device)[0].kind == "podcast"
+    monkeypatch.setattr(add.device, "files", [f for f in add.device.files
+                                              if f.datatype != "MEDIA_PODCAST"])
+    assert [t.kind for t in music.scan([lib], add.device)] == ["track"]
+
+
+def test_a_linked_folder_is_read_and_one_that_cannot_be_is_said(add, tmp_path):
+    lib = _library(tmp_path, "1.mp3", "locked/2.mp3")
+    _library(tmp_path / "other disk", "3.mp3")
+    (lib / "linked").symlink_to(tmp_path / "other disk/lib")
+    (lib / "linked/round").symlink_to(lib)  # a link back is no endless walk
+    (lib / "locked").chmod(0)
+    try:
+        code, said, _err = add(lib)
+    finally:
+        (lib / "locked").chmod(0o700)
+    assert code == 0 and said[0].startswith("Found 2 playable files")
+    assert [line for line in said if line.startswith("• locked (")]
+
+
+def test_music_remove_with_a_text_that_matches_nothing_removes_nothing(iq_device, monkeypatch,
+                                                                       xdg, capsys):
+    storage, dev = iq_device
+    drive = _drive(storage.root)
+    monkeypatch.setattr(cli, "open_device", lambda args: (drive, dev))
+    assert main(["music", "remove", "Album B", "Albun C", "--apply"]) == 1
+    assert capsys.readouterr().err.splitlines()[-1] == (
+        "Error: Nothing on the device matches “Albun C”; nothing was removed.")
+    assert (storage.root / "Music/Artist A/Album B/01 Song.mp3").exists()
+
+
+def test_a_playlist_of_windows_begins_with_its_first_track(tmp_path):
+    """A mark of UTF-8 before the first line is no part of it."""
+    lib = _library(tmp_path, "1.mp3")
+    (lib / "w.m3u8").write_bytes(b"\xef\xbb\xbf" + b"1.mp3\r\n")
+    assert music.read_m3u(lib / "w.m3u8") == [lib / "1.mp3"]
+
+
+@pytest.mark.parametrize(("by_name", "code"), [(True, 1), (False, 0)], ids=["named", "in-folder"])
+def test_a_file_asked_for_by_name_and_left_out_is_an_error_one_of_a_folder_is_not(
+        iq_device, device_root, tmp_path, by_name, code):
+    from openexpress.cli import main
+
+    folder = tmp_path / "songs"
+    folder.mkdir()
+    for name in ("a.mp3", "b.flac"):
+        (folder / name).write_bytes(b"made up")
+    asked = sorted(folder.iterdir()) if by_name else [folder]
+    assert main(["--path", str(device_root), "music", "add", *map(str, asked), "--apply"]) == code

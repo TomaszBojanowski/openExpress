@@ -447,7 +447,7 @@ def test_the_command_line_frees_the_dumps_when_the_updates_cannot_be_checked(
                         lambda client, storage, device, fresh=False:
                         ([], "no connection to the update server"))
     code, out = run_cli(st, "--free-space", capsys=capsys)
-    assert code == 0
+    assert code == 1  # not all of what was asked for was looked at
     assert "  update files: not checked (no connection to the update server)" in out
     assert "  older memory dumps: 3 (2.5 kB); the newest stays" in out
 
@@ -1636,3 +1636,43 @@ def test_each_removal_reaches_the_disk_at_once(tmp_path, clock, small_limit, mon
     removed_from = {(st.root / p).parent for p, _s in freed.removed}
     assert removed_from == {st.root / "GARMIN" / "Debug" / "dump", st.root / "GARMIN" / "Debug"}
     assert removed_from <= set(synced)
+
+
+@pytest.mark.parametrize("apply", [(), ("--apply",)], ids=["dry-run", "apply"])
+def test_nothing_to_remove_is_never_said_of_files_that_were_not_checked(
+        tmp_path, clock, small_limit, capsys, monkeypatch, apply):
+    st, _dev = make_device(tmp_path, dumps=[])
+    monkeypatch.setattr(freeing, "updates_not_installed",
+                        lambda client, storage, device, fresh=False: ([], "no connection"))
+    code, out = run_cli(st, "--free-space", *apply, capsys=capsys)
+    assert code == 1 and "  update files: not checked (no connection)" in out
+    assert "nothing to remove" not in out
+
+
+def test_dumps_that_could_not_be_listed_are_said_with_apply_too(tmp_path, clock, small_limit,
+                                                                capsys, monkeypatch):
+    from openexpress import diagnostics
+    from openexpress.device.storage import DeviceError
+
+    st, _dev = make_device(tmp_path, dumps=[])
+    (st.root / "GARMIN" / "RemoteSW").mkdir()
+    (st.root / "GARMIN" / "RemoteSW" / "GPS.GCD").write_bytes(b"g" * 40)
+    offered(monkeypatch, st, update("GARMIN/RemoteSW/GPS.GCD", size=40))
+
+    def refused(_storage):
+        raise DeviceError("made-up refusal")
+
+    monkeypatch.setattr(diagnostics, "dump_files", refused)
+    code, out = run_cli(st, "--free-space", "--apply", capsys=capsys)
+    assert code == 1
+    assert "older memory dumps: not known (their folder could not be listed)" in out
+    assert not (st.root / "GARMIN" / "RemoteSW" / "GPS.GCD").exists()
+
+
+def test_nothing_to_remove_is_never_said_when_the_newest_dump_is_not_known(
+        tmp_path, clock, small_limit, no_update_check, capsys, monkeypatch):
+    st, _dev = make_device(tmp_path)
+    monkeypatch.setattr(freeing, "older_dumps", lambda dumps: None)
+    code, out = run_cli(st, "--free-space", capsys=capsys)
+    assert code == 1 and "not known (the newest cannot be determined)" in out
+    assert "nothing to remove" not in out

@@ -99,7 +99,7 @@ def test_the_command_line_says_it_after_the_copy(device_root, tmp_path, capsys):
 
     _device(device_root)
     assert main(["--path", str(device_root), "backup", "--apply",
-                 "--dest", str(tmp_path / "bk")]) == 0
+                 "--dest", str(tmp_path / "bk")]) == 1
     out = capsys.readouterr().out.splitlines()
     assert out[-1] == TEXT
 

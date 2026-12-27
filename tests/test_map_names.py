@@ -444,7 +444,8 @@ def test_an_update_written_over_the_old_file_is_not_offered_again(served, device
     assert main(["maps"]) == 0
     assert "will be loaded after the device is unplugged" in capsys.readouterr().out
     assert main(["maps", "update", "--apply"]) == 0
-    assert "All installed maps are up to date." in capsys.readouterr().out
+    out = capsys.readouterr().out
+    assert "will be loaded after the device is unplugged" in out and "up to date" not in out
     assert server.asked == asked
 
 

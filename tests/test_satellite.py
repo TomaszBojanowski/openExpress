@@ -1884,3 +1884,18 @@ def test_a_folder_not_read_at_the_end_of_a_sync_is_no_error_of_the_sync(tmp_path
         assert satellite.update(device, storage) is None
     assert server.asked == 0 and storage.writes == []
     assert "satellite data: not looked at (FolderNotRead)" in caplog.text
+
+
+def test_one_of_two_files_written_is_said_with_why_the_other_was_not(tmp_path, clock, monkeypatch):
+    storage, device = fenix(tmp_path, clock, {"GPE.bin": hours_ago(clock, 100),
+                                              "GPES.bin": hours_ago(clock, 5)})
+    satellite.update(device, storage)
+    satellite.set_on(UNIT, True)
+    served = made_up_rx(GPES, hours_ago(clock, 0.5))[0]
+    rx_server(monkeypatch, {GPES.url: [rx_answer(served)],
+                            GPE.url: [rx_answer(gzip.compress(b"another", mtime=0))]})
+    result = satellite.update(device, storage)
+    assert result == satellite.Result("updated", len(served), satellite.FORMAT)
+    assert satellite.load(UNIT).error == satellite.FORMAT  # said by the row and by status too
+    assert cli._satellite_result(result).endswith(
+        "; not all of them: Garmin's file is not in the format the device has")

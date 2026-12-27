@@ -853,7 +853,8 @@ def _dialog(monkeypatch, part, answer=None, device=None):
     items = updates.parse_updates(lower_keys(answer or server_answer()), device)
     asked = []
     monkeypatch.setattr(Adw.AlertDialog, "present", lambda self, parent: asked.append(self))
-    win = stand_in(session=types.SimpleNamespace(device=device), updates_cache=items)
+    win = stand_in(session=types.SimpleNamespace(device=device, unit_info_answer={}),
+                   updates_cache=items)
     MainWindow.confirm_update(win, next(u for u in items if u.part_number == part))
     (dialog,) = asked
     return dialog

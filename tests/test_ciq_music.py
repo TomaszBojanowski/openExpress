@@ -4083,3 +4083,96 @@ def test_an_app_folder_not_read_stops_the_apps_of_a_sync_and_not_the_sync(iq_dev
     errors = []
     assert service._install_queued_apps(s, [FACE_MESSAGE], lambda m: None, errors, []) == []
     assert errors == ["Connect IQ: " + NOT_READ.format(folder="GARMIN/APPS")]
+
+
+def test_the_window_names_the_files_left_out_before_it_copies(iq_device, tmp_path):
+    from openexpress.gui.app import MainWindow
+
+    st, dev = iq_device
+    for name in ("1.mp3", "2.flac"):
+        (tmp_path / name).write_bytes(b"made-up audio")
+    tracks = music.scan([tmp_path], dev)
+    said = MainWindow._copy_summary(music.plan_copy(tracks, dev, st, tracks.left_out))
+    assert said.splitlines()[-2:] == ["1 track cannot be added:",
+                                      "• 2.flac (format not supported by the device)"]
+
+
+def test_the_window_with_nothing_the_device_plays_says_why(iq_device, tmp_path):
+    from fakes import window_methods
+
+    st, dev = iq_device
+    (tmp_path / "2.flac").write_bytes(b"made-up audio")
+    shown = []
+    win = stand_in(session=device_session(storage=st, device=dev), run_task=RunNow(),
+                   error=lambda title, text, private=False: shown.append((title, text, private)))
+    window_methods(win, ["add_music"])
+    win.add_music([tmp_path / "2.flac"], "track")
+    why = "1 track cannot be added:\n• 2.flac (format not supported by the device)"
+    assert shown == [("No Tracks to Add", why, True)]
+
+
+# --- every app asked for is told of ------------------------------------------------------------------
+
+NOT_QUEUED = ("Not queued by Garmin Connect yet: Second Face. Try again in a moment.")
+FOR_PHONE = ("Second Face: openExpress cannot install this app on this device over USB yet. It "
+             "waits in the queue in Garmin Connect and will be installed by the phone or Garmin "
+             "Express.")
+SECOND = uuid.UUID("11111111-2222-3333-4444-555555555555")
+
+
+def test_an_app_garmin_has_not_queued_yet_is_named_beside_the_one_installed(
+        iq_device, device_root, apps_cli, monkeypatch, capsys):
+    from openexpress.cli import main
+
+    monkeypatch.setattr(FakeStore, "updates", lambda self, device, installed, locale: [
+        store_app(FACE, "Face It"), store_app(SECOND, "Second Face")])
+    assert main(["--path", str(device_root), "apps", "update", "--apply"]) == 1
+    out = capsys.readouterr().out.splitlines()
+    assert "Installed: Face It" in out and out[-1] == NOT_QUEUED
+
+
+@pytest.mark.parametrize(("report", "title", "lines"), [
+    ({"installed": ["Face It"], "not_queued": ["Second Face"]}, "Not All Apps Installed",
+     ["Installed Face It", NOT_QUEUED]),
+    ({"not_queued": ["Second Face"]}, "Not All Apps Installed", [NOT_QUEUED]),
+    ({"installed": ["Face It"], "for_phone": ["Second Face"]}, "Not All Apps Installed",
+     ["Installed Face It", FOR_PHONE])])
+def test_the_window_tells_of_the_apps_not_installed_beside_those_that_were(
+        iq_device, monkeypatch, in_the_window, report, title, lines):
+    from fakes import window_methods
+
+    from openexpress import service
+
+    st, dev = iq_device
+    shown = []
+    in_the_window("inform", lambda win, name, heading, text, **_k: shown.append((heading, text)))
+    monkeypatch.setattr(ciq, "install_apps",
+                        lambda *a, **k: ciq.IqInstallReport(**report))
+    monkeypatch.setattr(service, "require_account_device", lambda *a, **k: [])
+    win = stand_in(session=device_session(storage=st, device=dev), run_task=RunNow(),
+                   load_section=lambda *a, **k: None, progress=None, _updated_apps=set(),
+                   toast=lambda text: shown.append(text))
+    window_methods(win, ["_install_apps", "_for_phone_text"])
+    win._install_apps([store_app(FACE, "Face It")])
+    assert shown == [(title, "\n".join(lines))]
+
+
+GONE_HERE = ("FaceIt2 was removed from the device, but not from the app list of your Garmin "
+             "account: HTTP 500")
+
+
+def test_an_app_removed_whose_account_step_fails_is_said_as_that(iq_device, device_root,
+                                                                 apps_cli, monkeypatch, capsys):
+    from openexpress.cli import main
+    from openexpress.connect import ApiError
+
+    def fails(self, device, app_ids):
+        raise ApiError("HTTP 500", 500)
+
+    monkeypatch.setattr(FakeStore, "forget", fails)
+    with_phone_installed_face(device_root)
+    (device_root / "GARMIN/APPS/MEDIA/GACF4619.PRG").write_bytes(b"x")
+    assert main(["--path", str(device_root), "apps", "remove", "FaceIt2", "--forget",
+                 "--apply"]) == 1
+    assert capsys.readouterr().err.splitlines()[-1] == "Error: " + GONE_HERE
+    assert not (device_root / "GARMIN/APPS/MEDIA/GACF4619.PRG").exists()

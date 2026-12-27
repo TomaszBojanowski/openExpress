@@ -142,6 +142,9 @@ DATA_LOSS_WARNING_CLI = N_("Warning: installing an update erases the data stored
 DATA_LOSS_WARNING_DRIVE = N_("Warning: installing an update erases the data stored on this "
                              "device. openExpress cannot sync this device: sync it with the "
                              "Garmin Connect app first, or the data not uploaded yet is lost.")
+# Said instead when Garmin's server could not tell whether the device is one of them.
+DATA_LOSS_UNKNOWN = N_("Could not check whether installing an update erases the data stored on "
+                       "this device. Sync it first to be safe.")
 # The offered updates named one by one in the log, at most.
 LOG_ITEMS = 20
 # Said when the server offers beta versions to the device ("accesslevel" of the answer, e.g.
@@ -1035,6 +1038,17 @@ def power_needed(written: list[SoftwareUpdate]) -> bool:
     return any(u.is_system and u.hidden_folder is not None for u in written)
 
 
+def stopped_text(report: InstallReport, on_drive: bool, window: bool = False) -> str:
+    """What to tell of an install that stopped, beside its error: the updates refused before,
+    what to do for those copied (not `on_drive`: a drive is ejected first), and the power."""
+    parts = [failed_text(report)] if report.failed else []
+    if not on_drive:
+        parts.append(_(finish_steps(report.written, window)))
+    if power_needed(report.written):
+        parts.append(power_text())
+    return "\n\n".join(parts)
+
+
 def power_text() -> str:
     # TRANSLATORS: after the device's own software was written into the folder a car navigator
     # hides: it installs it once unplugged, and must not lose power meanwhile
@@ -1795,6 +1809,12 @@ def choice_text(offered: list[SoftwareUpdate], chosen: list[SoftwareUpdate]) -> 
     return text
 
 
+def installed_before(error: BaseException) -> InstallReport | None:
+    """What an install wrote to the device before `error` stopped it: the callers tell it with
+    the error, as the device installs it all the same. None: nothing."""
+    return getattr(error, "installed_before", None)
+
+
 def install(*args, unit_id: int | None = None, offered: list[SoftwareUpdate] | None = None,
             **kwargs) -> InstallReport:
     """Install software updates (see _install), holding the cache from the download to the
@@ -1810,6 +1830,10 @@ def install(*args, unit_id: int | None = None, offered: list[SoftwareUpdate] | N
     try:
         with cache.using():
             return _install(*args, report=report, **kwargs)
+    except BaseException as e:  # Ctrl+C too
+        if report.written:
+            e.installed_before = report  # what is on the device already (installed_before)
+        raise
     finally:
         answers.forget_device(answers.SOFTWARE_UPDATES, unit_id)
         # Also what was written before a failure; never a test drive's, which carries a real

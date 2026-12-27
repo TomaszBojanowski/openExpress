@@ -420,6 +420,7 @@ class Added:
     not_whole: int = 0
     seconds: float = 0.0
     written_elsewhere: int = 0
+    failed: bool = False  # not read or not written (at_connection)
 
 
 def at_connection(device, storage, ownership_error=None, backups: Path | None = None,
@@ -446,7 +447,7 @@ def at_connection(device, storage, ownership_error=None, backups: Path | None = 
         raise
     except Exception as e:  # noqa: BLE001 - a side line: never a failed connection
         log.info("activity journal: not written (%s)", type(e).__name__)
-        return None
+        return Added(failed=True)
 
 
 def _deleted_meanwhile(where: Path, was_there: bool, did: Added, started: float) -> bool:

@@ -179,6 +179,7 @@ class OtherRecords:
     last synced the device (None: not known)."""
 
     completed: dict[str, frozenset[str]]
+    rejected: dict[str, frozenset[str]]
     singleton_md5: dict[str, str]
     unacked: frozenset[str]
     last_sync: float | None
@@ -222,12 +223,16 @@ def other_install_records(unit_id: int) -> OtherRecords | None:
     unacked = _read_json(device / "sync" / "unacked.json")
     last = _read_json(device / "last_sync.json")
     state = state if isinstance(state, dict) else {}
-    completed = state.get("completed") if isinstance(state.get("completed"), dict) else {}
+
+    def names(key: str) -> dict[str, frozenset[str]]:
+        kept = state.get(key) if isinstance(state.get(key), dict) else {}
+        return {str(k): frozenset(str(n).casefold() for n in v)
+                for k, v in kept.items() if isinstance(v, list)}
+
     md5s = state.get("singleton_md5") if isinstance(state.get("singleton_md5"), dict) else {}
     when = last.get("time") if isinstance(last, dict) else None
     records = OtherRecords(
-        completed={str(k): frozenset(str(n).casefold() for n in v)
-                   for k, v in completed.items() if isinstance(v, list)},
+        completed=names("completed"), rejected=names("rejected"),
         singleton_md5={str(k): str(v) for k, v in md5s.items()},
         unacked=frozenset(str(i) for i in unacked) if isinstance(unacked, list) else frozenset(),
         last_sync=float(when) if _a_time(when) else None)
@@ -248,6 +253,10 @@ class SyncState:
         self.completed: dict[str, set[str]] = {
             k: set(v) for k, v in data.get("completed", {}).items()
         }
+        # Of these, the files Garmin did not accept: done (not sent again), not uploaded.
+        self.rejected: dict[str, set[str]] = {
+            k: set(v) for k, v in data.get("rejected", {}).items()
+        }
         self.singleton_md5: dict[str, str] = data.get("singleton_md5", {})
         # The other install's records of the device (adopt); None: none read.
         self.other: OtherRecords | None = None
@@ -260,6 +269,9 @@ class SyncState:
         for datatype, names in other.completed.items():
             mine = self.completed.setdefault(datatype, set())
             self.adopted += len(names - mine)
+            refused = other.rejected.get(datatype, frozenset()) - mine
+            if refused:
+                self.rejected.setdefault(datatype, set()).update(refused)
             mine |= names
 
     @property
@@ -276,6 +288,11 @@ class SyncState:
 
     def mark_completed(self, datatype: str, name: str) -> None:
         self.completed.setdefault(datatype, set()).add(name.casefold())
+
+    def mark_rejected(self, datatype: str, name: str) -> None:
+        """A file Garmin did not accept: done, so never sent again, but not uploaded."""
+        self.mark_completed(datatype, name)
+        self.rejected.setdefault(datatype, set()).add(name.casefold())
 
     def singleton_changed(self, datatype: str, path: str, digest: str) -> bool:
         key = f"{datatype}:{path.casefold()}"
@@ -323,6 +340,7 @@ class SyncState:
         """Written whole or not at all, readable by its owner only (paths.write_private)."""
         data = {
             "completed": {k: sorted(v) for k, v in sorted(self.completed.items())},
+            "rejected": {k: sorted(v) for k, v in sorted(self.rejected.items())},
             "singleton_md5": dict(sorted(self.singleton_md5.items())),
         }
         paths.write_private(self.file, json.dumps(data, indent=1))
@@ -361,6 +379,11 @@ class UploadPlan:
     skipped_types: dict[str, str] = field(default_factory=dict)
     already_done: int = 0
     ecg_recordings: int = 0  # on the device, never uploaded (HEALTH_TYPES)
+    # Of `skipped_types`, those with files on the device: kept back for a consent the account
+    # has not given, and for one that could not be checked.
+    no_consent: list[str] = field(default_factory=list)
+    unchecked: list[str] = field(default_factory=list)
+    diagnostics: list[str] = field(default_factory=list)  # … and those left out as diagnostics
 
 
 def is_diagnostic(datatype: str, url: str) -> bool:
@@ -368,7 +391,7 @@ def is_diagnostic(datatype: str, url: str) -> bool:
 
 
 def parse_locations(dt: dict, include_consent: bool,
-                    consent_granted: Callable[[str], bool] | None = None,
+                    consent_granted: Callable[[str], bool | None] | None = None,
                     ) -> tuple[list[UploadLocation], list[UploadLocation]]:
     """Return (used, skipped) upload locations for an OMT data type. A location that names
     required consents is used only when `consent_granted` says each is given (skipped without
@@ -430,6 +453,18 @@ def _count_files(storage: Storage, sources) -> int:
     return sum(1 for _file in files_of(storage, sources))
 
 
+def _any_waits(storage: Storage, sources, state: SyncState) -> bool:
+    """Whether the device has a file of these sources that is not uploaded yet."""
+    for source, path, entry in files_of(storage, sources):
+        if source.datatype in MULTI_FILE_TYPES:
+            if not state.is_completed(source.datatype, posixpath.basename(path)):
+                return True
+        elif state.singleton_changed(source.datatype, path, md5(
+                whole_reads.whole_file(storage, path, entry.size))):
+            return True
+    return False
+
+
 def plan_uploads(
     device: GarminDevice,
     storage: Storage,
@@ -438,8 +473,10 @@ def plan_uploads(
     include_consent_locations: bool = False,
     only_types: set[str] | None = None,
     include_diagnostics: bool = False,
-    consent_granted: Callable[[str], bool] | None = None,
+    consent_granted: Callable[[str], bool | None] | None = None,
 ) -> UploadPlan:
+    """`consent_granted`: whether the account gives a consent (None: it could not be
+    checked)."""
     plan = UploadPlan()
     for dt in upload_config.get("datatypes") or []:
         name = dt.get("datatypename") or ""
@@ -460,15 +497,22 @@ def plan_uploads(
                     # TRANSLATORS: sync dry run, after "skipped: ": diagnostic data kept back unless
                     # the option is given; keep "--include-diagnostics"
                     plan.skipped_types[name] = _("diagnostics/telemetry (--include-diagnostics)")
+                    plan.diagnostics.append(name)
                 continue
         if skipped:
             # As Garmin Express: a consent missing for any location keeps the whole data
             # type back, also from its locations that need no consent.
-            if _sources_for(device, dt):
-                consents = ", ".join(
-                    sorted({c for s in skipped for c in s.consent_types}) or ["?"])
-                plan.skipped_types[name] = _("consent not given ({consents})").format(
-                    consents=consents)
+            sources = _sources_for(device, dt)
+            if sources:
+                asked = sorted({c for s in skipped for c in s.consent_types})
+                unchecked = consent_granted is not None and any(
+                    consent_granted(c) is None for c in asked)
+                # TRANSLATORS: sync dry run, after "skipped: "; {consents}: technical names
+                why = (_("the consent could not be checked ({consents})") if unchecked
+                       else _("consent not given ({consents})"))
+                plan.skipped_types[name] = why.format(consents=", ".join(asked) or "?")
+                if _any_waits(storage, sources, state):
+                    (plan.unchecked if unchecked else plan.no_consent).append(name)
             continue
         if not locations:
             continue
@@ -515,6 +559,8 @@ class UploadReport:
     duplicates: list[str] = field(default_factory=list)
     already_in_connect: list[str] = field(default_factory=list)
     rejected: list[str] = field(default_factory=list)
+    # Why Garmin did not accept each of `rejected`, as far as it says.
+    why_rejected: dict[str, str] = field(default_factory=dict)
     failed: list[tuple[str, str]] = field(default_factory=list)
     not_confirmed: list[str] = field(default_factory=list)
     tracker_conflict: list[str] = field(default_factory=list)
@@ -720,6 +766,8 @@ def _upload_one(c, data, label, last, client, state, report, stop_types) -> None
     ok = True
     error = ""
     outcome = "uploaded"
+    why = ""  # why a location did not accept it
+    had = False  # a location took it or has it already
     taken = False  # a location answered for good (not one that needs a consent refusing it)
     refused = False  # Garmin Connect has no consent for the file (412): it is not taken at all
     for loc in c.locations:
@@ -738,7 +786,7 @@ def _upload_one(c, data, label, last, client, state, report, stop_types) -> None
             break
         codes = _failure_codes(res.body) if 200 <= res.status < 300 else set()
         if res.status == 409:
-            outcome = "duplicate"
+            outcome, had = "duplicate", True
         elif res.status == 412:
             # Garmin Connect has no consent for this file. At a location that needs a consent
             # (HRV, skin temperature) it is that location's refusal, as below; at one that
@@ -755,7 +803,9 @@ def _upload_one(c, data, label, last, client, state, report, stop_types) -> None
         elif res.status == TRACKER_CONFLICT or TRACKER_CONFLICT in codes:
             outcome = "tracker_conflict"
         elif res.status in REJECTED_HTTP:
-            outcome = "rejected"
+            if not had:
+                outcome = "rejected"
+            why = _why_rejected(res)
             # Why, as far as the server says it: the type, never the name of the file.
             log.warning("upload rejected: %s (%s), HTTP %d, answer: %s", c.datatype,
                         applog.size(len(data)), res.status, applog.answer_excerpt(res.body))
@@ -777,6 +827,7 @@ def _upload_one(c, data, label, last, client, state, report, stop_types) -> None
                     st = None
                 if st != 201:
                     report.not_confirmed.append(label)
+            had = True
         elif (loc.requires_consent and 400 <= res.status < 500
               and res.status not in RETRYABLE_CLIENT_HTTP):
             # Optional location (e.g. HRV, skin temperature) refused by the server.
@@ -794,8 +845,15 @@ def _upload_one(c, data, label, last, client, state, report, stop_types) -> None
             stop_types.add(c.datatype)
         return
     if ok:
+        if outcome == "rejected" and had:
+            outcome = "uploaded"
+        if outcome == "rejected":
+            report.why_rejected[label] = why
         if c.multi:
-            state.mark_completed(c.datatype, c.name)
+            if outcome == "rejected":
+                state.mark_rejected(c.datatype, c.name)
+            else:
+                state.mark_completed(c.datatype, c.name)
             state.drop_pending(c.datatype, c.name)
         elif c.device_path:
             state.mark_singleton(c.datatype, c.device_path, md5(data))
@@ -809,6 +867,18 @@ def _upload_one(c, data, label, last, client, state, report, stop_types) -> None
                 state.keep_pending(c.datatype, c.name, data)
             if c.datatype in ORDERED_TYPES:
                 stop_types.add(c.datatype)
+
+
+def _why_rejected(res) -> str:
+    """Why the server did not accept a file, in its own words, else by its HTTP code."""
+    try:
+        for failure in res.body["detailedimportresult"]["failures"]:
+            for message in failure["messages"]:
+                if said := message["content"].strip():
+                    return said
+    except (AttributeError, KeyError, TypeError):
+        pass  # an answer of another shape
+    return f"HTTP {res.status}"
 
 
 def _failure_codes(body) -> set[int]:

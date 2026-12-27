@@ -323,6 +323,6 @@ def test_what_was_uploaded_is_told_when_the_sync_stops_after_it(device_root, xdg
         "",
         "Files from the device: activities, monitoring",
         "1 file could not be uploaded",
-        "  Error: FIT_TYPE_32/M1.FIT: HTTP 500",
-        "  Warning: Garmin Connect did not confirm processing of FIT_TYPE_4/2026-10-02-10-00-00.fit"]
+        "Warning: Garmin Connect did not confirm processing of FIT_TYPE_4/2026-10-02-10-00-00.fit",
+        "  Error: FIT_TYPE_32/M1.FIT: HTTP 500"]
     assert said.err.splitlines()[-1].startswith("Network error: ")

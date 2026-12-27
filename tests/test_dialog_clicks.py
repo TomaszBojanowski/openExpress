@@ -318,7 +318,7 @@ def test_closing_while_a_task_runs_asks_to_wait(click):
 
 INFORMS = {"close-busy", "order-none-differs", "ejected", "error", "backup-incomplete",
            "safety-cameras-updated", "safety-cameras-nothing-to-restore",
-           "apps-queued", "add-to-account-refused", "added-not-listed", "added-not-checked",
+           "apps-queued", "apps-left", "add-to-account-refused", "added-not-listed", "added-not-checked",
            "update-done", "update-finish", "free-not-removed", "free-stopped",
            "free-device-changed"}
 AFTER_ESCAPE = {}
@@ -373,15 +373,17 @@ def _app_permissions(ctx):
     MainWindow.confirm_permissions(win, [plain, asking], [asking])
 
 
-def _apps_queued(ctx):
-    """Apps that only Garmin Connect on the phone installs: a message, not an error."""
+def _apps_queued(ctx, not_queued=None):
+    """Apps that only Garmin Connect on the phone installs, and those Garmin has not queued
+    yet (`not_queued`): a message, not an error."""
     from openexpress.gui.app import MainWindow
 
     ctx.monkeypatch.setattr(service, "require_account_device", _note(ctx, "owner"))
     ctx.monkeypatch.setattr(ciq, "StoreApi", lambda client: object())
     ctx.monkeypatch.setattr(ciq, "install_apps", lambda *a, **kw: types.SimpleNamespace(
         needs_consent=[], updated_ids=[], failed=[], for_phone=["Face It"], installed=[],
-        sandboxed=[], sandboxed_updates=[], no_app_list=False))
+        sandboxed=[], sandboxed_updates=[], no_app_list=False,
+        not_queued=not_queued or []))
     win = _escape_window(ctx, progress=lambda message: None,
                          _for_phone_text=MainWindow._for_phone_text)
     MainWindow._install_apps(win, [types.SimpleNamespace(name="Face It")])
@@ -599,8 +601,8 @@ def _music_copy(ctx):
     from openexpress import music
     from openexpress.gui.app import MainWindow
 
-    ctx.monkeypatch.setattr(music, "scan", lambda paths, device, forced_kind=None: [])
-    ctx.monkeypatch.setattr(music, "plan_copy", lambda tracks, device, storage:
+    ctx.monkeypatch.setattr(music, "scan", lambda paths, device, forced_kind=None: music.Scanned())
+    ctx.monkeypatch.setattr(music, "plan_copy", lambda tracks, device, storage, left_out:
                             types.SimpleNamespace(to_copy=["one"]))
     win = _escape_window(ctx, _copy_summary=lambda plan: "1 file", fraction=lambda *a: None)
     MainWindow.add_music(win, [Path("/made/up/Song.mp3")], "track")
@@ -802,6 +804,7 @@ OPENERS = {
     "order-choose": lambda ctx: _order(ctx, True), "order-restore": _order_restore,
     "app-permissions": _app_permissions, "app-forget": _app_forget, "app-remove": _app_remove,
     "apps-queued": _apps_queued,
+    "apps-left": lambda ctx: _apps_queued(ctx, not_queued=["Second Face"]),
     "primary-wearable": _primary_wearable, "primary-training": _primary_training,
     "add-to-account": _add_to_account,
     "add-to-account-refused": lambda ctx: _added(ctx, refusal=OtherOwner("made up", False)),

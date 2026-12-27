@@ -500,15 +500,22 @@ class AppsPage:
                 log.warning("apps: %d not installed, their new permissions not allowed",
                             len(rep.needs_consent))
             self._updated_apps = set(self._updated_apps) | set(rep.updated_ids)
+            left = ([self._for_phone_text(rep.for_phone, rep.sandboxed, rep.sandboxed_updates,
+                                          rep.no_app_list)] if rep.for_phone else []) + (
+                [ciq.not_queued_text(rep.not_queued)] if rep.not_queued else [])
             if rep.failed:
                 # What was written first, then each app that was not (the USB connection
                 # to renew, if any, comes last).
                 self.error(_("Apps Not Installed"), "\n".join(
-                    [*AppsPage._written_apps(rep), *(f"{n}: {e}" for n, e in rep.failed)]))
-            elif rep.for_phone and not rep.installed:
+                    [*AppsPage._written_apps(rep), *left, *(f"{n}: {e}" for n, e in rep.failed)]))
+            elif rep.not_queued or (rep.for_phone and rep.installed):
+                # TRANSLATORS: heading of the message after some of the apps chosen were
+                # installed and others not (the text says which and why)
+                inform(self, "apps-left", _("Not All Apps Installed"),
+                       "\n".join([*AppsPage._written_apps(rep), *left]))
+            elif rep.for_phone:
                 # Not an error: Garmin Connect on the phone installs them.
-                inform(self, "apps-queued", _("Queued in Garmin Connect"), self._for_phone_text(
-                    rep.for_phone, rep.sandboxed, rep.sandboxed_updates, rep.no_app_list))
+                inform(self, "apps-queued", _("Queued in Garmin Connect"), left[0])
             elif rep.installed and all(n in rep.updated for n in rep.installed):
                 self.toast(ciq.update_written_text(rep.installed))
             elif rep.installed and all(n in rep.direct for n in rep.installed):
@@ -517,8 +524,6 @@ class AppsPage:
                 # TRANSLATORS: toast after apps were installed ({names}: their names,
                 # comma-separated)
                 self.toast(_("Installed {names}").format(names=", ".join(rep.installed)))
-            else:
-                self.toast(_("Queued; it will be installed on the next sync"))
             self.load_section("apps", force=True)
 
         self.run_task(_("Installing Apps…"), writes_to_device(work), done,
@@ -617,12 +622,21 @@ class AppsPage:
                 if forget:
                     service.require_account_device(s.client, s.device.unit_id, fresh=True,
                                                    part_number=s.device.part_number)
-                removed = ciq.remove(s.device, s.storage, app)
+                ciq.remove(s.device, s.storage, app)
                 if forget:
-                    ciq.StoreApi(s.client).forget(s.device, [app.app_id])
-                return removed
+                    try:
+                        ciq.forget_removed(ciq.StoreApi(s.client), s.device, app)
+                    except ciq.CiqError as e:
+                        return e
+                return None
 
-            def done(_removed):
+            def done(left):
+                if left is not None:
+                    # TRANSLATORS: heading of the message after an app was removed from the
+                    # device and the account could not be asked to take it off its list
+                    self.error(_("Still in the Account"), str(left))
+                    self.load_section("apps", force=True)
+                    return
                 # TRANSLATORS: toasts after an app was removed from the device ({name}: its
                 # name); the second when a direct USB connection wrote the change
                 self.toast(_("Removed {name}; the device finishes the removal after it is "

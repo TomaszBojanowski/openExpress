@@ -200,3 +200,122 @@ def test_network_error_is_a_clean_user_error(device_root, xdg, fake_client, caps
     said = capsys.readouterr()
     assert "could not be reached (no connection)." in said.out
     assert "Traceback" not in said.out + said.err
+
+
+# --- what a sync did not do is said, with exit code 1 when a server or a file is to blame ----------
+
+
+def _synced(device_root, capsys, *options) -> tuple[int, list[str]]:
+    """The exit code of a whole sync and the lines it said."""
+    code = main(["--path", str(device_root), "sync", "--apply", "--all", *options])
+    return code, capsys.readouterr().out.splitlines()
+
+
+def test_a_file_garmin_does_not_accept_is_an_error_that_says_why_once(device_root, xdg,
+                                                                       fake_client, capsys):
+    fake_client["client"] = FakeClient(status=413)
+    code, said = _synced(device_root, capsys)
+    assert code == 1
+    assert ("  Error: FIT_TYPE_4/2026-10-01-10-00-00.fit: Garmin did not accept the file "
+            "(HTTP 413); it is not sent again") in said
+    assert said[-1].startswith("Done with ")
+    fake_client["client"] = FakeClient()
+    code, said = _synced(device_root, capsys)
+    assert code == 0 and fake_client["client"].uploads == [] and said[-1] == "Done."
+
+
+def _consents(**answers):
+    """An account with the upload consent, whose further consent SPECIAL is as `answers` say, and
+    upload settings with a type that needs it (the watch has one file of it)."""
+    from test_upload_consent import CONFIG, OPT_IN, Account
+
+    class WithTheType(Account):
+        def upload_settings(self, unit_id):
+            return CONFIG
+
+    return WithTheType(consent={"DI_CONNECT_UPLOAD": OPT_IN, **answers})
+
+
+NO_CONSENT = "Not uploaded without your consent in Garmin Connect: monitoring"
+
+
+def test_a_type_kept_back_for_a_consent_is_said_and_is_no_error(device_root, xdg, fake_client,
+                                                               capsys):
+    fake_client["client"] = _consents(SPECIAL_CONSENT={"useroption": "opt-out"})
+    code, said = _synced(device_root, capsys)
+    assert code == 0 and NO_CONSENT in said
+
+
+def test_a_file_refused_for_want_of_a_consent_is_said_and_is_no_error(device_root, xdg,
+                                                                     fake_client, capsys):
+    fake_client["client"] = FakeClient(status=412)
+    code, said = _synced(device_root, capsys)
+    assert code == 0
+    assert "Not uploaded without your consent in Garmin Connect: activities ×2" in said
+
+
+def test_a_consent_that_could_not_be_checked_is_an_error(device_root, xdg, fake_client, capsys):
+    from openexpress.connect import ApiError
+
+    fake_client["client"] = _consents(SPECIAL_CONSENT=ApiError("HTTP 500", 500))
+    code, said = _synced(device_root, capsys)
+    assert code == 1 and NO_CONSENT not in said
+    assert ("  Error: monitoring: not uploaded, as the consent could not be checked; try again "
+            "later") in said
+    capsys.readouterr()
+    assert main(["--path", str(device_root), "sync"]) == 0  # the dry run says the same
+    assert "skipped: the consent could not be checked (SPECIAL_CONSENT)" in capsys.readouterr().out
+
+
+def test_an_upload_garmin_did_not_confirm_is_said_in_the_steps_of_the_sync(device_root, xdg,
+                                                                          fake_client, capsys):
+    """The window and the notification tell the steps: the command line is not the only one to
+    say it."""
+    from openexpress import last_sync
+    from openexpress.connect import UploadResult
+
+    class Unsure(FakeClient):
+        def upload_file(self, url, data, **kw):
+            super().upload_file(url, data, **kw)
+            return UploadResult(201, {}, "https://x.example/activity-service/1", 10)
+
+        def poll_location(self, url, delay):
+            return 0
+
+    fake_client["client"] = Unsure()
+    code, said = _synced(device_root, capsys)
+    line = ("Warning: Garmin Connect did not confirm processing of "
+            "FIT_TYPE_4/2026-10-01-10-00-00.fit")
+    assert code == 0 and said.count(line) == 1
+    assert (line, True) in last_sync.describe(service.load_last_sync(1234567890)).steps
+
+
+def test_a_queued_file_garmin_does_not_have_is_an_error(device_root, xdg, fake_client, capsys):
+    fake_client["client"] = FakeClient(messages=COURSES[:1])
+    code, said = _synced(device_root, capsys)
+    assert code == 1
+    assert ("  Error: FIT_TYPE_6: Route 1: Garmin Connect has no file for it and took it off the "
+            "queue; add it again") in said
+
+
+def test_a_type_garmin_does_not_take_is_an_error_and_not_nothing_to_upload(device_root, xdg,
+                                                                          fake_client, capsys):
+    assert main(["--path", str(device_root), "sync", "--type", "FIT_TYP_4"]) == 1
+    assert capsys.readouterr().err.splitlines()[-1] == (
+        "Error: Garmin takes no data of the type FIT_TYP_4 from this device.")
+    assert main(["--path", str(device_root), "sync", "--type", "FIT_TYPE_4"]) == 0
+
+
+def test_diagnostics_asked_for_by_type_without_the_option_are_said(device_root, xdg, fake_client,
+                                                                  capsys):
+    class Diagnostics(FakeClient):
+        def upload_settings(self, unit_id):
+            return {"datatypes": [{"datatypename": "ErrorShutdownReports", "uploadlocations": [
+                {"url": "https://up.example/errors"}], "expectedsources": [
+                {"path": "GARMIN/Debug", "fileextension": "txt"}]}]}
+
+    fake_client["client"] = Diagnostics()
+    code, said = _synced(device_root, capsys, "--type", "ErrorShutdownReports")
+    assert code == 1
+    assert ("  Error: ErrorShutdownReports: skipped: diagnostics/telemetry "
+            "(--include-diagnostics)") in said
