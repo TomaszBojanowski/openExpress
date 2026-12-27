@@ -67,7 +67,8 @@ class EmptyPackage(FakeClient):
         return None  # 204 or 404: the client gives no content
 
 
-def test_an_empty_package_is_taken_off_the_queue_with_a_line_in_the_log(iq_device, caplog):
+def test_an_empty_package_is_off_the_queue_and_not_installed(iq_device, caplog):
+    NO_FILE = ("Garmin Connect has no file for it and removed it from the queue; add it again")
     st, dev = iq_device
     messages = [{"messageid": 7, "devicexmldatatype": "IQWatchFaces",
                  "metadata": {"messageurl": "x", "messagename": "Face It",
@@ -75,7 +76,9 @@ def test_an_empty_package_is_taken_off_the_queue_with_a_line_in_the_log(iq_devic
     client = EmptyPackage()
     with caplog.at_level(logging.INFO, logger="openexpress.ciq"):
         rep = ciq.install_queued(dev, st, client, messages, known={})
-    assert client.acks == [7] and rep.installed == [] and rep.failed == []
+    assert client.acks == [7] and rep.installed == []
+    # Off the queue, so the next sync does not bring it: said, not called queued.
+    assert rep.failed == [("Face It", NO_FILE)]
     assert not (st.root / "GARMIN/APPS/MEDIA").exists() or not list(
         (st.root / "GARMIN/APPS/MEDIA").iterdir())
     assert not (st.root / "GARMIN/APPS/IN.BIN").exists()

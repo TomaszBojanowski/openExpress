@@ -1418,3 +1418,18 @@ def test_set_as_primary_wearable_asks_first_then_sets(device, monkeypatch):
     assert calls["toasts"] == ["Primary wearable changed"] and calls["overviews"] == 1
     (devices,) = calls["accounts"]  # the tiles' chip "Primary" from the list read back
     assert next(d for d in devices if d["unitid"] == UNIT)["primaryactivitytrackerindicator"]
+
+
+@pytest.mark.parametrize(("errors", "title"), [
+    ([], "Test watch synced"), (["made-up error"], "Test watch synced with errors")])
+def test_the_title_of_the_notification_says_a_sync_with_errors(
+        device_root, xdg, device, watcher, monkeypatch, errors, title):
+    from openexpress import watch
+
+    client = make_client([{"unitid": UNIT}])
+    sync.SyncState(UNIT).save()
+    monkeypatch.setattr(watcher, "_open_session", lambda: session(device_root, device, client))
+    monkeypatch.setattr(watch.service, "run_sync",
+                        lambda s, **kw: service.SyncSummary(errors=errors))
+    watcher._sync()
+    assert watcher.notes[-1][0] == title

@@ -30,7 +30,7 @@ def page(in_the_window, monkeypatch):
     def remove(storage, paths, kind_roots=()):
         roots[:] = kind_roots
         removed.extend(paths)
-        return paths
+        return music.Removed(paths)
 
     monkeypatch.setattr(music, "remove", remove)
     win, section = page_window("music")

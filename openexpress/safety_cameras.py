@@ -559,11 +559,11 @@ def choose(regions: list[Listed], unit_id: int, *, number: int | None = None,
             "Garmin's server may have counted it. To send it again: openexpress safety-cameras "
             "update --activate-again {number}").format(number=wanted))
     if region.state not in (TO_UPDATE, UNANSWERED):
-        raise _not_updated(region)
+        raise not_updated(region)
     return [region]
 
 
-def _not_updated(region: Listed) -> SafetyCameraError:
+def not_updated(region: Listed) -> SafetyCameraError:
     """The refusal to update a region that is in a state no update takes."""
     # TRANSLATORS: `openexpress safety-cameras update --region N`, and an update of a region
     # that changed since it was listed; {state}: the state of the region as the list gives it,
@@ -752,7 +752,7 @@ def update(storage: Storage, device: GarminDevice, regions: list[Listed], *, htt
                          n, len(regions)).in_task(before, steps))
                 now = _as_now(storage, device, region)
                 if now.state != region.state:
-                    raise _not_updated(now)
+                    raise not_updated(now)
                 _activate(run, region, activate)
                 write(storage, run, region, progress, n, len(regions), before + 1, steps)
                 if done is not None:

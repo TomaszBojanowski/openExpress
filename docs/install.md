@@ -22,6 +22,7 @@ Requirements:
 - Linux with Python 3.11+, `requests`, PyGObject 3.46+ with GTK 4 and its cairo support (pycairo),
   libadwaita 1.5+, WebKitGTK 6.0 (login window) and GIO/gvfs (MTP). Optional: `7z` (7-Zip or p7zip;
   setup needs it only for a Garmin Express installer older than version 8), `mutagen` (music tags),
+  `ffmpeg` (music the device does not play converted to MP3),
   `libusb-1.0` (a direct USB connection: Connect IQ apps and updates in folders hidden from the file
   manager, satellite data, hidden crash logs, a car navigator's `.System`; usually installed),
   libshumate 1.1+ (the map on the page of an activity; without libshumate the page says so and has

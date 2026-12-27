@@ -236,6 +236,11 @@ The map data is © OpenStreetMap contributors, under the Open Database License.
   memory dump, a file of a backup or of a sync) is copied whole into the cache first
   (`device-reads`, readable only by you) and read there. The copy is deleted as soon as it is
   read; one left by a run that ended during the copy is deleted at a later start of openExpress.
+- Music converted to MP3 is made in the cache (`converted-music`, readable only by you) by the
+  `ffmpeg` of your computer or of the Flatpak, and deleted once it is copied; what a run that was
+  killed left is deleted at a later conversion. To know a converted track on the device without
+  converting it again, the cache keeps `converted-music.json` (at most 20,000 entries): a hash of
+  the file's path, size and time on your computer, and the size of its MP3. No name is kept.
 - A folder is created in a place the file manager does not show only for a software update:
   when the device's `GarminDevice.xml` names the folder for its own components inside a folder
   that is seen (such as `GARMIN`), Garmin's server sends an update for it, and the device does
@@ -250,11 +255,15 @@ The map data is © OpenStreetMap contributors, under the Open Database License.
 
 - Activities that Garmin Connect already has (e.g. from the phone) are detected and skipped;
   duplicates are rejected by the server.
+- A file Garmin does not accept is not sent again. The sync says so, with the reason when Garmin
+  gives one, and ends as one with errors.
 - Nothing is uploaded unless the Garmin account has given the consent to upload data from devices
   and has device sync turned on; both are checked before every sync. Files from Garmin Connect are
   still written to the device.
 - A data type one of whose upload locations needs a further consent is not uploaded at all, to any
-  of its locations, until that consent is given.
+  of its locations, until that consent is given; the sync names such data (a consent Garmin Connect has no record of
+  counts as not given). A consent that could
+  not be checked keeps the data back too, and the sync ends with an error.
 
 ## What Garmin is asked about a device
 

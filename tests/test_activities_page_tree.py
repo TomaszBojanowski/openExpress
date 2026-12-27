@@ -662,6 +662,17 @@ def test_the_reading_tells_its_progress_then_the_page_comes(tmp_path):
     assert says(section, "1 new activity")
 
 
+def test_a_journal_not_brought_up_to_date_never_says_that_nothing_is_new(tmp_path):
+    answer(True)
+    session = write_device(tmp_path / "device", A_WEEK)
+    keep_journal(session, before=datetime(2026, 10, 29, 20, 0))
+    session.journal_failed = True
+    _win, section = page_of(session)
+    assert says(section, "Could Not Check for New Activities")
+    assert says(section, "The activity journal could not be updated; the log says why")
+    assert not says(section, "No new activities")
+
+
 def test_none_new_then_new_at_the_next_connection(tmp_path, monkeypatch):
     """No new activity since the connection before; at the next connection one more on the
     device, read into the journal: the page a fresh window draws, with it."""

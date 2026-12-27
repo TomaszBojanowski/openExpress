@@ -28,6 +28,7 @@ from openexpress.connect import (
     OwnershipError,
     OwnershipUnknown,
     Unauthorized,
+    no_file_text,
     unexpected_answer_text,
 )
 from openexpress.device.storage import (
@@ -74,6 +75,8 @@ class DeviceSession:
     # Whether the window started bringing its activity journal up to date (once a session),
     # whether that reading is done (also when it failed), and how far it got (files read, of).
     journal_read: bool = False
+    # Whether that reading failed: what is new is not known then.
+    journal_failed: bool = False
     journal_done: bool = False
     journal_progress: tuple[int, int] | None = None
     # What Garmin's update server said of the device (unit-info), asked once for the
@@ -770,8 +773,9 @@ class UploadGate:
                  else _("Nothing would be uploaded: {reason}"))
         return frame.format(reason=self.why())
 
-    def granted(self, consent_type: str) -> bool:
-        """Whether a consent that one upload location requires is given (asked once)."""
+    def granted(self, consent_type: str) -> bool | None:
+        """Whether a consent that one upload location requires is given (asked once); None: it
+        could not be checked."""
         if not self.allowed or self.client is None:
             return False
         if consent_type not in self._consents:
@@ -779,9 +783,9 @@ class UploadGate:
                 self._consents[consent_type] = _consent_given(self.client, consent_type)
             except (Unauthorized, ClockSkew):
                 raise
-            except Exception as e:  # noqa: BLE001 - anything unclear means "no"
+            except Exception as e:  # noqa: BLE001 - not known: nothing is uploaded, and said
                 log.warning("Cannot check the consent %s: %s", consent_type, e)
-                self._consents[consent_type] = False
+                self._consents[consent_type] = None
         return self._consents[consent_type]
 
 
@@ -1043,9 +1047,6 @@ class SyncSummary:
     # it is shown (`describe_steps`): in the language of that moment. A record kept by an
     # earlier version may hold a text instead.
     lines: list = field(default_factory=list)
-    # The uploads Garmin Connect took without confirming that it processed them (the command
-    # line warns of them). Not kept in last_sync.json.
-    not_confirmed: list[str] = field(default_factory=list)
     # What the sync did of the satellite data (satellite.update); None: not for this device, or
     # off. Not kept in last_sync.json: the row of the device page tells it.
     satellite: satellite.Result | None = None
@@ -1204,7 +1205,20 @@ def _describe_step(line) -> list[tuple[str, bool]]:
             count=n, types=_describe_types(types)), False)]
     if kind == "not_uploaded":
         gate = UploadGate(str(line.get("reason") or ""))
-        return [(gate.message(), False)] if gate.why() else []  # one of a newer version: none
+        if not gate.why() or line.get("error"):  # one of a newer version, or told as an error
+            return []
+        return [(gate.message(), False)]
+    if kind == "not_confirmed":
+        # TRANSLATORS: a line of the details of "Last Sync" and of the end of
+        # `openexpress sync --apply`; {item}: the type and the name of a file
+        return [(_("Warning: Garmin Connect did not confirm processing of {item}").format(
+            item=item), True) for item in line.get("items") or [] if isinstance(item, str)]
+    if kind == "no_consent":
+        types = _counted_types(line)
+        # TRANSLATORS: a line of the details of "Last Sync" and of the end of
+        # `openexpress sync --apply`; {types}: kinds of data, e.g. "HRV status, sleep"
+        return [(_("Not uploaded, no consent given in Garmin Connect: {types}").format(
+            types=_describe_types(types)), False)] if types else []
     if kind == "upload_skipped":
         return []  # the row says it ("upload skipped")
     if kind == "only_types":
@@ -1364,6 +1378,17 @@ def not_accepted_step(count: int) -> dict:
     return {"kind": "not_accepted", "count": count}
 
 
+def no_consent_step(types) -> dict:
+    """The data types with files not uploaded as the account has not given their consent, each
+    as often as it is in `types`."""
+    return {"kind": "no_consent", "types": dict(collections.Counter(types))}
+
+
+def not_confirmed_step(items: list[str]) -> dict:
+    """The uploads Garmin Connect took without confirming that it processed them."""
+    return {"kind": "not_confirmed", "items": items}
+
+
 def new_files_step(candidates) -> dict:
     """The new files of a sync, counted by data type: a step of the summary."""
     return {"kind": "new_files",
@@ -1379,8 +1404,10 @@ def not_uploaded(data: dict) -> dict | None:
 
 def not_uploaded_step(gate: UploadGate) -> dict:
     """Why a sync uploaded nothing (gate.reason: no consent, device sync off, not checked):
-    a step of the summary, put into words when it is shown."""
-    return {"kind": "not_uploaded", "reason": gate.reason}
+    a step of the summary, put into words when it is shown. "error": it is told among the
+    errors of the sync (a setting of the account is none)."""
+    step = {"kind": "not_uploaded", "reason": gate.reason}
+    return {**step, "error": True} if gate.reason == NOT_CHECKED else step
 
 
 def only_types_step(types) -> dict:
@@ -1700,6 +1727,11 @@ def plan_sync(s: DeviceSession, options: SyncOptions | None = None,
             s.device, s.storage, plan.config, plan.state, only_types=options.only_types,
             include_diagnostics=options.include_diagnostics,
             consent_granted=plan.gate.granted if plan.gate is not None else None)
+        taken = {dt.get("datatypename") for dt in plan.config.get("datatypes") or []}
+        for datatype in options.only_types or ():
+            if datatype not in taken:
+                raise UserFacingError(_("Garmin does not accept data of the type {type} "
+                                        "from this device.").format(type=datatype))
     # Garmin Connect's queue is read by apply_sync, after the uploads, in the order Garmin
     # Express syncs; a preview reads it now (nothing is uploaded before it).
     if options.preview and options.downloads and s.logged_in and not plan.test_drive:
@@ -1775,22 +1807,49 @@ def apply_sync(s: DeviceSession, plan: SyncPlan,
         if not gate.allowed:
             # Files from Connect are still written to the device below.
             out.lines.append(not_uploaded_step(gate))
-        elif plan.uploads.candidates:
+            if gate.reason == NOT_CHECKED:
+                out.errors.append(gate.message())
+                out.log_errors.append(gate.message())
+        no_consent = list(plan.uploads.no_consent)
+        if gate.allowed and plan.uploads.candidates:
             out.lines.append(new_files_step(plan.uploads.candidates))
             rep = sync.run_uploads(plan.uploads, s.device, s.storage, s.client, state,
                                    progress)
             out.uploaded = len(rep.uploaded)
             out.skipped_known = len(rep.duplicates) + len(rep.already_in_connect)
             out.rejected = len(rep.rejected)
+            for label, why in rep.why_rejected.items():
+                # TRANSLATORS: an error of a sync, after the name of the file; {reason}: what
+                # Garmin's server says, e.g. "HTTP 413"
+                said = _("Garmin did not accept the file ({reason}); it will not be sent "
+                         "again").format(reason=why)
+                out.errors.append(f"{label}: {said}")
+                out.log_errors.append(f"{sync.log_label(label)}: {said}")
             out.errors += [f"{label}: {err}" for label, err in rep.failed]
             out.log_errors += [f"{sync.log_label(label)}: {sync.log_error(label, err)}"
                                for label, err in rep.failed]
-            out.not_confirmed += rep.not_confirmed
             out.lines.append(uploads_step(rep))
+            if rep.not_confirmed:
+                out.lines.append(not_confirmed_step(rep.not_confirmed))
             if rep.incomplete:
                 out.lines.append(still_written_step(len(rep.incomplete)))
             if rep.tracker_conflict:
                 out.lines.append(tracker_conflict_step(len(rep.tracker_conflict)))
+            no_consent += [sync.log_label(label) for label in rep.not_taken]
+        for datatype in options.only_types or ():
+            if datatype in plan.uploads.diagnostics:
+                said = _("skipped: {reason}").format(reason=plan.uploads.skipped_types[datatype])
+                out.errors.append(f"{datatype}: {said}")
+                out.log_errors.append(f"{datatype}: {said}")
+        if gate.allowed and no_consent:
+            out.lines.append(no_consent_step(no_consent))
+        if gate.allowed and plan.uploads.unchecked:
+            # TRANSLATORS: an error of a sync; {types}: kinds of data, e.g. "HRV status, sleep"
+            error = _("{types}: not uploaded because your consent could not be checked; try "
+                      "again later").format(types=_describe_types(dict.fromkeys(
+                          plan.uploads.unchecked, 1)))
+            out.errors.append(error)
+            out.log_errors.append(error)
         if gate.allowed and plan.uploads.ecg_recordings:
             out.lines.append(ecg_not_uploaded_step(plan.uploads.ecg_recordings))
         # Written before the queue is read: a first sync stopped later (the queue, a
@@ -1870,6 +1929,8 @@ def _apply_queue(s, queue: QueuePlan, state, progress, out: SyncSummary) -> None
         if drep.written_types:
             out.lines.append(received_files_step(drep.written_types))
         out.errors += [f"{label}: {err}" for label, err in drep.failed]
+        out.errors += [f"{label}: {no_file_text()}" for label in drep.empty]
+        out.log_errors += [no_file_text() for _label in drep.empty]
         out.errors += [_("{name}: written, but Garmin Connect was not notified (will retry)")
                        .format(name=label) for label in drep.ack_failed]
         out.log_errors += [f"{quiet}: {err}" for quiet, err in drep.failed_in_log]

@@ -123,7 +123,7 @@ def test_a_failure_is_a_line_of_the_log_never_an_error(device, caplog, monkeypat
     def broken(*args, **kwargs):
         raise DeviceError("made up: no answer")
     monkeypatch.setattr(device.storage, "walk_files", broken)
-    assert activity_journal.at_connection(device.device, device.storage) is None
+    assert activity_journal.at_connection(device.device, device.storage).failed
     assert "activity journal: not written (DeviceError)" in caplog.text
 
 

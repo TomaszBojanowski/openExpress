@@ -2382,3 +2382,11 @@ def test_a_crash_exactly_30_days_old_is_of_the_last_30_days():
     thirty_days, a_second_more = crash(30), crash(30 + 1 / 86_400)
     found = status.recent([thirty_days, a_second_more], NOW)
     assert [c.at for c in found] == [thirty_days.at]
+
+
+@pytest.mark.needs_display
+def test_update_files_that_could_not_be_checked_are_a_row_of_free_up_space(clock):
+    _win, section = page(facts(dumps=[], updates_why="no connection"))
+    assert titled(section, "Update Files").get_subtitle() == "Could not check"
+    _win, section = page(facts(dumps=[]))
+    assert "Update Files" not in [r.get_title() for r in rows(section)]

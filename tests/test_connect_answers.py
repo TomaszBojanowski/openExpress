@@ -127,7 +127,6 @@ def test_the_apps_page_says_a_server_error_in_its_language(language, words):
 @pytest.mark.parametrize(("status", "words"), [
     (401, "Upload consent: the sign-in has expired (HTTP 401). Sign in again."),
     (403, "Upload consent: the sign-in has expired (HTTP 403). Sign in again."),
-    (404, "Upload consent: HTTP 404"),
     (429, "Upload consent: HTTP 429")])
 def test_the_other_answers_that_fail_are_said_by_their_code(status, words):
     client = client_answering(CONSENT, response(status, b""))
@@ -204,6 +203,14 @@ def test_a_request_with_the_sign_in_that_is_refused_still_says_to_sign_in(status
     client = client_answering(CONSENT, response(status, b""))
     with pytest.raises(Unauthorized, match="the sign-in has expired .* Sign in again"):
         client.consent("DI_CONNECT_UPLOAD")
+
+
+def test_a_consent_the_server_does_not_know_is_none_given():
+    """404: nothing on record, as an empty answer. Any other failure stays one."""
+    assert client_answering(CONSENT, response(404, b"{}")).consent("DI_CONNECT_UPLOAD") is None
+    with pytest.raises(ApiError) as error:
+        client_answering(CONSENT, response(500, b"")).consent("DI_CONNECT_UPLOAD")
+    assert error.value.status == 500
 
 
 UPLOADS = "https://up.example/files"

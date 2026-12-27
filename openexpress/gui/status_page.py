@@ -619,7 +619,7 @@ def _free_up_space(win, sec, facts: status.Facts) -> None:
     installed."""
     older = freeing.older_dumps(facts.dumps)
     plan = facts.dumps_plan
-    if older == [] and not facts.not_installed:
+    if older == [] and not facts.not_installed and facts.updates_why is None:
         return
     # TRANSLATORS: group of the page Device Status: files the device no longer needs, each
     # with a button that removes it
@@ -668,6 +668,10 @@ def _free_up_space(win, sec, facts: status.Facts) -> None:
                                    lambda button, u=u: confirm_remove_update(win, u, button),
                                    style="destructive-action", with_button=True))
         g.add(row)
+    if facts.updates_why is not None:
+        # TRANSLATORS: a row of "Free Up Space" when the files of updates the device did not
+        # install could not be looked for
+        g.add(Adw.ActionRow(title=_("Update Files"), subtitle=_("Could not check")))
 
 
 def _dumps_answer(plan: freeing.DumpPlan) -> str:

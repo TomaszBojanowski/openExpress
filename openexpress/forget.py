@@ -14,7 +14,7 @@ import shutil
 from dataclasses import dataclass
 from pathlib import Path
 
-from openexpress import history, known_devices, paths, service, sync
+from openexpress import activity_journal, history, known_devices, paths, service, sync
 from openexpress.backup import PARTIAL_PREFIX, is_backup_dir
 from openexpress.ciq import APP_LIST_COPY_PREFIX
 from openexpress.errors import OrdinaryStop
@@ -39,11 +39,22 @@ class PendingFiles(OrdinaryStop):
 class Kept:
     """What forgetting a device would lose besides what it always deletes."""
     pending: int  # files not uploaded yet
+    journal: int  # activities in its activity journal
     backups: int  # backups and copies of the app list in the default backup folder
 
 
 def kept(unit_id: int) -> Kept:
-    return Kept(len(_pending(unit_id)), sum(1 for p in _backups(unit_id) if not _partial(p)))
+    return Kept(len(_pending(unit_id)), activity_journal.count(activity_journal.path(unit_id)),
+                sum(1 for p in _backups(unit_id) if not _partial(p)))
+
+
+def journal_text(kept: Kept) -> str:
+    """What is said before the device's activity journal goes with it."""
+    # TRANSLATORS: added to the question before a device is forgotten: its activity
+    # journal (Preferences: "Activity Journal") goes with it
+    return ngettext("Its activity journal, {count} activity, is deleted too.",
+                    "Its activity journal, {count} activities, is deleted too.",
+                    kept.journal).format(count=kept.journal)
 
 
 def backup_folder() -> Path:

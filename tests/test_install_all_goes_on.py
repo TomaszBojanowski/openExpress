@@ -7,7 +7,7 @@ support file. All devices, files and answers here are made up."""
 import types
 
 import pytest
-from fakes import offered_update, updates_window, xml_with
+from fakes import offered_update, updates_window, window, xml_with
 
 from openexpress import download, updates
 from openexpress.cli import main
@@ -332,3 +332,62 @@ def test_in_polish(watch, downloads, capsys):
                     f"a{nb}openExpress nie może otworzyć bezpośredniego połączenia USB z{nb}tym "
                     "urządzeniem, aby tam zapisać (wersja Flatpak potrzebuje do tego dostępu do "
                     "urządzeń USB, patrz README). Pozostałe aktualizacje instalują się normalnie.")
+
+
+# --- what was copied before an install stopped ----------------------------------------------------
+
+
+def _stopped_after_one(monkeypatch):
+    _refusing(monkeypatch, "GUPDATE.GSP", DeviceNotResponding("made-up stall"))
+
+
+@pytest.mark.parametrize("stop", [DeviceNotResponding("made-up stall"), KeyboardInterrupt()],
+                         ids=["stall", "ctrl-c"])
+def test_the_command_line_says_what_was_copied_before_the_install_stopped(
+        watch, downloads, monkeypatch, capsys, stop):
+    """The device installs what is on it all the same, once unplugged."""
+    from openexpress import cli
+
+    monkeypatch.setattr(cli, "open_storage", lambda args: LocalStorage(watch))
+    monkeypatch.setattr(GarminClient, "software_updates",
+                        lambda self, raw, include_reinstalls=False: lower_keys(server_answer()))
+    monkeypatch.setattr(GarminClient, "unit_info", lambda self, unit_id, part_number: {})
+    _refusing(monkeypatch, "GUPDATE.GSP", stop)
+    code = 1 if isinstance(stop, DeviceNotResponding) else 130
+    assert main(["updates", "--install", "006-D0003-00", "006-B0000-00", "--apply"]) == code
+    said = capsys.readouterr()
+    assert "Copied 1 file.\n" + updates.FINISH_STEPS in said.out
+
+
+def test_the_updates_refused_before_the_install_stopped_are_named(watch, downloads, monkeypatch):
+    storage, by = _offered(watch)
+    _refusing(monkeypatch, "D0000300.sid", DeviceError("made-up refusal"))
+    _refusing(monkeypatch, "prompt_bundle.hvm", DeviceNotResponding("made-up stall"))
+    report = updates.InstallReport([by["006-B0000-00"]], [(by["006-D0003-00"], "made-up refusal")])
+    text = updates.stopped_text(report, on_drive=False)
+    assert "Map support file 2.18: made-up refusal" in text and updates.FINISH_STEPS in text
+    assert updates.FINISH_STEPS not in updates.stopped_text(report, on_drive=True)
+
+
+def test_the_window_shows_what_was_copied_before_the_install_stopped(watch, downloads,
+                                                                     monkeypatch):
+    from openexpress.gui import updates_page
+
+    storage, by = _offered(watch)
+    shown = []
+    s = types.SimpleNamespace(storage=storage, client=types.SimpleNamespace(http=None),
+                              device=types.SimpleNamespace(unit_id=None), mass_storage=False)
+    win = window(session=s, updates_cache=list(by.values()), progress=None,
+                 error=lambda title, text: shown.append((title, text)),
+                 _show_installed=lambda session, written: shown.append(
+                     [u.part_number for u in written]))
+    _stopped_after_one(monkeypatch)
+    install, _installed, failed = updates_page._install_task(
+        win, s, [by["006-D0003-00"], by["006-B0000-00"]])
+    with pytest.raises(DeviceNotResponding) as error:
+        install()
+    assert failed(error.value) is True
+    assert shown[0] == ["006-D0003-00"]
+    title, text = shown[1]
+    assert title == "Not All Updates Installed"
+    assert text.startswith("made-up stall\n\nFiles copied to the device.\n\n")

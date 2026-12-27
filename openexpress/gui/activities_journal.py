@@ -59,8 +59,10 @@ def read_journal(win, again: bool = False) -> None:
         return activity_journal.at_connection(s.device, s.storage, s.ownership_error,
                                               progress=told)
 
-    def finished(_did_or_error) -> None:
+    def finished(did_or_error) -> None:
         s.journal_done = True
+        s.journal_failed = isinstance(did_or_error, Exception) or getattr(
+            did_or_error, "failed", False)
         if win.session is s:
             journal_changed(win)
 

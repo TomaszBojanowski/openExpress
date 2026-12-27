@@ -143,13 +143,16 @@ def _moment(item: dict, extra: dict) -> datetime | None:
     return None
 
 
-def parse_err_log(data: bytes, source: str = "") -> list[ErrorEntry]:
+def parse_err_log(data: bytes, source: str = "", strict: bool = False) -> list[ErrorEntry]:
     """The entries of an err_log file (a JSON list of objects; an object alone is one entry).
-    Empty, damaged or of another shape: no entries. Only the kind, time, software version and
-    crash fields are read; the unit ID and the backtrace never leave the file."""
+    Empty, damaged or of another shape: no entries (`strict`: DeviceError when damaged). Only
+    the kind, time, software version and crash fields are read; the unit ID and the backtrace
+    never leave the file."""
     try:
-        parsed = json.loads(data.decode("utf-8", errors="replace"))
-    except ValueError:
+        parsed = json.loads(data.decode("utf-8", errors="replace")) if data.strip() else []
+    except ValueError as e:
+        if strict:
+            raise DeviceError("damaged") from e
         return []
     items = parsed if isinstance(parsed, list) else [parsed]
     out = []
@@ -186,7 +189,7 @@ def read_errors(storage: Storage, at: dict[str, int] | None = None,
             missed.append(name)
             continue
         try:
-            out += parse_err_log(storage.read_at(real), name)
+            out += parse_err_log(storage.read_at(real), name, strict=True)
         except DeviceLost:
             raise
         except DeviceError as e:
@@ -204,7 +207,7 @@ def read_errors(storage: Storage, at: dict[str, int] | None = None,
                 log.info("diagnostics: %s is %s, not read", name, applog.size(size))
                 missed.append(name)
                 continue
-            out += parse_err_log(storage.read(path), name)
+            out += parse_err_log(storage.read(path), name, strict=True)
         except DeviceLost:
             raise
         except DeviceError as e:

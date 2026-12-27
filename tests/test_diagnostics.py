@@ -1384,3 +1384,20 @@ def test_rotate_keeps_the_newer_of_two_copies_of_one_second(tmp_path):
     kept = diagnostics._last(where, "files")
     assert kept["files"]["GARMIN/Debug/err_log.txt"]["sha256"] == diagnostics._sha(b"newer"), \
         [p.name for p in diagnostics._snapshots(where)]
+
+
+@pytest.mark.parametrize("data", [b"[{", b"\xff\xfe\x00"], ids=["cut", "no-text"])
+def test_a_damaged_error_log_is_not_known_never_without_entries(device, data):
+    st, _dev = device
+    (st.root / "GARMIN" / "Debug" / "err_log.bak").write_bytes(data)
+    missed = []
+    diagnostics.read_errors(st, missed=missed)
+    assert missed == ["err_log.bak"]
+
+
+def test_an_empty_error_log_has_no_entries(device):
+    st, _dev = device
+    (st.root / "GARMIN" / "Debug" / "err_log.bak").write_bytes(b"")
+    missed = []
+    diagnostics.read_errors(st, missed=missed)
+    assert missed == []

@@ -191,7 +191,8 @@ connected device; no login is needed.
   provides one, and links to the license (EULA).
 - Devices that lose their data on an update: before every update of a device that Garmin classifies
   as one of these kinds (Wellness and Vivomove), the window and `openexpress updates --install` warn
-  that the update erases the data stored on it and say to sync it first. The update is not held
+  that the update erases the data stored on it and say to sync it first; when Garmin's server
+  could not be asked for the kind of the device, they say that. The update is not held
   back. No such device has been tried.
 - After an update is copied, the device installs it once it is unplugged. Until then the top of
   the Updates page says **Update Ready** and under it *Unplug the device to install it* (*Eject
@@ -346,7 +347,8 @@ terrain file several maps once shared). When Garmin's server lists them to remov
 them in the row **Old Map Files** with what they take. Its trash can removes them once you say yes
 to a question that names them; nothing removes them by itself, and they cannot be downloaded again.
 The row is there only while Garmin's answer knows every map on the device in its version there. On
-the command line, `openexpress maps cleanup` lists them and removes them with `--apply`.
+the command line, `openexpress maps cleanup` lists them and removes them with `--apply`, or names
+the map that holds them back.
 
 Garmin's server sometimes refuses to activate a map at first: it is asked up to four times, and the
 line at the bottom of the window says which try it is.
@@ -560,12 +562,28 @@ What courses from GPX files cannot do:
 The Music page (**Files…**, **Folders…**, **Add Playlist…**) and `openexpress music` copy music
 (as Artist/Album), podcasts and audiobooks (by album) to the folders the device declares,
 and write playlists as `.m3u8`. Files already on the device with the same size are skipped;
-before copying, openExpress says which files on the device will be replaced. Each file and
-playlist written is checked by its size on the device; one of another size is removed. Files
-and playlists can be removed (the trash button, `openexpress music remove`); the album and artist
-folders a removal leaves empty go too. In the Flatpak, the tracks of a playlist can be read only
-from the Music and Downloads folders. Tested on a
-fēnix 8, and reported working on other devices ([Supported devices](devices.md)).
+before copying, openExpress says which files on the device will be replaced and which of the
+chosen ones cannot be added, with the reason (such as a format the device does not declare). A
+podcast or an audiobook goes with the music on a device without a folder of its own for it.
+
+Tracks in FLAC, OGG or Opus that the device does not play can be converted to MP3 as they are
+copied: turn on **Convert … Tracks to MP3** in the question before the copy (when the device plays
+none of the chosen files, the question is whether to convert them), or add `--convert` on the
+command line. The tags and the cover go with them, and the files on your computer stay as they are.
+An ALAC file (`.m4a`) is copied as it is unless you ask for the conversion, as the device may not
+play it; one that was already copied stays as it is, so remove it from the device first if you want
+it converted. All of it is converted on the computer first, so nothing is written to the device
+until every track is ready, and what clearly does not fit on the device is refused before that; a
+damaged file is left out and named (an OGG or Opus file cut short looks like a shorter track and is
+converted as one). A track converted before that is still on the device is neither converted nor
+copied again. It needs `ffmpeg`, which the Flatpak has, and a device that lists MP3.
+
+Each file and playlist written is checked by its size on the device; one of another size is removed.
+Files and playlists can be removed (the trash button, `openexpress music remove`); the album and
+artist folders a removal leaves empty go too. A file the device does not let go (a watch may hold
+the one it played last) is named and the others are removed; restart the device and try again. In
+the Flatpak, the tracks of a playlist can be read only from the Music and Downloads folders. Tested
+on a fēnix 8, and reported working on other devices ([Supported devices](devices.md)).
 
 <p align="center">
   <img src="screenshots/music.png" width="700" alt="Music">
@@ -611,8 +629,9 @@ one:
   a comparison with a landmark (*That is the Eiffel Tower 2.1 times.*);
 - a tile for each of the newest six: the shape of its track in the colour of its sport (or its
   sport's symbol), its numbers and its day; a tile says *Uploaded* when this computer's syncs
-  know the activity is in Garmin Connect (sent by openExpress or found there already), and *Not
-  uploaded yet* when its upload failed (tried again at the next sync). Files marked by a
+  know the activity is in Garmin Connect (sent by openExpress or found there already), *Not
+  uploaded yet* when its upload failed (tried again at the next sync), and *Rejected by Garmin*
+  when Garmin did not accept its file (not sent again). Files marked by a
   baseline (**Upload New Data Only** at the first sync, or `openexpress baseline --apply`) are
   *Uploaded* too; an activity this computer's syncs know nothing of has neither. With nothing
   new, the newest three under **Latest**;
@@ -844,7 +863,7 @@ Space, copying its crash logs and memory dumps, the report) is left out until it
   sync use the same words for what a sync found, uploaded and received; on the device page and
   in `openexpress status` the row also says how many activities the connected device has to
   upload now (*2 activities to upload now*), or *Never synced*. Its details name the files by
-  their type and warn when Garmin rejected a file or a step failed.
+  their type and warn when Garmin rejected a file, did not confirm one or a step failed.
 - The Flatpak and the version from source keep separate records of what they uploaded
   ([The Flatpak and the version from source](install.md#the-flatpak-and-the-version-from-source)).
 

@@ -145,8 +145,9 @@ def test_cli_update_with_new_permissions_needs_the_option(iq_device, device_root
     assert main(["--path", str(device_root), "apps", "update", "--apply"]) == 1
     assert "  • activity files (FIT)" in capsys.readouterr().out.splitlines()
     assert FakeStore.queued == []
+    # Requested; the made-up queue does not hold it yet, so it is told as not installed.
     assert main(["--path", str(device_root), "apps", "update", "--apply",
-                 "--allow-permissions"]) == 0
+                 "--allow-permissions"]) == 1
     assert FakeStore.queued == [["Connect IQ Store"]]
 
 

@@ -293,7 +293,7 @@ def test_cli_update_says_what_it_does_not_update(cli_maps, capsys):
     out = capsys.readouterr().out.splitlines()
     assert ("TopoActive East: Garmin does not offer this map in your account's country; not "
             "updated.") in out
-    assert "All installed maps are up to date." in out
+    assert "All installed maps are up to date." not in out
 
 
 def test_cli_asks_the_account_only_with_a_login_and_for_a_device_of_it(monkeypatch):

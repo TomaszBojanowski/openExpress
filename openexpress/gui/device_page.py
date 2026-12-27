@@ -1822,9 +1822,10 @@ class DevicePage:
                                     if m.update_available and mp.can_install(m))
         held = any(m.update_available for m in all_maps)
         self.map_count = sum(1 for m in all_maps if m.installed or m.incomplete)
-        # Never "up to date" while one is not: partly on the device, its folder not read, or
-        # waiting for the device to be unplugged.
-        self.maps_noted = [m for m in all_maps if m.incomplete or m.unseen or m.waiting]
+        # Never "up to date" while one is not: partly on the device, its folder not read,
+        # waiting for the device to be unplugged, or its update not offered in the country.
+        self.maps_noted = [m for m in all_maps if m.incomplete or m.unseen or m.waiting
+                           or (m.would_update and m.restricted is True)]
         if not listed:
             self.map_state = "none"
         elif self.map_update_count:

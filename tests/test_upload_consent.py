@@ -240,7 +240,9 @@ def test_blocked_sync_uploads_nothing_but_still_downloads(device_root, xdg, fake
     client = fake_client["client"] = Account(messages=QUEUED, **kw)
     acks = []
     client.ack_message = acks.append
-    assert main(["--path", str(device_root), "sync", "--apply", "--all"]) == 0
+    # A setting of the account is no error of the sync; an answer that did not come is one.
+    failed = reason == "not-checked"
+    assert main(["--path", str(device_root), "sync", "--apply", "--all"]) == int(failed)
     out = capsys.readouterr().out
     assert client.uploads == []
     assert out.count("Nothing was uploaded: ") == 1 and text in out
@@ -249,7 +251,7 @@ def test_blocked_sync_uploads_nothing_but_still_downloads(device_root, xdg, fake
     assert list((device_root / "GARMIN/NewFiles").iterdir())
     data = service.load_last_sync(UNIT)
     # The reason is kept, the words are made when it is shown (the window, in its language).
-    assert data["uploaded"] == 0 and {"kind": "not_uploaded", "reason": reason} in data["lines"]
+    assert data["uploaded"] == 0 and service.not_uploaded(data)["reason"] == reason
     assert service.describe_counts(data) == f"nothing uploaded: {row} · 1 received"
     # Asked before anything could be uploaded, and once.
     assert client.asked.count(("consent", "DI_CONNECT_UPLOAD")) == 1
@@ -390,3 +392,25 @@ def test_a_last_sync_of_an_older_version_is_shown_as_it_was(xdg):
     data = service.load_last_sync(42)
     assert step_words(data["lines"]) == data["lines"]
     assert step_words(None) == []
+
+
+@pytest.mark.parametrize("answer", [ApiError("HTTP 500", 500), {**OPT_IN, "useroption": "opt-out"}],
+                         ids=["not-checked", "no-consent"])
+def test_a_consent_is_told_only_while_a_file_waits_for_it(device_root, xdg, answer):
+    from openexpress.device.storage import LocalStorage
+    from openexpress.device.xmldevice import parse
+
+    st = LocalStorage(device_root)
+    dev = parse(st.read("GARMIN/GarminDevice.xml"))
+    state = sync.SyncState(UNIT)
+
+    def told():
+        gate = service.check_upload_allowed(Account(consent={
+            "DI_CONNECT_UPLOAD": OPT_IN, "SPECIAL_CONSENT": answer}))
+        plan = sync.plan_uploads(dev, st, CONFIG, state, consent_granted=gate.granted)
+        return plan.unchecked + plan.no_consent
+
+    assert told() == ["FIT_TYPE_32"]
+    for _source, path, _entry in sync.files_of(st, dev.sources("FIT_TYPE_32")):
+        state.mark_completed("FIT_TYPE_32", path.rsplit("/", 1)[-1])
+    assert told() == []

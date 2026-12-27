@@ -1236,3 +1236,20 @@ def test_with_nothing_kept_to_say_otherwise_the_usb_product_tells_it(drives, mon
                            usb_product=FR55)
     _unmounted(drives, monkeypatch, serial=serial, uuid=uuid)
     assert _drive_tiles() == [("Forerunner 55", "11.03", True)]
+
+
+def test_a_mounted_drive_that_cannot_be_read_is_never_said_to_be_not_mounted(drives, monkeypatch):
+    from openexpress.device.storage import DeviceError, LocalStorage
+
+    unix = usb_drive(drives, vendor="091e", product=FR55, serial=DRIVE_SERIAL)
+    _monitor(monkeypatch, mounts=[FakeDriveMount(drive_folder(drives), unix)])
+    assert len(gio_storage.find_ums_devices()) == 1
+
+    def refused(self, path):
+        raise DeviceError("made-up: input/output error")
+
+    monkeypatch.setattr(LocalStorage, "exists", refused)
+    assert gio_storage.find_ums_devices() == []
+    assert gio_storage.drive_notice_text() == (
+        "The Garmin device is connected as a USB drive, but openExpress cannot read "
+        "GARMIN/GarminDevice.xml on it. Unplug the cable and plug it in again.")

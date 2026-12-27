@@ -195,7 +195,10 @@ def _below_the_question(s, chosen):
                                    justify=Gtk.Justification.CENTER))
     warnings = [_(w) for w in upd.copy_warnings(chosen)]
     # Read from the answer kept with the session: the question asks no server.
-    if upd.loses_data_on_update(getattr(s, "unit_info_answer", None)):
+    info = getattr(s, "unit_info_answer", None)
+    if info is None:
+        warnings.append(_(upd.DATA_LOSS_UNKNOWN))
+    elif upd.loses_data_on_update(info):
         warnings.append(data_loss_text(s))
     for text in warnings:
         # In the warning colour of the theme and in bold.
@@ -237,6 +240,17 @@ def _install_task(win, s, chosen):
         win.eject_device(s, bike_accessory)
 
     def failed(e) -> bool:
+        from openexpress import updates as upd
+
+        if (before := upd.installed_before(e)) is not None:
+            win._show_installed(s, before.written)
+            # TRANSLATORS: heading of the message after some of the updates were copied and
+            # others were not (the list says which and why)
+            win.error(_("Not All Updates Installed"),
+                      "\n\n".join(part for part in (
+                          error_text(e), _("Files copied to the device."),
+                          upd.stopped_text(before, s.mass_storage, window=True)) if part))
+            return True
         # Under a heading of its own, not the name of the task ("Installing Update…").
         # TRANSLATORS: heading of the error message when installing an update failed
         win.error(_("Update Not Installed"), error_text(e))

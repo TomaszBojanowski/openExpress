@@ -1271,3 +1271,38 @@ def test_a_device_disconnected_after_the_activation_is_said_and_finished_later(
     assert _apply() == 0
     assert server.asked.count("activate 2") == 1
     assert _files(folder) == BEFORE | written(2, SOUTH)
+
+
+NOT_YET = ("The other regions were not updated this time. Run the command again to update "
+           "them.")
+
+
+@CUTS
+@pytest.mark.parametrize("asked", [("--region", "3"), ("--all",)], ids=["region", "all"])
+def test_a_region_asked_for_and_put_off_is_said(cut_update, capsys, cut, asked):
+    """Only the region that waited was written: the one asked for needs another run."""
+    cut_update(cut)
+    assert _update(*asked, "--apply") == 1
+    said = capsys.readouterr()
+    assert "Region 2: updated." in said.out and said.err.splitlines()[-1].endswith(NOT_YET)
+
+
+@CUTS
+def test_the_region_asked_for_that_waited_is_done(cut_update, capsys, cut):
+    cut_update(cut)
+    assert _update("--region", "2", "--apply") == 0
+    assert "Error" not in capsys.readouterr().err
+
+
+def test_a_region_whose_activation_is_not_known_is_named_when_there_is_no_update(
+        cameras, monkeypatch, capsys):
+    from openexpress import safety_cameras as sc
+
+    monkeypatch.setattr(sc, "planned", lambda *a, **kw: sc.Plan([], [], 0, []))
+    monkeypatch.setattr(sc.Listed, "state", property(lambda self: sc.UNANSWERED
+                                                     if self.region.number == 3 else "current"),
+                        raising=False)
+    assert _update() == 0 and _update("--all") == 1
+    out = capsys.readouterr().out.splitlines()
+    assert out[-1] == ("Region 3 is not updated: activation sent before, outcome not known; left "
+                       "out.") and "No region has an update." not in out

@@ -1500,8 +1500,15 @@ def _not_known(m: UniversalMap) -> bool:
             or m.device_sizes is None)
 
 
+class OldFiles(list):
+    """The old files left behind (a list of OldFile), and `held`: the map whose version on the
+    device is not known, for which those on the device are not offered; None: none are held."""
+
+    held: str | None = None
+
+
 def leftovers(storage: Storage, maps: list[UniversalMap],
-              outside: list[UnlistedMap]) -> list[OldFile]:
+              outside: list[UnlistedMap]) -> OldFiles:
     """The old files maps shared that stayed on the device after the last of them was updated:
     those Garmin's server lists to remove apart from its maps (Garmin Express reads that list and
     does nothing with it), there in the size it says, that no map on the device needs. None while
@@ -1510,7 +1517,7 @@ def leftovers(storage: Storage, maps: list[UniversalMap],
     its own that is no map's. Only files of a kind and in a folder the answer's maps have."""
     old = maps[0].old_files if maps else ()
     if not old:
-        return []
+        return OldFiles()
     on_device = [m for m in maps if m.listed or m.waiting]
     unknown = [m.name for m in on_device if _not_known(m)] + [u.name for u in outside]
     named = {p.casefold() for m in maps for p in m.all_paths}
@@ -1529,14 +1536,17 @@ def leftovers(storage: Storage, maps: list[UniversalMap],
         raise  # said: no file is called old, or removed, without a word of why
     except DeviceError as e:
         log.info("maps: the old files could not be checked (%s)", type(e).__name__)
-        return []
+        return OldFiles()
     unknown += [applog.map_file(p) for p in sorted(there) if p.endswith(".img")
                 and posixpath.splitext(p)[0] + ".gma" in there and p not in needed]
-    found = [] if unknown else [
+    found = OldFiles(
         f for f in old if f.size and there.get(f.path.casefold()) == f.size
         and posixpath.splitext(f.path.casefold())[1] in kinds
-        and f.path.casefold() not in needed]
+        and f.path.casefold() not in needed)
     if unknown:
+        if found:
+            found.clear()
+            found.held = unknown[0]
         said = (f"{len(old)} old files on Garmin's list, not offered: {unknown[0]} is not known in "
                 "its version on the device")
     elif found:

@@ -187,3 +187,22 @@ def test_switched_off_meanwhile_the_reading_stops_and_on_again_it_goes_on_once(o
     lines = activity_lines()
     assert len(opened.reads) == 3  # only the one not written
     assert len(lines) == 2 and len({line["key"] for line in lines}) == 2
+
+
+def test_a_journal_that_could_not_be_brought_up_to_date_is_noted(opened, monkeypatch,
+                                                                 in_the_window):
+    from openexpress import activity_journal
+    from openexpress.gui import activities_journal
+
+    answer(True)
+    in_the_window("journal_changed", lambda win: None)
+
+    def refused(*a, **kw):
+        raise OSError("made-up: no room")
+
+    win = types.SimpleNamespace(session=opened.session, in_background=at_once)
+    activities_journal.read_journal(win)
+    assert opened.session.journal_failed is False
+    monkeypatch.setattr(activity_journal, "add", refused)
+    activities_journal.read_journal(win, again=True)
+    assert opened.session.journal_done and opened.session.journal_failed is True

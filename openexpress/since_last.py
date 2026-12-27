@@ -73,6 +73,7 @@ class Since:
     units: Units = Units()
     uploaded: frozenset[str] = frozenset()  # file names (casefold) the sync's record has
     waiting: frozenset[str] = frozenset()  # file names (casefold) kept to upload again
+    rejected: frozenset[str] = frozenset()  # file names (casefold) Garmin did not accept
     # Activities may have left the device unread since the connection before this one: its
     # oldest is newer than the newest the journal knew: these two starts, as
     # activity_journal.Journal.gaps gives them; None without such a gap.
@@ -86,9 +87,11 @@ class Since:
 
     def upload_state(self, activity: dict) -> str | None:
         """What the sync's record says of an activity's file: "uploaded" (this computer's
-        record has it), "waiting" (kept to upload again after a failed upload), None (not
-        known: it may be uploaded by a phone)."""
+        record has it), "waiting" (kept to upload again after a failed upload), "rejected"
+        (Garmin did not accept it), None (not known: it may be uploaded by a phone)."""
         name = activity["file"]["name"].casefold()
+        if name in self.rejected:
+            return "rejected"
         if name in self.waiting:
             return "waiting"
         return "uploaded" if name in self.uploaded else None
@@ -168,17 +171,17 @@ def trivia(activities: list[dict]) -> Trivia | None:
 
 def since_last(journal, conn: str | None, log_lines: list[dict],
                on_device: set[str] | None, uploaded: set[str] = frozenset(),
-               waiting: set[str] = frozenset()) -> Since:
+               waiting: set[str] = frozenset(), rejected: set[str] = frozenset()) -> Since:
     """The view of a device (`journal`: its activity journal as read) at its connection `conn`
     (its key in the device log, whose lines are `log_lines`); `on_device`: the names
     (casefold) of the activity files on the device now, None when not known (then none is
-    counted as earlier); `uploaded`, `waiting`: the names (casefold) the sync's record has as
-    sent, and the copies kept to upload again."""
+    counted as earlier); `uploaded`, `waiting`, `rejected`: the names (casefold) the sync's
+    record has as sent, the copies kept to upload again, and those Garmin did not accept."""
     activities = sorted(journal.activities.values(), key=lambda a: a["start"], reverse=True)
     before = connection_before(journal, conn, log_lines)
     view = Since(since=before, count=len(activities), oldest=journal.oldest(),
                  units=units_of(activities), uploaded=frozenset(uploaded),
-                 waiting=frozenset(waiting))
+                 waiting=frozenset(waiting), rejected=frozenset(rejected))
     if before is not None:
         view.new = [a for a in activities if a["start"] > before]
     if not view.new:
@@ -212,22 +215,25 @@ def of_device(device, storage, journal, on_device: set[str] | None) -> Since:
     test_drive = is_test_drive(storage)
     conn = history.connection_key(device, storage)
     log_lines = history.read(device.unit_id, test_drive).lines
-    uploaded, waiting = upload_records(device.unit_id, test_drive)
-    return since_last(journal, conn, log_lines, on_device, uploaded, waiting)
+    return since_last(journal, conn, log_lines, on_device,
+                      *upload_records(device.unit_id, test_drive))
 
 
-def upload_records(unit_id: int, test_drive: bool = False) -> tuple[set[str], set[str]]:
+def upload_records(unit_id: int, test_drive: bool = False
+                   ) -> tuple[set[str], set[str], set[str]]:
     """The activity files (names, casefold) the sync's record of this computer has as sent,
-    and those kept to upload again; empty when it cannot be read."""
+    those kept to upload again and those Garmin did not accept; empty when it cannot be
+    read."""
     from openexpress import sync
 
     try:
         state = sync.state_of(unit_id, test_drive)
-        sent = set(state.completed.get(sync.ACTIVITY_TYPE, set()))
+        rejected = set(state.rejected.get(sync.ACTIVITY_TYPE, set()))
+        sent = state.completed.get(sync.ACTIVITY_TYPE, set()) - rejected
         kept = {p.name.casefold() for p in state.pending_files(sync.ACTIVITY_TYPE)}
     except (OSError, ValueError):
-        return set(), set()
-    return sent, kept
+        return set(), set(), set()
+    return sent, kept, rejected
 
 
 def local_day(activity: dict) -> datetime:

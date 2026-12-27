@@ -229,3 +229,62 @@ def test_a_409_is_a_file_connect_already_has(device_root, tmp_path):
     rep = sync.run_uploads(plan, dev, st, SyncClient(statuses={ACTIVITY_URL: 409}), state)
     assert (len(rep.duplicates), rep.failed) == (2, [])
     assert all(state.is_completed("FIT_TYPE_4", name) for name in (FIRST, SECOND))
+
+
+# --- a file Garmin does not accept ------------------------------------------------------------------
+
+ACTIVITY = "2026-10-01-10-00-00.fit"
+WHY = {"detailedimportresult": {"failures": [{"messages": [
+    {"code": 7, "content": "Unsupported file content"}]}]}}
+
+
+def _rejected_sync(device_root, tmp_path, status=415, body=WHY):
+    """A sync of the activities, each refused by the server: the client, the state, the report."""
+    st, dev, state = _setup(device_root, tmp_path)
+    client = Rejecting(status, body)
+    plan = sync.plan_uploads(dev, st, UPLOAD_CONFIG, state, only_types={"FIT_TYPE_4"})
+    return client, st, dev, state, sync.run_uploads(plan, dev, st, client, state)
+
+
+def test_a_file_not_accepted_is_not_kept_as_uploaded_nor_sent_again(device_root, tmp_path):
+    client, st, dev, state, rep = _rejected_sync(device_root, tmp_path)
+    assert len(rep.rejected) == 2 and len(client.uploads) == 2
+    again = sync.SyncState(1234567890, base=tmp_path / "state")
+    assert again.rejected == {"FIT_TYPE_4": {ACTIVITY, "2026-10-02-10-00-00.fit"}}
+    plan = sync.plan_uploads(dev, st, UPLOAD_CONFIG, again, only_types={"FIT_TYPE_4"})
+    assert plan.candidates == []
+
+
+@pytest.mark.parametrize(("status", "body", "why"), [
+    (415, WHY, "Unsupported file content"), (413, {}, "HTTP 413"), (400, "<html>", "HTTP 400"),
+    (400, {"detailedimportresult": "no"}, "HTTP 400"),
+    (400, {"detailedimportresult": {"failures": [None, {"messages": ["no", {"content": 7}]}]}},
+     "HTTP 400")])
+def test_a_file_not_accepted_says_why_as_far_as_the_server_does(device_root, tmp_path, status,
+                                                                body, why):
+    rep = _rejected_sync(device_root, tmp_path, status, body)[-1]
+    assert rep.why_rejected[f"FIT_TYPE_4/{ACTIVITY}"] == why
+
+
+@pytest.mark.parametrize("status", [409, 201])
+def test_a_file_garmin_already_has_or_takes_is_not_one_it_did_not_accept(device_root, tmp_path,
+                                                                        status):
+    *_rest, state, rep = _rejected_sync(device_root, tmp_path, status, {})
+    assert state.rejected == {} and rep.rejected == [] and rep.why_rejected == {}
+    assert state.is_completed("FIT_TYPE_4", ACTIVITY)
+
+
+@pytest.mark.parametrize(("other", "group"), [
+    (201, "uploaded"), (409, "duplicates"), (500, "failed"), (429, "failed"), (412, "not_taken")])
+@pytest.mark.parametrize("first", [True, False], ids=["refused-first", "refused-last"])
+def test_a_file_one_location_refuses_is_rejected_only_when_no_other_decides(
+        device_root, tmp_path, other, group, first):
+    """Never told as "not sent again" when it was taken elsewhere, or waits for the next sync."""
+    st, dev, state = _setup(device_root, tmp_path)
+    config = {"datatypes": [{"datatypename": "FIT_TYPE_4", "uploadlocations": [
+        {"url": url, "requiresauthentication": True} for url in (ACTIVITY_URL, MON)]}]}
+    statuses = dict(zip((ACTIVITY_URL, MON), (415, other) if first else (other, 415), strict=True))
+    plan = sync.plan_uploads(dev, st, config, state)
+    rep = sync.run_uploads(plan, dev, st, SyncClient(statuses=statuses), state)
+    assert getattr(rep, group) and rep.rejected == [] and rep.why_rejected == {}
+    assert state.rejected == {}

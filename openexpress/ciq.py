@@ -24,7 +24,7 @@ from urllib.parse import urlencode
 
 from openexpress import answers, applog, netstatus, paths, proto
 from openexpress.backup import keep_newest
-from openexpress.connect import ApiError, GarminClient, lower_keys
+from openexpress.connect import ApiError, GarminClient, NetworkError, lower_keys, no_file_text
 from openexpress.device import ptp
 from openexpress.device.storage import (
     DeviceError,
@@ -367,6 +367,12 @@ def update_written_text(names: list[str]) -> str:
         len(names)).format(names=", ".join(names))
 
 
+def not_queued_text(names: list[str]) -> str:
+    """For apps just requested that Garmin's queue did not hold yet (not_queued)."""
+    return _("Not queued by Garmin Connect yet: {names}. Try again in a moment.").format(
+        names=", ".join(names))
+
+
 def no_apps_text() -> str:
     """The apps on a device without an app list (OUT.BIN): none."""
     # TRANSLATORS: on the Apps page and in `openexpress apps`, without a full stop
@@ -699,6 +705,8 @@ class IqInstallReport:
     # of them that are new versions of apps already on the device.
     sandboxed: list[str] = field(default_factory=list)
     sandboxed_updates: list[str] = field(default_factory=list)
+    # Requested, but not in Garmin's queue yet when it was read again: the next sync brings them.
+    not_queued: list[str] = field(default_factory=list)
     # The device has no app list yet: all of `for_phone` stay queued for that.
     no_app_list: bool = False
     # Apps with new permissions that were not allowed: nothing was done for them.
@@ -1061,6 +1069,8 @@ def _install_apps(device, storage, client, api, targets, progress,
                                 {t.app_id: t for t in targets},
                                 only={t.app_id for t in usb}, progress=progress, direct=True,
                                 op=op)
+        in_queue = queued_app_ids(messages)
+        report.not_queued = [t.name for t in usb if t.app_id not in in_queue]
     report.failed = failed + report.failed
     report.for_phone = for_phone + [n for n in report.for_phone if n not in for_phone]
     have = {a.app_id for a in state.store_apps}
@@ -1267,6 +1277,7 @@ def _install_pass(device, storage, client, messages, known, only, progress, op: 
                     log.info("apps: Garmin Connect sent no file for %s: taken off the queue, "
                              "nothing written", name)
                     _acknowledge(client, device, m)
+                    report.failed.append((name, no_file_text()))
                     continue
                 # An update is written next to the old file, which the device replaces only
                 # later: it needs room of its own, like a new app.
@@ -1502,6 +1513,17 @@ def _ptp_delete(session, handle: int | None, path: str) -> list[str]:
         log.warning("Cannot delete the unfinished file %s on the device: %s", path, e)
         return [path]
     return []
+
+
+def forget_removed(api: StoreApi, device: GarminDevice, app: InstalledApp) -> None:
+    """The app, removed from the device just now, taken off the account's app list too; the
+    error of that step says that the first is done."""
+    try:
+        api.forget(device, [app.app_id])
+    except (ApiError, NetworkError) as e:
+        raise CiqError(_("{name} was removed from the device, but not from the app list of your "
+                         "Garmin account: {error}").format(
+                             name=app.name, error=applog.error_text(e))) from e
 
 
 def _with_leftovers(error, paths: list[str]) -> str:

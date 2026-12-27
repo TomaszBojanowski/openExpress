@@ -186,7 +186,8 @@ class State:
 
 @dataclass(frozen=True)
 class Result:
-    """What a sync did of the satellite data: "updated" (written, `size` bytes), "current" (the
+    """What a sync did of the satellite data: "updated" (written, `size` bytes; `reason`: why
+    not all of its files), "current" (the
     device has Garmin's current file, or one young enough), "would" (the dry run: it would be
     written), "failed" (not updated: `reason`) or "stopped" (the device did not take a file
     written: turned off; `reason` NOT_TAKEN or GONE_TWICE, None for CPE_BAD.bin). A reason is
@@ -1027,13 +1028,12 @@ def _rx_update(unit_id: int, device, storage, state: State, apply: bool) -> Resu
         return _failed(unit_id, state, HIDDEN, apply)
     except DeviceError as e:
         said.append(f"stopped: not written ({type(e).__name__})")
-        log.info("satellite data: in a session of our own: %s", "; ".join(said))
-        return _failed(unit_id, state, WRITE, apply)
+        reason = WRITE
     log.info("satellite data: in a session of our own: %s", "; ".join(said))
     if written:
-        state.written_at, state.error, state.current = time.time(), None, False
+        state.written_at, state.error, state.current = time.time(), reason, False
         save(unit_id, state)
-        return Result("updated", size=written)
+        return Result("updated", size=written, reason=reason)
     if reason is not None:
         return _failed(unit_id, state, reason, apply)
     state.current, state.error = True, None

@@ -869,6 +869,17 @@ def _hold_answers(asked: Asked) -> None:
             cancel.grab_focus()
 
 
+def reword(win, dialog: Adw.AlertDialog, heading: str, body: str) -> None:
+    """Other words of a question open (a switch in it changes what it asks), those of a busy
+    window (_hold_answers) kept below them."""
+    dialog.set_heading(heading)
+    for asked in getattr(win, "_questions_open", None) or []:
+        if asked.dialog is dialog and asked.body is not None:
+            asked.body = body
+            body = f"{body}\n\n{_('Another operation is in progress')}"
+    dialog.set_body(body)
+
+
 def _let_go(win, shown) -> None:
     """The question `shown` closed: once none is open and the window is idle (after the answer,
     which starts its task in the same turn), what waited for it runs."""

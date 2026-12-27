@@ -175,7 +175,8 @@ def test_the_trivia(ascent, distance, said):
 
 def test_what_the_record_of_the_sync_says():
     view = since_last.Since(since=None, uploaded=frozenset({"a.fit"}),
-                            waiting=frozenset({"b.fit"}))
+                            waiting=frozenset({"b.fit"}), rejected=frozenset({"d.fit"}))
+    assert view.upload_state(activity("D.fit", NOW)) == "rejected"
     assert view.upload_state(activity("A.FIT", NOW)) == "uploaded"
     assert view.upload_state(activity("b.fit", NOW)) == "waiting"
     assert view.upload_state(activity("c.fit", NOW)) is None
@@ -187,9 +188,10 @@ def test_the_record_of_the_sync_of_this_computer(tmp_path):
     state = sync.SyncState(1234567890)
     state.mark_completed(sync.ACTIVITY_TYPE, "Sent.fit")
     state.keep_pending(sync.ACTIVITY_TYPE, "Failed.fit", b"data")
+    state.mark_rejected(sync.ACTIVITY_TYPE, "Refused.fit")
     state.save()
-    assert since_last.upload_records(1234567890) == ({"sent.fit"}, {"failed.fit"})
-    assert since_last.upload_records(987654321) == (set(), set())
+    assert since_last.upload_records(1234567890) == ({"sent.fit"}, {"failed.fit"}, {"refused.fit"})
+    assert since_last.upload_records(987654321) == (set(), set(), set())
 
 
 # --- words -----------------------------------------------------------------------------------

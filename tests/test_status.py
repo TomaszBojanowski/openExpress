@@ -267,3 +267,33 @@ def test_the_help_of_status(capsys, argv):
         main(argv)
     said = " ".join(capsys.readouterr().out.split())
     assert "--online" in said
+
+
+def damaged_sign_in(xdg):
+    from openexpress.auth import store
+
+    login()
+    store._path().write_text("{")
+
+
+def test_status_says_a_damaged_sign_in_is_damaged(xdg, monkeypatch, capsys):
+    damaged_sign_in(xdg)
+    _connected(monkeypatch, [])
+    assert main(["status"]) == 0
+    assert capsys.readouterr().out.splitlines()[:2] == [
+        "Garmin Connect: not signed in", "  The saved sign-in is damaged; sign in again."]
+
+
+@pytest.mark.needs_display
+def test_the_preferences_say_a_damaged_sign_in_is_damaged(xdg):
+    from gi.repository import Adw, Gtk
+
+    from openexpress.gui.preferences import render_account_row
+    from openexpress.settings import Consumer, save_consumer
+
+    save_consumer(Consumer("made-up", "made-up"))
+    damaged_sign_in(xdg)
+    row, button = Adw.ActionRow(), Gtk.Button()
+    render_account_row(types.SimpleNamespace(_account_row=(row, button)))
+    assert (row.get_title(), row.get_subtitle(), button.get_label()) == (
+        "Not Signed In", "The saved sign-in is damaged; sign in again.", "Sign In")

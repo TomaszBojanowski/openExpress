@@ -233,7 +233,8 @@ def test_nothing_is_taken_for_left_behind_while_it_may_be_used(maps_command, dev
     """The file in another size, a map that needs it, and any map on the device that the answer does
     not know in its version there: nothing is offered, and nothing removed."""
     catalog = change(_all_current(device_root), device_root)
-    assert maps_command(catalog, "cleanup", "--apply", old_files=[TERRAIN]) == (0, NONE + "\n")
+    code, out = maps_command(catalog, "cleanup", "--apply", old_files=[TERRAIN])
+    assert (code, out.startswith("There are old map files, but ")) == (0, out != NONE + "\n")
     assert _on_device(device_root, TERRAIN)
 
 
@@ -250,6 +251,14 @@ def test_only_a_map_file_in_a_folder_of_the_maps_is_taken(maps_command, device_r
     assert maps_command(catalog, "cleanup", "--apply",
                         old_files=[(path, "006-D9005-11", before)]) == (0, NONE + "\n")
     assert there.read_bytes() == before
+
+
+def test_the_cleanup_says_which_map_holds_the_old_files_back(maps_command, device_root):
+    """Not "no old files": they are there, and may go once the device has taken the map in."""
+    catalog = _waiting(_all_current(device_root), device_root)
+    code, out = maps_command(catalog, "cleanup", "--apply", old_files=[TERRAIN])
+    assert code == 0 and out.startswith("There are old map files, but ")
+    assert "its version on the device is not known" in out
 
 
 def test_the_log_names_the_files_left_behind_and_why_others_stay(maps_command, device_root,

@@ -192,7 +192,10 @@ class Watcher(Gio.Application):
             # The words of the row under "Last Sync", as last_sync.describe tells them.
             body = last_sync.describe(summary.record(s.device.unit_id)).notification
             # TRANSLATORS: title of a notification of the background sync, over what it did
-            GLib.idle_add(self.notify, _("{device} synced").format(device=name()), body)
+            title = (_("{device} synced with errors") if summary.errors
+                     # TRANSLATORS: title of a notification of the background sync, over what it did
+                     else _("{device} synced"))
+            GLib.idle_add(self.notify, title.format(device=name()), body)
             synced = s
         except service.SyncBusy:
             log.info("A sync is running in another process")

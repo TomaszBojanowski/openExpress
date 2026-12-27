@@ -95,7 +95,12 @@ def test_cli_says_nothing_of_the_data_for_another_kind(offered, monkeypatch, cap
     assert "erases" not in capsys.readouterr().out
 
 
-def test_cli_installs_without_a_data_warning_when_unit_info_fails(offered, monkeypatch, capsys, caplog):
+UNKNOWN = ("Could not check whether installing an update erases the data stored on this device. "
+           "Sync it first to be safe.")
+
+
+def test_the_command_line_says_when_the_kind_of_device_could_not_be_checked(offered, monkeypatch,
+                                                                            capsys, caplog):
     def fails(self, unit_id, part_number):
         raise ApiError("Device info: HTTP 503")
 
@@ -103,7 +108,7 @@ def test_cli_installs_without_a_data_warning_when_unit_info_fails(offered, monke
     with caplog.at_level(logging.INFO, logger="openexpress"):
         assert main(["--path", str(offered), "updates", "--install", PLAIN_FILE]) == 0
     out = capsys.readouterr().out
-    assert "erases" not in out and "Dry run:" in out
+    assert UNKNOWN in out.splitlines() and "Dry run:" in out
     assert any("unit-info" in r.getMessage() for r in caplog.records)
 
 
@@ -139,6 +144,13 @@ def _warnings(monkeypatch, part, **session):
 def test_the_window_warns_before_an_update_that_erases_the_device(monkeypatch):
     assert _warnings(monkeypatch, PLAIN_FILE, unit_info_answer={"segmenttype": "Vivomove"}) == [
         (WINDOW_EN, ["heading", "warning"])]
+
+
+@pytest.mark.needs_display
+def test_the_window_says_when_the_kind_of_device_could_not_be_checked(monkeypatch):
+    assert _warnings(monkeypatch, PLAIN_FILE, unit_info_answer=None) == [
+        (UNKNOWN, ["heading", "warning"])]
+    assert _warnings(monkeypatch, PLAIN_FILE, unit_info_answer={}) == []
 
 
 @pytest.mark.needs_display
@@ -196,12 +208,13 @@ def test_cli_warns_a_drive_as_its_sync_goes(offered, monkeypatch, capsys, suppor
 @pytest.mark.needs_display
 def test_the_question_never_asks_the_server(monkeypatch):
     """The question is made on the window's thread: it reads only the answer kept with the
-    session; without one, it does not warn."""
+    session; without one, it says that it is not known."""
     def never(unit_id, part_number):
         raise AssertionError("unit-info was asked")
 
     assert _warnings(monkeypatch, PLAIN_FILE, unit_info_answer=None,
-                     client=types.SimpleNamespace(unit_info=never)) == []
+                     client=types.SimpleNamespace(unit_info=never)) == [
+                         (UNKNOWN, ["heading", "warning"])]
     assert _warnings(monkeypatch, PLAIN_FILE,
                      unit_info_answer={"segmenttype": "Fitness"}) == []
 

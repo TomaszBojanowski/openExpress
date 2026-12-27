@@ -2149,7 +2149,7 @@ def test_maps_update_skips_an_incomplete_map(server, device_root, xdg, monkeypat
     answer_with(monkeypatch, body=json.dumps(answer).encode())
     assert main(["--path", str(device_root), "maps", "update"]) == 0
     out = capsys.readouterr().out
-    assert "All installed maps are up to date." in out and "Updating map" not in out
+    assert "All installed maps are up to date." not in out and "Updating map" not in out
     assert ("1 map is incomplete on the device; install it again with openexpress maps "
             "install NAME.") in out
 
@@ -2513,3 +2513,36 @@ def test_a_folder_not_read_in_the_middle_of_an_install_is_said_and_the_install_d
     maps.install(all_maps[1], all_maps, st, unlock_e2)
     assert (garmin / "E2.img").read_bytes() == TOPO and (garmin / "DEM.img").read_bytes() == DEM
     assert (garmin / "E2.gma").exists()
+
+
+def test_maps_update_names_a_map_whose_files_it_does_not_see_and_never_calls_it_up_to_date(
+        server, monkeypatch, capsys):
+    from openexpress import cli
+    from openexpress.cli import main
+
+    found = _row_maps(server, unseen=True)
+    monkeypatch.setattr(cli, "_load_maps", lambda args, client, own=False: (None, None, found, 2))
+    assert main(["maps", "update"]) == 0
+    assert capsys.readouterr().out.splitlines() == [
+        "current 1: cannot be read: openExpress cannot see the folder of its files"]
+
+
+def test_maps_update_names_a_map_that_waits_and_never_calls_it_up_to_date(server, monkeypatch,
+                                                                           capsys):
+    from openexpress import cli
+    from openexpress.cli import main
+
+    found = _row_maps(server, waiting=maps.WAIT_INSTALL)
+    monkeypatch.setattr(cli, "_load_maps", lambda args, client, own=False: (None, None, found, 2))
+    assert main(["maps", "update"]) == 0
+    assert capsys.readouterr().out.splitlines() == [
+        "current 1: will be loaded after the device is unplugged"]
+
+
+def test_maps_row_names_a_map_whose_update_is_not_offered_in_the_country(server):
+    win, _asked, _later = _overview_window([])
+    found = maps.parse_maps(map_answer(server, 1, 1, 0))
+    found[0].restricted = True
+    win._set_map_state((found, 2))
+    assert (win.map_state, win.map_row.subtitle) == (
+        "noted", "update 0\u00a0· update not offered in your account&apos;s country")
