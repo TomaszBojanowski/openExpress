@@ -1,5 +1,16 @@
 # Troubleshooting
 
+- **Installing the Flatpak fails with "No such ref".** The `bojanowski` remote on your system may
+  be missing its signing key. Remove the remote and install openExpress again:
+
+  ```bash
+  flatpak remote-delete --user bojanowski
+  flatpak install --user https://flatpak.bojanowski.me/io.github.tomaszbojanowski.OpenExpress.flatpakref
+  ```
+
+  If openExpress or other apps from this remote are already installed, the first command lists
+  them and asks whether to remove them. Answer `y`; the remote is not removed otherwise. Your
+  openExpress settings and sign-in are kept. Install the other apps again afterwards.
 - **The device stopped responding.** Over MTP a device's session can hang in the middle of a
   read, with the cable and USB fine. openExpress gives up once the device has answered nothing for a
   while and no other program is at work with it, and says *The device stopped responding. Unplug it
