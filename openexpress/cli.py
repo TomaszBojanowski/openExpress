@@ -2859,7 +2859,7 @@ def cmd_maps(args) -> int:
             if not m.removable:
                 # Refused before anything is listed: the files are not going to be removed.
                 raise mp.MapError(mp.cannot_remove_message(m))
-            files = mp.removal_list(all_maps, m, rewriting=False)
+            files = mp.on_the_device(m, mp.removal_list(all_maps, m, rewriting=False))
             print(ngettext("Removing map {name}: {count} file",
                            "Removing map {name}: {count} files", len(files)).format(
                 name=m.name, count=len(files)))

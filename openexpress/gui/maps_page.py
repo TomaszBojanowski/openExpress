@@ -645,7 +645,7 @@ class MapsPage:
         from openexpress import maps as mp
 
         s = self.session
-        files = mp.removal_list(self.maps_cache, m, rewriting=False)
+        files = mp.on_the_device(m, mp.removal_list(self.maps_cache, m, rewriting=False))
         def remove():
             self.run_task(
                 _("Removing {name}…").format(name=m.name),
