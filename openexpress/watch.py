@@ -191,7 +191,8 @@ class Watcher(Gio.Application):
                 self._session = None
             # The words of the row under "Last Sync", as last_sync.describe tells them.
             body = last_sync.describe(summary.record(s.device.unit_id)).notification
-            # TRANSLATORS: title of a notification of the background sync, over what it did
+            # TRANSLATORS: title of a notification of a background sync that had errors, over what
+            # it did
             title = (_("{device} synced with errors") if summary.errors
                      # TRANSLATORS: title of a notification of the background sync, over what it did
                      else _("{device} synced"))

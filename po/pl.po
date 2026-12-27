@@ -6,7 +6,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: openexpress\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-27 03:02+0100\n"
+"POT-Creation-Date: 2026-12-27 04:31+0100\n"
 "PO-Revision-Date: 2026-10-11 02:36+0200\n"
 "Last-Translator: Tomasz Bojanowski\n"
 "Language-Team: none\n"
@@ -15087,14 +15087,14 @@ msgid "The device may still be using it; restart the device and try again."
 msgid_plural ""
 "The device may still be using them; restart the device and try again."
 msgstr[0] ""
-"Urządzenie może jeszcze z niego korzystać. Uruchom urządzenie ponownie i "
-"spróbuj jeszcze raz."
+"Urządzenie może jeszcze z niego korzystać. Uruchom urządzenie ponownie "
+"i spróbuj jeszcze raz."
 msgstr[1] ""
-"Urządzenie może jeszcze z nich korzystać. Uruchom urządzenie ponownie i "
-"spróbuj jeszcze raz."
+"Urządzenie może jeszcze z nich korzystać. Uruchom urządzenie ponownie "
+"i spróbuj jeszcze raz."
 msgstr[2] ""
-"Urządzenie może jeszcze z nich korzystać. Uruchom urządzenie ponownie i "
-"spróbuj jeszcze raz."
+"Urządzenie może jeszcze z nich korzystać. Uruchom urządzenie ponownie "
+"i spróbuj jeszcze raz."
 
 #. TRANSLATORS: state of Garmin's servers, at the bottom of the side panel
 #: openexpress/netstatus.py
@@ -17082,7 +17082,8 @@ msgstr "Synchronizowanie {device}"
 msgid "In progress…"
 msgstr "W toku…"
 
-#. TRANSLATORS: title of a notification of the background sync, over what it did
+#. TRANSLATORS: title of a notification of a background sync that had errors, over what
+#. it did
 #: openexpress/watch.py
 #, python-brace-format
 msgid "{device} synced with errors"

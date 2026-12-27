@@ -1273,7 +1273,7 @@ def _install_pass(device, storage, client, messages, known, only, progress, op: 
                 data = client.download_message(meta.get("messageurl") or "",
                                                bool(meta.get("absolute")))
                 if not data:
-                    # No content (204, 404): only acknowledged, as Garmin Express does.
+                    # No content (204, 404): acknowledged, as Garmin Express does, and said.
                     log.info("apps: Garmin Connect sent no file for %s: taken off the queue, "
                              "nothing written", name)
                     _acknowledge(client, device, m)

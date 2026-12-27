@@ -365,12 +365,15 @@ def _with_name(dest: str, name: str) -> str:
     return posixpath.join(parent, name) if parent else name
 
 
-def _names(tracks: list[Track], device: GarminDevice) -> list[str]:
-    """Where each track goes on the device, no two to one name."""
-    used: set[str] = set()
-    dests = [""] * len(tracks)
+def _names(tracks: list[Track], device: GarminDevice, there: dict[int, str]) -> list[str]:
+    """Where each track goes on the device, no two to one name; `there`: where those that stay as
+    they are on it are, by their number."""
+    used = {dest.casefold() for dest in there.values()}
+    dests = [there.get(i, "") for i in range(len(tracks))]
     # The converted ones last, so that none takes the name of a file copied as it is.
     for i, t in sorted(enumerate(tracks), key=lambda numbered: bool(numbered[1].format)):
+        if i in there:
+            continue
         dest = t.device_path(device)
         if dest.casefold() in used:
             # e.g. "01 Intro.mp3" on both discs of an album
@@ -387,24 +390,26 @@ def _names(tracks: list[Track], device: GarminDevice) -> list[str]:
     return dests
 
 
-def _as_on_the_device(tracks: list[Track], device: GarminDevice, storage: Storage) -> list[Track]:
-    """`tracks`, where one to convert that was copied as it is before (ALAC) stays as it is."""
+def _as_on_the_device(tracks: list[Track], device: GarminDevice,
+                      storage: Storage) -> tuple[list[Track], dict[int, str]]:
+    """`tracks`, where one to convert that was copied as it is before (ALAC) stays as it is, and
+    where those are on the device, by their number."""
     if not any(t.format and t.plays for t in tracks):
-        return tracks
+        return tracks, {}
     originals = {i: replace(t, format="", size=t.local.stat().st_size, about=False)
                  if t.format else t for i, t in enumerate(tracks) if t.plays}
-    there = {i for (i, t), dest in zip(originals.items(), _names(list(originals.values()), device),
-                                       strict=True)
+    names = _names(list(originals.values()), device, {})
+    there = {i: dest for (i, t), dest in zip(originals.items(), names, strict=True)
              if tracks[i].format and storage.size(dest) == t.size}
-    return [originals[i] if i in there else t for i, t in enumerate(tracks)]
+    return [originals[i] if i in there else t for i, t in enumerate(tracks)], there
 
 
 def plan_copy(tracks: list[Track], device: GarminDevice, storage: Storage,
               skipped: list[tuple[str, str]] = ()) -> CopyPlan:
     """What copying `tracks` does; `skipped`: what was left out of them (Scanned.left_out)."""
     plan = CopyPlan(skipped=list(skipped))
-    tracks = _as_on_the_device(tracks, device, storage)
-    plan.dests = _names(tracks, device)
+    tracks, there = _as_on_the_device(tracks, device, storage)
+    plan.dests = _names(tracks, device, there)
     for t, dest in zip(tracks, plan.dests, strict=True):
         on_device = storage.size(dest)
         if on_device == t.size:
@@ -417,11 +422,11 @@ def plan_copy(tracks: list[Track], device: GarminDevice, storage: Storage,
 
 
 def _refuse_what_cannot_fit(plan: CopyPlan, storage: Storage) -> None:
-    """MusicError when the tracks do not fit on the device even at half the size expected of
-    those not converted yet: how large an MP3 comes out depends on its sound. One that would
-    replace a file may be that file, known only once it is converted: not counted."""
+    """MusicError when the tracks do not fit on the device even at a quarter of the size expected
+    of those not converted yet: speech in mono may be a third of it. One that would replace a
+    file may be that file, known only once it is converted: not counted."""
     free = storage.free_space()
-    least = sum(t.size // 2 if t.about else t.size for t, dest in plan.to_copy
+    least = sum(t.size // 4 if t.about else t.size for t, dest in plan.to_copy
                 if not (t.about and dest in plan.replaced))
     if free is not None and least and least + SPACE_MARGIN > free:
         storage.require_space(plan.size, SPACE_MARGIN, error=MusicError, free=free)
@@ -435,6 +440,7 @@ def convert_tracks(plan: CopyPlan, storage: Storage,
     tracks = plan.to_convert
     if not tracks:
         return
+    storage.listdir("")  # DeviceLost when the device is gone: nothing is converted for it
     _refuse_what_cannot_fit(plan, storage)
     with cache.using():
         folder = plan.folder = convert.new_folder()
@@ -452,7 +458,6 @@ def convert_tracks(plan: CopyPlan, storage: Storage,
         if t.format:
             (_source, mp3), why = next(made)
             if why:
-                mp3.unlink(missing_ok=True)
                 plan.lost.append((t.local.name, why))
                 plan.dests.remove(dest)
                 plan.replaced.pop(dest, None)
