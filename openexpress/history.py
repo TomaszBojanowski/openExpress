@@ -744,12 +744,14 @@ def note_written(device: GarminDevice, storage: Storage) -> None:
     if not device.unit_id:
         return
 
+    where = path(device.unit_id, is_test_drive(storage))
+
     def fix(line: dict) -> None:
         line["written"] = _counted_text(datetime.now())
 
     try:
         with records_locked():
-            _put_right(path(device.unit_id, is_test_drive(storage)), None, fix)
+            _put_right(where, None, fix)
     except Exception as e:  # noqa: BLE001 - the log is a side line: never the write's result lost
         log.info("history: a write not noted (%s)", type(e).__name__)
 
