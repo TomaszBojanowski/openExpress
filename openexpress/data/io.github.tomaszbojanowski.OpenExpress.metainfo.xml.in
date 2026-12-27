@@ -114,14 +114,16 @@
           <li><em>Music converted to MP3.</em> If your device can't play some of the files you
           choose (FLAC, OGG, Opus), the window offers to convert them. On the command line, add
           --convert to openexpress music add or openexpress music playlist. ALAC files can be
-          converted too if you ask for it. Tags and covers are kept, and your own files stay as they
-          are. This needs ffmpeg, which is already included in the Flatpak.</li>
+          converted too if you ask for it. Tags are kept, and so are covers in a format MP3
+          supports. Your own files stay as they are. This needs ffmpeg, which is already included in
+          the Flatpak.</li>
           <li><em>Skipped files are named.</em> Music that can't be added, files Garmin didn't
           accept and apps that weren't installed are now listed with the reason.</li>
           <li><em>Exit codes.</em> Commands now end with exit code 1 when an error kept them from
-          doing part of what you asked for.</li>
-          <li><em>Removing music.</em> If the device won't let go of one file, the others are still
-          removed.</li>
+          doing part of what you asked for. The exception is satellite data in openexpress sync: if
+          it can't be downloaded, the exit code is still 0.</li>
+          <li><em>Removing music.</em> On the command line, if the device won't let go of one file,
+          the others are still removed.</li>
           <li><em>Playlists.</em> openexpress music add --playlist keeps your files in order, even
           when some of them are already on the device.</li>
         </ul>
