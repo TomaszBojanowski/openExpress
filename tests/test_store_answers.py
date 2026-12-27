@@ -68,7 +68,7 @@ class EmptyPackage(FakeClient):
 
 
 def test_an_empty_package_is_off_the_queue_and_not_installed(iq_device, caplog):
-    NO_FILE = ("Garmin Connect has no file for it and took it off the queue; add it again")
+    NO_FILE = ("Garmin Connect has no file for it and removed it from the queue; add it again")
     st, dev = iq_device
     messages = [{"messageid": 7, "devicexmldatatype": "IQWatchFaces",
                  "metadata": {"messageurl": "x", "messagename": "Face It",

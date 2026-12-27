@@ -365,22 +365,10 @@ def _with_name(dest: str, name: str) -> str:
     return posixpath.join(parent, name) if parent else name
 
 
-def _as_on_the_device(track: Track, device: GarminDevice, storage: Storage) -> Track:
-    """A track to convert that was copied as it is before (ALAC) stays as it is."""
-    if track.format and track.plays:
-        original = replace(track, format="", size=track.local.stat().st_size, about=False)
-        if storage.size(original.device_path(device)) == original.size:
-            return original
-    return track
-
-
-def plan_copy(tracks: list[Track], device: GarminDevice, storage: Storage,
-              skipped: list[tuple[str, str]] = ()) -> CopyPlan:
-    """What copying `tracks` does; `skipped`: what was left out of them (Scanned.left_out)."""
-    plan = CopyPlan(skipped=list(skipped))
-    tracks = [_as_on_the_device(t, device, storage) for t in tracks]
+def _names(tracks: list[Track], device: GarminDevice) -> list[str]:
+    """Where each track goes on the device, no two to one name."""
     used: set[str] = set()
-    dests: dict[int, str] = {}
+    dests = [""] * len(tracks)
     # The converted ones last, so that none takes the name of a file copied as it is.
     for i, t in sorted(enumerate(tracks), key=lambda numbered: bool(numbered[1].format)):
         dest = t.device_path(device)
@@ -396,9 +384,28 @@ def plan_copy(tracks: list[Track], device: GarminDevice, storage: Storage,
                 n += 1
         used.add(dest.casefold())
         dests[i] = dest
-    for i, t in enumerate(tracks):
-        dest = dests[i]
-        plan.dests.append(dest)
+    return dests
+
+
+def _as_on_the_device(tracks: list[Track], device: GarminDevice, storage: Storage) -> list[Track]:
+    """`tracks`, where one to convert that was copied as it is before (ALAC) stays as it is."""
+    if not any(t.format and t.plays for t in tracks):
+        return tracks
+    originals = {i: replace(t, format="", size=t.local.stat().st_size, about=False)
+                 if t.format else t for i, t in enumerate(tracks) if t.plays}
+    there = {i for (i, t), dest in zip(originals.items(), _names(list(originals.values()), device),
+                                       strict=True)
+             if tracks[i].format and storage.size(dest) == t.size}
+    return [originals[i] if i in there else t for i, t in enumerate(tracks)]
+
+
+def plan_copy(tracks: list[Track], device: GarminDevice, storage: Storage,
+              skipped: list[tuple[str, str]] = ()) -> CopyPlan:
+    """What copying `tracks` does; `skipped`: what was left out of them (Scanned.left_out)."""
+    plan = CopyPlan(skipped=list(skipped))
+    tracks = _as_on_the_device(tracks, device, storage)
+    plan.dests = _names(tracks, device)
+    for t, dest in zip(tracks, plan.dests, strict=True):
         on_device = storage.size(dest)
         if on_device == t.size:
             plan.already.append((t, dest))
@@ -409,13 +416,26 @@ def plan_copy(tracks: list[Track], device: GarminDevice, storage: Storage,
     return plan
 
 
-def convert_tracks(plan: CopyPlan, progress: Callable[[str], None] | None = None) -> None:
+def _refuse_what_cannot_fit(plan: CopyPlan, storage: Storage) -> None:
+    """MusicError when the tracks do not fit on the device even at half the size expected of
+    those not converted yet: how large an MP3 comes out depends on its sound. One that would
+    replace a file may be that file, known only once it is converted: not counted."""
+    free = storage.free_space()
+    least = sum(t.size // 2 if t.about else t.size for t, dest in plan.to_copy
+                if not (t.about and dest in plan.replaced))
+    if free is not None and least and least + SPACE_MARGIN > free:
+        storage.require_space(plan.size, SPACE_MARGIN, error=MusicError, free=free)
+
+
+def convert_tracks(plan: CopyPlan, storage: Storage,
+                   progress: Callable[[str], None] | None = None) -> None:
     """Makes the MP3 of every track of the plan that needs one, before anything is copied: the
     plan then has their exact sizes; one that could not be made goes to `lost`, one the device
     has already to `already`. The files stay until the plan is copied."""
     tracks = plan.to_convert
     if not tracks:
         return
+    _refuse_what_cannot_fit(plan, storage)
     with cache.using():
         folder = plan.folder = convert.new_folder()
         files = [(t.local, folder / f"{n}.mp3") for n, t in enumerate(tracks, 1)]
@@ -638,24 +658,46 @@ def kind_roots(device: GarminDevice) -> list[str]:
 
 
 class Removed(list):
-    """The files removed (a list of their paths), and `folders`, the empty folders removed after
-    them (_remove_emptied)."""
+    """The files removed (a list of their paths), `folders`, the empty folders removed after
+    them (_remove_emptied), and `kept`, why each file the device did not let go stays."""
 
-    def __init__(self, files=(), folders=()):
+    def __init__(self, files=(), folders=(), kept=()):
         super().__init__(files)
         self.folders = list(folders)
+        self.kept = list(kept)
 
 
 def remove(storage: Storage, device_paths: list[str], roots: list[str] = ()) -> Removed:
     """Remove the files at `device_paths`; then the folders this removal left empty below the
-    folders of the kinds (`roots`: kind_roots)."""
-    removed = []
+    folders of the kinds (`roots`: kind_roots). A file the device does not let go (a watch that
+    played it last) does not stop the others."""
+    removed, kept = [], []
     for p in device_paths:
         if storage.exists(p):
-            storage.delete(p)
-            removed.append(p)
+            try:
+                storage.delete(p)
+            except DeviceLost:
+                raise
+            except DeviceError as e:
+                storage.listdir("")  # DeviceLost when the device is gone: no file it keeps
+                log.info("music: a file left on the device (%s)", type(e).__name__)
+                kept.append(str(e))
+            else:
+                removed.append(p)
     log.info("music: %d of %d files removed", len(removed), len(device_paths))
-    return Removed(removed, _remove_emptied(storage, removed, roots))
+    return Removed(removed, _remove_emptied(storage, removed, roots), kept)
+
+
+def kept_lines(kept: list[str]) -> list[str]:
+    """The files that could not be removed (Removed.kept), each with why, and what to do."""
+    n = len(kept)
+    return [ngettext("{count} file could not be removed:", "{count} files could not be removed:",
+                     n).format(count=n),
+            *(f"• {why}" for why in kept),
+            # TRANSLATORS: after the music files that could not be removed from the device, each
+            # with the reason
+            ngettext("The device may still be using it; restart the device and try again.",
+                     "The device may still be using them; restart the device and try again.", n)]
 
 
 def _remove_emptied(storage: Storage, removed: list[str], roots: list[str]) -> list[str]:

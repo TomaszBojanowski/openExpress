@@ -78,7 +78,7 @@ def convert_row(tracks, chosen) -> Gtk.Widget:
     if music.formats(tracks):
         # TRANSLATORS: after "The device does not play FLAC files.", under the switch that
         # converts them to MP3
-        why += [not_played_text(tracks), _("Without converting they are left out.")]
+        why += [not_played_text(tracks), _("Without converting, they will be skipped.")]
     if music.formats(tracks, plays=True):
         # TRANSLATORS: under the switch that converts music to MP3; ALAC is a file format
         why.append(_("The device may not play ALAC files; without converting they are copied "
@@ -135,7 +135,24 @@ def ask_to_convert(win, plan, more: str, go) -> None:
             Answer("ok", _("Convert and Copy"), lambda: go(plan), look="suggested"), private=True)
 
 
-def convert_first(win, copy_plan, then) -> None:
+def tell_removed(win, removed) -> None:
+    """After music was removed: how many files, and those the device did not let go."""
+    from openexpress import music
+
+    done = win._removed_files(len(removed))
+    if not removed.kept:
+        win.toast(done)
+        return
+    lines = music.kept_lines(removed.kept)
+    if removed:
+        # TRANSLATORS: heading of the message after some of the music files were removed from the
+        # device and others could not be (they are listed below, each with why)
+        win.error(_("Not All Music Removed"), "\n".join([f"{done}.", "", *lines]), private=True)
+    else:
+        win.error(_("Music Not Removed"), "\n".join(lines), private=True)
+
+
+def convert_first(win, storage, copy_plan, then) -> None:
     """The tracks of `copy_plan` that need it converted to MP3 on this computer, then `then()`:
     nothing is written to the device yet, and the window may close."""
     from openexpress import music
@@ -145,7 +162,7 @@ def convert_first(win, copy_plan, then) -> None:
         return
     win.run_task(_("Converting Music…"),
                  lets_the_window_close(lambda: music.convert_tracks(
-                     copy_plan, stop_when_closed(win, win.progress))),
+                     copy_plan, storage, stop_when_closed(win, win.progress))),
                  lambda _none: then(), device=False, failed_title=_("Music Not Copied"))
 
 
@@ -290,7 +307,7 @@ class MusicPage:
                     self._copy_summary(p))
 
         def go(p):
-            convert_first(self, p, lambda: copy(p))
+            convert_first(self, s.storage, p, lambda: copy(p))
 
         def ask_copy(plans):
             p, converted = plans
@@ -409,7 +426,7 @@ class MusicPage:
                     self._playlist_summary(plan, in_flatpak()))
 
         def go(plan):
-            convert_first(self, plan.copy, lambda: add(plan))
+            convert_first(self, s.storage, plan.copy, lambda: add(plan))
 
         def ask_add(plan):
             converted = plan.converted
@@ -463,7 +480,7 @@ class MusicPage:
         self.run_task(_("Removing…"),
                       writes_to_device(lambda: music.remove(
                           s.storage, device_paths, music.kind_roots(s.device))),
-                      lambda removed: (self.toast(self._removed_files(len(removed))),
+                      lambda removed: (tell_removed(self, removed),
                                        self.load_section("music", force=True)),
                       read_again_after_failure(self, "music"),
                       # TRANSLATORS: heading of the error when music, a podcast, an audiobook

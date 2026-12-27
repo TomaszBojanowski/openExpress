@@ -508,7 +508,7 @@ def plan_uploads(
                 unchecked = consent_granted is not None and any(
                     consent_granted(c) is None for c in asked)
                 # TRANSLATORS: sync dry run, after "skipped: "; {consents}: technical names
-                why = (_("the consent could not be checked ({consents})") if unchecked
+                why = (_("your consent could not be checked ({consents})") if unchecked
                        else _("consent not given ({consents})"))
                 plan.skipped_types[name] = why.format(consents=", ".join(asked) or "?")
                 if _any_waits(storage, sources, state):

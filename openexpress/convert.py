@@ -47,7 +47,7 @@ def program() -> str | None:
 
 def no_program_text() -> str:
     # TRANSLATORS: after "The device does not play FLAC files."; ffmpeg: the name of a program
-    return _("Converting them to MP3 needs the program ffmpeg, which is not on this computer.")
+    return _("Converting to MP3 needs ffmpeg, which is not installed on this computer.")
 
 
 def format_of(extension: str, info) -> str:
@@ -161,7 +161,7 @@ class _Job:
         if "No space left on device" in said or "Disk quota exceeded" in said:
             raise ConvertError(no_room_text())
         if "Unknown encoder" in said:
-            raise ConvertError(_("The ffmpeg on this computer cannot make MP3 files."))
+            raise ConvertError(_("ffmpeg on this computer cannot create MP3 files."))
         if self.proc.returncode < 0:
             # TRANSLATORS: in brackets after a track that could not be converted to MP3: the
             # program ffmpeg was ended by the system, e.g. for lack of memory

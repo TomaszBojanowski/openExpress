@@ -7,6 +7,7 @@ import errno
 import os
 import shutil
 import subprocess
+from dataclasses import replace
 from pathlib import Path
 
 import pytest
@@ -71,7 +72,7 @@ def converted(folder, dev, st):
     """The plan of copying `folder` with its tracks converted, and done."""
     found = music.scan([folder], dev)
     plan = music.plan_copy(found.converted, dev, st, found.converted.left_out)
-    music.convert_tracks(plan)
+    music.convert_tracks(plan, st)
     music.copy(plan, st)
     return plan
 
@@ -217,7 +218,7 @@ def test_a_file_gone_or_unreadable_is_named_with_the_reason(iq_device, lib):
     found = music.scan([folder], dev)
     plan = music.plan_copy(found.converted, dev, st)
     (folder / "b.flac").unlink()
-    music.convert_tracks(plan)
+    music.convert_tracks(plan, st)
     assert plan.lost == [("b.flac", os.strerror(errno.ENOENT))]
     music.copy(plan, st)
     assert [Path(p).name for p in files_on(st)] == ["a.mp3"]
@@ -247,14 +248,14 @@ def two(iq_device, tmp_path):
 @pytest.mark.parametrize(("said", "told"), [
     ("[out#0/mp3] Error writing trailer: No space left on device",
      "There is not enough space on this computer to convert the music."),
-    ("Unknown encoder 'libmp3lame'", "The ffmpeg on this computer cannot make MP3 files."),
+    ("Unknown encoder 'libmp3lame'", "ffmpeg on this computer cannot create MP3 files."),
 ])
 def test_what_stops_every_file_is_an_error_not_a_damaged_file(two, monkeypatch, tmp_path, said,
                                                               told):
     st, plan = two
     fake_ffmpeg(monkeypatch, tmp_path, f"echo \"{said}\" >&2\nexit 1\n")
     with pytest.raises(music.MusicError) as e:
-        music.convert_tracks(plan)
+        music.convert_tracks(plan, st)
     assert str(e.value) == told
     assert not (st.root / "Music").exists() and list(convert.folder().iterdir()) == []
 
@@ -264,8 +265,29 @@ def test_no_room_for_the_converted_files_is_said_before_the_first(two, monkeypat
     fake_ffmpeg(monkeypatch, tmp_path, f"touch {tmp_path}/started\n")
     monkeypatch.setattr(convert, "free_space", lambda: 1000)
     with pytest.raises(music.MusicError, match="not enough space on this computer"):
-        music.convert_tracks(plan)
+        music.convert_tracks(plan, st)
     assert not (tmp_path / "started").exists()
+
+
+@pytest.mark.parametrize("free, refused", [(80_000, True), (120_000, False)])
+def test_what_clearly_does_not_fit_on_the_device_is_refused_before_the_conversion(
+        two, monkeypatch, tmp_path, free, refused):
+    """The two tracks take about 96 kB as MP3, at least half of it, and 50 kB stay free."""
+    st, plan = two
+    fake_ffmpeg(monkeypatch, tmp_path, f"touch {tmp_path}/started\nexit 1\n")
+    monkeypatch.setattr(music, "SPACE_MARGIN", 50_000)
+    monkeypatch.setattr(st, "free_space", lambda: free)
+    plan.to_copy = [(replace(t, size=48_000), dest) for t, dest in plan.to_copy]
+    assert plan.size == 96_000 and plan.about
+    if refused:
+        with pytest.raises(music.MusicError) as e:
+            music.convert_tracks(plan, st)
+        assert str(e.value).replace("\u00a0", " ") == (
+            "Not enough space on the device: 96.0 kB needed, 80.0 kB free")
+    else:
+        music.convert_tracks(plan, st)
+    assert (tmp_path / "started").exists() is not refused
+    assert not refused or not convert.folder().exists()
 
 
 def test_an_interruption_stops_ffmpeg_and_leaves_nothing(two, monkeypatch, tmp_path):
@@ -278,7 +300,7 @@ def test_an_interruption_stops_ffmpeg_and_leaves_nothing(two, monkeypatch, tmp_p
             raise KeyboardInterrupt
 
     with pytest.raises(KeyboardInterrupt):
-        music.convert_tracks(plan, progress=stop)
+        music.convert_tracks(plan, st, progress=stop)
     for pid in pids.read_text().split():
         assert not Path("/proc", pid).exists()
     assert not (st.root / "Music").exists() and list(convert.folder().iterdir()) == []
@@ -286,22 +308,22 @@ def test_an_interruption_stops_ffmpeg_and_leaves_nothing(two, monkeypatch, tmp_p
 
 def test_files_left_by_a_run_that_was_killed_are_removed_by_a_later_one(two, monkeypatch,
                                                                        tmp_path):
-    _st, plan = two
+    st, plan = two
     old, new = convert.folder() / "old", convert.folder() / "new"
     for folder in (old, new):
         folder.mkdir(parents=True)
         (folder / "1.mp3").write_bytes(b"left")
     os.utime(old, (1, 1))
     fake_ffmpeg(monkeypatch, tmp_path, "exit 1\n")
-    music.convert_tracks(plan)
+    music.convert_tracks(plan, st)
     assert not old.exists() and new.exists()  # one of another process under way stays
 
 
 def test_the_progress_counts_the_tracks_never_names_them(two, monkeypatch, tmp_path):
-    _st, plan = two
+    st, plan = two
     fake_ffmpeg(monkeypatch, tmp_path, "exit 1\n")
     seen = []
-    music.convert_tracks(plan, progress=seen.append)
+    music.convert_tracks(plan, st, progress=seen.append)
     assert {m.head for m in seen} == {"Converting music"}
     assert (seen[0].done, seen[0].total) == (0, 2) and seen[-1].last
     assert [m.done for m in seen] == sorted(m.done for m in seen)
@@ -318,7 +340,7 @@ def test_a_second_time_nothing_is_converted_nor_copied(iq_device, lib, monkeypat
     found = music.scan([folder], dev)
     plan = music.plan_copy(found.converted, dev, st)
     assert plan.to_copy == [] and len(plan.already) == 2 and not plan.about
-    music.convert_tracks(plan)
+    music.convert_tracks(plan, st)
     # The source changed: converted again.
     os.utime(folder / "a.flac", (5, 5))
     plan = music.plan_copy(music.scan([folder], dev).converted, dev, st)
@@ -334,7 +356,7 @@ def test_without_the_record_a_track_converted_to_the_same_size_is_not_copied(iq_
     (paths.cache_dir() / convert.SIZES).unlink()
     plan = music.plan_copy(music.scan([folder], dev).converted, dev, st)
     assert len(plan.to_copy) == 1 and len(plan.replaced) == 1
-    music.convert_tracks(plan)
+    music.convert_tracks(plan, st)
     assert plan.to_copy == [] and plan.replaced == {} and len(plan.already) == 1
     assert music.copy(plan, st) == []
 
@@ -422,7 +444,7 @@ def test_convert_without_ffmpeg_is_an_error_before_anything_is_copied(iq_device,
     argv = ["--path", str(st.root), "music", "add", str(tmp_path / "a.flac"),
             str(tmp_path / "b.mp3"), "--convert", "--apply"]
     assert main(argv) == 1
-    assert ("Converting them to MP3 needs the program ffmpeg, which is not on this computer."
+    assert ("Converting to MP3 needs ffmpeg, which is not installed on this computer."
             in capsys.readouterr().err)
     assert not (st.root / "Music").exists()
     # Nothing to convert: no need of it.
@@ -499,7 +521,7 @@ def test_the_question_has_a_switch_off_until_it_is_turned_on(window, lib, on):
     assert words(dialog) == off and not row.get_active()
     assert row.get_title() == "Convert 2 Tracks to MP3"
     assert row.get_subtitle() == ("The device does not play FLAC and OGG files. Without "
-                                  "converting they are left out.")
+                                  "converting, they will be skipped.")
     row.set_active(True)
     heading, body = words(dialog)
     assert heading == "Copy 3 Files?"
@@ -545,13 +567,13 @@ def test_without_ffmpeg_the_window_says_why(window, tmp_path, monkeypatch):
     monkeypatch.setattr(convert, "program", lambda: None)
     (tmp_path / "a.flac").write_bytes(b"fLaC")
     window.add_music([tmp_path / "a.flac"], "track")
-    needs = "Converting them to MP3 needs the program ffmpeg, which is not on this computer."
+    needs = "Converting to MP3 needs ffmpeg, which is not installed on this computer."
     assert window.asked == [] and window.told == [
         ("No Tracks to Add", f"The device does not play FLAC files. {needs}", True)]
     (tmp_path / "b.mp3").write_bytes(b"ID3" + bytes(50))
     window.add_music([tmp_path / "a.flac", tmp_path / "b.mp3"], "track")
     row = switch_of(window.asked[0])
-    assert row.get_subtitle().endswith(f"Without converting they are left out. {needs}")
+    assert row.get_subtitle().endswith(f"Without converting, they will be skipped. {needs}")
     (switch,) = [w for w in descendants(row) if isinstance(w, Gtk.Switch)]
     assert not switch.get_active() and not switch.get_sensitive() and row.get_sensitive()
 
@@ -622,12 +644,12 @@ def test_a_window_closed_while_it_converts_stops_it(window, two, monkeypatch, tm
     from openexpress.errors import WindowClosed
     from openexpress.gui.music_page import convert_first
 
-    _st, plan = two
+    st, plan = two
     fake_ffmpeg(monkeypatch, tmp_path, "exec sleep 60\n")
     window._closed = True
     called = []
     window.run_task = lambda title, work, *a, **kw: called.append((work, kw))
-    convert_first(window, plan, None)
+    convert_first(window, st, plan, None)
     ((work, options),) = called
     assert work.lets_the_window_close and options["device"] is False
     with pytest.raises(WindowClosed):
@@ -679,8 +701,8 @@ def test_without_ffmpeg_nothing_is_said_to_be_copied_or_replaced(window, lib, mo
         (st.root / "Music" / name).parent.mkdir(parents=True, exist_ok=True)
         (st.root / "Music" / name).write_text("before")
     monkeypatch.setattr(convert, "program", lambda: None)
-    why = ("The device does not play FLAC files. Converting them to MP3 needs the program ffmpeg, "
-           "which is not on this computer.")
+    why = ("The device does not play FLAC files. Converting to MP3 needs ffmpeg, which is "
+           "not installed on this computer.")
     window.add_music([folder / "a.flac"], "track")
     window.add_playlist(folder / "Run.m3u")
     assert [text for _title, text, _private in window.told] == [
@@ -697,7 +719,7 @@ def test_a_file_that_goes_while_the_others_are_converted_stops_none(iq_device, l
         if step.last:
             (folder / "a.flac").unlink()
 
-    music.convert_tracks(plan, progress=gone)
+    music.convert_tracks(plan, st, progress=gone)
     assert plan.lost == [] and len(music.copy(plan, st)) == 2
 
 
@@ -708,12 +730,12 @@ def test_nothing_stays_in_the_cache_when_nothing_is_copied(iq_device, lib):
     converted(folder, dev, st)
     (paths.cache_dir() / convert.SIZES).unlink()
     plan = music.plan_copy(music.scan([folder], dev).converted, dev, st)
-    music.convert_tracks(plan)  # the same as on the device
+    music.convert_tracks(plan, st)  # the same as on the device
     assert plan.to_copy == [] and list(convert.folder().iterdir()) == []
     for name in ("a.flac", "b.flac"):
         cut(folder / name)
     plan = music.plan_copy(music.scan([folder], dev).converted, dev, st)
-    music.convert_tracks(plan)  # each damaged
+    music.convert_tracks(plan, st)  # each damaged
     assert len(plan.lost) == 2 and list(convert.folder().iterdir()) == []
 
 
@@ -730,17 +752,17 @@ def test_a_flac_with_something_after_its_sound_is_not_damaged(iq_device, lib, ta
 
 
 def test_an_ffmpeg_that_is_killed_is_not_a_damaged_file(two, monkeypatch, tmp_path):
-    _st, plan = two
+    st, plan = two
     fake_ffmpeg(monkeypatch, tmp_path, "kill -9 $$\n")
-    music.convert_tracks(plan)
+    music.convert_tracks(plan, st)
     assert plan.lost == [(n, "ffmpeg stopped unexpectedly") for n in ("a.flac", "b.flac")]
 
 
 def test_a_quota_is_no_room(two, monkeypatch, tmp_path):
-    _st, plan = two
+    st, plan = two
     fake_ffmpeg(monkeypatch, tmp_path, "echo 'Error writing: Disk quota exceeded' >&2\nexit 1\n")
     with pytest.raises(music.MusicError, match="not enough space on this computer"):
-        music.convert_tracks(plan)
+        music.convert_tracks(plan, st)
 
 
 @needs_ffmpeg
@@ -763,7 +785,7 @@ def test_the_cache_is_not_cleared_while_converted_music_is_copied(iq_device, lib
 
     st, dev = iq_device
     plan = music.plan_copy(music.scan([lib(a_flac="sound.flac")], dev).converted, dev, st)
-    music.convert_tracks(plan)
+    music.convert_tracks(plan, st)
     refused = []
 
     def clear(_step):
@@ -793,3 +815,44 @@ def test_a_playlist_with_a_track_to_convert_lists_each_folder_once(iq_device, li
     monkeypatch.setattr(st, "size", lambda path: (blocks and sizes(path)))
     assert music.plan_playlist(folder / "Run.m3u", dev, st).converted is not None
     assert blocks == [True]
+
+
+@needs_ffmpeg
+@pytest.mark.needs_display
+def test_a_device_unplugged_while_the_question_waits_is_no_bug(window, lib):
+    st = window.session.storage
+    window.add_music([lib(a_flac="sound.flac")], "track")
+    window.session = None
+    window.asked[0].emit("response", "ok")
+    assert window.told == [] and window.toasts == ["Copied 1 file"]
+    assert [Path(p).name for p in files_on(st)] == ["a.mp3"]
+
+
+@needs_ffmpeg
+def test_tracks_that_may_be_on_the_device_already_are_not_refused_for_want_of_space(
+        iq_device, lib, monkeypatch):
+    st, dev = iq_device
+    folder = lib(a_flac="sound.flac")
+    converted(folder, dev, st)
+    (paths.cache_dir() / convert.SIZES).unlink()
+    plan = music.plan_copy(music.scan([folder], dev).converted, dev, st)
+    monkeypatch.setattr(st, "free_space", lambda: 1000)
+    music.convert_tracks(plan, st)
+    assert plan.to_copy == [] and len(plan.already) == 1
+
+
+@needs_ffmpeg
+def test_alac_on_the_device_under_another_name_stays_too(plays_m4a, iq_device, lib):
+    """Two discs with a track of the same name: the second was copied as "x (2).m4a"."""
+    import mutagen
+
+    st, _dev = iq_device
+    folder = lib(x_m4a="lossless.m4a")
+    (folder / "disc 2").mkdir()
+    second = mutagen.File(shutil.copy(folder / "x.m4a", folder / "disc 2/x.m4a"), easy=True)
+    second["comment"] = "the second disc " * 500  # of another size
+    second.save()
+    music.copy(music.plan_copy(music.scan([folder], plays_m4a), plays_m4a, st), st)
+    assert sorted(Path(p).name for p in files_on(st)) == ["x (2).m4a", "x.m4a"]
+    plan = music.plan_copy(music.scan([folder], plays_m4a).converted, plays_m4a, st)
+    assert plan.to_copy == [] and len(plan.already) == 2

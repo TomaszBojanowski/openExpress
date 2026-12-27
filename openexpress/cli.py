@@ -4236,7 +4236,7 @@ def cmd_music(args) -> int:
             print(_("Dry run: nothing was changed. Add --apply."))
             return 0
         with _progress() as progress:
-            music.convert_tracks(plan, progress)
+            music.convert_tracks(plan, st, progress)
             music.copy(plan, st, progress=progress)
         if args.playlist and plan.dests:
             # TRANSLATORS: CLI: the playlist file written on the device after the music was copied
@@ -4276,7 +4276,7 @@ def cmd_music(args) -> int:
             print(_("Dry run: nothing was changed. Add --apply."))
             return 0
         with _progress() as progress:
-            music.convert_tracks(plan.copy, progress)
+            music.convert_tracks(plan.copy, st, progress)
             # Without a track that could be converted nothing is added.
             path = (music.add_playlist(plan, dev, st, progress=progress) if plan.can_be_added
                     else None)
@@ -4309,6 +4309,9 @@ def cmd_music(args) -> int:
         # the files removed (an album, an artist) that were left empty, removed too
         print(ngettext("Removed {count} empty folder.", "Removed {count} empty folders.",
                        k).format(count=k))
+    if removed.kept:
+        print("\n".join(music.kept_lines(removed.kept)))
+        return 1
     return 0
 
 

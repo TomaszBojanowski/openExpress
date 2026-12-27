@@ -6,7 +6,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: openexpress\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-27 02:52+0100\n"
+"POT-Creation-Date: 2026-12-27 03:02+0100\n"
 "PO-Revision-Date: 2026-10-11 02:36+0200\n"
 "Last-Translator: Tomasz Bojanowski\n"
 "Language-Team: none\n"
@@ -6009,7 +6009,7 @@ msgstr ""
 #: openexpress/connect.py
 #, python-brace-format
 msgid ""
-"Garmin Connect has no file for it and took it off the queue; add it again"
+"Garmin Connect has no file for it and removed it from the queue; add it again"
 msgstr ""
 "Garmin Connect nie ma tego pliku i zdjął go z kolejki; dodaj go jeszcze raz"
 
@@ -6283,8 +6283,7 @@ msgstr ""
 #: openexpress/convert.py
 #, python-brace-format
 msgid ""
-"Converting them to MP3 needs the program ffmpeg, which is not on this "
-"computer."
+"Converting to MP3 needs ffmpeg, which is not installed on this computer."
 msgstr ""
 "Konwersja na MP3 wymaga programu ffmpeg, którego nie ma na tym komputerze."
 
@@ -6297,7 +6296,7 @@ msgstr "{formats} i {last}"
 
 #: openexpress/convert.py
 #, python-brace-format
-msgid "The ffmpeg on this computer cannot make MP3 files."
+msgid "ffmpeg on this computer cannot create MP3 files."
 msgstr "Program ffmpeg na tym komputerze nie potrafi zapisać plików MP3."
 
 #. TRANSLATORS: in brackets after a track that could not be converted to MP3: the
@@ -7521,8 +7520,8 @@ msgstr "Nie odczytano aktywności"
 #. not be read into the activity journal, or the journal not written
 #: openexpress/gui/activities_since.py
 #, python-brace-format
-msgid "New Activities Not Known"
-msgstr "Nie wiadomo, czy są nowe aktywności"
+msgid "Could Not Check for New Activities"
+msgstr "Nie udało się sprawdzić nowych aktywności"
 
 #: openexpress/gui/activities_since.py
 #, python-brace-format
@@ -8389,8 +8388,8 @@ msgstr "Aplikacja i jej ustawienia zostaną usunięte z urządzenia."
 #. device and the account could not be asked to take it off its list
 #: openexpress/gui/apps_page.py
 #, python-brace-format
-msgid "Still in the Account"
-msgstr "Nadal na koncie"
+msgid "Still in Your Account"
+msgstr "Nadal na Twoim koncie"
 
 #. TRANSLATORS: toasts after an app was removed from the device ({name}: its
 #. name); the second when a direct USB connection wrote the change
@@ -9661,7 +9660,7 @@ msgstr[2] "Przekonwertuj {count} utworów na MP3"
 #. converts them to MP3
 #: openexpress/gui/music_page.py
 #, python-brace-format
-msgid "Without converting they are left out."
+msgid "Without converting, they will be skipped."
 msgstr "Bez konwersji zostaną pominięte."
 
 #. TRANSLATORS: under the switch that converts music to MP3; ALAC is a file format
@@ -9699,6 +9698,20 @@ msgstr[2] "Przekonwertować {count} utworów na MP3?"
 #, python-brace-format
 msgid "Convert and Copy"
 msgstr "Konwertuj i skopiuj"
+
+#. TRANSLATORS: heading of the message after some of the music files were removed from the
+#. device and others could not be (they are listed below, each with why)
+#: openexpress/gui/music_page.py
+#, python-brace-format
+msgid "Not All Music Removed"
+msgstr "Nie usunięto całej muzyki"
+
+#. TRANSLATORS: heading of the error when music, a podcast, an audiobook
+#. or a playlist could not be removed from the device
+#: openexpress/gui/music_page.py
+#, python-brace-format
+msgid "Music Not Removed"
+msgstr "Nie usunięto muzyki"
 
 #: openexpress/gui/music_page.py
 #, python-brace-format
@@ -9937,13 +9950,6 @@ msgstr "Odczytywanie listy odtwarzania…"
 #, python-brace-format
 msgid "{path} will be removed from the device; its music stays."
 msgstr "Plik {path} zostanie usunięty z urządzenia; jego utwory zostają."
-
-#. TRANSLATORS: heading of the error when music, a podcast, an audiobook
-#. or a playlist could not be removed from the device
-#: openexpress/gui/music_page.py
-#, python-brace-format
-msgid "Music Not Removed"
-msgstr "Nie usunięto muzyki"
 
 #. TRANSLATORS: in the popover of the server state button, in place of the parts of
 #. Garmin's servers, while this window has asked none of them (what its pages show may
@@ -13960,8 +13966,8 @@ msgstr "urządzenie odrzuciło ostatni plik (CPE_BAD.bin)"
 #. files of satellite data was written; {reason} says why the other was not
 #: openexpress/gui/words.py
 #, python-brace-format
-msgid "Satellite data updated ({size}); not all of them: {reason}"
-msgstr "Dane satelitarne zaktualizowane ({size}), ale nie wszystkie: {reason}"
+msgid "Satellite data partly updated ({size}): {reason}"
+msgstr "Dane satelitarne zaktualizowane częściowo ({size}): {reason}"
 
 #. TRANSLATORS: `openexpress sync --apply`, and a toast in the window: the satellite data
 #. written to the device
@@ -15065,6 +15071,30 @@ msgstr ""
 "openExpress zainstalowany jako Flatpak może odczytywać muzykę tylko "
 "z folderów Muzyka i Pobrane."
 
+#: openexpress/music.py
+#, python-brace-format
+msgid "{count} file could not be removed:"
+msgid_plural "{count} files could not be removed:"
+msgstr[0] "Nie udało się usunąć {count} pliku:"
+msgstr[1] "Nie udało się usunąć {count} plików:"
+msgstr[2] "Nie udało się usunąć {count} plików:"
+
+#. TRANSLATORS: after the music files that could not be removed from the device, each
+#. with the reason
+#: openexpress/music.py
+#, python-brace-format
+msgid "The device may still be using it; restart the device and try again."
+msgid_plural ""
+"The device may still be using them; restart the device and try again."
+msgstr[0] ""
+"Urządzenie może go jeszcze używać; uruchom je ponownie i spróbuj jeszcze raz."
+msgstr[1] ""
+"Urządzenie może ich jeszcze używać; uruchom je ponownie i spróbuj jeszcze "
+"raz."
+msgstr[2] ""
+"Urządzenie może ich jeszcze używać; uruchom je ponownie i spróbuj jeszcze "
+"raz."
+
 #. TRANSLATORS: state of Garmin's servers, at the bottom of the side panel
 #: openexpress/netstatus.py
 #, python-brace-format
@@ -16077,8 +16107,8 @@ msgstr "Ostrzeżenie: Garmin Connect nie potwierdził przetworzenia {item}"
 #. `openexpress sync --apply`; {types}: kinds of data, e.g. "HRV status, sleep"
 #: openexpress/service.py
 #, python-brace-format
-msgid "Not uploaded without your consent in Garmin Connect: {types}"
-msgstr "Niewysłane bez Twojej zgody w Garmin Connect: {types}"
+msgid "Not uploaded, no consent given in Garmin Connect: {types}"
+msgstr "Niewysłane, brak zgody w Garmin Connect: {types}"
 
 #: openexpress/service.py
 #, python-brace-format
@@ -16385,7 +16415,7 @@ msgstr "Wyszukiwanie nowych plików na urządzeniu…"
 
 #: openexpress/service.py
 #, python-brace-format
-msgid "Garmin takes no data of the type {type} from this device."
+msgid "Garmin does not accept data of the type {type} from this device."
 msgstr "Garmin nie przyjmuje z tego urządzenia danych typu {type}."
 
 #: openexpress/service.py
@@ -16397,17 +16427,18 @@ msgstr "Sprawdzanie plików z Garmin Connect…"
 #. Garmin's server says, e.g. "HTTP 413"
 #: openexpress/service.py
 #, python-brace-format
-msgid "Garmin did not accept the file ({reason}); it is not sent again"
+msgid "Garmin did not accept the file ({reason}); it will not be sent again"
 msgstr "Garmin nie przyjął pliku ({reason}); nie zostanie wysłany ponownie"
 
 #. TRANSLATORS: an error of a sync; {types}: kinds of data, e.g. "HRV status, sleep"
 #: openexpress/service.py
 #, python-brace-format
 msgid ""
-"{types}: not uploaded, as the consent could not be checked; try again later"
+"{types}: not uploaded because your consent could not be checked; try again "
+"later"
 msgstr ""
-"{types}: niewysłane, bo nie udało się sprawdzić zgody; spróbuj ponownie "
-"później"
+"{types}: niewysłane, bo nie udało się sprawdzić Twojej zgody; spróbuj "
+"ponownie później"
 
 #: openexpress/service.py
 #, python-brace-format
@@ -16493,8 +16524,8 @@ msgstr "diagnostyka/telemetria (--include-diagnostics)"
 #. TRANSLATORS: sync dry run, after "skipped: "; {consents}: technical names
 #: openexpress/sync.py
 #, python-brace-format
-msgid "the consent could not be checked ({consents})"
-msgstr "nie udało się sprawdzić zgody ({consents})"
+msgid "your consent could not be checked ({consents})"
+msgstr "nie udało się sprawdzić Twojej zgody ({consents})"
 
 #: openexpress/sync.py
 #, python-brace-format

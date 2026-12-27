@@ -487,3 +487,114 @@ def test_a_file_asked_for_by_name_and_left_out_is_an_error_one_of_a_folder_is_no
         (folder / name).write_bytes(b"made up")
     asked = sorted(folder.iterdir()) if by_name else [folder]
     assert main(["--path", str(device_root), "music", "add", *map(str, asked), "--apply"]) == code
+
+
+# --- a file the device does not let go -----------------------------------------------------------
+
+KEPT = "Music/Artist A/Album B/02 Song.mp3"
+KEPT_LINES = ["1 file could not be removed:",
+              f"• Cannot delete {KEPT}: libmtp: could not delete object.",
+              "The device may still be using it; restart the device and try again."]
+
+
+@pytest.fixture
+def keeps_one(iq_device, monkeypatch, request):
+    """A drive that does not let go of the files named (KEPT): (drive, device)."""
+    from openexpress.device.storage import DeviceError
+
+    storage, dev = iq_device
+    drive = _drive(storage.root)
+    kept, delete = getattr(request, "param", [KEPT]), drive._delete
+
+    def refuses(path):
+        if path in kept:
+            raise DeviceError(f"Cannot delete {path}: libmtp: could not delete object.")
+        delete(path)
+
+    monkeypatch.setattr(drive, "_delete", refuses)
+    monkeypatch.setattr(cli, "open_device", lambda args: (drive, dev))
+    return drive, dev
+
+
+def test_a_file_the_device_keeps_does_not_stop_the_removal_of_the_others(keeps_one, xdg, capsys):
+    drive, _dev = keeps_one
+    assert main(["music", "remove", "Album B", "Album C", "--apply"]) == 1
+    said = capsys.readouterr().out.splitlines()
+    assert said[-5:] == ["Removed 2 files.", "Removed 1 empty folder.", *KEPT_LINES]
+    assert [p.name for p in drive.root.glob("Music/Artist A/Album [BC]/*")] == ["02 Song.mp3"]
+
+
+@pytest.mark.parametrize("keeps_one", [[KEPT, "Music/Artist A/Album B/01 Song.mp3"]],
+                         indirect=True)
+def test_two_files_the_device_keeps_are_both_named(keeps_one, xdg, capsys):
+    assert main(["music", "remove", "Album B", "--apply"]) == 1
+    said = capsys.readouterr().out.splitlines()
+    assert said[-5] == "Removed 0 files." and said[-4] == "2 files could not be removed:"
+    assert said[-1] == "The device may still be using them; restart the device and try again."
+
+
+def test_a_device_lost_during_a_removal_still_stops_it(keeps_one, monkeypatch):
+    from openexpress.device.storage import DeviceLost
+
+    drive, _dev = keeps_one
+
+    def lost(path):
+        raise DeviceLost("gone")
+
+    monkeypatch.setattr(drive, "_delete", lost)
+    with pytest.raises(DeviceLost):
+        music.remove(drive, [KEPT, "Music/Artist A/Album C/03 Song.mp3"], ["Music"])
+
+
+@pytest.mark.needs_display
+@pytest.mark.parametrize("paths, heading, first", [
+    ([KEPT, "Music/Artist A/Album C/03 Song.mp3"], "Not All Music Removed",
+     ["Removed 1 file.", ""]),
+    ([KEPT], "Music Not Removed", [])])
+def test_the_window_names_the_file_the_device_keeps(keeps_one, paths, heading, first):
+    from fakes import RunNow, device_session, window, window_methods
+
+    drive, dev = keeps_one
+    told, toasts, read_again = [], [], []
+    win = window(session=device_session(storage=drive, device=dev), run_task=RunNow(),
+                 load_section=lambda key, force=False: read_again.append(key),
+                 toast=toasts.append,
+                 error=lambda title, text, private=False: told.append((title, text, private)))
+    window_methods(win, ["remove_music", "_removed_files"])
+    win.remove_music(paths)
+    assert told == [(heading, "\n".join([*first, *KEPT_LINES]), True)]
+    assert toasts == [] and read_again == ["music"]
+
+
+def test_a_device_unplugged_during_the_last_deletion_is_not_a_file_in_use(iq_device, tmp_path,
+                                                                         monkeypatch):
+    from openexpress.device.storage import DeviceLost
+
+    storage, _dev = iq_device
+    drive, delete = _drive(storage.root), None
+
+    def unplugged(path):
+        drive.root.rename(tmp_path / "taken out")
+        delete(path)
+
+    delete = drive._delete
+    monkeypatch.setattr(drive, "_delete", unplugged)
+    with pytest.raises(DeviceLost):
+        music.remove(drive, [KEPT], ["Music"])
+
+
+def test_the_log_names_no_file_the_device_keeps(iq_device, monkeypatch, caplog):
+    from openexpress.device.storage import DeviceError
+
+    storage, _dev = iq_device
+    path = "Music/AC: DC/Album/Don't Stop.mp3"
+    drive = _drive(storage.root, files={path: b"x"})
+
+    def refuses(real):
+        raise DeviceError(f"Cannot delete {real}: could not delete object.")
+
+    monkeypatch.setattr(drive, "_delete", refuses)
+    with caplog.at_level("INFO", "openexpress.music"):
+        assert len(music.remove(drive, [path], ["Music"]).kept) == 1
+    assert "0 of 1 files removed" in caplog.text
+    assert "Stop" not in caplog.text and "DC" not in caplog.text

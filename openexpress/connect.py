@@ -132,7 +132,7 @@ def no_file_text() -> str:
     """The error of an item of the queue without a file (GarminClient.download_message)."""
     # TRANSLATORS: an error of a sync or of an app installation, after the name of a course,
     # workout or app
-    return _("Garmin Connect has no file for it and took it off the queue; add it again")
+    return _("Garmin Connect has no file for it and removed it from the queue; add it again")
 
 
 @dataclass
@@ -756,7 +756,13 @@ class GarminClient:
         # TRANSLATORS: name of a server request (the account's consent to uploads to Garmin
         # Connect), shown before an error
         what = _("Upload consent")
-        r = self._connect("GET", f"gdprconsent-service/feature/consent/{consent_type}", what)
+        try:
+            r = self._connect("GET", f"gdprconsent-service/feature/consent/{consent_type}", what)
+        except ApiError as e:
+            if e.status == 404:
+                log.info("consent %s: HTTP 404, taken as none given", consent_type)
+                return None
+            raise
         return None if self._no_content(r) else self._json_object(r, what)
 
     def device_sync_preference(self) -> dict | None:

@@ -1909,7 +1909,7 @@ def satellite_result(result) -> str:
     if result.kind == "updated" and result.reason is not None:
         # TRANSLATORS: `openexpress sync --apply`, and a toast in the window: one of the two
         # files of satellite data was written; {reason} says why the other was not
-        return _("Satellite data updated ({size}); not all of them: {reason}").format(
+        return _("Satellite data partly updated ({size}): {reason}").format(
             size=human_size(result.size), reason=satellite_reason(result.reason))
     if result.kind == "updated":
         # TRANSLATORS: `openexpress sync --apply`, and a toast in the window: the satellite data

@@ -205,7 +205,7 @@ def _heading(win, sec, view, s) -> None:
     elif getattr(s, "journal_failed", False) and not view.new:
         # TRANSLATORS: heading of the Activities page when the activities of the device could
         # not be read into the activity journal, or the journal not written
-        title = _("New Activities Not Known")
+        title = _("Could Not Check for New Activities")
         under = _("The activity journal could not be updated; the log says why")
     else:
         title = words.new_activities_text(len(view.new))

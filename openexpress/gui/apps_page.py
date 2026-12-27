@@ -634,7 +634,7 @@ class AppsPage:
                 if left is not None:
                     # TRANSLATORS: heading of the message after an app was removed from the
                     # device and the account could not be asked to take it off its list
-                    self.error(_("Still in the Account"), str(left))
+                    self.error(_("Still in Your Account"), str(left))
                     self.load_section("apps", force=True)
                     return
                 # TRANSLATORS: toasts after an app was removed from the device ({name}: its

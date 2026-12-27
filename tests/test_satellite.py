@@ -1897,5 +1897,6 @@ def test_one_of_two_files_written_is_said_with_why_the_other_was_not(tmp_path, c
     result = satellite.update(device, storage)
     assert result == satellite.Result("updated", len(served), satellite.FORMAT)
     assert satellite.load(UNIT).error == satellite.FORMAT  # said by the row and by status too
-    assert cli._satellite_result(result).endswith(
-        "; not all of them: Garmin's file is not in the format the device has")
+    said = cli._satellite_result(result)
+    assert said.startswith("Satellite data partly updated (") and said.endswith(
+        "): Garmin's file is not in the format the device has")

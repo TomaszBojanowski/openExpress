@@ -1217,7 +1217,7 @@ def _describe_step(line) -> list[tuple[str, bool]]:
         types = _counted_types(line)
         # TRANSLATORS: a line of the details of "Last Sync" and of the end of
         # `openexpress sync --apply`; {types}: kinds of data, e.g. "HRV status, sleep"
-        return [(_("Not uploaded without your consent in Garmin Connect: {types}").format(
+        return [(_("Not uploaded, no consent given in Garmin Connect: {types}").format(
             types=_describe_types(types)), False)] if types else []
     if kind == "upload_skipped":
         return []  # the row says it ("upload skipped")
@@ -1730,8 +1730,8 @@ def plan_sync(s: DeviceSession, options: SyncOptions | None = None,
         taken = {dt.get("datatypename") for dt in plan.config.get("datatypes") or []}
         for datatype in options.only_types or ():
             if datatype not in taken:
-                raise UserFacingError(_("Garmin takes no data of the type {type} from this "
-                                        "device.").format(type=datatype))
+                raise UserFacingError(_("Garmin does not accept data of the type {type} "
+                                        "from this device.").format(type=datatype))
     # Garmin Connect's queue is read by apply_sync, after the uploads, in the order Garmin
     # Express syncs; a preview reads it now (nothing is uploaded before it).
     if options.preview and options.downloads and s.logged_in and not plan.test_drive:
@@ -1821,8 +1821,8 @@ def apply_sync(s: DeviceSession, plan: SyncPlan,
             for label, why in rep.why_rejected.items():
                 # TRANSLATORS: an error of a sync, after the name of the file; {reason}: what
                 # Garmin's server says, e.g. "HTTP 413"
-                said = _("Garmin did not accept the file ({reason}); it is not sent again").format(
-                    reason=why)
+                said = _("Garmin did not accept the file ({reason}); it will not be sent "
+                         "again").format(reason=why)
                 out.errors.append(f"{label}: {said}")
                 out.log_errors.append(f"{sync.log_label(label)}: {said}")
             out.errors += [f"{label}: {err}" for label, err in rep.failed]
@@ -1845,8 +1845,8 @@ def apply_sync(s: DeviceSession, plan: SyncPlan,
             out.lines.append(no_consent_step(no_consent))
         if gate.allowed and plan.uploads.unchecked:
             # TRANSLATORS: an error of a sync; {types}: kinds of data, e.g. "HRV status, sleep"
-            error = _("{types}: not uploaded, as the consent could not be checked; try again "
-                      "later").format(types=_describe_types(dict.fromkeys(
+            error = _("{types}: not uploaded because your consent could not be checked; try "
+                      "again later").format(types=_describe_types(dict.fromkeys(
                           plan.uploads.unchecked, 1)))
             out.errors.append(error)
             out.log_errors.append(error)

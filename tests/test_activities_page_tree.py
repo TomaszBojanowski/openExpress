@@ -668,7 +668,7 @@ def test_a_journal_not_brought_up_to_date_never_says_that_nothing_is_new(tmp_pat
     keep_journal(session, before=datetime(2026, 10, 29, 20, 0))
     session.journal_failed = True
     _win, section = page_of(session)
-    assert says(section, "New Activities Not Known")
+    assert says(section, "Could Not Check for New Activities")
     assert says(section, "The activity journal could not be updated; the log says why")
     assert not says(section, "No new activities")
 
