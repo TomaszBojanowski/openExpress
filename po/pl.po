@@ -6,7 +6,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: openexpress\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-27 07:39+0100\n"
+"POT-Creation-Date: 2026-12-27 15:02+0100\n"
 "PO-Revision-Date: 2026-10-11 02:36+0200\n"
 "Last-Translator: Tomasz Bojanowski\n"
 "Language-Team: none\n"
@@ -1592,6 +1592,16 @@ msgstr "dziennik startów"
 msgid "connection log on this computer"
 msgstr "dziennik podłączeń na tym komputerze"
 
+#. TRANSLATORS: while `openexpress diagnostics` adds up how much space each category of
+#. file takes on the device (the categories of the page Device Status)
+#. TRANSLATORS: on the bar at the bottom of the window, after the words of a task that
+#. waits for it ("Copying…"): the program adds up how much space each category of file
+#. takes on the device (the categories of the page Device Status)
+#: openexpress/cli.py openexpress/gui/window_tasks.py
+#, python-brace-format
+msgid "Counting Storage by Category…"
+msgstr "Liczenie miejsca według kategorii…"
+
 #. TRANSLATORS: a kind of file in "Storage at the last connection: …" of `diagnostics`,
 #. lowercase, followed by its size
 #: openexpress/cli.py
@@ -1673,6 +1683,13 @@ msgstr[2] "i {count} wcześniejszych podłączeń"
 #, python-brace-format
 msgid "Storage at the last connection: {sizes}"
 msgstr "Pamięć przy ostatnim podłączeniu: {sizes}"
+
+#. TRANSLATORS: on the page Device Status and in `openexpress diagnostics`: the space of
+#. each category of file on the device
+#: openexpress/cli.py openexpress/status.py
+#, python-brace-format
+msgid "Not counted yet"
+msgstr "Jeszcze nie policzone"
 
 #: openexpress/cli.py
 #, python-brace-format
@@ -10324,7 +10341,7 @@ msgstr ""
 
 #. TRANSLATORS: subtitle of a row of the cache in the preferences while its size is
 #. counted
-#: openexpress/gui/preferences.py
+#: openexpress/gui/preferences.py openexpress/status.py
 #, python-brace-format
 msgid "Counting…"
 msgstr "Liczenie…"
@@ -11240,27 +11257,6 @@ msgstr ""
 #, python-brace-format
 msgid "{size} used"
 msgstr "Zajęte: {size}"
-
-#. TRANSLATORS: subtitle of "Category Details" of a device not connected, from the
-#. records: when its last connection counted them, e.g. "… connection, 2 days ago"
-#: openexpress/gui/status_page.py
-#, python-brace-format
-msgid "Counted at the last connection, {when}"
-msgstr "Policzone przy ostatnim podłączeniu, {when}"
-
-#. TRANSLATORS: subtitle of "Category Details" after files were written to the device or
-#. removed from it (Free Up Space), e.g. "… change, just now"
-#: openexpress/gui/status_page.py
-#, python-brace-format
-msgid "Counted again after a change, {when}"
-msgstr "Policzone ponownie po zmianie, {when}"
-
-#. TRANSLATORS: subtitle of "Category Details": when the kinds of file were counted,
-#. e.g. "… connected, 10 min ago"
-#: openexpress/gui/status_page.py
-#, python-brace-format
-msgid "Counted when the device was connected, {when}"
-msgstr "Policzone przy podłączeniu urządzenia, {when}"
 
 #. TRANSLATORS: row of the page Device Status that opens to each kind of file
 #: openexpress/gui/status_page.py
@@ -12207,14 +12203,6 @@ msgstr "Nie wysunięto urządzenia"
 #, ignore-reused, python-brace-format
 msgid "Ejecting the Device…"
 msgstr "Wysuwanie urządzenia…"
-
-#. TRANSLATORS: on the bar at the bottom of a device's view, once after it is connected:
-#. the program adds up how much space each category of file takes on the device (the
-#. categories of the page Device Status)
-#: openexpress/gui/window_tasks.py
-#, python-brace-format
-msgid "Counting Storage by Category…"
-msgstr "Liczenie miejsca według kategorii…"
 
 #. TRANSLATORS: on the bar at the bottom of a device's view, for a few seconds after it
 #. is connected: the program reads from the device the crashes it logged
@@ -16497,6 +16485,27 @@ msgstr "Nie znaleziono klucza aplikacji w {path}"
 #, python-brace-format
 msgid "URL signing data not found in {path}"
 msgstr "Nie znaleziono danych do podpisywania adresów URL w {path}"
+
+#. TRANSLATORS: when the space of each category of file was counted; the program has
+#. written files to the device or removed some since, so the sizes may differ now; e.g.
+#. "Counted yesterday, 18:05, before the latest changes"
+#: openexpress/status.py
+#, python-brace-format
+msgid "Counted {when}, before the latest changes"
+msgstr "Policzone {when}, przed ostatnimi zmianami"
+
+#. TRANSLATORS: when the space of each category of file was counted, e.g. "Counted 10 min ago"
+#: openexpress/status.py
+#, python-brace-format
+msgid "Counted {when}"
+msgstr "Policzone {when}"
+
+#. TRANSLATORS: on the page Device Status of a device not connected: the space of each
+#. category of file; "Device Status" is the name of that page
+#: openexpress/status.py
+#, python-brace-format
+msgid "Not counted yet; connect the device and open Device Status"
+msgstr "Jeszcze nie policzone; podłącz urządzenie i otwórz Stan urządzenia"
 
 #. TRANSLATORS: who made a file of Garmin Connect's queue: the open device
 #: openexpress/sync.py

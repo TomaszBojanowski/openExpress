@@ -1093,7 +1093,6 @@ def opening(storage, device, in_the_window, inside=()):
     from openexpress import service
     from openexpress.gui import device_page, hidden_reading
 
-    in_the_window("count_again", lambda win, s: None)
     s = service.DeviceSession(storage=storage, device=device, settings=None, client=None)
     for folder in inside:
         s.inside_wanted[folder.casefold()] = folder
@@ -1324,7 +1323,6 @@ def test_the_opening_of_the_device_page_says_the_age_of_the_data(tmp_path, clock
     monkeypatch.setattr(diagnostics, "at_open", lambda device, storage: None)
     in_the_window("read_journal", lambda win: None)
     in_the_window("status_row", lambda win, group=None: None)
-    in_the_window("count_again", lambda win, s: None)
     s = service.DeviceSession(storage=storage, device=device, settings=None, client=None)
     background = []
     win = stand_in(session=s, progress=None, sections={},
@@ -1369,7 +1367,6 @@ def opened_page(storage, device, in_the_window, monkeypatch):
     monkeypatch.setattr(diagnostics, "at_open", lambda device, storage: None)
     in_the_window("read_journal", lambda win: None)
     in_the_window("status_row", lambda win, group=None: None)
-    in_the_window("count_again", lambda win, s: None)
     s = service.DeviceSession(storage=storage, device=device, settings=None, client=None)
     background = []
     win = stand_in(session=s, progress=None, sections={}, run_task=RunNow(),

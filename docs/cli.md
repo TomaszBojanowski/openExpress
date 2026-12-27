@@ -172,7 +172,10 @@ itself). See [The activity journal](privacy.md#the-activity-journal) for what it
   this computer and its log of connections; for a watch that hides its crash logs, a line saying
   they may hold more crashes until they are copied (`--crash-logs --apply`);
 - its memory dumps and the copies of its diagnostic files kept on this computer;
-- its log of connections: the newest five, and the storage by kind of file at the last.
+- its log of connections: the newest five, and the storage by kind of file at the last, with when
+  it was counted. It is counted by this command when it was not yet on this connection, or
+  openExpress has written to the device or removed files from it since: on a slow device with much
+  music that can take most of a minute.
 
 `--apply` copies the files it shows now; with it, `--crash-logs` also reads its hidden crash
 logs over a direct USB connection (the device disappears from the file manager for a moment)

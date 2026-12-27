@@ -175,7 +175,7 @@ def open_device(args) -> tuple[Storage, GarminDevice]:
     if not args.path and command not in NOTED_AFTER_READING:
         from openexpress import history
 
-        history.note_connection(dev, st)
+        history.note_connection(dev, st, count_kinds=False)
     return st, dev
 
 
@@ -288,12 +288,12 @@ def cmd_diagnostics(args) -> int:
         st.test_drive = True
     if args.free_space:
         if not args.path:
-            history.note_connection(dev, st)
+            history.note_connection(dev, st, count_kinds=False)
         return _free_space_command(st, dev, args.apply)
     print(_diagnostics_copy_text(diagnostics.copy_on()))
     read = diagnostics.read_now(dev, st)
     if not args.path:
-        history.note_connection(dev, st, found=read)  # with what was read: not read again
+        _count_for_the_log(dev, st, read)
     entries, missed = read.entries, not read.errors_known
     print(_("Error logs on the device:"))
     # The "Assert" entries an Edge writes at each start: their number, each of them with -v.
@@ -579,6 +579,33 @@ def crash_sources(crash) -> str:
                                 if s in crash.sources)])
 
 
+def _count_for_the_log(dev, st, read) -> None:
+    """The line of this connection in the device log for `diagnostics`, with what it read
+    (`read`), and its kinds of file counted when they were not, or the program wrote to the
+    device since: the window counts them only on its page Device Status. On a slow device that
+    takes most of a minute: said meanwhile."""
+    from openexpress import history
+
+    line = history.connection_line(dev, st)
+    if line is not None:
+        counted, changed = history.last_count([line])
+        if counted is not None and not changed:
+            return
+    with _progress() as progress:
+        # TRANSLATORS: while `openexpress diagnostics` adds up how much space each category of
+        # file takes on the device (the categories of the page Device Status)
+        progress(_("Counting Storage by Category…"))
+        if line is None:
+            history.note_connection(dev, st, found=read)  # with what was read: not read again
+            return
+        try:
+            history.note_counted(dev, st)
+        except DeviceLost:
+            raise
+        except (DeviceError, OSError) as e:
+            log.info("history: not counted for the command (%s)", type(e).__name__)
+
+
 # The newest connections `diagnostics` shows of the device log.
 CONNECTIONS_SHOWN = 5
 
@@ -604,8 +631,9 @@ def _storage_kinds() -> dict[str, str]:
 
 def history_lines(unit_id: int, test_drive: bool = False) -> list[str]:
     """The device log for `diagnostics`: how many connections it holds, the newest of them and
-    the space of each kind of file at the last one; damaged lines counted, never shown."""
-    from openexpress import history
+    the space of each kind of file at the last one, with when it was counted; damaged lines
+    counted, never shown."""
+    from openexpress import history, status
 
     kept = history.read(unit_id, test_drive)
     lines = kept.lines
@@ -625,9 +653,12 @@ def history_lines(unit_id: int, test_drive: bool = False) -> list[str]:
         names, sizes = _storage_kinds(), lines[-1]["categories"]
         shown = [f"{names[kind]} {human_size(sizes[kind])}" for kind in history.CATEGORIES
                  if kind in sizes]
+        out.append(_("Storage at the last connection: {sizes}").format(
+            sizes=", ".join(shown) if shown else _("Not counted yet")))
         if shown:
-            out.append(_("Storage at the last connection: {sizes}").format(
-                sizes=", ".join(shown)))
+            counted, changed = history.last_count(lines[-1:])
+            out.append("  " + status.when_counted(history.counted_time(counted), changed,
+                                                  datetime.now()))
     if kept.skipped:
         out.append("  " + ngettext("{count} damaged line skipped", "{count} damaged lines skipped",
                                    kept.skipped).format(count=kept.skipped))
@@ -778,7 +809,8 @@ def cmd_report(args) -> int:
     else:
         read = diagnostics.read_now(dev, st)
         if not args.path:
-            history.note_connection(dev, st, found=read)  # with what was read: not read again
+            # With what was read: not read again.
+            history.note_connection(dev, st, found=read, count_kinds=False)
         report_text = report.build(dev, st, logged_in, found=read)
         model = dev.description
     print(report_text, end="")

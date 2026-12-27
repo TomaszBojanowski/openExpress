@@ -65,6 +65,7 @@ openexpress/readings.py
 openexpress/safety_cameras.py
 openexpress/service.py
 openexpress/settings.py
+openexpress/status.py
 openexpress/sync.py
 openexpress/trueup.py
 openexpress/updates.py

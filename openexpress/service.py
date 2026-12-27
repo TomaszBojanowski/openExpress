@@ -17,7 +17,7 @@ from urllib.parse import urlsplit
 
 import requests
 
-from openexpress import answers, applog, known_devices, paths, satellite, sync
+from openexpress import answers, applog, history, known_devices, paths, satellite, sync
 from openexpress.auth import store
 from openexpress.connect import (
     ApiError,
@@ -88,15 +88,19 @@ class DeviceSession:
     # device waits for it); None: not started.
     diagnostics: object | None = None
     diagnostics_reading: threading.Event | None = field(default=None, repr=False)
-    # That reading counts the space each kind of file takes (history.count, at the first opening
-    # of a connection): the bar at the bottom says so.
-    storage_counting: bool = False
-    # The kinds of file and the space counted again after the window wrote to the device or
-    # removed files from it (status.recount): the page Device Status shows them instead of the
-    # count of the connection; None: not counted again yet.
+    # The kinds of file and the space as the page Device Status counted them last
+    # (status.recount); None: not counted yet.
     recount: object | None = None
-    # Set once the count after a write is done (window_tasks.count_again); None: no count yet.
+    # When the space was read after the last write of the window (status.changed); None: none.
+    changed_at: datetime | None = None
+    # The page Device Status is to count them (status_page.count_storage): at each opening of the
+    # page and after a write, until a count is done.
+    count_wanted: bool = True
+    # A reading of the device any task waits for (window_tasks.wait_for_the_count): the count, or
+    # the space after a write; set once it is done. None: none yet.
     counting: threading.Event | None = field(default=None, repr=False)
+    # Set to have the count end between two folders; None: `counting` is not a count.
+    stop_count: threading.Event | None = field(default=None, repr=False)
     # The page Device Status waits to be read again (status_page): the device page's row
     # Device Status follows it.
     page_waits: bool = False
@@ -300,8 +304,9 @@ def read_device(storage: Storage, found_now: bool, refuse=None) -> GarminDevice:
     window open it: what is private about it hidden in the log at once (applog.hide_device);
     then `refuse(storage, device)`, which raises for what a command does not do with it;
     then, for a device found now (not a folder given by hand, which may be a copy), which
-    keys a drive gives said in the log without them, and the device remembered with them
-    (known_devices.seen)."""
+    keys a drive gives said in the log without them, the device remembered with them
+    (known_devices.seen), and each write to it from now on noted in its device log
+    (history.note_written)."""
     device = parse(storage.read("GARMIN/GarminDevice.xml"))
     storage.own_folders = own_folders(device)
     usb = getattr(storage, "usb", None)
@@ -315,6 +320,7 @@ def read_device(storage: Storage, found_now: bool, refuse=None) -> GarminDevice:
         known_devices.seen(device.unit_id, device.description, device.part_number,
                            device.software_version_str, "ums" if storage.mass_storage else "mtp",
                            **drive_keys(drive))
+        storage.on_written = lambda: history.note_written(device, storage)
         from openexpress import updates
 
         updates.log_components(device)

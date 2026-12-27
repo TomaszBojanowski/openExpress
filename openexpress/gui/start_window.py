@@ -466,10 +466,11 @@ class StartWindow:
         """Back from the device view or from the read-only view of a remembered device (the
         arrow, Alt+Left, a swipe, or the window itself): the open device stays open; the
         start page is drawn anew (the same tiles keep their widgets). The page Device Status of a
-        remembered device closed is let go."""
-        from openexpress.gui.status_page import kept_page_closed
+        remembered device closed is let go; that of the open one is no longer counted."""
+        from openexpress.gui.status_page import kept_page_closed, stop_counting
 
         kept_page_closed(self, page)
+        stop_counting(self)
         if page is not self.start.page:
             self._render_start()
 

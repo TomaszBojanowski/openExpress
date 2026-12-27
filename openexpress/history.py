@@ -2,8 +2,9 @@
 (devices/<unit ID>/history.jsonl, readable by its owner alone).
 
 A line says when and how the device was connected, its software version, its capacity and free
-space, the space each kind of file takes, its memory dumps and every crash its error logs hold:
-counts and short fields only, never a file name of the user's, the unit ID or a serial number.
+space, the space each kind of file takes (once it was counted), its memory dumps and every crash
+its error logs hold: counts and short fields only, never a file name of the user's, the unit ID
+or a serial number.
 It is written at most once a connection, whoever opened the device (the window, the command
 line, the background sync: note_connection), and kept whatever the copy of
 the diagnostic files says; Forget Device deletes it with the rest of the device's folder. Read
@@ -19,6 +20,7 @@ import json
 import logging
 import os
 import posixpath
+import threading
 from contextlib import contextmanager
 from dataclasses import dataclass, field
 from datetime import datetime, timedelta
@@ -35,6 +37,7 @@ from openexpress.device.storage import (
     named_in_any_case,
 )
 from openexpress.device.xmldevice import DeviceFile, GarminDevice
+from openexpress.errors import OrdinaryStop
 
 log = logging.getLogger(__name__)
 
@@ -85,16 +88,24 @@ def _kind(datatype: str) -> str | None:
     return None
 
 
+class CountStopped(OrdinaryStop):
+    """The count was told to stop (`stop`): nothing of it is kept."""
+
+    log_reason = "stopped"
+
+
 class _Folders:
     """The device's folders, each listed once for all the kinds (over MTP each listing is a
     round trip). The folders of its top level ordinary MTP does not show come from what
     openExpress's own session read of them on this connection (hidden_folders.kept); one of
-    them it did not read is taken for empty, so that what it holds stays in "system"."""
+    them it did not read is taken for empty, so that what it holds stays in "system". `stop`:
+    looked at before each listing, never within one: a listing given up stays in gvfs as a job
+    that never ends, and the device cannot be unmounted then."""
 
-    def __init__(self, storage: Storage):
+    def __init__(self, storage: Storage, stop: threading.Event | None = None):
         from openexpress import hidden_folders
 
-        self.storage = storage
+        self.storage, self.stop = storage, stop
         self.listed: dict[str, list[Entry]] = {}
         listing = hidden_folders.kept(storage)
         self.hidden = listing if listing is not None and listing.state == hidden_folders.READ \
@@ -102,6 +113,8 @@ class _Folders:
 
     def entries(self, real: str) -> list[Entry]:
         if real not in self.listed:
+            if self.stop is not None and self.stop.is_set():
+                raise CountStopped
             self.listed[real] = self._list(real)
         return self.listed[real]
 
@@ -167,7 +180,8 @@ def _within(folder: str, parent: str) -> bool:
     return parent not in MAIN_FOLDERS and (folder == parent or folder.startswith(parent + "/"))
 
 
-def count(device: GarminDevice, storage: Storage) -> dict[str, int]:
+def count(device: GarminDevice, storage: Storage, stop: threading.Event | None = None
+          ) -> dict[str, int]:
     """The space each kind of file takes, by the data types the device declares (where each
     kind is and which files are of it), its update files and its folders of logs; "system":
     the rest of the used space. Sizes only, nothing read. A kind whose folder could not be
@@ -185,7 +199,7 @@ def count(device: GarminDevice, storage: Storage) -> dict[str, int]:
     # A folder under another one listed whole comes with it.
     walked = [f for f in sorted(wanted) if not any(_within(f, other) and f != other
                                                    for other in wanted)]
-    folders = _Folders(storage)
+    folders = _Folders(storage, stop)
     sizes = {kind: 0 for _order, kind, _f in rules}
     sizes["logs"] = 0
     unknown: set[str] = set()
@@ -253,12 +267,12 @@ def space(storage: Storage) -> tuple[int | None, int | None]:
 # --- the line of a connection ----------------------------------------------------------------
 
 
-def storage_by_kind(device: GarminDevice, storage: Storage
+def storage_by_kind(device: GarminDevice, storage: Storage, stop: threading.Event | None = None
                     ) -> tuple[dict[str, int], int | None, int | None]:
     """The space each kind of file takes (count) with "system", the rest of the used space,
-    and the capacity and the free space: at the connection and after a removal alike."""
+    and the capacity and the free space: at the connection and later alike."""
     capacity, free = space(storage)
-    kinds = count(device, storage)
+    kinds = count(device, storage, stop)
     # The rest of the used space only when every kind was counted, else it would hold the kind
     # left out.
     if capacity is not None and free is not None and _declared(device) <= kinds.keys():
@@ -329,12 +343,13 @@ def _crash_fields(crash) -> dict:
 
 
 def _line(device: GarminDevice, storage: Storage, found, now: datetime, key: str,
-          via: str, counting=None) -> dict:
+          via: str, count_kinds: bool) -> dict:
     from openexpress import diagnostics
 
-    if counting is not None:
-        counting()
-    kinds, capacity, free = storage_by_kind(device, storage)
+    if count_kinds:
+        kinds, capacity, free = storage_by_kind(device, storage)
+    else:
+        kinds, (capacity, free) = {}, space(storage)
     if found is not None:
         entries = found.entries if found.errors_known else None
         error_logs = found.error_logs
@@ -399,6 +414,7 @@ def _declared(device: GarminDevice) -> set[str]:
 # Connections noted by this process: (the log, key).
 _noted: set[tuple[str, str]] = set()
 LOCK = "records.lock"
+_holding = threading.local()  # `records`: whether this thread holds LOCK
 
 
 @contextmanager
@@ -407,9 +423,17 @@ def records_locked():
     (note_connection, note_counted), a removal from the device with the copies it keeps
     (freeing.remove_dumps) and Forget Device (forget._delete) take it, one at a time. A lock
     file of its own, outside the device's folder, so that taking it never makes that folder
-    again."""
-    with paths.folder_locked(paths.data_dir(), LOCK):
+    again. Within the block the same thread takes it again at once: a removal under it is noted
+    as it goes (note_written)."""
+    if getattr(_holding, "records", False):
         yield
+        return
+    with paths.folder_locked(paths.data_dir(), LOCK):
+        _holding.records = True
+        try:
+            yield
+        finally:
+            _holding.records = False
 
 
 def forgotten(unit_id: int) -> None:
@@ -426,15 +450,16 @@ def connection_key(device: GarminDevice, storage: Storage) -> str:
 
 
 def note_connection(device: GarminDevice, storage: Storage | None, found=None,
-                    now: datetime | None = None, counting=None) -> bool:
+                    now: datetime | None = None, count_kinds: bool = True) -> bool:
     """The line of this connection added to the device's log, unless it has one already (an
     opening before, by this process or another). `found`: what the window read of the error
     logs (diagnostics.AtOpen), not read again. A device that is lost raises (DeviceLost: it
     stopped responding or was disconnected); any other failure, also one not foreseen, is a
     line in the program's log, never a failed opening (nor the window's reading of the error
     logs lost with it).
-    `counting`: told right before the space of each kind of file is counted, which only a line
-    written needs. True when a line was written."""
+    `count_kinds` False: the space of each kind of file is left out, as it takes a slow device
+    most of a minute; the page Device Status and `openexpress diagnostics` count it
+    (note_counted). True when a line was written."""
     if storage is None or not getattr(device, "unit_id", None):
         return False
     via = _via(storage)
@@ -447,7 +472,7 @@ def note_connection(device: GarminDevice, storage: Storage | None, found=None,
             _noted.add((str(where), key))
             return False
         now = now or datetime.now()
-        line = _line(device, storage, found, now, key, via, counting)
+        line = _line(device, storage, found, now, key, via, count_kinds)
         written = _append(where, line)
     except DeviceLost:
         raise
@@ -552,16 +577,17 @@ def _rewrite(where: Path, data: bytes, change) -> None:
     paths.write_private(where, b"".join(line + b"\n" for line in out))
 
 
-def _put_right(where: Path, key: str, fix) -> bool:
-    """The last valid line of the log, when it is the line of the connection `key`, put right in
-    place by `fix(item)` (the line as written, with the fields this version does not know);
-    every other line as it was. False when the last line is of another connection."""
+def _put_right(where: Path, key: str | None, fix) -> bool:
+    """The last valid line of the log, when it is the line of the connection `key` (None:
+    of any), put right in place by `fix(item)` (the line as written, with the fields this version
+    does not know); every other line as it was. False when the last line is of another
+    connection."""
     try:
         data = where.read_bytes()
     except FileNotFoundError:
         return False
     lines = [(raw, parsed) for raw, parsed in _raw_lines(data) if parsed is not None]
-    if not lines or lines[-1][1]["conn"] != key:
+    if not lines or (key is not None and lines[-1][1]["conn"] != key):
         return False
     last = len(lines) - 1
     item = json.loads(lines[last][0])
@@ -577,21 +603,24 @@ class NotCounted(DeviceError):
 
 
 def note_counted(device: GarminDevice, storage: Storage,
-                 now: datetime | None = None, after_removal_of: dict | None = None
+                 now: datetime | None = None, after_removal_of: dict | None = None,
+                 stop: threading.Event | None = None
                  ) -> tuple[dict[str, int], int | None, int | None, list | None]:
-    """After the device was written to (files removed too): its storage by kind, its space and
-    its memory dumps counted again and put in the line of this connection, in place (the number
-    of connections stays), with when ("counted"), so that what the records tell is true without
-    connecting it again. A log whose last line is of another connection (its line not written)
-    is left as it is, and so is a line counted after this count began (`now`: when it began; a
-    count begun before a removal and ended after it never undoes the count of that removal).
-    Returns the kinds, the capacity, the free space and the memory dumps (path, size; None: not
-    listed) counted. `after_removal_of`: the files just removed, by kind (after_removal): a count
-    that tells neither the free space nor the dumps then writes nothing and raises NotCounted."""
+    """The storage of the device by kind, its space and its memory dumps counted and put in the
+    line of this connection, in place (the number of connections stays), with when ("counted"), so
+    that what the records tell is true without connecting it again. `stop`: set to have the count
+    end between two folders (CountStopped), nothing written. The space and the dumps read after a
+    write that came while it counted are newer (note_changed): they stay. A log whose last line is
+    of another connection (its line not written) is left as it is, and so is a line counted after
+    this count began (`now`: when it began; a count begun before a removal and ended after it never
+    undoes the count of that removal). Returns the kinds, the capacity, the free space and the
+    memory dumps (path, size; None: not listed) counted. `after_removal_of`: the files just
+    removed, by kind (after_removal): a count that tells neither the free space nor the dumps then
+    writes nothing and raises NotCounted."""
     from openexpress import diagnostics
 
     now = now or datetime.now()
-    kinds, capacity, free = storage_by_kind(device, storage)
+    kinds, capacity, free = storage_by_kind(device, storage, stop)
     dumps = diagnostics.dumps_or_none(storage)
     if after_removal_of and free is None and dumps is None:
         log.info("history: the device could not be counted after the removal")
@@ -609,16 +638,8 @@ def note_counted(device: GarminDevice, storage: Storage,
                 return
             line["categories"] = kinds
             line["counted"] = _counted_text(now)
-            if capacity is not None:  # not told now: the one known (it does not change)
-                line["capacity"] = capacity
-            if free is None:
-                line.pop("free", None)  # not known now: not what it was before
-            else:
-                line["free"] = free
-            if dumps is None:
-                line.pop("dumps", None)
-            else:
-                line["dumps"] = {"count": len(dumps), "bytes": sum(size for _p, size in dumps)}
+            if not _changed_after(line, now):
+                _put_space(line, capacity, free, dumps)
 
         if not _put_right(where, key, fix):
             log.info("history: the line of this connection is not the last one, not put right")
@@ -632,6 +653,20 @@ def note_counted(device: GarminDevice, storage: Storage,
     return kinds, capacity, free, dumps
 
 
+def _put_space(line: dict, capacity: int | None, free: int | None, dumps: list | None) -> None:
+    """The space and the memory dumps read now, in the line."""
+    if capacity is not None:  # not told now: the one known (it does not change)
+        line["capacity"] = capacity
+    if free is None:
+        line.pop("free", None)  # not known now: not what it was before
+    else:
+        line["free"] = free
+    if dumps is None:
+        line.pop("dumps", None)
+    else:
+        line["dumps"] = {"count": len(dumps), "bytes": sum(size for _p, size in dumps)}
+
+
 def _counted_text(when: datetime) -> str:
     return when.astimezone().isoformat(timespec="milliseconds")
 
@@ -643,6 +678,96 @@ def counted_after(line: dict, when: datetime) -> bool:
     return _aware(line["counted"]) > when.astimezone()
 
 
+def _changed_after(line: dict, when: datetime, by=("changed",)) -> bool:
+    """Whether the space was read after a write of the program ("changed") after `when`; `by`:
+    the times of the line that tell it."""
+    return any(key in line and _aware(line[key]) > when.astimezone() for key in by)
+
+
+def note_changed(device: GarminDevice, storage: Storage,
+                 removed: dict[str, list[tuple[str, int]]] | None = None,
+                 now: datetime | None = None) -> tuple[int | None, int | None, list | None]:
+    """After the window wrote to the device (or removed files, `removed`: as after_removal): its
+    space and its memory dumps read again and put in the line of this connection, with when
+    ("changed"): the kinds of file counted before it are from before it (last_count), counted
+    again on the page Device Status. Returns the capacity, the free space and the dumps. When
+    the device tells neither (it stopped responding, was unplugged), the line put right by what
+    was removed (note_removed) and the failure raised."""
+    from openexpress import diagnostics
+
+    now = now or datetime.now()
+    try:
+        capacity, free = space(storage)
+        dumps = diagnostics.dumps_or_none(storage)
+        if free is None and dumps is None:
+            raise NotCounted
+    except BaseException:
+        if removed:
+            for kind, files in removed.items():
+                note_removed(device, storage, files, kind, now)
+        else:
+            _note_change(device, storage, now, lambda _line: None)
+        raise
+    _note_change(device, storage, now, lambda line: _put_space(line, capacity, free, dumps))
+    return capacity, free, dumps
+
+
+def _note_change(device: GarminDevice, storage: Storage, now: datetime, change) -> bool:
+    """The line of this connection put right by `change(line)` after a write to the device, with
+    when ("changed"); not one counted since (another process): it tells it already. True when
+    this connection's line is the last one."""
+    if not getattr(device, "unit_id", None):
+        return False
+
+    def fix(line: dict) -> None:
+        if not counted_after(line, now):
+            change(line)
+            line["changed"] = _counted_text(now)
+
+    try:
+        key = _key(device, storage, _via(storage))
+        with records_locked():
+            return _put_right(path(device.unit_id, is_test_drive(storage)), key, fix)
+    except DeviceLost:
+        raise
+    except Exception as e:  # noqa: BLE001 - the log is a side line: never the write's result lost
+        log.info("history: not put right after a write (%s)", type(e).__name__)
+        return False
+
+
+def note_written(device: GarminDevice, storage: Storage) -> None:
+    """A file was written to the device or removed from it, whoever did it (the window, the
+    command line, the background sync: storage.on_written): the last line of its log says when
+    ("written"), so that the kinds of file counted before it are known to be from before it
+    (last_count). Nothing is asked of the device: its free space and its memory dumps in the
+    line stay as they were read ("changed" says when they were read after a write)."""
+    if not device.unit_id:
+        return
+
+    where = path(device.unit_id, is_test_drive(storage))
+
+    def fix(line: dict) -> None:
+        line["written"] = _counted_text(datetime.now())
+
+    try:
+        with records_locked():
+            _put_right(where, None, fix)
+    except Exception as e:  # noqa: BLE001 - the log is a side line: never the write's result lost
+        log.info("history: a write not noted (%s)", type(e).__name__)
+
+
+def last_count(lines: list[dict]) -> tuple[dict | None, bool]:
+    """The newest line whose kinds of file were counted (the window counts them only on the page
+    Device Status, so it may be of an earlier connection), and whether the program wrote to the
+    device after that count; (None, False): never counted."""
+    for n in range(len(lines) - 1, -1, -1):
+        if lines[n]["categories"]:
+            when = _aware(lines[n].get("counted", lines[n]["time"]))
+            return lines[n], any(_changed_after(line, when, by=("changed", "written"))
+                                 for line in lines[n:])
+    return None, False
+
+
 def after_removal(device: GarminDevice, storage: Storage,
                   removed: dict[str, list[tuple[str, int]]], now: datetime | None = None
                   ) -> tuple[dict[str, int], int | None, int | None, list | None]:
@@ -650,7 +775,7 @@ def after_removal(device: GarminDevice, storage: Storage,
     "updates" for update files, each path and size): the device counted again and its line put
     right (note_counted); when that count fails (the device stopped responding, was unplugged,
     Ctrl+C), the line put right by what was removed (note_removed) and the failure raised as it
-    is. The window and the command line alike."""
+    is. For the command line; the window: note_changed."""
     now = now or datetime.now()
     try:
         return note_counted(device, storage, now, after_removal_of=removed)
@@ -674,42 +799,22 @@ def note_removed(device: GarminDevice, storage: Storage, removed: list[tuple[str
                  kind: str, now: datetime | None = None) -> bool:
     """After a removal that could not be counted again (the device stopped responding, or was
     unplugged): the line of this connection put right by what was removed (`removed`: path,
-    size; `kind`: "logs" for memory dumps, "updates" for update files): its memory dumps fewer,
-    its free space larger and that kind smaller by their sizes, with when ("counted"). Nothing
-    is asked of the device. True when the line was put right."""
-    if not removed or not getattr(device, "unit_id", None):
+    size; `kind`: "logs" for memory dumps, "updates" for update files): its memory dumps fewer
+    and its free space larger by their sizes, with when ("changed"); the kinds of file stay as
+    they were counted, from before it (last_count). Nothing is asked of the device. True when
+    the line was put right."""
+    if not removed:
         return False
-    now = now or datetime.now()
-    via = _via(storage)
-    try:
-        key = _key(device, storage, via)
-    except DeviceLost:
-        raise
-    except Exception as e:  # noqa: BLE001 - as below
-        log.info("history: not put right by what was removed (%s)", type(e).__name__)
-        return False
-    where = path(device.unit_id, is_test_drive(storage))
     size = sum(s for _p, s in removed)
 
     def fix(line: dict) -> None:
-        if counted_after(line, now):
-            return  # counted after the removal (another process): it tells it already
-        line["counted"] = _counted_text(now)
         if "free" in line:
             line["free"] += size
-        kinds = line.get("categories", {})
-        if kind in kinds:
-            kinds[kind] = max(0, kinds[kind] - size)
         if kind == "logs" and isinstance(line.get("dumps"), dict):
             line["dumps"] = {"count": max(0, line["dumps"]["count"] - len(removed)),
                              "bytes": max(0, line["dumps"]["bytes"] - size)}
 
-    try:
-        with records_locked():
-            done = _put_right(where, key, fix)
-    except Exception as e:  # noqa: BLE001 - the log is a side line: never the removal's result lost
-        log.info("history: not put right by what was removed (%s)", type(e).__name__)
-        return False
+    done = _note_change(device, storage, now or datetime.now(), fix)
     log.info("history: the line of this connection %s by what was removed (%d files, %s)",
              "put right" if done else "not put right", len(removed), applog.size(size))
     return done
@@ -800,12 +905,13 @@ def valid(raw: str) -> dict | None:
         if not isinstance(item["hidden"], bool):
             return None
         line["hidden"] = item["hidden"]
-    if "counted" in item:
-        try:
-            datetime.fromisoformat(item["counted"])
-        except (TypeError, ValueError):
-            return None
-        line["counted"] = item["counted"]
+    for key in ("counted", "changed", "written"):
+        if key in item:
+            try:
+                datetime.fromisoformat(item[key])
+            except (TypeError, ValueError):
+                return None
+            line[key] = item[key]
     return line
 
 
@@ -837,11 +943,19 @@ def local_time(line: dict) -> datetime:
 
 
 def counted_time(line: dict) -> datetime:
-    """When the storage and the dumps of the line were counted, in this computer's time now
-    (naive): again after a removal ("counted", note_counted), else at the connection."""
+    """When the kinds of file of the line were counted, in this computer's time now (naive):
+    after the connection ("counted", note_counted), else at it."""
     if "counted" not in line:
         return local_time(line)
     return _aware(line["counted"]).astimezone().replace(tzinfo=None)
+
+
+def as_of(line: dict) -> datetime:
+    """When the space and the memory dumps of the line are from (naive): the latest of its
+    connection, its count and the write after which they were read."""
+    changed = line.get("changed")
+    when = counted_time(line)
+    return max(when, _aware(changed).astimezone().replace(tzinfo=None)) if changed else when
 
 
 def _entry(crash: dict):

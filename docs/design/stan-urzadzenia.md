@@ -103,10 +103,26 @@ data".
 
 ### D6. Storage by category
 
-- **Counted** at each connection, in the background after the device page is shown: one listing of
-  the device's folders over the ordinary connection (gvfs, or the drive's folder), sizes and counts
-  only; nothing read from the files, no name kept. On a large device it takes a moment: the page
-  says it reads the device until then.
+- **Counted** in the background while the page is open: at each opening of it, and after a write or
+  a removal that ends while it is open. One listing of the device's folders over the ordinary
+  connection (gvfs, or the drive's folder), sizes and counts only; nothing read from the files, no
+  name kept. Never as the device opens, nor after a write from another page: a folder of some
+  hundreds of songs takes a slow watch most of a minute to list, and gvfs answers nothing else of
+  the device meanwhile, so every page and every write would wait for it.
+- **Until the count ends** the page shows the last one with its date and "Counting…"; without one
+  the used space as one part. The free space is always read now, so beside an older count the parts
+  may not add up to the used space.
+- **Stopping:** leaving the page waits for nothing; the count ends once the folder being listed is.
+  A task waits for that folder, then goes on, and the count begins anew after it. Never within a
+  folder: a listing given up stays in gvfs as a job that never ends, and the device cannot be
+  unmounted then. Half a count is not kept.
+- **The command line and the background sync** note a connection as they open the device and count
+  nothing then. `openexpress diagnostics` counts when nothing was counted at this connection or
+  openExpress wrote since. A command that read the device's hidden folders, or removed files with
+  `--free-space --apply`, counts after it.
+- **A write since:** each file openExpress writes to the device or removes from it, by the window, the
+  command line or the background sync, is noted with its time in the device log, without asking the
+  device anything; a count from before it is then shown as "before the latest changes".
 - **Categories:** Maps, Activities, Music and Audio, Apps, Courses and Locations, Updates and
   Satellite Data, Logs and Memory Dumps, System (the capacity minus the free space minus
   the files listed: the device's hidden files and what its file system keeps), and the free part.
@@ -159,18 +175,20 @@ The first connection is when this computer first saw the device (`first_seen` in
 not the log's first line, which may come long after; its version only when the log began with that
 connection; without `first_seen` (a test drive) no such row. Storage over time is kept, not shown.
 
-After a removal (D9, the window and the command line alike), and after anything else the window
-wrote to the device, the line of that connection is put right in place: the kinds of file, the
-space and the memory dumps counted again, and when ("counted"); a new line would count the
-connection twice. So the page of the device not connected
-(D13) and `openexpress diagnostics` tell the state after the removal without connecting it again.
+After a removal and after anything else the window wrote to the device, the line of that
+connection is put right in place: the space and the memory dumps read again, and when ("changed");
+a count (D6; after a removal with the command line too) puts the kinds of file there as well, and
+when ("counted"); a new line would count the connection twice. So the page of the device not
+connected (D13) and `openexpress diagnostics` tell the free space and the dumps after the write
+without connecting it again, and the kinds of file as counted last, said to be from before the
+latest changes when "changed" is later than that count.
 A log whose last line is of another connection is left as it is, and so is a line counted again
 after the count began (a count begun before a removal never undoes the removal's): a task of the
 window waits for a count still going, which is in the session before the task goes on. The page,
 its row, the row Device Storage and the report take one free space, the one the window read last
 (at the opening, at Refresh, after a write, and each time the page is read), and the kinds of
-file of this connection's line, which every count puts right, the command line's too (the
-window's own count only for a device the log does not keep); never another connection's line.
+file counted last: this connection's, the command line's too, else those of an earlier
+connection's line, with their date (the window's own count for a device the log does not keep).
 A capacity not told by a count is the one known (it does not change); free space and memory
 dumps not told are not known. A folder behind a link is not counted.
 A connection is told from the next one by the device's place on USB (a new one at each plugging
@@ -259,9 +277,8 @@ Decided: both candidates.
   dumps listed again, and the update files from the update server's answer (the one the device
   page and the Updates page share), never from what the Updates page happens to hold.
 - **After it:** "4 memory dumps removed, 38.2 MB freed" (or "Update file removed, 4.1 MB freed");
-  the kinds of file and the free space are counted again, and Category Details says so ("Counted
-  again after a change, {when}": also after another file was written), then the page is read
-  again. When the device refused a file, or kept it, the
+  the free space and the dumps are read again, then the page, which counts the kinds of file anew
+  (until then Category Details says "Counted {when}, before the latest changes"). When the device refused a file, or kept it, the
   window says so ("The device did not remove 2 of the files; the others were removed.", with the
   device's answer); what was removed stays removed, the page shows what is left. A device that
   stops responding gets the usual banner.
@@ -344,7 +361,7 @@ error logs, and the storage card shows their space under "Logs and Memory Dumps"
 | Group | Storage | Pamięć |
 | Storage card | {free} free of {total} · {used} used | {free} wolne z {total} · Zajęte: {used} |
 | Categories | Maps, Activities, Music and Audio, Apps, Courses and Locations, Updates and Satellite Data, Logs and Memory Dumps, System, Free | Mapy, Aktywności, Muzyka i audio, Aplikacje, Kursy i lokalizacje, Aktualizacje i dane satelitarne, Dzienniki i zrzuty pamięci, System, Wolne |
-| Row | Category Details – "Counted when the device was connected, {when}"; after a change "Counted again after a change, {when}" | Szczegóły kategorii – „Policzone przy podłączeniu urządzenia, {when}”; po zmianie „Policzone ponownie po zmianie, {when}” |
+| Row | Category Details – "Counted {when}"; written to since "Counted {when}, before the latest changes"; never counted "Not counted yet"; while it is counted "Counting…" after it | Szczegóły kategorii – „Policzone {when}”; po zapisie „Policzone {when}, przed ostatnimi zmianami”; bez liczb „Jeszcze nie policzone”; w trakcie „Liczenie…” |
 | Group | Crashes and Updates – "Crashes that restarted the device, and its software updates" | Awarie i aktualizacje – „Awarie, po których urządzenie uruchomiło się ponownie, i aktualizacje jego oprogramowania” |
 | Rows | Crash; Software Updated; First Connected Here | Awaria; Zaktualizowano oprogramowanie; Pierwsze podłączenie |
 | Button | Show All | Pokaż wszystko |
@@ -363,7 +380,7 @@ error logs, and the storage card shows their space under "Logs and Memory Dumps"
 | Device page row | Device Status | Stan urządzenia |
 | Remembered view row | Device Status – "{summary} · as of {when}" | Stan urządzenia – „{summary} · stan z {when}” |
 | Banner of the page from the records | Not connected – as of {when}; connect it to free up space or copy diagnostic files | Niepodłączone – stan z {when}; podłącz je, aby zwolnić miejsce lub skopiować pliki diagnostyczne |
-| Rows of the page from the records | Category Details – "Counted at the last connection, {when}"; Memory Dumps – "{count} dumps · {size} · at the last connection" | Szczegóły kategorii – „Policzone przy ostatnim podłączeniu, {when}”; Zrzuty pamięci – „{count} zrzutów · {size} · przy ostatnim podłączeniu” |
+| Rows of the page from the records | Category Details – "Counted {when}" (as above), never counted "Not counted yet; connect the device and open Device Status"; Memory Dumps – "{count} dumps · {size} · at the last connection" | Szczegóły kategorii – „Policzone {when}” (jak wyżej), bez liczb „Jeszcze nie policzone; podłącz urządzenie i otwórz Stan urządzenia”; Zrzuty pamięci – „{count} zrzutów · {size} · przy ostatnim podłączeniu” |
 | Empty page (D14) | Device Status – "This device keeps no error logs or memory dumps that openExpress can read"; its row: "No diagnostic data" | Stan urządzenia – „To urządzenie nie zapisuje dzienników błędów ani zrzutów pamięci, które openExpress potrafi odczytać”; jej wiersz: „Brak danych diagnostycznych” |
 
 English in header case for titles and buttons and in sentences for subtitles and descriptions, as

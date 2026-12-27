@@ -320,7 +320,7 @@ def test_the_dates_of_the_crashes_and_updates_in_polish(clock):
 def test_the_kinds_with_a_page_lead_to_it(clock):
     win, section = page()
     details = titled(section, "Category Details")
-    assert details.get_subtitle() == "Counted when the device was connected, 10 min ago"
+    assert details.get_subtitle() == "Counted 10 min ago"
     titled(section, "Maps").emit("activated")
     titled(section, "Music and Audio").emit("activated")
     assert win.chosen == ["maps", "music"]
@@ -456,11 +456,11 @@ def button_of(row):
 
 
 def working(win, monkeypatch):
-    """The page's window able to run a task on a made-up open device (counted again with
-    made-up numbers after a removal: status.recount): its toasts in `win.toasts`, the pages it
+    """The page's window able to run a task on a made-up open device (its space read again with
+    made-up numbers after a removal: status.read_after_change): its toasts in `win.toasts`, the pages it
     reads again in `win.reloads`."""
-    monkeypatch.setattr(status, "recount", lambda device, storage, removed=None: status.Recount(
-        {}, 1_000_000, 10_000_000, NOW, dumps=[]))
+    monkeypatch.setattr(status, "read_after_change", lambda device, storage, removed=None:
+                        status.Change(1_000_000, 10_000_000, NOW, dumps=[]))
     win.toasts, win.reloads = [], []
     win.toast = win.toasts.append
     win.load_section = lambda key, force=False: win.reloads.append(key)
@@ -715,8 +715,8 @@ def removed_on_a_drive(drive_page):
 
 @pytest.mark.needs_display
 def test_the_legend_has_system_and_one_column_before_and_after_a_removal(drive_page):
-    """The count after a removal gives the kinds the count of the connection gives (the rest
-    of the used space as System too), and the legend stays one column at any width."""
+    """The page read again after a removal shows the kinds of file it showed (the rest of the
+    used space as System too), and the legend stays one column at any width."""
     before = labels(drive_page.section.groups[1])
     assert "System" in before and legend_columns(drive_page.section) == 1
     drive_page.remove()
@@ -730,17 +730,18 @@ KIND_NAMES = ("Maps", "Activities", "Music and Audio", "Apps", "Courses and Loca
 
 
 @pytest.mark.needs_display
-def test_after_a_removal_the_storage_is_counted_again(removed_on_a_drive):
-    """Not the count of the connection: the kinds of file and the free space counted again,
-    and the subtitle says when."""
+def test_after_a_removal_the_free_space_is_of_now_and_the_count_from_before_it(
+        removed_on_a_drive):
+    """Until the window counts it again (test_count_on_the_page.py): the used space of now, the
+    kinds of file as counted before, said to be."""
     from openexpress.i18n import human_size
 
     _win, section, storage = removed_on_a_drive
     legend = labels(section.groups[1])
-    assert legend[legend.index("Logs and Memory Dumps") + 1] == human_size(9_000)
+    assert legend[legend.index("Logs and Memory Dumps") + 1] == human_size(27_000)
     assert f"{human_size(1_000_000 - storage.free_space())} used" in legend
     assert titled(section, "Category Details").get_subtitle() == (
-        "Counted again after a change, just now")
+        "Counted 10 min ago, before the latest changes")
 
 
 @pytest.mark.needs_display
@@ -862,18 +863,17 @@ def test_the_page_of_a_device_not_connected_has_nothing_that_needs_it(clock):
     assert titled(section, "Memory Dumps").get_subtitle() == (
         "6 dumps\u00a0· 54.0\u00a0MB\u00a0· at the last connection")
     assert titled(section, "Category Details").get_subtitle() == (
-        "Counted at the last connection, 10 min ago")
+        "Counted 10 min ago")
     assert not titled(section, "Maps").get_activatable()
 
 
 @pytest.mark.needs_display
-def test_the_records_counted_again_after_a_removal_say_so(clock):
-    """Not connected, from a device log whose line was put right after a removal: the subtitle
-    tells that count, not the connection's."""
-    _win, section = page(facts(connected=False, recounted=True, dumps=None,
+def test_the_records_counted_before_a_write_say_so(clock):
+    """Not connected, from a device log that tells a write after the last count."""
+    _win, section = page(facts(connected=False, changed=True, dumps=None,
                                dumps_at_last=(1, 9 * MB)))
     assert titled(section, "Category Details").get_subtitle() == (
-        "Counted again after a change, 10 min ago")
+        "Counted 10 min ago, before the latest changes")
 
 
 @pytest.mark.needs_display
@@ -1193,24 +1193,25 @@ def test_after_another_write_the_page_is_read_again(monkeypatch, in_the_window):
 
 
 @pytest.mark.needs_display
-def test_after_another_write_the_device_is_counted_again(monkeypatch, in_the_window):
-    """What a task wrote (writes_to_device): the kinds of file, the space and the dumps counted
-    again in the background, then the page read with them: its kinds and its free space of one
-    count."""
+def test_after_another_write_the_space_is_read_again(monkeypatch, in_the_window):
+    """What a task wrote (writes_to_device): the space and the dumps read again in the
+    background, then the page read, which counts the kinds of file anew."""
     from fakes import window
 
     from openexpress.gui import window_tasks
 
-    counted = status.Recount({"maps": 4}, 5, 10, datetime(2026, 10, 30, 12, 0), dumps=[])
-    monkeypatch.setattr(status, "recount", lambda device, storage: counted)
+    change = status.Change(5, 10, datetime(2026, 10, 30, 12, 0), dumps=[])
+    monkeypatch.setattr(status, "read_after_change", lambda device, storage: change)
     in_the_window("render_space", lambda win: None)
     reloads = []
     s = device_session(space=(9, 10), storage=None, device=None, diagnostics=None)
     win = window(session=s, sections={"status": types.SimpleNamespace(loaded=True)},
                  load_section=lambda key, force=False: reloads.append(key),
                  in_background=lambda work, done, failed=None: done(work()))
-    window_tasks.count_again(win, s)
-    assert s.recount is counted and s.space == (5, 10) and reloads == ["status"]
+    s.count_wanted = False
+    window_tasks.read_after_the_write(win, s)
+    assert (s.changed_at, s.space, reloads) == (change.at, (5, 10), ["status"])
+    assert s.count_wanted
 
 
 @pytest.mark.needs_display
@@ -1225,7 +1226,7 @@ def test_a_removal_cut_short_is_told_with_what_it_did(monkeypatch):
     def full(device, storage, removed=None):
         raise OSError(28, "No space left on device")
 
-    monkeypatch.setattr(status, "recount", full)
+    monkeypatch.setattr(status, "read_after_change", full)
     freed, counted = status_page._then_counted(s, lambda freed: freeing.Freed(
         removed=[("GARMIN/Debug/dump/a.zip", 1)], copy_failed=["GARMIN/Debug/dump/b.zip"]))()
     assert freed.removed and freed.copy_failed and counted is None
@@ -1403,7 +1404,7 @@ def test_after_a_removal_the_row_device_storage_tells_the_space_of_now(clock, in
     working(win, monkeypatch)
     drawn.clear()  # the page drew it when it was shown
     s = win.session
-    counted = status.Recount({}, 9_000, 10_000, clock.current, dumps=[])
+    counted = status.Change(9_000, 10_000, clock.current, dumps=[])
     status_page._freed(win, s, freeing.Freed(removed=[("GARMIN/Debug/dump/a.zip", 1)]), "1 removed",
                        counted)
     assert drawn == [(9_000, 10_000)] and read_again == []
@@ -1503,7 +1504,7 @@ class _Watch:
         return device_session(device=dev, storage=st, diagnostics=found,
                               diagnostics_reading=None, space=(st.free_space(),
                                                                st.capacity()),
-                              client=None, recount=None)
+                              client=None)
 
     @staticmethod
     def window(s):
@@ -1564,12 +1565,12 @@ def test_a_question_answered_after_the_device_was_unplugged_removes_nothing(cloc
 @pytest.mark.needs_display
 def test_a_count_begun_before_a_removal_never_undoes_its_count(clock, in_the_window, tmp_path,
                                                                monkeypatch):
-    """A count after another write lists the device, then a removal goes to its end and counts
-    it again, then the first count ends: the device log's line and the session keep the
-    removal's count."""
+    """A count lists the device, then a removal goes to its end, then the count ends: the
+    device log's line and the session keep the space and the dumps read after the removal, and
+    the kinds of file are said to be from before it."""
     import threading
 
-    from openexpress.gui import status_page, window_tasks
+    from openexpress.gui import status_page
 
     asked = questions(in_the_window)
     in_the_window("render_space", lambda win: None)
@@ -1594,48 +1595,34 @@ def test_a_count_begun_before_a_removal_never_undoes_its_count(clock, in_the_win
     st = _Watch.storage(root, base=Slow)
     s = _Watch.session(st)
     win = _Watch.window(s)
-    threads = []
-
-    def in_background(fn, on_done, on_error=None):
-        def run():
-            try:
-                result = fn()
-            except Exception as e:  # noqa: BLE001 - as the window's runner
-                if on_error:
-                    on_error(e)
-                return
-            on_done(result)
-
-        threads.append(threading.Thread(target=run, name="count"))
-        threads[-1].start()
-
-    win.in_background = in_background
-    window_tasks.count_again(win, s)
+    kept = []
+    counting = threading.Thread(name="count", target=lambda: kept.append(
+        status.counted_again(s, status.recount(s.device, st))))
+    counting.start()
     assert listed.wait(5)
     clock.current += timedelta(seconds=5)
     status_page.confirm_dumps(win, freeing.dump_plan(freeing.plan(st, s.device, None).dumps))
     asked[0].answers[0].run()
     assert sorted(p.name for p in (root / "GARMIN/Debug/dump").iterdir()) == ["RAM.zip"]
     go.set()
-    for t in threads:
-        t.join(10)
+    counting.join(10)
     assert history.read(1234567890).lines[-1]["dumps"]["count"] == 1
-    assert len(s.recount.dumps) == 1
+    assert kept == [False] and status.last_kinds(s).changed
 
 
-def test_after_a_write_the_device_is_counted_once_and_tasks_wait_for_it(monkeypatch):
+def test_after_a_write_the_space_is_read_once_and_tasks_wait_for_it(monkeypatch):
     from openexpress.gui import window_tasks
 
     later = []
     s = device_session(device=None, storage=None)
-    window_tasks.count_again(types.SimpleNamespace(
+    window_tasks.read_after_the_write(types.SimpleNamespace(
         session=s, in_background=lambda work, done, failed=None: later.append(work)), s)
     assert not s.counting.is_set()
-    counted = status.Recount({"maps": 4}, 5, 10, NOW, dumps=[])
-    monkeypatch.setattr(status, "recount", lambda device, storage: counted)
+    change = status.Change(5, 10, NOW, dumps=[])
+    monkeypatch.setattr(status, "read_after_change", lambda device, storage: change)
     later[0]()
     # In the session before a task that waited for it goes on.
-    assert s.counting.is_set() and s.recount is counted
+    assert s.counting.is_set() and s.space == (5, 10)
 
 
 @pytest.mark.needs_display
@@ -1837,22 +1824,24 @@ def test_dumps_removed_from_a_device_that_then_stops_are_taken_off_its_records(t
     st, dev = stopping_watch(tmp_path, {"GARMIN/Debug/dump/RAM_bak2.zip": 10_000,
                                         "GARMIN/Debug/dump/RAM_bak1.zip": 8_000,
                                         "GARMIN/Debug/dump/RAM.zip": 9_000})
+    clock.current += timedelta(minutes=1)
     win = removing_window(st, dev, in_the_window)
     plan = freeing.dump_plan([(p, e.size, e.mtime) for p, e in diagnostics.dump_files(st)])
     status_page.confirm_dumps(win, plan)
     kept = status.read_kept(UNIT)
-    assert kept.dumps_at_last == (1, 9_000) and kept.recounted
+    assert kept.dumps_at_last == (1, 9_000) and kept.changed
 
 
 @pytest.mark.needs_display
-def test_an_update_file_removed_from_a_device_that_then_stops_is_taken_off_its_updates(
+def test_an_update_file_removed_from_a_device_that_then_stops_makes_the_count_an_older_one(
         tmp_path, clock, in_the_window, monkeypatch):
-    """Not counted again after the removal of an update file: its size goes off the updates of
-    the device log, never off its logs and memory dumps."""
+    """Not read again after the removal of an update file: the kinds of file of the device log
+    are said to be from before it, and its memory dumps stay."""
     from openexpress.gui import status_page
 
     st, dev = stopping_watch(tmp_path, {"GARMIN/Debug/dump/RAM.zip": 9_000,
                                         "GARMIN/RemoteSW/GPS.GCD": 40_000})
+    clock.current += timedelta(minutes=1)
     before = status.read_kept(UNIT)
     assert (before.categories["updates"], before.categories["logs"]) == (40_000, 9_000)
     gps = made_up_update("GARMIN/RemoteSW/GPS.GCD", size=40_000)
@@ -1861,27 +1850,27 @@ def test_an_update_file_removed_from_a_device_that_then_stops_is_taken_off_its_u
                         lambda client, storage, device, fresh=False: ([gps], None))
     status_page.confirm_remove_update(removing_window(st, dev, in_the_window), gps)
     kept = status.read_kept(UNIT)
-    assert (kept.categories["updates"], kept.categories["logs"]) == (0, 9_000)
+    assert kept.categories == before.categories and kept.changed
     assert kept.dumps_at_last == (1, 9_000)
 
 
 @pytest.mark.needs_display
-def test_a_removal_from_the_page_counts_the_device_once(clock, in_the_window, monkeypatch):
-    """The removal counts the device again itself: the window does not count it a second time
-    after the task (over MTP a count lists every folder of the device)."""
+def test_a_removal_from_the_page_reads_the_space_once(clock, in_the_window, monkeypatch):
+    """The removal reads the space again itself: the window does not read it a second time
+    after the task."""
     from openexpress.gui import status_page
 
     counts = []
 
-    def recount(device, storage, **kw):
+    def read_after_change(device, storage, **kw):
         counts.append(device)
-        return status.Recount({}, 5_000, 10_000, clock.current, dumps=[])
+        return status.Change(5_000, 10_000, clock.current, dumps=[])
 
     def remove_dumps(storage, unit_id, plan, progress=None, freed=None):
         freed.removed += [(p, s) for p, s, _t in plan.older]
         return freed
 
-    monkeypatch.setattr(status, "recount", recount)
+    monkeypatch.setattr(status, "read_after_change", read_after_change)
     monkeypatch.setattr(freeing, "remove_dumps", remove_dumps)
     in_the_window("confirm", lambda parent, name, heading, body, *answers, **kw:
                   answers[0].run())
@@ -1907,7 +1896,7 @@ def test_after_a_write_that_cannot_be_counted_again_the_free_space_is_read_again
     def fails(device, storage, **kw):
         raise DeviceError("Cannot list GARMIN: the device is busy")
 
-    monkeypatch.setattr(status, "recount", fails)
+    monkeypatch.setattr(status, "read_after_change", fails)
     in_the_window("read_space", lambda storage, capacity: (5, 10))
     session = device_session(space=(9, 10), storage=None, device=None, diagnostics=None)
     win = task_window(session, monkeypatch)
@@ -2086,7 +2075,7 @@ def test_a_removal_that_ended_and_was_counted_is_not_told_as_not_finished(clock,
     in_the_window("inform", lambda parent, name, heading, body, **kw: told.append(heading))
     old = device_session(device=None, storage=None)
     win = window(session=device_session(device=None, storage=None), toast=toasts.append)
-    counted = status.Recount({}, 9_000, 10_000, clock.current, dumps=[])
+    counted = status.Change(9_000, 10_000, clock.current, dumps=[])
     status_page._freed(win, old, freeing.Freed(removed=[("GARMIN/Debug/dump/a.zip", 1)]),
                        "1 memory dump removed, 1 B freed", counted)
     assert told == [] and toasts == ["1 memory dump removed, 1 B freed"], (told, toasts)
@@ -2094,7 +2083,7 @@ def test_a_removal_that_ended_and_was_counted_is_not_told_as_not_finished(clock,
 
 @pytest.mark.needs_display
 def test_a_task_that_waited_for_the_count_finds_it_in_the_session(tmp_path, clock):
-    """A task that waited for the count after a write finds that count in the session."""
+    """A task that waited for the space after a write finds it in the session."""
     from fakes import window
 
     from openexpress.gui import window_tasks
@@ -2104,10 +2093,10 @@ def test_a_task_that_waited_for_the_count_finds_it_in_the_session(tmp_path, cloc
     s = device_session(device=dev, storage=st, recount=None, space=(1, 10),
                        diagnostics=None)
     win = window(session=s, storage_row=None, storage_bar=None, sections={})
-    window_tasks.count_again(win, s)
+    window_tasks.read_after_the_write(win, s)
     window_tasks.wait_for_the_count(s)
     assert s.counting.is_set()
-    assert s.recount is not None, "the count is done, but not in the session for the task"
+    assert s.space == (st.free_space(), st.capacity()), "read, but not in the session"
 
 
 @pytest.mark.needs_display
@@ -2189,11 +2178,11 @@ def test_a_task_started_as_a_write_ends_waits_for_the_count(monkeypatch, in_the_
     tasks_at_once(monkeypatch)
     order = []
 
-    def recount(device, storage, removed=None):
+    def read_after_change(device, storage, removed=None):
         order.append("count")
-        return status.Recount({}, 5, 10, NOW, dumps=[])
+        return status.Change(5, 10, NOW, dumps=[])
 
-    monkeypatch.setattr(status, "recount", recount)
+    monkeypatch.setattr(status, "read_after_change", read_after_change)
     in_the_window("render_space", lambda win: None)
     s = device_session(device=None, storage=None, diagnostics=None, space=(9, 10))
     win = window(session=s, _run_pending_refresh=lambda: None, sections={},
@@ -2221,12 +2210,12 @@ def test_with_real_threads_the_page_task_waits_for_the_count(monkeypatch, in_the
 
     finished = []
 
-    def recount(device, storage, removed=None):
+    def read_after_change(device, storage, removed=None):
         time.sleep(0.2)
         finished.append(True)
-        return status.Recount({}, 5, 10, NOW, dumps=[])
+        return status.Change(5, 10, NOW, dumps=[])
 
-    monkeypatch.setattr(status, "recount", recount)
+    monkeypatch.setattr(status, "read_after_change", read_after_change)
     in_the_window("render_space", lambda win: None)
     overlapped = []
     for _n in range(10):
@@ -2360,21 +2349,21 @@ def test_the_tasks_waiting_for_the_count_go_on_only_once_it_is_in_the_session(mo
 
     later = []
     s = device_session(device=None, storage=None)
-    window_tasks.count_again(types.SimpleNamespace(
+    window_tasks.read_after_the_write(types.SimpleNamespace(
         session=s, in_background=lambda work, done, failed=None: later.append(work)), s)
-    counted = status.Recount({"maps": 4}, 5, 10, NOW, dumps=[])
-    monkeypatch.setattr(status, "recount", lambda device, storage: counted)
-    real = status.counted_again
+    change = status.Change(5, 10, NOW, dumps=[])
+    monkeypatch.setattr(status, "read_after_change", lambda device, storage: change)
+    real = status.changed
     let_go = []
 
     def kept(session, made):
         let_go.append(session.counting.is_set())
         return real(session, made)
 
-    monkeypatch.setattr(status, "counted_again", kept)
+    monkeypatch.setattr(status, "changed", kept)
     later[0]()
     assert let_go == [False], "the waiting tasks went on before the count was in the session"
-    assert s.counting.is_set() and s.recount is counted
+    assert s.counting.is_set() and s.space == (5, 10)
 
 
 def test_a_crash_exactly_30_days_old_is_of_the_last_30_days():

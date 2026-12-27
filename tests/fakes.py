@@ -256,6 +256,25 @@ class SyncAccount(SyncClient):
         super().ack_message(mid)
 
 
+def background_sync(storage, queue, monkeypatch) -> list[int]:
+    """The whole sync of the background service (watch.Watcher) with the test device in
+    `storage`, not its first one, and the messages `queue` waiting in Garmin Connect; the
+    message IDs acknowledged: of the files written to the device."""
+    from openexpress import service, sync, watch
+    from openexpress.settings import Settings
+
+    account = SyncAccount(messages=queue)
+    account.verified_unit_id = account.UNIT
+    state = sync.SyncState(account.UNIT)
+    state.mark_completed(sync.ACTIVITY_TYPE, "2026-10-01-10-00-00.fit")
+    state.save()
+    monkeypatch.setattr(watch.service, "open_session", lambda: service.DeviceSession(
+        storage, service.read_device(storage, found_now=True), Settings(), account))
+    monkeypatch.setattr(watch.GLib, "idle_add", lambda fn, *args: None)
+    watch.Watcher()._sync()
+    return account.acks
+
+
 class DriveAccount(SyncAccount):
     """Garmin Connect as a sync asks it (the account lists `devices`, by default the test
     device), and Garmin's update server answering unit-info with `answer` (an exception:

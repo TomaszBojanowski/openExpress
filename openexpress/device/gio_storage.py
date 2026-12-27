@@ -3600,27 +3600,35 @@ def _unmounted_now(uri: str, storage: Storage, what: str, closed: str, whole: st
 @contextmanager
 def _exclusive(storage: Storage, node: Path | None = None):
     """A PTP session to the device of `storage` while it is unmounted (_unmounted): opened
-    through its `node` in /dev/bus/usb when given, else by its place on USB."""
-    with _unmounted(storage, "PTP", "session closed, device mounted again",
-                    "the session") as started:
-        try:
-            transport = (ptp.LibusbTransport.open_node(node) if node is not None
-                         else ptp.LibusbTransport.open(storage.usb.bus, storage.usb.address))
-            with ptp.Session(transport) as session:
-                log.info("PTP: session open after %.1f s%s", time.monotonic() - started,
-                         " (through the device node)" if node is not None else "")
-                operations = ptp.operations_line(session)  # asks the device (GetDeviceInfo)
-                if applog.unchanged("PTP", connection(storage), operations):
-                    log.info("PTP: the device lists the same operations as before")
-                else:
-                    log.info("PTP: %s", operations)
-                try:
-                    yield session
-                finally:
-                    _say_other_folder(storage, session)
-        except Exception as e:
-            log.warning("PTP: session ended with %s: %s", type(e).__name__, e)
-            raise
+    through its `node` in /dev/bus/usb when given, else by its place on USB. What it
+    wrote is told once the device is mounted again (storage.on_written): the lock of the device's
+    records is never waited for while the device is away."""
+    session = None
+    try:
+        with _unmounted(storage, "PTP", "session closed, device mounted again",
+                        "the session") as started:
+            try:
+                transport = (ptp.LibusbTransport.open_node(node) if node is not None
+                             else ptp.LibusbTransport.open(storage.usb.bus, storage.usb.address))
+                session = ptp.Session(transport)
+                with session:
+                    log.info("PTP: session open after %.1f s%s", time.monotonic() - started,
+                             " (through the device node)" if node is not None else "")
+                    operations = ptp.operations_line(session)  # asks the device (GetDeviceInfo)
+                    if applog.unchanged("PTP", connection(storage), operations):
+                        log.info("PTP: the device lists the same operations as before")
+                    else:
+                        log.info("PTP: %s", operations)
+                    try:
+                        yield session
+                    finally:
+                        _say_other_folder(storage, session)
+            except Exception as e:
+                log.warning("PTP: session ended with %s: %s", type(e).__name__, e)
+                raise
+    finally:
+        if session is not None and session.wrote:
+            storage._written()
 
 
 def _say_other_folder(storage: Storage, session: ptp.Session) -> None:

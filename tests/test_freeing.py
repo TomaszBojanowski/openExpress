@@ -290,7 +290,7 @@ def test_after_a_removal_the_device_log_tells_the_state_after_it(tmp_path, clock
     made = status.read_kept(UNIT)
     assert made.dumps_at_last == (1, 90)
     assert made.categories["logs"] == 90 + len("what failed")  # RAM.zip and the text beside
-    assert made.recounted and made.counted_at == clock.current
+    assert made.counted_at == clock.current and not made.changed
 
 
 def test_the_command_line_puts_the_device_log_right_after_a_removal(tmp_path, clock,

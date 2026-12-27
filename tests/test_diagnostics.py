@@ -1318,9 +1318,9 @@ def test_the_report_in_the_window_asks_nothing_of_the_device(device, clock):
     assert st.lists == st.reads == st.infos == []
     # After a removal the window keeps the dumps counted again: the report tells them, still
     # without asking the device.
-    status.counted_again(types.SimpleNamespace(diagnostics=found),
-                         status.Recount({}, None, None, datetime(2026, 10, 30),
-                                        dumps=[("GARMIN/Debug/dump/RAM.zip", 300)]))
+    status.changed(device_session(diagnostics=found),
+                   status.Change(None, None, datetime(2026, 10, 30),
+                                 dumps=[("GARMIN/Debug/dump/RAM.zip", 300)]))
     after = report.build(dev, st, space=(1000, 2000), found=found)
     assert "- Memory dumps: 1, 300 B" in after and st.lists == st.reads == st.infos == []
 

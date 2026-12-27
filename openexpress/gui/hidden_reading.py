@@ -26,7 +26,7 @@ from dataclasses import dataclass
 
 from openexpress import applog, hidden_folders, satellite
 from openexpress.device.storage import DeviceError, DeviceLost, connection
-from openexpress.gui.window_tasks import asking, count_again, wait_for_the_question
+from openexpress.gui.window_tasks import asking, wait_for_the_question
 
 log = logging.getLogger(__name__)
 
@@ -270,7 +270,7 @@ def _shown_again(win, s) -> None:
     """After the reading: a first result that waited for it shown, completed with what was read
     (_release); the rows of the device page checked again and the pages read before read again
     (not the page Updates that waited), with what was read (Garmin's answers are kept: nothing
-    is asked anew), and the device counted again for Device Status. Those pages are read again
+    is asked anew), and the storage counted again on Device Status. Those pages are read again
     quietly: no spinner, drawn anew only when what was read changed them."""
     waiting = getattr(s, "updates_waiting", None)
     _release(win, s)
@@ -287,4 +287,4 @@ def _shown_again(win, s) -> None:
                 win.load_section(key, force=True)
             finally:
                 section.read_quietly = False
-    count_again(win, s)
+    s.count_wanted = True
