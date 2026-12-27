@@ -566,18 +566,26 @@ def test_the_window_names_the_file_the_device_keeps(keeps_one, paths, heading, f
     assert toasts == [] and read_again == ["music"]
 
 
+def test_podcasts_for_a_device_without_them_are_refused_not_copied_as_music(iq_device, tmp_path):
+    _storage, dev = iq_device
+    dev.files = [f for f in dev.files if f.datatype != "MEDIA_PODCAST"]
+    (tmp_path / "talk.mp3").write_bytes(b"x")
+    with pytest.raises(music.MusicError, match="This device does not accept podcasts"):
+        music.scan([tmp_path / "talk.mp3"], dev, forced_kind="podcast")
+
+
 def test_a_device_unplugged_during_the_last_deletion_is_not_a_file_in_use(iq_device, tmp_path,
                                                                          monkeypatch):
     from openexpress.device.storage import DeviceLost
 
     storage, _dev = iq_device
-    drive, delete = _drive(storage.root), None
+    drive = _drive(storage.root)
+    delete = drive._delete
 
     def unplugged(path):
         drive.root.rename(tmp_path / "taken out")
         delete(path)
 
-    delete = drive._delete
     monkeypatch.setattr(drive, "_delete", unplugged)
     with pytest.raises(DeviceLost):
         music.remove(drive, [KEPT], ["Music"])

@@ -102,6 +102,15 @@ def test_a_sync_of_the_second_install_sends_nothing_again_and_keeps_the_sentence
     assert snapshot(flatpak) == before
 
 
+def test_a_file_garmin_did_not_accept_from_the_flatpak_does_not_count_as_uploaded(device, account):
+    refused = SENT["FIT_TYPE_4"][0]
+    flatpak_keeps(state={"completed": SENT, "rejected": {"FIT_TYPE_4": [refused]},
+                         "singleton_md5": {}})
+    assert cli.main(["sync", "--apply"]) == 0 and "upload" not in account.asked
+    own = json.loads((paths.device_dir(UNIT) / "sync" / "state.json").read_text())
+    assert own["rejected"] == {"FIT_TYPE_4": [refused]}
+
+
 def test_no_sentence_when_this_install_synced_the_device_after_the_flatpak(device, account):
     flatpak_keeps(state={"completed": SENT, "singleton_md5": {}})
     own = paths.device_dir(UNIT)

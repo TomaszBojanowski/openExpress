@@ -257,8 +257,10 @@ def test_the_cleanup_says_which_map_holds_the_old_files_back(maps_command, devic
     """Not "no old files": they are there, and may go once the device has taken the map in."""
     catalog = _waiting(_all_current(device_root), device_root)
     code, out = maps_command(catalog, "cleanup", "--apply", old_files=[TERRAIN])
-    assert code == 0 and out.startswith("There are old map files, but ")
-    assert "its version on the device is not known" in out
+    waiting = list(REGIONS)[2]
+    said = (f"There are old map files, but {waiting} may still use them: its version on the device "
+            "is not known.\n")
+    assert (code, out) == (0, said)
 
 
 def test_the_log_names_the_files_left_behind_and_why_others_stay(maps_command, device_root,

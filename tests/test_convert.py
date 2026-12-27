@@ -269,10 +269,11 @@ def test_no_room_for_the_converted_files_is_said_before_the_first(two, monkeypat
     assert not (tmp_path / "started").exists()
 
 
-@pytest.mark.parametrize("free, refused", [(80_000, True), (120_000, False)])
+@pytest.mark.parametrize("free, refused", [(70_000, True), (80_000, False)])
 def test_what_clearly_does_not_fit_on_the_device_is_refused_before_the_conversion(
         two, monkeypatch, tmp_path, free, refused):
-    """The two tracks take about 96 kB as MP3, at least half of it, and 50 kB stay free."""
+    """The two tracks take about 96 kB as MP3; speech in mono takes a third of what is expected.
+    50 kB stay free."""
     st, plan = two
     fake_ffmpeg(monkeypatch, tmp_path, f"touch {tmp_path}/started\nexit 1\n")
     monkeypatch.setattr(music, "SPACE_MARGIN", 50_000)
@@ -283,11 +284,28 @@ def test_what_clearly_does_not_fit_on_the_device_is_refused_before_the_conversio
         with pytest.raises(music.MusicError) as e:
             music.convert_tracks(plan, st)
         assert str(e.value).replace("\u00a0", " ") == (
-            "Not enough space on the device: 96.0 kB needed, 80.0 kB free")
+            "Not enough space on the device: 96.0 kB needed, 70.0 kB free")
     else:
         music.convert_tracks(plan, st)
     assert (tmp_path / "started").exists() is not refused
     assert not refused or not convert.folder().exists()
+
+
+def test_a_device_already_gone_is_said_before_the_conversion(two, monkeypatch, tmp_path):
+    """Its free space is only "not known" then."""
+    from openexpress.device.storage import DeviceDisconnected
+
+    st, plan = two
+    fake_ffmpeg(monkeypatch, tmp_path, f"touch {tmp_path}/started\nexit 1\n")
+
+    def gone(_path):
+        raise DeviceDisconnected
+
+    monkeypatch.setattr(st, "free_space", lambda: None)
+    monkeypatch.setattr(st, "listdir", gone)
+    with pytest.raises(DeviceDisconnected):
+        music.convert_tracks(plan, st)
+    assert not (tmp_path / "started").exists() and not convert.folder().exists()
 
 
 def test_an_interruption_stops_ffmpeg_and_leaves_nothing(two, monkeypatch, tmp_path):
@@ -803,18 +821,16 @@ def test_a_playlist_with_a_track_to_convert_lists_each_folder_once(iq_device, li
     st, dev = iq_device
     folder = lib(a_flac="sound.flac", b_mp3="sound.mp3", c_mp3="sound.mp3")
     (folder / "Run.m3u").write_text("a.flac\nb.mp3\nc.mp3\n")
-    blocks = []
-    reading = st.one_reading
+    music.copy(music.plan_copy(music.scan([folder / "b.mp3"], dev), dev, st), st)
+    listed, real = [], st._list
 
-    def one_reading():
-        blocks.append(True)
-        return reading()
+    def counted(path):
+        listed.append(path)
+        return real(path)
 
-    sizes = st.size
-    monkeypatch.setattr(st, "one_reading", one_reading)
-    monkeypatch.setattr(st, "size", lambda path: (blocks and sizes(path)))
+    monkeypatch.setattr(st, "_list", counted)
     assert music.plan_playlist(folder / "Run.m3u", dev, st).converted is not None
-    assert blocks == [True]
+    assert listed.count("Music/Somebody/Tones") == 1
 
 
 @needs_ffmpeg
@@ -826,6 +842,19 @@ def test_a_device_unplugged_while_the_question_waits_is_no_bug(window, lib):
     window.asked[0].emit("response", "ok")
     assert window.told == [] and window.toasts == ["Copied 1 file"]
     assert [Path(p).name for p in files_on(st)] == ["a.mp3"]
+
+
+@needs_ffmpeg
+@pytest.mark.needs_display
+def test_a_device_unplugged_while_the_question_of_a_playlist_waits_is_no_bug(window, lib):
+    st = window.session.storage
+    folder = lib(a_flac="sound.flac")
+    (folder / "Run.m3u").write_text("a.flac\n")
+    window.add_playlist(folder / "Run.m3u")
+    window.session = None
+    window.asked[0].emit("response", "ok")
+    assert window.told == [] and window.toasts == ["Added the playlist Run"]
+    assert sorted(Path(p).name for p in files_on(st)) == ["Run.m3u8", "a.mp3"]
 
 
 @needs_ffmpeg
@@ -842,17 +871,26 @@ def test_tracks_that_may_be_on_the_device_already_are_not_refused_for_want_of_sp
 
 
 @needs_ffmpeg
-def test_alac_on_the_device_under_another_name_stays_too(plays_m4a, iq_device, lib):
-    """Two discs with a track of the same name: the second was copied as "x (2).m4a"."""
+@pytest.mark.parametrize("second_sound", ["lossless.m4a", "sound.m4a"])
+def test_alac_on_the_device_under_another_name_stays_too(plays_m4a, iq_device, lib, sounds,
+                                                         second_sound):
+    """Two discs with a track of the same name: the second (ALAC, or AAC, which is never
+    converted) was copied as "x (2).m4a"."""
     import mutagen
 
     st, _dev = iq_device
     folder = lib(x_m4a="lossless.m4a")
-    (folder / "disc 2").mkdir()
-    second = mutagen.File(shutil.copy(folder / "x.m4a", folder / "disc 2/x.m4a"), easy=True)
+    (folder / "y disc 2").mkdir()  # after x.m4a
+    second = mutagen.File(shutil.copy(sounds / second_sound, folder / "y disc 2/x.m4a"), easy=True)
     second["comment"] = "the second disc " * 500  # of another size
     second.save()
     music.copy(music.plan_copy(music.scan([folder], plays_m4a), plays_m4a, st), st)
     assert sorted(Path(p).name for p in files_on(st)) == ["x (2).m4a", "x.m4a"]
     plan = music.plan_copy(music.scan([folder], plays_m4a).converted, plays_m4a, st)
     assert plan.to_copy == [] and len(plan.already) == 2
+    # The first one removed, to have it converted: the second still stays as it is.
+    first = next(p for p in files_on(st) if p.endswith("/x.m4a"))
+    st.delete(first)
+    plan = music.plan_copy(music.scan([folder], plays_m4a).converted, plays_m4a, st)
+    assert [dest for _t, dest in plan.to_copy] == [first.replace(".m4a", ".mp3")]
+    assert [dest for _t, dest in plan.already] == [first.replace("x.m4a", "x (2).m4a")]

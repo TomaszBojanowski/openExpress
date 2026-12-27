@@ -75,10 +75,10 @@ class DeviceSession:
     # Whether the window started bringing its activity journal up to date (once a session),
     # whether that reading is done (also when it failed), and how far it got (files read, of).
     journal_read: bool = False
-    # Whether that reading failed: what is new is not known then.
-    journal_failed: bool = False
     journal_done: bool = False
     journal_progress: tuple[int, int] | None = None
+    # Whether that reading failed: what is new is not known then.
+    journal_failed: bool = False
     # What Garmin's update server said of the device (unit-info), asked once for the
     # session (unit_info()); it carries the unit ID and the serial number: never shown.
     unit_info_answer: dict | None = field(default=None, repr=False)

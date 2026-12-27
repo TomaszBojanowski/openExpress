@@ -261,9 +261,9 @@ The map data is © OpenStreetMap contributors, under the Open Database License.
   and has device sync turned on; both are checked before every sync. Files from Garmin Connect are
   still written to the device.
 - A data type one of whose upload locations needs a further consent is not uploaded at all, to any
-  of its locations, until that consent is given; the sync names such data (a consent Garmin Connect has no record of
-  counts as not given). A consent that could
-  not be checked keeps the data back too, and the sync ends with an error.
+  of its locations, until that consent is given; the sync names such data (a consent Garmin
+  Connect has no record of counts as not given). A consent that could not be checked keeps the data
+  back too, and the sync ends with an error.
 
 ## What Garmin is asked about a device
 
