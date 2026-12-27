@@ -17,7 +17,6 @@ import json
 import math
 import os
 import time
-import types
 from datetime import datetime
 from pathlib import Path
 
@@ -747,6 +746,49 @@ def test_show_more_on_the_page_of_show_all(tmp_path):
     assert "Show 1 More" in labels
     assert page_tree(section) == before
     win.load_activities()
+    assert page_tree(section) == before
+
+
+def loading_shown(page) -> bool:
+    """Whether the page says that it reads the activities."""
+    from gi.repository import Adw
+
+    return any(isinstance(w, Adw.StatusPage) and w.get_title() == "Reading Activities…"
+               for w in descendants(page))
+
+
+def test_show_all_says_that_it_reads_until_its_list_comes(tmp_path):
+    answer(True)
+    win, section = page_of(write_device(tmp_path / "device", A_WEEK))
+    navigation(win)
+    during = []
+    win.run_task.on_call = lambda _call: during.append(
+        loading_shown(win.navigation.get_visible_page()))
+    click(section, "Show All")
+    page = win.navigation.get_visible_page()
+    assert during == [True] and page.get_tag() == "activities-all"
+    assert not loading_shown(page)
+    assert win.activities_sheet.page in descendants(page)
+
+
+def test_show_all_goes_back_when_the_activities_cannot_be_read(tmp_path, monkeypatch):
+    """The error is told, and the page of what is new is there again: no page left empty."""
+    from openexpress import activities
+    from openexpress.device.storage import DeviceError
+
+    answer(True)
+    win, section = page_of(write_device(tmp_path / "device", A_WEEK))
+    navigation(win)
+    before = page_tree(section)
+    win.run_task.error = "record"
+
+    def refused(*_args, **_kwargs):
+        raise DeviceError("made-up: not read")
+
+    monkeypatch.setattr(activities.DeviceActivities, "list_files", refused)
+    click(section, "Show All")
+    assert win.run_task.errors == ["made-up: not read"]
+    assert win.navigation.get_visible_page() is win.device_view
     assert page_tree(section) == before
 
 
