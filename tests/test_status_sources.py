@@ -401,13 +401,15 @@ def test_a_removal_not_counted_again_puts_the_line_right_by_what_it_removed(tmp_
     st, dev = opened(root)
     assert history.note_connection(dev, st)
     before = history.read(UNIT).lines[-1]
+    clock.current += timedelta(minutes=1)
     assert history.note_removed(dev, st, [("GARMIN/Debug/dump/RAM_bak1.zip", 200)], "logs")
     after = history.read(UNIT).lines[-1]
     assert after["dumps"] == {"count": 1, "bytes": 300}
     assert after["free"] == before["free"] + 200
-    assert after["categories"]["logs"] == before["categories"]["logs"] - 200
+    # The kinds of file stay as they were counted, said to be from before it.
+    assert after["categories"] == before["categories"]
     kept = status.read_kept(UNIT)
-    assert kept.dumps_at_last == (1, 300) and kept.recounted
+    assert kept.dumps_at_last == (1, 300) and kept.changed
 
 
 def test_a_line_counted_after_the_removal_is_not_put_right_again(tmp_path, clock):
@@ -822,9 +824,10 @@ def test_a_crash_kept_only_in_a_copy_and_one_on_the_device_40_s_later_are_two(tm
     assert (live, kept) == (2, 2)
 
 
-def test_the_page_of_a_connection_without_its_line_does_not_show_another_connections_count(
+def test_the_page_of_a_connection_without_its_line_shows_the_earlier_count_with_its_date(
         tmp_path, clock):
-    """The page takes only this connection's line of the device log, never an earlier connection's."""
+    """The kinds of file as counted last, an earlier connection's with its own date; the free
+    space is of this connection alone, never that one's."""
     st, dev = opened(make_logs_root(tmp_path))
     old = (clock.current - timedelta(days=20)).astimezone().isoformat(timespec="seconds")
     where = history.path(UNIT)
@@ -837,9 +840,8 @@ def test_the_page_of_a_connection_without_its_line_does_not_show_another_connect
     s = device_session(device=dev, storage=st, diagnostics=found, space=(None, None))
     made = status.read(s)
     assert history.connection_line(dev, st) is None
-    assert made.categories == {} and made.free is None, (
-        f"the page shows {made.categories}, free {made.free}, counted {made.counted_at}, "
-        f"recounted {made.recounted}: another connection's")
+    assert made.categories == {"music": 3_000_000} and made.free is None
+    assert made.counted_at == clock.current - timedelta(days=20) and not made.changed
 
 
 def test_the_count_never_takes_a_folder_behind_a_link(tmp_path, clock):
@@ -878,7 +880,7 @@ def test_places_kept_by_an_earlier_rule_do_not_count_a_text_as_a_dump(tmp_path, 
 
 def test_a_count_that_could_not_ask_the_capacity_keeps_the_capacity_known(clock):
     """A count whose capacity question failed keeps the capacity known: it does not change."""
-    s = types.SimpleNamespace(space=(100, 1_000), recount=None, diagnostics=None)
+    s = device_session(space=(100, 1_000))
     counted = status.Recount({}, 200, None, clock.current, dumps=None)
     status.counted_again(s, counted)
     assert s.space == (200, 1_000), f"the session's space after the count: {s.space}"
@@ -903,8 +905,7 @@ def test_the_report_after_a_removal_whose_dumps_could_not_be_listed(tmp_path, cl
         raise DeviceError("Cannot list GARMIN/Debug/dump")
 
     monkeypatch.setattr(diagnostics, "dumps_on_device", not_listed)
-    counted = status.recount(dev, st, removed={"logs": freed.removed})
-    status.counted_again(s, counted)
+    status.changed(s, status.read_after_change(dev, st, removed={"logs": freed.removed}))
     lines = report._diagnostics(dev, st, False, s.diagnostics)
     said = next(line for line in lines if line.startswith("- Memory dumps"))
     assert said in ("- Memory dumps: 1, 90 B", "- Memory dumps: not known"), said
@@ -1169,7 +1170,7 @@ def test_a_count_that_could_not_read_the_free_space_tells_it_not_known(tmp_path,
     s.space = (4_000_000, 10_000_000)
     clock.current += timedelta(minutes=1)
     (root / "GARMIN" / "Debug" / "dump" / "RAM_bak1.zip").unlink()  # removed
-    status.counted_again(s, status.recount(dev, st, removed={
+    status.changed(s, status.read_after_change(dev, st, removed={
         "logs": [("GARMIN/Debug/dump/RAM_bak1.zip", 200)]}))
     page = status.told(s).free
     records = status.read_kept(UNIT).free
@@ -1266,7 +1267,7 @@ def test_refresh_after_files_removed_outside_the_window_shows_the_free_space_of_
     found = diagnostics.at_open(dev, st)
     history.note_connection(dev, st, found=found)
     s1.diagnostics = found
-    # A write of the window, then its count (window_tasks.count_again).
+    # A write of the window, then the count on the page.
     clock.current += timedelta(minutes=2)
     (music / "made-up-song-2.mp3").write_bytes(b"n" * 100_000)
     status.counted_again(s1, status.recount(dev, st))
@@ -1351,7 +1352,8 @@ def test_a_removal_whose_count_meets_an_unplugged_device_puts_the_line_right(tmp
 
 
 def test_the_window_s_removal_whose_count_meets_an_unplugged_device(tmp_path, clock):
-    """The same through the window's work (status_page._then_counted -> status.recount)."""
+    """The same through the window's work (status_page._then_counted ->
+    status.read_after_change)."""
     root = make_root(tmp_path, err=[], dumps=[("RAM_bak1.zip", 200_000), ("RAM.zip", 300)])
     st = Unpluggable(root)
     dev = opened(root)[1]
@@ -1363,6 +1365,6 @@ def test_the_window_s_removal_whose_count_meets_an_unplugged_device(tmp_path, cl
     freed = freeing.remove_dumps(st, UNIT, plan)
     st.gone = True  # unplugged once the last dump was removed
     with pytest.raises(history.NotCounted):  # _then_counted tells "Removal Not Finished"
-        status.recount(dev, st, removed={"logs": freed.removed})
+        status.read_after_change(dev, st, removed={"logs": freed.removed})
     after = status.read_kept(UNIT)
     assert after.dumps_at_last == (1, 300) and after.free == before.free + 200_000

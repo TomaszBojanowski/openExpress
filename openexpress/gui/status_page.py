@@ -9,15 +9,17 @@ without what needs the device.
 Has: status_facts (the facts shown), status_show_all (every crash and update shown, after Show
 All), status_history and status_history_rows (the group of the crashes and updates and its rows,
 drawn again when the window folds or unfolds: Show All beside the group's description, or as its
-last row on a narrow window), kept_status (the page of a device not connected, from its
-records: KeptStatus).
+last row on a narrow window), status_storage (the group Storage, its card and the list with
+Category Details, drawn again while and once the storage is counted), kept_status (the page of a
+device not connected, from its records: KeptStatus).
 """
 
 from __future__ import annotations
 
 import logging
 import posixpath
-from dataclasses import dataclass, field
+import threading
+from dataclasses import dataclass, field, replace
 from datetime import datetime
 
 import gi
@@ -246,13 +248,19 @@ def _build(win, sec, facts: status.Facts, view, unit: int | None = None) -> str 
     view.status_facts = facts
     view.status_show_all = False
     view.status_history, view.status_history_rows = None, []
+    if view is win:
+        win.status_storage = None
     now = datetime.now()
     _log_shown(facts, now)
     if not facts.has_diagnostics:
-        _empty_page(sec, facts)
+        _empty_page(sec, facts, now)
         return "info"
     _summary(sec, facts, now)
-    _storage(win, sec, facts, now)
+    # TRANSLATORS: group of the page Device Status: the device's own storage
+    group = sec.group(_("Storage"))
+    parts = _storage(win, group, facts, now)
+    if view is win:
+        win.status_storage = (group, *parts)
     # TRANSLATORS: group of the page Device Status
     view.status_history = sec.group(_("Crashes and Updates"),
                                     _("Crashes that restarted the device, and its software "
@@ -315,7 +323,7 @@ def _summary(sec, facts: status.Facts, now: datetime) -> None:
 
 
 def _kinds(facts: status.Facts) -> list[tuple[str, int]]:
-    """The kinds of file counted at the connection and their sizes, the largest first: the
+    """The kinds of file counted last and their sizes, the largest first: the
     order of the bar, its legend and Category Details. A kind of 0 B is left out (a USB drive
     holds none of most)."""
     return sorted(((kind, facts.categories[kind]) for kind in history.CATEGORIES
@@ -324,7 +332,7 @@ def _kinds(facts: status.Facts) -> list[tuple[str, int]]:
 
 def _parts(facts: status.Facts) -> list[tuple[str, int]]:
     """The kinds of file and their sizes, as the bar and the legend show them: those counted
-    at the connection (_kinds), else the used space as one; the free space last, always."""
+    last (_kinds), else the used space as one; the free space last, always."""
     parts = _kinds(facts)
     if not facts.categories and facts.capacity and facts.free is not None:
         parts = [("used", facts.capacity - facts.free)]
@@ -452,36 +460,19 @@ def _storage_card(facts: status.Facts) -> Gtk.Box:
     return card
 
 
-def _counted_text(facts: status.Facts, now: datetime) -> str:
-    """When the kinds of file were counted: at the connection, or again after a removal."""
-    if facts.counted_at is None:
-        return ""
-    when = relative_time(facts.counted_at, now)
-    if not facts.connected and not facts.recounted:
-        # TRANSLATORS: subtitle of "Category Details" of a device not connected, from the
-        # records: when its last connection counted them, e.g. "… connection, 2 days ago"
-        return _("Counted at the last connection, {when}").format(when=when)
-    if facts.recounted:
-        # TRANSLATORS: subtitle of "Category Details" after files were written to the device or
-        # removed from it (Free Up Space), e.g. "… change, just now"
-        return _("Counted again after a change, {when}").format(when=when)
-    # TRANSLATORS: subtitle of "Category Details": when the kinds of file were counted,
-    # e.g. "… connected, 10 min ago"
-    return _("Counted when the device was connected, {when}").format(when=when)
-
-
-def _storage(win, sec, facts: status.Facts, now: datetime) -> None:
-    # TRANSLATORS: group of the page Device Status: the device's own storage
-    g = sec.group(_("Storage"))
-    g.add(_storage_card(facts))
+def _storage(win, g, facts: status.Facts, now: datetime, counting: bool = False,
+             expanded: bool = False) -> tuple[Gtk.Widget, Gtk.Widget]:
+    """The card of the storage and the row Category Details under it, in the group `g`: the row
+    says when the kinds of file were counted and that they are being counted (`counting`), and
+    opens to them once there are any."""
+    card = _storage_card(facts)
+    g.add(card)
     kinds = _kinds(facts)
-    if not kinds:
-        return
-    names = kind_names()
-    details = Adw.ExpanderRow(
+    details = (Adw.ExpanderRow if kinds else Adw.ActionRow)(
         # TRANSLATORS: row of the page Device Status that opens to each kind of file
         title=_("Category Details"),
-        subtitle=_counted_text(facts, now))
+        subtitle=status.counted_text(facts, now, counting))
+    names = kind_names()
     for kind, size in kinds:
         if facts.connected and kind in PAGES and kind in win.sections:
             row = section_row(win, names[kind], kind, subtitle=human_size(size))
@@ -489,10 +480,108 @@ def _storage(win, sec, facts: status.Facts, now: datetime) -> None:
             row = Adw.ActionRow(title=names[kind], subtitle=human_size(size))
         row.add_prefix(_row_dot(kind))
         details.add_row(row)
+    if kinds:
+        details.set_expanded(expanded)
     rows = Gtk.ListBox(selection_mode=Gtk.SelectionMode.NONE, css_classes=["boxed-list"],
                        margin_top=12)
     rows.append(details)
     g.add(rows)
+    return card, rows
+
+
+def _storage_again(win, counting: bool) -> None:
+    """The storage of the page drawn again in its place, the rest of the page left as it is:
+    while it is counted, and once it was."""
+    sec, facts = win.sections["status"], win.status_facts
+    if facts is None or not sec.loaded:
+        return
+    now = datetime.now()
+    if not facts.has_diagnostics:
+        _empty_page(sec, facts, now, counting)
+        return
+    group, card, rows = win.status_storage
+    details = rows.get_row_at_index(0)
+    focused = bool(rows.get_state_flags() & Gtk.StateFlags.FOCUS_WITHIN)
+    expanded = isinstance(details, Adw.ExpanderRow) and details.get_expanded()
+    group.remove(card)
+    group.remove(rows)
+    win.status_storage = (group, *_storage(win, group, facts, now, counting, expanded))
+    if focused:
+        win.status_storage[2].get_row_at_index(0).grab_focus()
+
+
+def count_storage(win) -> None:
+    """The kinds of file, the space and the memory dumps counted in the background
+    (status.recount) while the page Device Status is shown, read already: at each opening of the
+    page and after a write (session.count_wanted). Only then: a slow device takes most of a
+    minute, and answers nothing else meanwhile. It ends between two folders when the page is left
+    or a task begins (stop_counting, window_tasks.wait_for_the_count), and begins anew once the
+    page is shown with no task."""
+    s = win.session
+    if (s is None or win.busy or not s.count_wanted or diagnostics_state(s) == "reading"
+            or (s.counting is not None and not s.counting.is_set())
+            or not _page_shown(win)):
+        return
+    counting, stop = s.counting, s.stop_count = threading.Event(), threading.Event()
+    log.info("device status: the storage is counted")
+    _storage_again(win, counting=True)
+
+    def count():
+        try:
+            counted = status.recount(s.device, s.storage, stop=stop)
+            # In the session before a task waiting for it goes on; a device unplugged meanwhile
+            # keeps what it had.
+            return counted if win.session is s and status.counted_again(s, counted) else None
+        finally:
+            counting.set()
+
+    def done(counted) -> None:
+        if win.session is not s:
+            return
+        if counted is not None:
+            s.count_wanted = False
+            render_space(win)
+            if win.status_facts is not None:
+                win.status_facts = replace(
+                    win.status_facts, categories=counted.categories, counted_at=counted.at,
+                    changed=False, free=s.space[0], capacity=s.space[1])
+        _storage_again(win, counting=False)
+
+    def failed(e) -> bool:
+        if win.session is s:
+            if not isinstance(e, history.CountStopped):
+                s.count_wanted = False  # not tried again until the page is opened again
+            _storage_again(win, counting=False)
+            count_storage(win)  # the page left and opened again before the count stopped
+        return True
+
+    win.in_background(count, done, failed)
+
+
+def _page_shown(win) -> bool:
+    return (win.pages is not None and win.pages.get_visible_child_name() == "status"
+            and win.navigation.get_visible_page() is win.device_view
+            and win.sections["status"].loaded)
+
+
+def page_chosen(win, key: str) -> None:
+    """A page of the side panel chosen: Device Status is counted at each opening, and its count
+    stops once another page is."""
+    if win.session is None:
+        return
+    if key == "status":
+        win.session.count_wanted = True
+        count_storage(win)
+    else:
+        stop_counting(win)
+
+
+def stop_counting(win) -> None:
+    """The page Device Status is left: its count ends once the folder being listed is, and
+    nothing waits for it."""
+    s = win.session
+    if s is not None and s.stop_count is not None:
+        s.stop_count.set()
 
 
 # --- the crashes and updates ------------------------------------------------------------------
@@ -742,9 +831,10 @@ def _stopped_words(e: BaseException) -> str:
 
 def _then_counted(s, remove, kind: str = "logs"):
     """The work of a removal: `remove(freed)`, which fills a result of its own as it goes,
-    then, when something was removed, the kinds of file, the space and the dumps counted again
-    (status.recount), still off the window's thread. What comes after the first removal (the
-    device stopping, a count that fails) never loses what was done: it is told with it
+    then, when something was removed, the space and the dumps read again
+    (status.read_after_change), still off the window's thread; the page counts the kinds of file
+    once it is read again. What comes after the first removal (the
+    device stopping, a reading that fails) never loses what was done: it is told with it
     (freed.stopped). Before it (the files changed since the question: freeing.ListChanged, or
     nothing removed) the task fails as it is, and the page is read again."""
     def work():
@@ -758,18 +848,19 @@ def _then_counted(s, remove, kind: str = "logs"):
                 raise  # nothing removed: the failure as it is
             log.info("freeing: stopped after a removal (%s)", type(e).__name__)
             freed.stopped = _stopped_words(e)
-        counted = None
+        change = None
         if freed.removed:
             try:
-                # Not counted (the device stopped or went): the records put right by what was
+                # Not read (the device stopped or went): the records put right by what was
                 # removed, so that the page from them does not tell what is gone.
-                counted = status.recount(s.device, s.storage, removed={kind: freed.removed})
-            except Exception as e:  # noqa: BLE001 - the removal is told; its count is not known
-                log.info("freeing: not counted again after the removal (%s)", type(e).__name__)
+                change = status.read_after_change(s.device, s.storage,
+                                                  removed={kind: freed.removed})
+            except Exception as e:  # noqa: BLE001 - the removal is told; the space is not known
+                log.info("freeing: not read again after the removal (%s)", type(e).__name__)
                 freed.stopped = freed.stopped or _stopped_words(e)
-        return freed, counted
+        return freed, change
 
-    work.counts_again = True  # the window does not count the device again after it
+    work.reads_the_space = True  # the window does not read it again after it
     return work
 
 
@@ -799,11 +890,11 @@ def confirm_dumps(win, plan: freeing.DumpPlan, button=None) -> None:
     s = win.session
 
     def done(result):
-        freed, counted = result
+        freed, change = result
         _freed(win, s, freed, ngettext(
             "{count} memory dump removed, {size} freed",
             "{count} memory dumps removed, {size} freed", len(freed.removed)).format(
-            count=len(freed.removed), size=human_size(freed.freed)), counted)
+            count=len(freed.removed), size=human_size(freed.freed)), change)
 
     def remove():
         win.run_task(
@@ -827,7 +918,7 @@ def confirm_remove_update(win, u, button=None) -> None:
     s = win.session
 
     def done(result):
-        freed, counted = result
+        freed, change = result
         if freed.removed:
             u.on_device = u.changed_on_device = False  # gone: offered again (updates.pending)
             updates = win.sections.get("updates")
@@ -835,7 +926,7 @@ def confirm_remove_update(win, u, button=None) -> None:
                 updates.loaded = False
         # TRANSLATORS: after the file of an update the device did not install was removed
         _freed(win, s, freed, _("Update file removed, {size} freed").format(
-            size=human_size(freed.freed)), counted)
+            size=human_size(freed.freed)), change)
 
     def remove():
         # TRANSLATORS: while the file of an update the device did not install is removed
@@ -859,24 +950,26 @@ def confirm_remove_update(win, u, button=None) -> None:
             Answer("ok", _("Remove"), _for_the_question(win, s, remove), look="destructive"))
 
 
-def _freed(win, s, freed: freeing.Freed, done_text: str, counted=None) -> None:
-    """After a removal: the kinds of file and the space counted again kept for the page and the
-    device page (`counted`, status.recount; the row Device Storage drawn again; its free space
-    read again when the count failed), what was freed (a toast), what the device did not remove
+def _freed(win, s, freed: freeing.Freed, done_text: str, change=None) -> None:
+    """After a removal: the space read after it kept for the page and the device page (`change`,
+    status.read_after_change; the row Device Storage drawn again; asked again when that
+    failed), what was freed (a toast), what the device did not remove
     or what was not removed as its copy failed, and why the removal stopped (one message), then
     the page read again. A device unplugged meanwhile: what was removed is still told, its
     pages left alone."""
     gone = win.session is not s
     read_later = False  # the page read again when the free space is (refresh_space)
     if not gone:
-        if counted is not None:
-            status.counted_again(s, counted)
+        if freed.removed:
+            status.write_ended(s)
+        if change is not None:
+            status.changed(s, change)
             render_space(win)
         elif freed.removed:
             refresh_space(win, s)
             read_later = True
-    elif freed.removed and freed.stopped is None and counted is None:
-        # Unplugged before it was counted again (one counted went to its end).
+    elif freed.removed and freed.stopped is None and change is None:
+        # Unplugged before it was read again (one read went to its end).
         # TRANSLATORS: why a removal from the device did not go to its end
         freed.stopped = _("the device was unplugged")
     problems = [(path, why) for path, why in freed.kept]
@@ -1067,11 +1160,11 @@ class KeptStatus:
 
 def _as_of(facts: status.Facts) -> str:
     """When the records of a device not connected are from: its last connection."""
-    if facts.counted_at is None:
+    if facts.as_of is None:
         return ""
     # TRANSLATORS: in the subtitle of the row "Device Status" of a device not connected: when
     # its records are from (its last connection), e.g. "as of 2026-11-09 21:52"
-    return _("as of {when}").format(when=full_time(facts.counted_at))
+    return _("as of {when}").format(when=full_time(facts.as_of))
 
 
 def kept_status_row(win, unit_id: int) -> None:
@@ -1120,11 +1213,11 @@ def show_kept_status(win) -> None:
     facts = kept.facts
     sec = Section("kept-status", pgettext("tab", "Device Status"), PAGE_ICON, "")
     sec.show(_build(win, sec, facts, kept, unit=kept.unit) or "content")
-    if facts.counted_at is not None:
+    if facts.as_of is not None:
         # TRANSLATORS: banner on top of the page Device Status of a device not connected: what
         # it shows is from its records, as of its last connection
         title = _("Not connected\u00a0– as of {when}; connect it to free up space or copy "
-                  "diagnostic files").format(when=full_time(facts.counted_at))
+                  "diagnostic files").format(when=full_time(facts.as_of))
     else:
         # TRANSLATORS: banner on top of the page Device Status of a device not connected whose
         # last connection is not known
@@ -1142,13 +1235,15 @@ def show_kept_status(win) -> None:
 # --- a device without diagnostic data ---------------------------------------------------------
 
 
-def _empty_page(sec, facts: status.Facts) -> None:
+def _empty_page(sec, facts: status.Facts, now: datetime, counting: bool = False) -> None:
     child = None
     if facts.capacity:
         # Not the card itself under the clamp: the status page's style spaces the boxes there.
         holder = Gtk.Box()
         card = _storage_card(facts)
         card.set_hexpand(True)
+        card.append(Gtk.Label(label=status.counted_text(facts, now, counting), wrap=True,
+                              xalign=0, css_classes=["dim-label"]))
         holder.append(card)
         child = Adw.Clamp(maximum_size=520, valign=Gtk.Align.START, child=holder)
     # Files counted under Logs and Memory Dumps on its card (a Venu's event logs): said to be

@@ -662,10 +662,9 @@ def test_the_window_reads_once_both_first_checks_are_done(navigator, monkeypatch
                                                            in_the_window):
     fake = navigator_session()
     storage = OverUsb(navigator, fake)
-    counted = []
-    in_the_window("count_again", lambda win, s: counted.append(s))
     win, s, shown = _window(monkeypatch, storage, server_answer(),
                             [_map("Made-up City Navigator", CITY_NAVIGATOR)])
+    s.count_wanted = False  # counted on the page Device Status before the reading
     # The update check ends while the map check still runs: nothing read yet.
     win._map_check_session = s
     win._check_updates_quietly()
@@ -677,11 +676,11 @@ def test_the_window_reads_once_both_first_checks_are_done(navigator, monkeypatch
     assert win.run_task.titles == ["Reading the folder .System, Garmin…"]
     assert storage.sessions == 1
     assert fake.folders_listed() == {"/", ".System", ".System/Map", "GARMIN"}
-    # Then the checks again with what was read (the time zone map is there), the device counted
-    # again for Device Status.
+    # Then the checks again with what was read (the time zone map is there), the storage to
+    # be counted again on Device Status.
     assert shown["updates"] == ["006-B0000-00", "006-D9004-00"] and shown["update checks"] == 2
     assert shown["maps"] == [("Made-up City Navigator", False)]
-    assert counted == [s]
+    assert s.count_wanted
     # Checks of the same connection later, and a new opening of it: no session again.
     win._check_updates_quietly()
     win._check_maps_quietly()
@@ -700,7 +699,6 @@ def test_check_again_reads_the_folders_anew(navigator, monkeypatch, in_the_windo
 
     fake = navigator_session()
     storage = OverUsb(navigator, fake)
-    in_the_window("count_again", lambda win, s: None)
     win, _s, shown = _window(monkeypatch, storage, server_answer(),
                              [_map("Made-up City Navigator", CITY_NAVIGATOR)])
     _first_checks(win)
@@ -814,7 +812,6 @@ def test_the_window_tries_a_busy_reading_again_at_the_next_check(navigator, monk
     fake = navigator_session()
     storage = OverUsb(navigator, fake)
     storage.busy = busy
-    in_the_window("count_again", lambda win, s: None)
     win, _s, shown = _window(monkeypatch, storage, server_answer(),
                              [_map("Made-up City Navigator", CITY_NAVIGATOR)])
     _first_checks(win)
@@ -839,8 +836,6 @@ def test_the_window_shows_nothing_of_a_reading_ended_by_an_unplug(navigator, mon
                                                                     in_the_window):
     from fakes import RunNow
 
-    counted = []
-    in_the_window("count_again", lambda win, s: counted.append(s))
     fake = navigator_session()
     fake.fail_at = ".System/Map"
     storage = OverUsb(navigator, fake)
@@ -851,9 +846,9 @@ def test_the_window_shows_nothing_of_a_reading_ended_by_an_unplug(navigator, mon
     holder["win"] = win
     _first_checks(win)
     assert storage.sessions == 1 and run.errors == []
-    # The first check's result waited for the reading; closed meanwhile: nothing is shown,
-    # checked or counted again for it.
-    assert counted == [] and shown.get("update checks", 0) == 0
+    # The first check's result waited for the reading; closed meanwhile: nothing is shown or
+    # checked again for it.
+    assert shown.get("update checks", 0) == 0
 
 
 def test_the_flatpak_without_usb_says_why_it_cannot_read(navigator):
@@ -1149,7 +1144,6 @@ def test_the_window_reads_what_the_xml_names_under_the_folder_needed(navigator, 
 
     fake = navigator_session()
     storage = OverUsb(_with_types(navigator), fake)
-    in_the_window("count_again", lambda win, s: None)
     win, s, _shown = _window(monkeypatch, storage, server_answer(), [])  # no map listed
     _first_checks(win)
     # GARMIN too, listed for the folder of the new part (session_folders), never read whole.
@@ -1163,7 +1157,6 @@ def test_the_window_reads_the_folders_a_device_is_known_to_hide(navigator, monke
 
     fake = navigator_session()
     storage = OverUsb(_with_types(navigator), fake)
-    in_the_window("count_again", lambda win, s: None)
     visible_only = {"updates": [u for u in server_answer()["updates"]
                                 if u["installation"]["path"] == "Garmin\\NewPart"]}
     win, s, _shown = _window(monkeypatch, storage, visible_only, [])
@@ -3200,7 +3193,6 @@ def test_the_window_and_the_command_line_read_and_count_the_same(fenix_like, mon
                                                                  in_the_window):
     from openexpress import cli, history, service
 
-    in_the_window("count_again", lambda win, s: None)
     fake = fenix_session()
     storage = OverUsb(fenix_like, fake)
     win, s, shown = _window(monkeypatch, storage, fenix_answer(), [])
@@ -3272,7 +3264,6 @@ def test_a_first_result_waits_for_the_reading_behind_a_long_task(fenix_like, mon
 
     from openexpress.gui.app import MainWindow
 
-    in_the_window("count_again", lambda win, s: None)
     storage = OverUsb(fenix_like, fenix_session())
     win, _s, shown = _window(monkeypatch, storage, fenix_answer(), [])
     win.pages = types.SimpleNamespace(get_visible_child_name=lambda: "watch")

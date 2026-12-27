@@ -54,7 +54,7 @@ from openexpress.gui.report_dialog import ReportDialog  # noqa: E402
 from openexpress.gui.start import SMALL_DEVICE_ICON, RememberedPage, StartPage  # noqa: E402
 from openexpress.gui.start_window import StartView, StartWindow  # noqa: E402
 from openexpress.gui.status_page import PAGE_ICON as STATUS_ICON  # noqa: E402
-from openexpress.gui.status_page import StatusPage, show_kept_status  # noqa: E402
+from openexpress.gui.status_page import StatusPage, page_chosen, show_kept_status  # noqa: E402
 from openexpress.gui.status_page import on_folded as status_on_folded  # noqa: E402
 from openexpress.gui.updates_page import UpdatesPage  # noqa: E402
 from openexpress.gui.window_tasks import (  # noqa: E402
@@ -318,12 +318,13 @@ class MainWindow(TaskRunner, DeviceDetection, StartWindow, DevicePage, MapsPage,
         self.account_picture_offer = self.account_picture_row = None
         # The row "Device Status" of the device page and its group (device_page.status_row);
         # the page Device Status (gui/status_page.py): its facts, whether every crash and update
-        # is shown, the group of the crashes and updates and its rows.
+        # is shown, the group of the crashes and updates and its rows, the parts of its storage.
         self.status_row_group = self.status_row = None
         self.status_facts = None
         self.status_show_all = False
         self.status_history = None
         self.status_history_rows: list = []
+        self.status_storage = None
         # The page Device Status of a device not connected, from its records
         # (status_page.KeptStatus): read for the row of its view, its page once shown.
         self.kept_status = None
@@ -570,6 +571,7 @@ class MainWindow(TaskRunner, DeviceDetection, StartWindow, DevicePage, MapsPage,
         self.content_page.set_title(sec.title)
         self.content_header.set_title_widget(section_title(sec))
         self.load_section(sec.key)
+        page_chosen(self, sec.key)
 
     def select_section(self, key: str) -> None:
         _select_nav_row(self, key)

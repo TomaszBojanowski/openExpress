@@ -505,6 +505,126 @@ def test_diagnostics_tells_not_known_from_none(clock):
     assert oldest.endswith(", free space not known, memory dumps not known, crashes not known")
 
 
+def test_diagnostics_says_when_the_storage_was_counted_and_that_it_was_not(clock):
+    from openexpress import cli
+    from openexpress.i18n import plain_spaces
+
+    def storage(*lines):
+        write_lines(*lines)
+        out = [plain_spaces(line) for line in cli.history_lines(UNIT)]
+        return out[next(n for n, x in enumerate(out) if x.startswith("Storage at the")):]
+
+    connected = clock.current.astimezone() - timedelta(days=1)
+    line = written(time=connected.isoformat(timespec="seconds"))
+    assert storage(line)[1:] == ["  Counted yesterday, 12:00"]
+    later = (connected + timedelta(hours=1)).isoformat(timespec="milliseconds")
+    assert storage({**line, "changed": later})[1:] == [
+        "  Counted yesterday, 12:00, before the latest changes"]
+    assert storage({**line, "changed": later, "counted": later})[1:] == [
+        "  Counted yesterday, 13:00"]
+    assert storage(line, written(conn="made-up-b", categories={})) == [
+        "Storage at the last connection: Not counted yet"]
+
+
+@pytest.mark.parametrize("since", ["the window opened it", "the window wrote to it", "counted"])
+def test_diagnostics_counts_the_storage_the_window_left_uncounted(root, clock, monkeypatch,
+                                                                  capsys, since):
+    """After the window opened the device (which counts nothing then) or wrote to it, the
+    command counts it, and says so while it does; counted since, it does not count again."""
+    from openexpress import cli
+
+    st = Device(root)
+    dev = device_of(st)
+    history.note_connection(dev, st, count_kinds=since != "the window opened it")
+    clock.current += timedelta(minutes=1)
+    if since == "the window wrote to it":
+        history.note_changed(dev, st)
+    counts, real = [], history.count
+    monkeypatch.setattr(history, "count", lambda *a: counts.append(1) or real(*a))
+    monkeypatch.setattr(cli, "open_storage", lambda args: st)
+    clock.current += timedelta(minutes=1)
+    assert cli.main(["--lang", "en", "diagnostics"]) == 0
+    said = capsys.readouterr()
+    assert len(counts) == (0 if since == "counted" else 1)
+    assert ("Counting Storage by Category…" in said.out) == (since != "counted")
+    assert "music and audio 7.0 kB" in said.out
+    assert f"  Counted {'2 min ago' if since == 'counted' else 'just now'}\n" in said.out
+
+
+# --- the count of the page Device Status, and a write after it ---------------------------------
+
+
+def test_a_write_after_the_count_makes_it_an_older_one_until_the_next(root, clock):
+    st = Device(root)
+    dev = device_of(st)
+    history.note_connection(dev, st)
+    line, changed = history.last_count(history.read(UNIT).lines)
+    assert line["categories"]["music"] == KINDS["music"] and not changed
+    clock.current += timedelta(minutes=1)
+    (root / "GARMIN" / "Debug" / "dump" / "RAM.zip").unlink()
+    history.note_changed(dev, st)
+    line, changed = history.last_count(history.read(UNIT).lines)
+    assert changed and line["categories"]["music"] == KINDS["music"]
+    assert line["dumps"] == {"count": 1, "bytes": 200}
+    assert history.as_of(line) == clock.current
+    clock.current += timedelta(minutes=1)
+    history.note_counted(dev, st)
+    line, changed = history.last_count(history.read(UNIT).lines)
+    assert not changed and history.counted_time(line) == clock.current
+
+
+def test_a_write_on_a_later_connection_makes_an_earlier_count_an_older_one(root, clock):
+    first = Device(root, address=5)
+    dev = device_of(first)
+    history.note_connection(dev, first)
+    clock.current += timedelta(days=1)
+    second = Device(root, address=6)
+    history.note_connection(dev, second, count_kinds=False)
+    lines = history.read(UNIT).lines
+    assert history.last_count(lines) == (lines[0], False)
+    clock.current += timedelta(minutes=1)
+    history.note_changed(dev, second)
+    lines = history.read(UNIT).lines
+    assert history.last_count(lines) == (lines[0], True)
+
+
+def test_a_count_begun_before_a_write_keeps_the_space_read_after_it(root, clock):
+    """Another window or the command line at once: the count ends after the write, with the
+    space of before it."""
+    st = Device(root)
+    dev = device_of(st)
+    history.note_connection(dev, st)
+    began = clock.current + timedelta(minutes=1)
+    clock.current += timedelta(minutes=2)
+    (root / "GARMIN" / "Debug" / "dump" / "RAM.zip").unlink()
+    history.note_changed(dev, st)
+    (root / "GARMIN" / "Debug" / "dump" / "RAM.zip").write_bytes(b"d" * 300)
+    history.note_counted(dev, st, began)
+    lines = history.read(UNIT).lines
+    assert lines[-1]["dumps"]["count"] == 1 and history.last_count(lines)[1]
+
+
+def test_a_count_told_to_stop_writes_nothing(root, clock):
+    import threading
+
+    st = Device(root)
+    dev = device_of(st)
+    history.note_connection(dev, st, count_kinds=False)
+    before = history.read(UNIT).lines
+    stop = threading.Event()
+    real = st._list
+
+    def listed(real_path):
+        stop.set()  # told while the first folder is listed: that one ends, no other begins
+        return real(real_path)
+
+    st._list = listed
+    asked = len(st.lists)
+    with pytest.raises(history.CountStopped):
+        history.note_counted(dev, st, stop=stop)
+    assert len(st.lists) == asked + 1 and history.read(UNIT).lines == before
+
+
 def test_the_memory_dumps_beside_the_error_logs_are_in_the_line(root, clock):
     (root / "GARMIN" / "Debug" / "ramdump1.log").write_bytes(b"r" * 700)
     (root / "GARMIN" / "Debug" / "ramdump_err1.txt").write_text("what failed")

@@ -517,18 +517,9 @@ def show_log_reading(win) -> None:
         return  # the bar is the task's; asked again once it ends (set_busy)
     reading = diagnostics_state(win.session) == "reading"
     win.action_bar.set_reveal_child(reading)
-    if not reading:
-        words = ""
-    elif getattr(win.session, "storage_counting", False):
-        # TRANSLATORS: on the bar at the bottom of a device's view, once after it is connected:
-        # the program adds up how much space each category of file takes on the device (the
-        # categories of the page Device Status)
-        words = _("Counting Storage by Category…")
-    else:
-        # TRANSLATORS: on the bar at the bottom of a device's view, for a few seconds after it
-        # is connected: the program reads from the device the crashes it logged
-        words = _("Reading the Error Logs…")
-    show_label(win, words)
+    # TRANSLATORS: on the bar at the bottom of a device's view, for a few seconds after it
+    # is connected: the program reads from the device the crashes it logged
+    show_label(win, _("Reading the Error Logs…") if reading else "")
     win.unplug_label.set_visible(reading)
     win.busy_spinner.set_visible(reading)
 
@@ -609,14 +600,17 @@ def wait_for_the_diagnostics(session, fn) -> None:
 
 
 def wait_for_the_count(session) -> None:
-    """Any work of the device waits, in its thread, until the device's count after a write
-    (count_again, in the background) is done: one thing asks the device at a time (Copy Crash
-    Logs leaves the file manager for a moment), and a count begun before a removal never ends
-    after it. No device open (`session` None): nothing to wait for."""
+    """Any work of the device waits, in its thread, until the window's own reading of it in the
+    background is done: one thing asks the device at a time (Copy Crash Logs leaves the file
+    manager for a moment). The space after a write (read_after_the_write) is read to its end; the
+    count of the page Device Status (status_page.count_storage) is told to stop, which it does
+    once the folder being listed is. No device open (`session` None): nothing to wait for."""
     counting = session.counting if session is not None else None
     if counting is None or counting.is_set():
         return
-    log.info("task: waits until the device is counted again")
+    if session.stop_count is not None:
+        session.stop_count.set()
+    log.info("task: waits until the device is counted")
     if not counting.wait(DEVICE_WAIT_S):
         log.info("task: the device still not counted after %d s, it goes on", DEVICE_WAIT_S)
 
@@ -682,23 +676,22 @@ def refresh_space(win, s) -> None:
     win.in_background(lambda: read_space(s.storage, capacity), got)
 
 
-def count_again(win, s) -> None:
-    """After a work that wrote to the device: its kinds of file, its space and its memory dumps
-    counted again in the background (status.recount, into the device log's line too), then the
-    row "Device Storage" and the page Device Status shown with them (status.counted_again):
-    the page tells the device as it is now, its kinds of file and its free space of one count.
-    When that cannot be counted, the free space alone is read again (refresh_space). Any task of
-    the device waits until it is done (wait_for_the_count)."""
+def read_after_the_write(win, s) -> None:
+    """After a work that wrote to the device: its space and its memory dumps read again in the
+    background (status.read_after_change, into the device log's line too), then the row "Device
+    Storage" and the page Device Status shown with them. The kinds of file counted before are
+    from before the write, and counted again on that page. When the space cannot be read so, it
+    alone is asked again (refresh_space). Any task of the device waits until it is done
+    (wait_for_the_count)."""
     from openexpress import status
 
-    counting = s.counting = threading.Event()
+    reading = s.counting = threading.Event()
+    s.stop_count = None
+    status.write_ended(s)
 
-    def done(kept):
+    def done(_result):
         if win.session is not s:
-            log.info("device storage: counted after the device was closed, not shown")
-            return
-        if not kept:
-            log.info("device storage: a later count is shown already, this one not")
+            log.info("device storage: read after the device was closed, not shown")
             return
         render_space(win)
         from openexpress.gui.device_page import status_changed
@@ -706,20 +699,21 @@ def count_again(win, s) -> None:
         status_changed(win)
 
     def failed(e):
-        log.info("device storage: not counted again (%s)", type(e).__name__)
+        log.info("device storage: not read after the write (%s)", type(e).__name__)
         refresh_space(win, s)
         return True
 
-    def count():
+    def read():
         # In the session before any task waiting for it goes on (wait_for_the_count); a device
         # unplugged meanwhile keeps what it had.
         try:
-            counted = status.recount(s.device, s.storage)
-            return win.session is s and status.counted_again(s, counted)
+            change = status.read_after_change(s.device, s.storage)
+            if win.session is s:
+                status.changed(s, change)
         finally:
-            counting.set()
+            reading.set()
 
-    win.in_background(count, done, failed)
+    win.in_background(read, done, failed)
 
 
 def row_label(row, style: str) -> Gtk.Label | None:
@@ -1221,6 +1215,10 @@ class TaskRunner:
             if restore is not None:
                 restore(True)
 
+        # The storage on Device Status: once its page is read, and again after a task that
+        # stopped the count.
+        from openexpress.gui.status_page import count_storage
+
         def worker():
             try:
                 wait_for_the_diagnostics(started, fn)
@@ -1234,15 +1232,15 @@ class TaskRunner:
                 GLib.idle_add(finish_ok, result)
 
         # A work that writes to the device (writes_to_device): once it ends, also when it
-        # failed (a part may be written), the device is counted again in the background (a
-        # work that counts it itself, as the removals of the page Device Status, is left).
+        # failed (a part may be written), its space is read again in the background (a work
+        # that reads it itself, as the removals of the page Device Status, is left).
         def written() -> None:
             if getattr(fn, "writes_to_device", False) and started is not None \
-                    and self.session is started and not getattr(fn, "counts_again", False):
-                count_again(self, started)
+                    and self.session is started and not getattr(fn, "reads_the_space", False):
+                read_after_the_write(self, started)
 
-        # The count after a write begins before what the task's end starts (a page read again,
-        # another task): those wait for it (wait_for_the_count).
+        # That reading begins before what the task's end starts (a page read again, another
+        # task): those wait for it (wait_for_the_count).
         def finish_ok(result):
             ended()
             written()
@@ -1251,6 +1249,7 @@ class TaskRunner:
                     on_done(result)
             finally:
                 self._run_pending_refresh()
+                count_storage(self)
             return False
 
         def finish_error(e):
@@ -1277,6 +1276,7 @@ class TaskRunner:
                         self.error(error_heading(failed_title), failed_text(e))
             finally:
                 self._run_pending_refresh()
+                count_storage(self)
             return False
 
         # Not a daemon thread: the process must not exit while the watch is being written.

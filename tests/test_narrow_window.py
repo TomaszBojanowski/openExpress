@@ -503,7 +503,7 @@ def _navigator_status_facts():
         categories={"maps": DRIVE_MAP["Map"], "updates": 65_344_512, "system": 2_774_655_488},
         counted_at=now - timedelta(minutes=2), crashes=[], errors_known=False, dumps=None,
         events=[], hidden_logs=False, copies=(0, 0, None), has_diagnostics=False,
-        recounted=True)
+        changed=True)
 
 
 def _map_not_read():
@@ -3528,25 +3528,6 @@ def test_the_bar_takes_the_whole_width_of_the_content(narrow_window, language, w
 
 @pytest.mark.parametrize("width", [NARROWEST, 1400])
 @pytest.mark.parametrize("language", LANGUAGES)
-def test_the_bar_while_the_storage_is_counted_fits(narrow_window, language, width):
-    """The bar at the bottom right after a device is connected, while the space each category of
-    file takes is counted: its words whole."""
-    import threading
-
-    from openexpress.gui.window_tasks import show_log_reading
-
-    win = _bar_of(narrow_window, language, width)
-    win.set_busy(False)
-    win.session.diagnostics, win.session.diagnostics_reading = None, threading.Event()
-    win.session.storage_counting = True
-    show_log_reading(win)
-    _iterate(0.2)
-    assert win.progress_label.get_text() == _("Counting Storage by Category…")
-    _assert_drawn_whole(win.action_bar, win, width)
-
-
-@pytest.mark.parametrize("width", [NARROWEST, 1400])
-@pytest.mark.parametrize("language", LANGUAGES)
 def test_the_caption_of_a_page_waiting_for_another_operation_fits(narrow_window, language, width):
     """A page waiting for the task on the bar says so under its name, whole."""
     from gi.repository import Gtk
@@ -3866,7 +3847,7 @@ def test_the_page_from_the_records_fits_the_narrowest_window(narrow_window, lang
         counted_at=now - timedelta(days=3), crashes=crashes, errors_known=True, dumps=None,
         events=status.events(crashes, [], None), hidden_logs=False,
         copies=(12, 3_100_000, now - timedelta(hours=3)), connected=False,
-        dumps_at_last=(6, 54_000_000), recounted=True)
+        dumps_at_last=(6, 54_000_000), changed=True)
     win.kept_status = status_page.KeptStatus(3000000001, facts)
     win.navigation.set_animate_transitions(False)
     status_page.show_kept_status(win)

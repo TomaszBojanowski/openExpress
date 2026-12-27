@@ -1,8 +1,8 @@
 """The facts of the page Device Status (gui/status_page.py), read off the window's thread.
 
 What the window read of the device at its opening (diagnostics.AtOpen, in the session), the
-device log of this computer (history: the storage by kind of file, counted at the connection,
-or again after a removal, and the software versions over time), the crashes from every source
+device log of this computer (history: the storage by kind of file as counted last, and the
+software versions over time), the crashes from every source
 (crashes.history), what can be freed (freeing.plan: the memory dumps with their times, to tell
 the newest, and the updates the device took in but did not install, from the update server's
 answer) and the copies of the diagnostic files kept here. What could not be read is None, never
@@ -17,6 +17,7 @@ from itertools import pairwise
 
 from openexpress import crashes, diagnostics, history
 from openexpress.device.storage import is_test_drive
+from openexpress.i18n import _, caption, relative_time
 
 # Little free space: under 10 % of the capacity or 500 MB, whichever is smaller (devices hold
 # from some megabytes to tens of gigabytes).
@@ -110,9 +111,10 @@ class Facts:
     copies: tuple[int, int, datetime | None]  # copies kept here: how many, bytes, the last
     not_installed: list = field(default_factory=list)  # updates.SoftwareUpdate, file on it
     has_diagnostics: bool = True  # error logs, dumps, crashes or copies: else the empty page
-    recounted: bool = False  # categories and space counted again after a write (recount)
+    changed: bool = False  # the program wrote to the device after they were counted
     updates_why: str | None = None  # why the update files were not checked (freeing.Plan.why)
     connected: bool = True  # False: a device not connected, from its records (read_kept)
+    as_of: datetime | None = None  # not connected: when its records are from (its last connection)
     # The removal of its older dumps as the question names it (freeing.Plan.dumps_plan); None:
     # not known, none, or they may not be removed (freeing.dumps_removable).
     dumps_plan: object | None = None
@@ -126,9 +128,8 @@ class Facts:
 
 @dataclass
 class Recount:
-    """The kinds of file, the space and the memory dumps of the device counted again (after a
-    write to it, a removal too): what the page, the device page and the report show instead of
-    the count of the connection (the device log's line, the window's reading at the opening)."""
+    """The kinds of file, the space and the memory dumps of the device counted on the page Device
+    Status: what the page, the device page and the report show from then on."""
 
     categories: dict[str, int]
     free: int | None
@@ -137,17 +138,31 @@ class Recount:
     dumps: list[tuple[str, int]] | None = None  # None: not listed
 
 
-def recount(device, storage, removed: dict | None = None) -> Recount:
-    """Count the kinds of file, the space and the dumps again, as at the connection, and put
-    them in the device log's line of this connection (history.note_counted; after a removal,
-    `removed` by kind: history.after_removal, which puts the line right by what was removed
-    when the count fails). `at`: when the count began."""
+@dataclass
+class Change:
+    """The space and the memory dumps of the device read after the window wrote to it."""
+
+    free: int | None
+    capacity: int | None
+    at: datetime
+    dumps: list[tuple[str, int]] | None = None  # None: not listed
+
+
+def recount(device, storage, stop=None) -> Recount:
+    """Count the kinds of file, the space and the dumps and put them in the device log's line of
+    this connection (history.note_counted; `stop` as there). `at`: when the count began."""
     now = datetime.now()
-    if removed:
-        categories, capacity, free, dumps = history.after_removal(device, storage, removed, now)
-    else:
-        categories, capacity, free, dumps = history.note_counted(device, storage, now)
+    categories, capacity, free, dumps = history.note_counted(device, storage, now, stop=stop)
     return Recount(categories, free, capacity, now, dumps)
+
+
+def read_after_change(device, storage, removed: dict | None = None) -> Change:
+    """The space and the dumps read again after a write to the device, into its line of the
+    device log too (history.note_changed; `removed` as there), without the kinds of file, whose
+    count takes a slow device most of a minute."""
+    now = datetime.now()
+    capacity, free, dumps = history.note_changed(device, storage, removed, now)
+    return Change(free, capacity, now, dumps)
 
 
 def known_capacity(session) -> int | None:
@@ -157,14 +172,33 @@ def known_capacity(session) -> int | None:
 
 
 def counted_again(session, counted: Recount) -> bool:
-    """After a removal or another write: what was counted again kept in the session, for the
-    page, the row of the device page and the report alike (the space, and the memory dumps the
-    window read at the opening, which Refresh keeps: diagnostics.at_open). A count begun before
-    the one kept already is not kept (it ended later, but tells an older state): False."""
+    """What was counted kept in the session, for the page, the row of the device page and the
+    report alike. A count begun before the one kept already, or before a write, is not kept (it
+    ended later, but tells an older state): False."""
     kept = getattr(session, "recount", None)
-    if kept is not None and kept.at > counted.at:
+    if (kept is not None and kept.at > counted.at) or (
+            session.changed_at is not None and session.changed_at > counted.at):
         return False
     session.recount = counted
+    _keep_space(session, counted)
+    return True
+
+
+def write_ended(session) -> None:
+    """The window wrote to the device: the kinds of file counted until now are from before it."""
+    session.changed_at, session.count_wanted = datetime.now(), True
+
+
+def changed(session, change: Change) -> None:
+    """What was read after a write kept in the session: the kinds of file counted before it are
+    from before it."""
+    session.changed_at = change.at
+    _keep_space(session, change)
+
+
+def _keep_space(session, counted: Recount | Change) -> None:
+    """The space, and the memory dumps the window read at the opening, which Refresh keeps
+    (diagnostics.at_open)."""
     # A free space not told by this count is not known now; a capacity not told is still the
     # one known: it does not change.
     session.space = (counted.free, counted.capacity if counted.capacity is not None
@@ -174,7 +208,6 @@ def counted_again(session, counted: Recount) -> bool:
         # Not listed by this count: not known now (not those of the opening).
         found.dumps = counted.dumps
         found.dumps_known = counted.dumps is not None
-    return True
 
 
 def crashes_known(device, storage, found) -> list[crashes.Crash]:
@@ -222,7 +255,7 @@ class Told:
     capacity: int | None
     categories: dict[str, int]
     counted_at: datetime | None
-    recounted: bool
+    changed: bool
     hidden: bool
     copies: tuple[int, int, datetime | None]
     has_diagnostics: bool
@@ -232,7 +265,7 @@ class Told:
 def told(session) -> Told:
     """The crashes of every source (crashes_known), whether the error logs were read, the
     space the window read last (session.space: the one source of it), the kinds of file
-    counted last (kinds_counted), and whether the device has diagnostic data (has_diagnostics,
+    counted last (last_kinds), and whether the device has diagnostic data (has_diagnostics,
     by its error logs, its memory dumps now, the copies and the crash logs to copy), and whether
     the crash logs to copy may hold crashes not counted. Nothing is asked of the device: the
     page, the row of the device page and the report alike."""
@@ -242,7 +275,7 @@ def told(session) -> Told:
     test_drive = is_test_drive(storage)
     free, capacity = getattr(session, "space", None) or (None, None)
     line = _connection_line(device, storage)
-    categories, counted_at, recounted = kinds_counted(line, session)
+    kinds = last_kinds(session)
     errors_known = found is not None and found.errors_known
     found_crashes = crashes_known(device, storage, found)
     dumps = _dumps_in(line, found)
@@ -254,23 +287,66 @@ def told(session) -> Told:
                           copies[0], hidden)
     behind = hidden and diagnostics.crash_logs_behind(
         found.entries if found is not None else None, unit, test_drive)
-    return Told(found_crashes, errors_known, free, capacity, categories, counted_at, recounted,
-                hidden, copies, has, behind)
+    return Told(found_crashes, errors_known, free, capacity, kinds.sizes, kinds.at,
+                kinds.changed, hidden, copies, has, behind)
 
 
-def kinds_counted(line: dict | None, session) -> tuple[dict[str, int], datetime | None, bool]:
-    """The kinds of file of the open device, when they were counted, and whether that was
-    after the connection: from this connection's line in the device log (`line`, history.
-    connection_line; every count, of the window or the command line, puts it right), else
-    from the window's own count (session.recount: a device the log does not keep). Nothing is
+@dataclass
+class Kinds:
+    """The kinds of file as counted last."""
+
+    sizes: dict[str, int]  # history.CATEGORIES; {}: not counted yet
+    at: datetime | None
+    changed: bool  # the program wrote to the device after that count
+
+
+def last_kinds(session) -> Kinds:
+    """The kinds of file of the open device as counted last: from the device log
+    (history.last_count: this connection's count, the command line's too, else an earlier one's),
+    or from the window's own count (session.recount: a device the log does not keep). Nothing is
     asked of the device."""
-    counted = getattr(session, "recount", None)
-    if line is not None:
-        return (dict(line["categories"]), history.counted_time(line),
-                "counted" in line or counted is not None)
-    if counted is not None:
-        return dict(counted.categories), counted.at, True
-    return {}, None, False
+    device, storage = getattr(session, "device", None), getattr(session, "storage", None)
+    unit = getattr(device, "unit_id", None)
+    lines = history.read(unit, is_test_drive(storage)).lines if unit and storage is not None else []
+    line, since = history.last_count(lines)
+    kinds = (Kinds(dict(line["categories"]), history.counted_time(line), since)
+             if line is not None else Kinds({}, None, False))
+    counted, changed_at = session.recount, session.changed_at
+    if counted is not None and counted.categories and (kinds.at is None or counted.at > kinds.at):
+        kinds = Kinds(dict(counted.categories), counted.at, since)
+    if kinds.at is not None and changed_at is not None and changed_at > kinds.at:
+        kinds.changed = True
+    return kinds
+
+
+def when_counted(at: datetime, changed_since: bool, now: datetime) -> str:
+    """When the kinds of file were counted, for the page and the command line alike."""
+    when = relative_time(at, now)
+    if changed_since:
+        # TRANSLATORS: when the space of each category of file was counted; the program has
+        # written files to the device or removed some since, so the sizes may differ now; e.g.
+        # "Counted yesterday, 18:05, before the latest changes"
+        return _("Counted {when}, before the latest changes").format(when=when)
+    # TRANSLATORS: when the space of each category of file was counted, e.g. "Counted 10 min ago"
+    return _("Counted {when}").format(when=when)
+
+
+def counted_text(facts: Facts, now: datetime, counting: bool = False) -> str:
+    """The subtitle of "Category Details": when its sizes were counted, and that they are being
+    counted (`counting`)."""
+    if facts.counted_at is not None:
+        text = when_counted(facts.counted_at, facts.changed, now)
+    elif counting:
+        text = ""
+    elif facts.connected:
+        # TRANSLATORS: on the page Device Status and in `openexpress diagnostics`: the space of
+        # each category of file on the device
+        text = _("Not counted yet")
+    else:
+        # TRANSLATORS: on the page Device Status of a device not connected: the space of each
+        # category of file; "Device Status" is the name of that page
+        text = _("Not counted yet; connect the device and open Device Status")
+    return caption(text, _("Counting…") if counting else "")
 
 
 def read(session, ask_device: bool = True) -> Facts:
@@ -300,7 +376,7 @@ def read(session, ask_device: bool = True) -> Facts:
         events=events(t.crashes, lines, known.first_seen if known else None),
         hidden_logs=t.hidden, copies=t.copies,
         not_installed=[*plan.updates, *plan.waiting] if plan is not None else [],
-        has_diagnostics=t.has_diagnostics, recounted=t.recounted,
+        has_diagnostics=t.has_diagnostics, changed=t.changed,
         updates_why=plan.why if plan is not None else None,
         dumps_plan=plan.dumps_plan if plan is not None else None, task_running=not ask_device,
         crash_logs_behind=t.crash_logs_behind)
@@ -308,8 +384,9 @@ def read(session, ask_device: bool = True) -> Facts:
 
 def read_kept(unit_id: int) -> Facts | None:
     """The facts of a remembered device that is not connected, from the records of this
-    computer only: the last line of its device log (its storage, its memory dumps, whether its
-    error logs were read: "errors" left out of the line when not), its crashes (the copies and
+    computer only: the last line of its device log (its space, its memory dumps, whether its
+    error logs were read: "errors" left out of the line when not), its kinds of file as counted
+    last (history.last_count), its crashes (the copies and
     the device log), its software updates and first connection, its copies. None when there is
     no record of it. What the records do not tell is None, never none or 0."""
     from openexpress import known_devices
@@ -319,6 +396,7 @@ def read_kept(unit_id: int) -> Facts | None:
     if not lines and not copies[0]:
         return None
     newest = lines[-1] if lines else None
+    counted, changed_since = history.last_count(lines)
     found_crashes = crashes.history(unit_id)
     known = known_devices.load().get(unit_id)
     errors_known = newest is not None and "errors" in newest
@@ -334,11 +412,11 @@ def read_kept(unit_id: int) -> Facts | None:
     return Facts(
         free=newest.get("free") if newest is not None else None,
         capacity=newest.get("capacity") if newest is not None else None,
-        categories=dict(newest["categories"]) if newest is not None else {},
-        counted_at=history.counted_time(newest) if newest is not None else None,
+        categories=dict(counted["categories"]) if counted is not None else {},
+        counted_at=history.counted_time(counted) if counted is not None else None,
         crashes=found_crashes, errors_known=errors_known, dumps=None,
         events=events(found_crashes, lines, known.first_seen if known else None),
         hidden_logs=False, copies=copies, not_installed=[],
         has_diagnostics=has,
-        connected=False, dumps_at_last=dumps_at_last,
-        recounted=newest is not None and "counted" in newest)
+        connected=False, dumps_at_last=dumps_at_last, changed=changed_since,
+        as_of=history.as_of(newest) if newest is not None else None)

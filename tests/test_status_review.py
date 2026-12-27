@@ -298,11 +298,13 @@ def plug(r, shape_name: str):
 
 def status_page(r) -> None:
     """Device Status chosen, read as the window reads it: once read with the device free (read
-    while the window's own work ran, it says another task runs and is read again after it)."""
+    while the window's own work ran, it says another task runs and is read again after it) and
+    its storage counted."""
     sec = r.win.sections["status"]
     r.win.select_section("status")
     wait(lambda: sec.loaded and not r.win.busy and sec.stack.get_visible_child_name() in
-         ("content", "info") and not getattr(r.win.status_facts, "task_running", False),
+         ("content", "info") and not getattr(r.win.status_facts, "task_running", False)
+         and not r.win.session.count_wanted,
          "the page Device Status")
 
 
@@ -332,7 +334,7 @@ def answer(r, row_title: str) -> None:
         "the answer not available")
     _click_answer(dialog, "ok")
     wait(lambda: r.win.status_facts is not facts and not r.win.busy and
-         sec.stack.get_visible_child_name() == "content", "the page read again after it")
+         not r.win.session.count_wanted and sec.stack.get_visible_child_name() == "content", "the page read again after it")
 
 
 def show_all(r, kept: bool = False) -> None:
@@ -594,9 +596,10 @@ def check(r, said, state: str, facts=None) -> None:
         assert len(starts) == 1, f"{where}: the legend in {len(starts)} columns"
     if facts is not None:
         check_said(r, facts, page, where)
-        assert "system" in facts.categories, f"{where}: no System"
-        assert sum(facts.categories.values()) == facts.capacity - facts.free, (
-            f"{where}: the kinds of file are not the used space")
+        if facts.counted_at is not None:
+            assert "system" in facts.categories, f"{where}: no System"
+            assert sum(facts.categories.values()) == facts.capacity - facts.free, (
+                f"{where}: the kinds of file are not the used space")
     shot(r, state)
     for expander in expanders:
         expander.set_expanded(False)
@@ -723,8 +726,8 @@ def test_the_page_device_status_through_its_states(review, shape, width, languag
             assert kept.dumps_at_last == (len(r.win.status_facts.dumps),
                                           sum(z for _p, z, _t in r.win.status_facts.dumps)), (
                 "the records are not those of the device after the removal")
-            said_count = _("Counted again after a change, {when}").split("{when}")[0]
-            assert kept.recounted and any(
+            said_count = _("Counted {when}").split("{when}")[0]
+            assert not kept.changed and any(
                 (w.get_subtitle() or "").startswith(said_count)
                 for w in descendants(shown_page(r)) if hasattr(w, "get_subtitle")), (
                 "the page from the records does not say it was counted after the removal")
@@ -843,56 +846,14 @@ def _bar_says(win) -> list:
     return said
 
 
-def test_the_bar_says_that_the_storage_is_counted_after_the_error_logs(review, monkeypatch):
-    """A device connected for the first time: the bar names the reading of its error logs, then
-    the count of the space each category of file takes, never again once the window's next work
-    has the bar, and in the end goes."""
-    from openexpress import history
-
-    counted = _held(monkeypatch, history, "count")
+def test_the_bar_names_only_the_error_logs_after_the_opening(review):
+    """A device connected for the first time: the bar names the reading of its error logs and
+    goes; its storage is counted on the page Device Status alone."""
     r = review("en", WIDE)
-    said = _bar_says(r.win)
-    plug(r, "bike")
-    assert turn_until(lambda: counted.entered.is_set() and said[-1] == COUNTING, 30), said
-    counted.set()
-    assert turn_until(lambda: said[-1] is None and not r.win.busy, 30), said
-    begun = said.index("Reading the Error Logs…")
-    assert said[begun:begun + 2] == ["Reading the Error Logs…", COUNTING], said
-    assert COUNTING not in said[begun + 2:], said
-
-
-def test_the_same_connection_opened_again_names_only_the_error_logs(review):
-    """The device opened again while it stays plugged in: its storage was counted at the first
-    opening, so the bar never names that count."""
-    r = review("en", WIDE)
-    plug(r, "bike")
-    assert turn_until(lambda: not r.win.action_bar.get_reveal_child() and not r.win.busy, 30)
     said = _bar_says(r.win)
     plug(r, "bike")
     assert turn_until(lambda: not r.win.action_bar.get_reveal_child() and not r.win.busy, 30)
-    assert COUNTING not in said, said
-
-
-def test_a_task_takes_the_bar_from_the_count_of_the_storage_until_it_ends(review, monkeypatch):
-    """A task started while the storage is counted: the bar names the task, then, once it ends,
-    the count that still goes on."""
-    import threading
-
-    from openexpress import history
-
-    counted = _held(monkeypatch, history, "count")
-    r = review("en", WIDE)
-    said = _bar_says(r.win)
-    plug(r, "bike")
-    assert turn_until(lambda: counted.entered.is_set() and said[-1] == COUNTING, 30), said
-    synced = threading.Event()
-    r.win.run_task("Syncing…", lambda: synced.wait(60))
-    assert said[-1] == "Syncing…", said
-    synced.set()
-    assert turn_until(lambda: not r.win.busy, 30)
-    assert said[-1] == COUNTING, said
-    counted.set()
-    assert turn_until(lambda: said[-1] is None, 30), said
+    assert "Reading the Error Logs…" in said and COUNTING not in said, said
 
 
 def test_the_bar_does_not_name_the_reading_of_a_device_unplugged(review, monkeypatch):
@@ -939,6 +900,7 @@ def test_the_page_chosen_while_another_task_runs(review, shape, width, language)
              "the page while the task runs")
         facts = r.win.status_facts
         assert facts.task_running and r.win.busy
+        assert facts.counted_at is None  # the page was never open: said, not left out
         if facts.has_diagnostics:
             assert sec.banner.get_revealed(), "no banner while the task runs"
         allowed = {pgettext("open the folder of the copies", "Open"), _("Show All"),
@@ -949,6 +911,7 @@ def test_the_page_chosen_while_another_task_runs(review, shape, width, language)
         check(r, said, "while-another-task-runs", facts)
         gate.set()
         wait(lambda: not r.win.busy and r.win.status_facts is not facts and sec.loaded
+             and not r.win.session.count_wanted
              and sec.stack.get_visible_child_name() in ("content", "info"), "the page after it")
         assert not r.win.status_facts.task_running and not sec.banner.get_revealed()
         check(r, said, "after-the-task", r.win.status_facts)

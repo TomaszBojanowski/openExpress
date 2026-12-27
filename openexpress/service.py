@@ -88,15 +88,19 @@ class DeviceSession:
     # device waits for it); None: not started.
     diagnostics: object | None = None
     diagnostics_reading: threading.Event | None = field(default=None, repr=False)
-    # That reading counts the space each kind of file takes (history.count, at the first opening
-    # of a connection): the bar at the bottom says so.
-    storage_counting: bool = False
-    # The kinds of file and the space counted again after the window wrote to the device or
-    # removed files from it (status.recount): the page Device Status shows them instead of the
-    # count of the connection; None: not counted again yet.
+    # The kinds of file and the space as the page Device Status counted them last
+    # (status.recount); None: not counted yet.
     recount: object | None = None
-    # Set once the count after a write is done (window_tasks.count_again); None: no count yet.
+    # When the space was read after the last write of the window (status.changed); None: none.
+    changed_at: datetime | None = None
+    # The page Device Status is to count them (status_page.count_storage): at each opening of the
+    # page and after a write, until a count is done.
+    count_wanted: bool = True
+    # A reading of the device any task waits for (window_tasks.wait_for_the_count): the count, or
+    # the space after a write; set once it is done. None: none yet.
     counting: threading.Event | None = field(default=None, repr=False)
+    # Set to have the count end between two folders; None: `counting` is not a count.
+    stop_count: threading.Event | None = field(default=None, repr=False)
     # The page Device Status waits to be read again (status_page): the device page's row
     # Device Status follows it.
     page_waits: bool = False
