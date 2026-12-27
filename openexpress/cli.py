@@ -175,7 +175,7 @@ def open_device(args) -> tuple[Storage, GarminDevice]:
     if not args.path and command not in NOTED_AFTER_READING:
         from openexpress import history
 
-        history.note_connection(dev, st)
+        history.note_connection(dev, st, count_kinds=False)
     return st, dev
 
 
@@ -288,7 +288,7 @@ def cmd_diagnostics(args) -> int:
         st.test_drive = True
     if args.free_space:
         if not args.path:
-            history.note_connection(dev, st)
+            history.note_connection(dev, st, count_kinds=False)
         return _free_space_command(st, dev, args.apply)
     print(_diagnostics_copy_text(diagnostics.copy_on()))
     read = diagnostics.read_now(dev, st)
@@ -809,7 +809,8 @@ def cmd_report(args) -> int:
     else:
         read = diagnostics.read_now(dev, st)
         if not args.path:
-            history.note_connection(dev, st, found=read)  # with what was read: not read again
+            # With what was read: not read again.
+            history.note_connection(dev, st, found=read, count_kinds=False)
         report_text = report.build(dev, st, logged_in, found=read)
         model = dev.description
     print(report_text, end="")

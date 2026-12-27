@@ -116,8 +116,10 @@ data".
   A task waits for that folder, then goes on, and the count begins anew after it. Never within a
   folder: a listing given up stays in gvfs as a job that never ends, and the device cannot be
   unmounted then. Half a count is not kept.
-- **The command line and the background sync** count at a connection as they open the device;
-  `openexpress diagnostics` counts also when the window left it uncounted or openExpress wrote since.
+- **The command line and the background sync** note a connection as they open the device and count
+  nothing then. `openexpress diagnostics` counts when nothing was counted at this connection or
+  openExpress wrote since. A command that read the device's hidden folders, or removed files with
+  `--free-space --apply`, counts after it.
 - **A write since:** each file openExpress writes to the device or removes from it, by the window, the
   command line or the background sync, is noted with its time in the device log, without asking the
   device anything; a count from before it is then shown as "before the latest changes".

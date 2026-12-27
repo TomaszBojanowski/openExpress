@@ -142,7 +142,7 @@ class Watcher(Gio.Application):
                 sleep(OPEN_RETRY_DELAY_S)
                 continue
             # The line of this connection in the device log, whatever the sync does next.
-            history.note_connection(s.device, s.storage)
+            history.note_connection(s.device, s.storage, count_kinds=False)
             return s
         return None
 

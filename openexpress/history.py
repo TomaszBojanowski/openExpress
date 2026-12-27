@@ -458,8 +458,8 @@ def note_connection(device: GarminDevice, storage: Storage | None, found=None,
     line in the program's log, never a failed opening (nor the window's reading of the error
     logs lost with it).
     `count_kinds` False: the space of each kind of file is left out, as it takes a slow device
-    most of a minute; the window counts it on the page Device Status (note_counted). True when a
-    line was written."""
+    most of a minute; the page Device Status and `openexpress diagnostics` count it
+    (note_counted). True when a line was written."""
     if storage is None or not getattr(device, "unit_id", None):
         return False
     via = _via(storage)

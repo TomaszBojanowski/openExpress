@@ -552,6 +552,49 @@ def test_diagnostics_counts_the_storage_the_window_left_uncounted(root, clock, m
     assert f"  Counted {'2 min ago' if since == 'counted' else 'just now'}\n" in said.out
 
 
+def counts_of(monkeypatch) -> list[int]:
+    """One entry for each time the kinds of file are counted from now on."""
+    counts, real = [], history.count
+    monkeypatch.setattr(history, "count", lambda *a: counts.append(1) or real(*a))
+    return counts
+
+
+@pytest.mark.parametrize("opened_by", ["the background sync", "info", "report",
+                                       "diagnostics --free-space"])
+def test_only_diagnostics_counts_the_kinds_of_file_of_a_connection(root, clock, monkeypatch,
+                                                                   capsys, opened_by):
+    """What opens the device otherwise notes the connection and counts nothing, as that takes a
+    slow device most of a minute; diagnostics after it counts once. The count of an earlier
+    connection stays the last one, with its date, until then."""
+    from openexpress import cli, freeing
+
+    first = Device(root, address=5)
+    history.note_connection(device_of(first), first)
+    before, counted_at = history.last_count(history.read(UNIT).lines)[0], clock.current
+    clock.current += timedelta(days=1)
+    st = Device(root, address=6)
+    for name, days in (("RAM.zip", 1), ("RAM_bak1.zip", 2)):  # the newest one can be told
+        when = (clock.current - timedelta(days=days)).timestamp()
+        os.utime(root / "GARMIN" / "Debug" / "dump" / name, (when, when))
+    monkeypatch.setattr(cli, "open_storage", lambda args: st)
+    monkeypatch.setattr(freeing, "updates_not_installed", lambda *_a, **_kw: ([], None))
+    counts = counts_of(monkeypatch)
+    if opened_by == "the background sync":
+        background_sync(st, [], monkeypatch)
+    else:
+        assert cli.main(["--lang", "en", *opened_by.split()]) == 0
+    lines = history.read(UNIT).lines
+    assert len(lines) == 2 and lines[-1]["free"] == FREE
+    assert counts == [] and lines[-1]["categories"] == {}
+    last, changed = history.last_count(lines)
+    assert last == before and not changed and history.counted_time(last) == counted_at
+    capsys.readouterr()
+    for _ in range(2):
+        assert cli.main(["--lang", "en", "diagnostics"]) == 0
+        assert "  Counted just now\n" in capsys.readouterr().out
+    assert counts == [1] and len(history.read(UNIT).lines) == 2
+
+
 # --- the count of the page Device Status, and a write after it ---------------------------------
 
 
