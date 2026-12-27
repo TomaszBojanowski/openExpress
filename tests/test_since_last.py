@@ -67,6 +67,15 @@ def test_without_any_connection_before_the_journal_has_just_started():
     assert view.count == 4 and view.oldest == int(datetime(2025, 7, 3, 7, 0).timestamp())
 
 
+def test_an_empty_journal_has_just_started_whatever_the_device_log_tells():
+    """The journal deleted: it knows of no activity, so none can be told to be new or not."""
+    log = [{"conn": "b", "time": journal_time(MONDAY)}]
+    assert since_last.since_last(journal_of([], []), "now", log, None).started
+    # A device without activities, read at this connection: nothing new since the one before.
+    read = journal_of([], [connection(NOW, "now")])
+    assert since_last.since_last(read, "now", log, None).since == MONDAY.timestamp()
+
+
 # --- what is new, what is earlier ------------------------------------------------------------
 
 def test_the_new_ones_started_after_the_connection_before_newest_first():

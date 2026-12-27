@@ -59,6 +59,8 @@ class ForgetDevice:
             body += "\n\n" + str(forget.PendingFiles(kept.pending))
         if kept.journal:
             body += "\n\n" + forget.journal_text(kept)
+        if kept.cameras:
+            body += "\n\n" + forget.cameras_text()
         # What is ticked (data, no widget) goes with the ticks and the answer; the window
         # holds the question while it is open (keep_as): a handler that held the question or
         # a tick would keep them after it closed (confirm says why the ticks are data).

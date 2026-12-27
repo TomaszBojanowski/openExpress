@@ -3,10 +3,10 @@ again, is a new one to it.
 
 Deleted: the entry in devices.json, the device's own folder in the data folder (what was
 uploaded from it, the copies of files not uploaded yet, its last sync, the maps of your own
-copied to it, the apps it refused, the copies of its diagnostic files) and the shared last
-sync when it is of this device. Files not uploaded yet only with consent; its backups only
-when asked, and of them only the folders openExpress made. Never the cache, the window's
-settings or anything on the Garmin account."""
+copied to it, the apps it refused, the copies of its diagnostic files and of its safety camera
+files) and the shared last sync when it is of this device. Files not uploaded yet only with
+consent; its backups only when asked, and of them only the folders openExpress made. Never the
+cache, the window's settings or anything on the Garmin account."""
 
 from __future__ import annotations
 
@@ -14,11 +14,19 @@ import shutil
 from dataclasses import dataclass
 from pathlib import Path
 
-from openexpress import activity_journal, history, known_devices, paths, service, sync
+from openexpress import (
+    activity_journal,
+    history,
+    known_devices,
+    paths,
+    safety_cameras,
+    service,
+    sync,
+)
 from openexpress.backup import PARTIAL_PREFIX, is_backup_dir
 from openexpress.ciq import APP_LIST_COPY_PREFIX
 from openexpress.errors import OrdinaryStop
-from openexpress.i18n import ngettext
+from openexpress.i18n import _, ngettext
 
 
 class PendingFiles(OrdinaryStop):
@@ -41,11 +49,19 @@ class Kept:
     pending: int  # files not uploaded yet
     journal: int  # activities in its activity journal
     backups: int  # backups and copies of the app list in the default backup folder
+    cameras: bool  # copies of its safety camera files from before an update
 
 
 def kept(unit_id: int) -> Kept:
     return Kept(len(_pending(unit_id)), activity_journal.count(activity_journal.path(unit_id)),
-                sum(1 for p in _backups(unit_id) if not _partial(p)))
+                sum(1 for p in _backups(unit_id) if not _partial(p)), _camera_copies(unit_id))
+
+
+def _camera_copies(unit_id: int) -> bool:
+    """Whether an update of its safety cameras left a whole copy; none is read, so that a
+    damaged one does not keep the device from being forgotten."""
+    folder = paths.device_dir(unit_id) / safety_cameras.FOLDER
+    return any(folder.glob(f"*/{safety_cameras.COPY_LIST}"))
 
 
 def journal_text(kept: Kept) -> str:
@@ -55,6 +71,15 @@ def journal_text(kept: Kept) -> str:
     return ngettext("Its activity journal, {count} activity, is deleted too.",
                     "Its activity journal, {count} activities, is deleted too.",
                     kept.journal).format(count=kept.journal)
+
+
+def cameras_text() -> str:
+    """What is said before the copies of the device's safety camera files go with it."""
+    # TRANSLATORS: added to the question before a device is forgotten: the copies openExpress
+    # made of its safety camera files before it updated them go too ("Restore…" and "Finish
+    # Update" on the Maps page need them)
+    return _("Backups of the safety camera files will also be deleted. Without them, you "
+             "cannot restore the previous files or finish an interrupted update.")
 
 
 def backup_folder() -> Path:

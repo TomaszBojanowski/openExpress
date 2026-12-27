@@ -203,6 +203,24 @@ def test_the_questions_before_a_map_name_the_old_files(monkeypatch, device):
 
 
 @pytest.mark.needs_display
+def test_the_question_before_a_removal_names_only_files_on_the_device(monkeypatch, device):
+    """Garmin's server may name old files the device does not have."""
+    from openexpress.gui.app import MainWindow
+
+    def ask(win, maps):
+        west = mp.find(maps, "TopoActive West")
+        there, *missing = mp.removal_list(maps, west, rewriting=False)
+        assert missing
+        west.device_sizes = {there.casefold(): 1000}
+        names[:] = [there, *missing]
+        MainWindow.confirm_remove(win, west)
+
+    names: list[str] = []
+    lines = _questions(monkeypatch, device, ask).splitlines()
+    assert names[0] in lines and not set(names[1:]) & set(lines)
+
+
+@pytest.mark.needs_display
 def test_the_page_keeps_the_plan_of_its_maps(device, monkeypatch):
     """The plan is made with the maps, in the work of the page, never on the window's
     thread."""

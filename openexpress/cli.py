@@ -1312,7 +1312,8 @@ def _masked_field(value) -> str:
 def cmd_status(args) -> int:
     """Print what this installation knows now: the login, the Garmin devices connected (name,
     USB mode, whether on the account), the last sync of each and what the last check of its
-    updates found. Reads only the devices' GarminDevice.xml and the files this installation
+    updates found. Of the devices it reads their GarminDevice.xml, the names of their activity
+    files and the times of the satellite data files they show; the rest is what this installation
     keeps; with --online it asks the account's device list and the update server too,
     keeping nothing of their answers (a car navigator's hidden folder is read for its updates
     then, as the window reads it: _read_hidden)."""
@@ -1605,6 +1606,8 @@ def cmd_devices(args) -> int:
                 "first sync again."))
         if kept.journal:
             print(forget.journal_text(kept))
+        if kept.cameras:
+            print(forget.cameras_text())
         if kept.pending:
             lost = str(forget.PendingFiles(kept.pending))
             print(lost if args.discard_pending else f"{lost} {anyway}")
@@ -2857,7 +2860,7 @@ def cmd_maps(args) -> int:
             if not m.removable:
                 # Refused before anything is listed: the files are not going to be removed.
                 raise mp.MapError(mp.cannot_remove_message(m))
-            files = mp.removal_list(all_maps, m, rewriting=False)
+            files = mp.on_the_device(m, mp.removal_list(all_maps, m, rewriting=False))
             print(ngettext("Removing map {name}: {count} file",
                            "Removing map {name}: {count} files", len(files)).format(
                 name=m.name, count=len(files)))

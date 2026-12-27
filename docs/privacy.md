@@ -45,11 +45,12 @@ Besides the login, this installation keeps what it knows of each device in
 - for a device that keeps satellite data in a format openExpress knows: whether **Satellite
   Data** is on, when its files were last written or looked at and the checksums of those written
   (`satellite.json`, `satellite-checked.json`);
-- a short log of each connection (`history.jsonl`): the software version, the storage by kind of
-  file, the number and size of memory dumps, the crashes the error logs held (kind, time, error,
-  where the software stopped, screen, which of the two logs), how many error logs it has and how
-  many entries they held, and whether the device has hidden crash logs, without file names,
-  kept whatever **Keep Diagnostic Files** says;
+- a short log of each connection (`history.jsonl`): the software version, the device's capacity and
+  free space, the storage by kind of file and when it was counted, when openExpress last wrote to
+  the device, the number and size of memory dumps, the crashes the error logs held (kind, time,
+  error, where the software stopped, screen, which of the two logs), how many error logs it has and
+  how many entries they held, and whether the device has hidden crash logs, without file names, kept
+  whatever **Keep Diagnostic Files** says;
 - only after your yes, its activity journal (`activities.jsonl`), see [Activities](#activities).
 
 **Forget Device** removes what it keeps of a device, its activity journal with it. The Flatpak and

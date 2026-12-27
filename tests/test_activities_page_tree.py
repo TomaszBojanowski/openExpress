@@ -673,6 +673,37 @@ def test_a_journal_not_brought_up_to_date_never_says_that_nothing_is_new(tmp_pat
     assert not says(section, "No new activities")
 
 
+def test_the_journal_deleted_never_says_that_nothing_is_new(tmp_path, monkeypatch):
+    """Every journal deleted in the preferences while the device is open: the journal knows
+    nothing, whatever the device log says of earlier connections."""
+    from openexpress import activity_journal, history
+    from openexpress.gui.activities_journal import journal_changed
+
+    answer(True)
+    win, section = page_of(write_device(tmp_path / "device", A_WEEK))
+    assert says(section, "1 new activity")
+    monkeypatch.setattr(history, "read", lambda *_args: types.SimpleNamespace(
+        lines=[{"conn": "the connection before", "time": "2026-10-27T09:00:00+01:00"}]))
+    activity_journal.delete(activity_journal.journals())
+    journal_changed(win)
+    assert says(section, "Activity journal started")
+    assert not says(section, "No new activities")
+
+
+def test_the_first_reading_that_failed_is_no_journal_started(tmp_path):
+    """A device never connected before, whose journal could not be written."""
+    answer(True)
+    session = write_device(tmp_path / "device", A_WEEK)
+    session.journal_done = session.journal_failed = True
+    win, section = page_window("activities")
+    window_methods(win, PAGE_METHODS)
+    win.progress = lambda _step: None
+    win.session = session
+    win.load_activities()
+    assert says(section, "Could Not Check for New Activities")
+    assert not says(section, "Activity journal started")
+
+
 def test_none_new_then_new_at_the_next_connection(tmp_path, monkeypatch):
     """No new activity since the connection before; at the next connection one more on the
     device, read into the journal: the page a fresh window draws, with it."""
@@ -748,6 +779,75 @@ def test_show_more_on_the_page_of_show_all(tmp_path):
     assert page_tree(section) == before
     win.load_activities()
     assert page_tree(section) == before
+
+
+def loading_shown(page) -> bool:
+    """Whether the page says that it reads the activities."""
+    from gi.repository import Adw
+
+    return any(isinstance(w, Adw.StatusPage) and w.get_title() == "Reading Activities…"
+               for w in descendants(page))
+
+
+def test_show_all_says_that_it_reads_until_its_list_comes(tmp_path):
+    answer(True)
+    win, section = page_of(write_device(tmp_path / "device", A_WEEK))
+    navigation(win)
+    during = []
+    win.run_task.on_call = lambda _call: during.append(
+        loading_shown(win.navigation.get_visible_page()))
+    click(section, "Show All")
+    page = win.navigation.get_visible_page()
+    assert during == [True] and page.get_tag() == "activities-all"
+    assert not loading_shown(page)
+    assert win.activities_sheet.page in descendants(page)
+
+
+def test_show_all_goes_back_when_the_activities_cannot_be_read(tmp_path, monkeypatch):
+    """The error is told, and the page of what is new is there again: no page left empty."""
+    from openexpress import activities
+    from openexpress.device.storage import DeviceError
+
+    answer(True)
+    win, section = page_of(write_device(tmp_path / "device", A_WEEK))
+    navigation(win)
+    before = page_tree(section)
+    win.run_task.error = "record"
+
+    def refused(*_args, **_kwargs):
+        raise DeviceError("made-up: not read")
+
+    monkeypatch.setattr(activities.DeviceActivities, "list_files", refused)
+    click(section, "Show All")
+    assert win.run_task.errors == ["made-up: not read"]
+    assert win.navigation.get_visible_page() is win.device_view
+    assert page_tree(section) == before
+
+
+def test_show_more_on_the_page_of_show_all_after_a_sync_elsewhere(tmp_path):
+    """A sync of the background service or the command line, seen in last_sync.json, draws the
+    page of what is new again beneath the page of Show All, whose button still adds rows."""
+    from gi.repository import Adw, Gtk
+
+    from openexpress.gui.activities_journal import synced
+
+    answer(True)
+    many = {f"2026-08-{n % 28 + 1:02}-{n // 28:02}-00-00.fit": run(1) for n in range(61)}
+    win, section = page_of(write_device(tmp_path / "device", many))
+    navigation(win)
+    click(section, "Show All")
+    sheet = win.activities_sheet
+
+    def shown(kind) -> list:
+        return [w for g in sheet.groups for w in descendants(g) if isinstance(w, kind)]
+
+    for rows, label in ((60, "Show 1 More"), (61, None)):
+        synced(win)
+        (more,) = [w for w in shown(Gtk.Button) if (w.get_label() or "").startswith("Show ")]
+        more.emit("clicked")
+        assert len(shown(Adw.ActionRow)) == rows
+        assert [w.get_label() for w in shown(Gtk.Button)
+                if (w.get_label() or "").startswith("Show ")] == ([label] if label else [])
 
 
 def test_the_page_of_show_all_goes_with_the_device_view(tmp_path, backups, monkeypatch,

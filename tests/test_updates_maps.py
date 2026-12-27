@@ -908,6 +908,21 @@ def test_maps_remove_still_lists_and_removes_a_map_that_can_be_removed(
         "Garmin/DEM.img"]
 
 
+def test_maps_remove_lists_only_the_files_on_the_device(server, device_root, xdg, monkeypatch,
+                                                        capsys):
+    """Garmin's server may name old files the device does not have."""
+    from openexpress.cli import main
+
+    on_the_device(monkeypatch, device_root)
+    answer_with(monkeypatch, body=json.dumps(maps_response(server)).encode())
+    west_files(device_root)
+    (device_root / "Garmin" / "W.gma").unlink()
+    assert main(["maps", "remove", "West", "--apply"]) == 0
+    out = capsys.readouterr().out
+    assert "Removing map TopoActive West: 1 file\n" in out and "Removed 1 file." in out
+    assert "W.gma" not in out
+
+
 # --- the "Maps" row of the device page ------------------------------------------------------
 
 

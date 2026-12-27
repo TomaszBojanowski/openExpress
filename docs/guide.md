@@ -99,12 +99,13 @@ known, its **Primary Wearable**.
 
 **Forget Device** at the bottom of that page removes what this installation keeps of the device:
 what was uploaded from it, its last sync, its connection log, its activity journal, the maps of your
-own copied to it and the copies of its diagnostic files. Connected again, it is a new device, and
-its first sync asks again whether to upload everything or new data only. While files of it are not
-uploaded yet, it is forgotten only once you tick that they are discarded; its backups go only when
-you tick that too. Nothing changes on the device or on your Garmin account. From the command line,
-with the device unplugged: `openexpress devices --forget N --apply` (without `--apply` it only says
-what would go).
+own copied to it, the copies of its diagnostic files and the copies of its safety camera files.
+Without those, you cannot restore the previous safety camera files or finish an interrupted update.
+Connected again, it is a new device, and its first sync asks again whether to upload everything or
+new data only. While files of it are not uploaded yet, it is forgotten only once you tick that they
+are discarded; its backups go only when you tick that too. Nothing changes on the device or on your
+Garmin account. From the command line, with the device unplugged:
+`openexpress devices --forget N --apply` (without `--apply` it only says what would go).
 
 ### While the device is read
 
@@ -261,10 +262,11 @@ connected device; no login is needed.
 - On a watch that hides folders where its updates go, the check for updates also reads, over a
   direct USB connection, the folder of each offered file the file manager does not show, once per
   connection (*Reading the folder GARMIN…*; the device disappears from the file manager for a
-  moment). Until that folder is read, the page keeps saying *Checking for Updates…*, then shows one
-  result. A component found there with the name and size offered is not an update to install: the
-  page lists it in **Reinstall Components**. `openexpress updates` and `openexpress status --online`
-  read these folders the same way.
+  moment). Until that folder is read, the page says *Checking for Updates…*, or *Waiting for another
+  operation to finish.* before its turn comes, then shows one result. A component found there with
+  the name and size offered is not an update to install: the page lists it in **Reinstall
+  Components**. `openexpress updates` and `openexpress status --online` read these folders the same
+  way.
 - While software updates or a map's files are copied, openExpress keeps the computer from
   sleeping (through the desktop, or else logind); when that cannot be asked, it says so and the
   copy goes on.
@@ -409,7 +411,7 @@ again and writes only what is missing, and its dry run says how much is download
 For a car navigator with a safety camera subscription (Garmin's Cyclops), the Maps page has a
 group **Safety Cameras** under the maps of your own. It needs no Garmin account: Garmin's server
 knows the device by its Unit ID. A device that takes no safety cameras is not asked about, and a
-device without a subscription has no group.
+device without a subscription or connected as a USB drive has no group.
 
 Each subscription is a row under the name Garmin's server gives it. The row says what there is to
 do, for example “4 regions to update · 1.9 MB · 1 region left out”. Opened, it lists the regions,
@@ -652,9 +654,10 @@ one:
 
 Under what is new stands [the year](#the-year).
 
-The first time, the page says *Activity journal started* and how many activities were read, from
-which date. When older activities left the device before the journal could read them, it says
-that too, unless the year shown below says it with their days.
+The first time, for a device openExpress has not seen before, the page says *Activity journal
+started* and how many activities were read, from which date. When older activities left the device
+before the journal could read them, it says that too, unless the year shown below says it with their
+days.
 
 ### The year
 

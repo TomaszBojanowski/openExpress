@@ -198,15 +198,15 @@ def _upload_text(view, s) -> str | None:
 
 def _heading(win, sec, view, s) -> None:
     box = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=4)
-    if view.started:
-        title, under = words.journal_started_text(), (
-            words.journal_read_text(view.count, view.oldest) if view.oldest is not None
-            else "")
-    elif getattr(s, "journal_failed", False) and not view.new:
+    if getattr(s, "journal_failed", False) and not view.new:
         # TRANSLATORS: heading of the Activities page when the activities of the device could
         # not be read into the activity journal, or the journal not written
         title = _("Could Not Check for New Activities")
         under = _("The activity journal could not be updated; the log says why")
+    elif view.started:
+        title, under = words.journal_started_text(), (
+            words.journal_read_text(view.count, view.oldest) if view.oldest is not None
+            else "")
     else:
         title = words.new_activities_text(len(view.new))
         under = caption(words.since_text(view.since), _upload_text(view, s) or "")
@@ -642,7 +642,8 @@ class Sheet:
 
 def show_all(win) -> None:
     """The page as it was, with every activity of the device and its backups, pushed above the
-    page (its back arrow returns), its first activities read in a task."""
+    page (its back arrow returns), its first activities read in a task: until then it says so,
+    and it goes again when they cannot be read (the bar and the error are of the page beneath)."""
     from openexpress import activities
     from openexpress.gui.activities_page import list_read, show_list
 
@@ -653,7 +654,10 @@ def show_all(win) -> None:
         win.toast(_("Another operation is in progress"))
         return
     sheet = Sheet()
-    toolbar = Adw.ToolbarView(content=sheet.page)
+    loading = Adw.StatusPage(title=_("Reading Activities…"))
+    if hasattr(Adw, "SpinnerPaintable"):
+        loading.set_paintable(Adw.SpinnerPaintable.new(loading))
+    toolbar = Adw.ToolbarView(content=loading)
     toolbar.add_top_bar(Adw.HeaderBar())
     page = Adw.NavigationPage(title=pgettext("tab", "Activities"), tag=ALL_TAG, child=toolbar)
     win.navigation.push(page)
@@ -662,10 +666,15 @@ def show_all(win) -> None:
     def done(read) -> None:
         if win.activities is not read or win.navigation.get_visible_page() is not page:
             return  # another device opened, or the page left meanwhile
+        toolbar.set_content(sheet.page)
         show_list(win, sheet, read)
+
+    def failed(_error) -> None:
+        if win.navigation.get_visible_page() is page:
+            win.navigation.pop()
 
     win.run_task(_("Reading Activities…"),
                  lets_the_window_close(lambda: list_read(found, count, win.progress)), done,
-                 device=True, in_page=True,
+                 failed, device=True, in_page=True,
                  # TRANSLATORS: heading of the error when more activities could not be read
                  failed_title=_("Activities Not Read"))

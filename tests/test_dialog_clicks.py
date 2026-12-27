@@ -554,7 +554,8 @@ def _map_remove(ctx):
 
     ctx.monkeypatch.setattr(maps, "removal_list",
                             lambda cache, m, rewriting=False: ["Garmin/X.img"])
-    MainWindow.confirm_remove(_maps_window(ctx), types.SimpleNamespace(name="Made-up map"))
+    MainWindow.confirm_remove(_maps_window(ctx), types.SimpleNamespace(name="Made-up map",
+                                                                         device_sizes=None))
 
 
 def _map_old_files(ctx):

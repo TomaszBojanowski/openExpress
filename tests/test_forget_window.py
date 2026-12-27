@@ -163,6 +163,23 @@ def test_forget_asks_first_and_says_what_goes(asked):
 
 
 @pytest.mark.needs_display
+def test_the_copies_of_the_safety_cameras_are_named_before_they_go(asked):
+    from openexpress import known_devices, safety_cameras
+
+    remembered(FENIX, "DriveSmart 76", "006-B0000-00")
+    run = safety_cameras.Run.begin(FENIX)
+    (run.where / safety_cameras.COPY_LIST).write_text("{}")
+    win = window()
+    win.ask_forget()
+    (d,) = asked
+    assert d.get_body() == BODY + (
+        "\n\nBackups of the safety camera files will also be deleted. Without them, you cannot "
+        "restore the previous files or finish an interrupted update.")
+    answer(d, "forget")
+    assert known_devices.load() == {} and not run.where.exists()
+
+
+@pytest.mark.needs_display
 def test_forgetting_goes_back_to_the_start_page(asked):
     """Answered: everything this installation keeps of it goes, a toast says so, and the
     window goes back to the start page (which draws itself anew: _on_popped)."""
