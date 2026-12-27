@@ -108,7 +108,10 @@ def timestamp(at: str) -> float | None:
 def connection_before(journal, conn: str | None, log_lines: list[dict]) -> float | None:
     """When the journal read the connection before this one (`conn`: this one's key, as the
     device log has it): its last connection line of another connection; the device log's
-    last line of another connection when the journal has none; None with neither."""
+    last line of another connection when the journal has none; None with neither, or while the
+    journal is empty (deleted, or never written)."""
+    if not journal.connections and not journal.activities:
+        return None
     for line in reversed(journal.connections):
         if conn is None or line.get("conn") != conn:
             at = timestamp(line.get("at"))

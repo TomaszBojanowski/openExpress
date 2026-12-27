@@ -673,6 +673,37 @@ def test_a_journal_not_brought_up_to_date_never_says_that_nothing_is_new(tmp_pat
     assert not says(section, "No new activities")
 
 
+def test_the_journal_deleted_never_says_that_nothing_is_new(tmp_path, monkeypatch):
+    """Every journal deleted in the preferences while the device is open: the journal knows
+    nothing, whatever the device log says of earlier connections."""
+    from openexpress import activity_journal, history
+    from openexpress.gui.activities_journal import journal_changed
+
+    answer(True)
+    win, section = page_of(write_device(tmp_path / "device", A_WEEK))
+    assert says(section, "1 new activity")
+    monkeypatch.setattr(history, "read", lambda *_args: types.SimpleNamespace(
+        lines=[{"conn": "the connection before", "time": "2026-10-27T09:00:00+01:00"}]))
+    activity_journal.delete(activity_journal.journals())
+    journal_changed(win)
+    assert says(section, "Activity journal started")
+    assert not says(section, "No new activities")
+
+
+def test_the_first_reading_that_failed_is_no_journal_started(tmp_path):
+    """A device never connected before, whose journal could not be written."""
+    answer(True)
+    session = write_device(tmp_path / "device", A_WEEK)
+    session.journal_done = session.journal_failed = True
+    win, section = page_window("activities")
+    window_methods(win, PAGE_METHODS)
+    win.progress = lambda _step: None
+    win.session = session
+    win.load_activities()
+    assert says(section, "Could Not Check for New Activities")
+    assert not says(section, "Activity journal started")
+
+
 def test_none_new_then_new_at_the_next_connection(tmp_path, monkeypatch):
     """No new activity since the connection before; at the next connection one more on the
     device, read into the journal: the page a fresh window draws, with it."""

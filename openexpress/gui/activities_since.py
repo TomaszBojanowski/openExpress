@@ -198,15 +198,15 @@ def _upload_text(view, s) -> str | None:
 
 def _heading(win, sec, view, s) -> None:
     box = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=4)
-    if view.started:
-        title, under = words.journal_started_text(), (
-            words.journal_read_text(view.count, view.oldest) if view.oldest is not None
-            else "")
-    elif getattr(s, "journal_failed", False) and not view.new:
+    if getattr(s, "journal_failed", False) and not view.new:
         # TRANSLATORS: heading of the Activities page when the activities of the device could
         # not be read into the activity journal, or the journal not written
         title = _("Could Not Check for New Activities")
         under = _("The activity journal could not be updated; the log says why")
+    elif view.started:
+        title, under = words.journal_started_text(), (
+            words.journal_read_text(view.count, view.oldest) if view.oldest is not None
+            else "")
     else:
         title = words.new_activities_text(len(view.new))
         under = caption(words.since_text(view.since), _upload_text(view, s) or "")
