@@ -572,7 +572,10 @@ none of the chosen files, the question is whether to convert them), or add `--co
 command line. The tags and the cover go with them, and the files on your computer stay as they are.
 An ALAC file (`.m4a`) is copied as it is unless you ask for the conversion, as the device may not
 play it; one that was already copied stays as it is, so remove it from the device first if you want
-it converted. All of it is converted on the computer first, so nothing is written to the device
+it converted. On the fēnix 8 we tested, ALAC files copied without conversion disappeared from the
+watch. If that happens on yours, turn on **Convert … Tracks to MP3**.
+
+All of it is converted on the computer first, so nothing is written to the device
 until every track is ready, and what clearly does not fit on the device is refused before that; a
 damaged file is left out and named (an OGG or Opus file cut short looks like a shorter track and is
 converted as one). A track converted before that is still on the device is neither converted nor

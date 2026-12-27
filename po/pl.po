@@ -15075,9 +15075,9 @@ msgstr ""
 #, python-brace-format
 msgid "{count} file could not be removed:"
 msgid_plural "{count} files could not be removed:"
-msgstr[0] "Nie udało się usunąć {count} pliku:"
-msgstr[1] "Nie udało się usunąć {count} plików:"
-msgstr[2] "Nie udało się usunąć {count} plików:"
+msgstr[0] "Nieusunięte pliki ({count}):"
+msgstr[1] "Nieusunięte pliki ({count}):"
+msgstr[2] "Nieusunięte pliki ({count}):"
 
 #. TRANSLATORS: after the music files that could not be removed from the device, each
 #. with the reason
@@ -15087,13 +15087,14 @@ msgid "The device may still be using it; restart the device and try again."
 msgid_plural ""
 "The device may still be using them; restart the device and try again."
 msgstr[0] ""
-"Urządzenie może go jeszcze używać; uruchom je ponownie i spróbuj jeszcze raz."
+"Urządzenie może jeszcze z niego korzystać. Uruchom urządzenie ponownie i "
+"spróbuj jeszcze raz."
 msgstr[1] ""
-"Urządzenie może ich jeszcze używać; uruchom je ponownie i spróbuj jeszcze "
-"raz."
+"Urządzenie może jeszcze z nich korzystać. Uruchom urządzenie ponownie i "
+"spróbuj jeszcze raz."
 msgstr[2] ""
-"Urządzenie może ich jeszcze używać; uruchom je ponownie i spróbuj jeszcze "
-"raz."
+"Urządzenie może jeszcze z nich korzystać. Uruchom urządzenie ponownie i "
+"spróbuj jeszcze raz."
 
 #. TRANSLATORS: state of Garmin's servers, at the bottom of the side panel
 #: openexpress/netstatus.py

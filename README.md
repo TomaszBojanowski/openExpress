@@ -60,8 +60,8 @@ connect over USB (MTP) should work too – reports are welcome.
   [details](docs/guide.md#safety-cameras-experimental)).
 - Installs, updates and removes Connect IQ apps, turns them on or off and puts them back in
   order – also on watches that hide their app folder, such as the fēnix 8.
-- Copies music, podcasts and audiobooks to the device, with playlists, and removes files when you
-  ask.
+- Copies music, podcasts and audiobooks to the device, with playlists, can convert FLAC, OGG, Opus
+  and ALAC tracks to MP3 for devices that don't play them, and removes files when you ask.
 - Shows the activities of the device and of its backups and, with an activity journal kept on
   this computer after your yes, what is new since the last connection. Each activity has its own
   page in the units of the device: its numbers, the track on a map coloured by heart rate,
