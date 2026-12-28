@@ -8,7 +8,7 @@ msgstr ""
 "Project-Id-Version: openexpress 0.9.1\n"
 "Report-Msgid-Bugs-To: \n"
 "POT-Creation-Date: 2026-12-27 15:02+0100\n"
-"PO-Revision-Date: 2026-12-27 19:21+0000\n"
+"PO-Revision-Date: 2026-12-27 20:57+0000\n"
 "Last-Translator: prajzner <prajzner@users.noreply.hosted.weblate.org>\n"
 "Language-Team: Czech <https://hosted.weblate.org/projects/openexpress/"
 "openexpress/cs/>\n"
@@ -1683,11 +1683,9 @@ msgstr "Stav úložiště při posledním připojení: {sizes}"
 #. TRANSLATORS: on the page Device Status and in `openexpress diagnostics`: the space of
 #. each category of file on the device
 #: openexpress/cli.py openexpress/status.py
-#, fuzzy, python-brace-format
-#| msgctxt "upload state"
-#| msgid "Not uploaded yet"
+#, python-brace-format
 msgid "Not counted yet"
-msgstr "Zatím nenahráno"
+msgstr "Zatím nespočítáno"
 
 #: openexpress/cli.py
 #, python-brace-format
@@ -6317,29 +6315,27 @@ msgid "{formats} and {last}"
 msgstr "{formats} a {last}"
 
 #: openexpress/convert.py
-#, fuzzy, python-brace-format
-#| msgid "Copies on this computer: {copies}"
+#, python-brace-format
 msgid "ffmpeg on this computer cannot create MP3 files."
-msgstr "Kopie v tomto počítači: {copies}"
+msgstr "Program ffmpeg v tomto počítači nedokáže vytvářet soubory MP3."
 
 #. TRANSLATORS: in brackets after a track that could not be converted to MP3: the
 #. program ffmpeg was ended by the system, e.g. for lack of memory
 #: openexpress/convert.py
 #, python-brace-format
 msgid "ffmpeg stopped unexpectedly"
-msgstr ""
+msgstr "ffmpeg byl neočekávaně ukončen"
 
 #: openexpress/convert.py
 #, python-brace-format
 msgid "There is not enough space on this computer to convert the music."
-msgstr ""
+msgstr "V tomto počítači není dostatek volného místa pro převod hudby."
 
 #. TRANSLATORS: a step before music is copied: tracks converted to MP3 ("… · 3 of 5")
 #: openexpress/convert.py
-#, fuzzy, python-brace-format
-#| msgid "Copying music"
+#, python-brace-format
 msgid "Converting music"
-msgstr "Kopírování hudby"
+msgstr "Převod hudby"
 
 #: openexpress/course_gpx.py openexpress/music.py openexpress/ownmaps.py
 #, python-brace-format
@@ -6791,16 +6787,13 @@ msgstr ""
 "přístup k /run/media, kam jej systém připojil."
 
 #: openexpress/device/gio_storage.py
-#, fuzzy, python-brace-format
-#| msgid ""
-#| "The Garmin device is connected, but its drive is not mounted. Open it in "
-#| "the file manager, or unplug the cable and plug it in again."
+#, python-brace-format
 msgid ""
 "The Garmin device is connected as a USB drive, but openExpress cannot read "
 "GARMIN/GarminDevice.xml on it. Unplug the cable and plug it in again."
 msgstr ""
-"Zařízení Garmin je připojeno, ale jeho úložiště není připojeno k systému. "
-"Otevřete je ve správci souborů nebo odpojte a znovu připojte kabel."
+"Zařízení Garmin je připojeno jako USB disk, ale openExpress nemůže načíst "
+"soubor GARMIN/GarminDevice.xml. Odpojte a znovu připojte kabel."
 
 #. TRANSLATORS: added once the wait for a device on USB ran out: this user may not open
 #. it (over SSH, another user's session, or no udev rule gives access to it)
@@ -7068,30 +7061,23 @@ msgid "The device did not say where it put “{name}”."
 msgstr "Zařízení nesdělilo, kam uložilo „{name}“."
 
 #: openexpress/device/storage.py
-#, fuzzy, python-brace-format
-#| msgid ""
-#| "This device was also synced by openExpress (Flatpak), last on {date}; "
-#| "files it sent are not sent again"
+#, python-brace-format
 msgid ""
 "The device was disconnected while openExpress was working with it. Plug it "
 "back in and try again."
 msgstr ""
-"Toto zařízení synchronizoval také openExpress (Flatpak), naposledy {date}; "
-"již odeslané soubory se znovu neodesílají"
+"Zařízení bylo odpojeno, zatímco s ním openExpress pracoval. Znovu jej "
+"připojte a opakujte akci."
 
 #. TRANSLATORS: error; {folder}: a folder on the device, e.g. GARMIN/Activity
 #: openexpress/device/storage.py
-#, fuzzy, python-brace-format
-#| msgctxt "updates page"
-#| msgid ""
-#| "openExpress could not read the folder {folder} this time; use “{button}” "
-#| "to try once more"
+#, python-brace-format
 msgid ""
 "openExpress could not read the folder {folder} on the device, so it stopped "
 "here. Wait a moment and try again."
 msgstr ""
-"openExpress tentokrát nemohl přečíst složku {folder}, pro opakování pokusu "
-"klikněte na „{button}“"
+"openExpress nemohl přečíst složku {folder} v zařízení, proto operaci "
+"zastavil. Chvíli počkejte a zkuste to znovu."
 
 #: openexpress/device/storage.py
 #, python-brace-format
@@ -7556,16 +7542,14 @@ msgstr "Aktivity se nepodařilo načíst"
 #. TRANSLATORS: heading of the Activities page when the activities of the device could
 #. not be read into the activity journal, or the journal not written
 #: openexpress/gui/activities_since.py
-#, fuzzy, python-brace-format
-#| msgid "Could not check for updates"
+#, python-brace-format
 msgid "Could Not Check for New Activities"
-msgstr "Nepodařilo se zkontrolovat aktualizace"
+msgstr "Nepodařilo se zkontrolovat nové aktivity"
 
 #: openexpress/gui/activities_since.py
-#, fuzzy, python-brace-format
-#| msgid "This activity could not be exported: {error}"
+#, python-brace-format
 msgid "The activity journal could not be updated; the log says why"
-msgstr "Aktivitu se nepodařilo exportovat: {error}"
+msgstr "Deník aktivit se nepodařilo aktualizovat; důvod je uveden v protokolu"
 
 #. TRANSLATORS: the names of the tiles on top of the page of an activity
 #: openexpress/gui/activities_since.py openexpress/gui/activities_year.py
@@ -8308,10 +8292,9 @@ msgstr "Aplikace se nepodařilo nainstalovat"
 #. TRANSLATORS: heading of the message after some of the apps chosen were
 #. installed and others not (the text says which and why)
 #: openexpress/gui/apps_page.py
-#, fuzzy, python-brace-format
-#| msgid "Not All Updates Installed"
+#, python-brace-format
 msgid "Not All Apps Installed"
-msgstr "Ne všechny aktualizace byly nainstalovány"
+msgstr "Ne všechny aplikace byly nainstalovány"
 
 #: openexpress/gui/apps_page.py
 #, python-brace-format
@@ -8427,10 +8410,9 @@ msgstr "Aplikace a její nastavení budou ze zařízení odstraněny."
 #. TRANSLATORS: heading of the message after an app was removed from the
 #. device and the account could not be asked to take it off its list
 #: openexpress/gui/apps_page.py
-#, fuzzy, python-brace-format
-#| msgid "not on your account"
+#, python-brace-format
 msgid "Still in Your Account"
-msgstr "není na vašem účtu"
+msgstr "Stále ve vašem účtu"
 
 #. TRANSLATORS: toasts after an app was removed from the device ({name}: its
 #. name); the second when a direct USB connection wrote the change
@@ -9687,25 +9669,24 @@ msgstr[2] "{count} souborů · {size}"
 
 #. TRANSLATORS: {formats}: e.g. "FLAC" or "FLAC, OGG and Opus"
 #: openexpress/gui/music_page.py
-#, fuzzy, python-brace-format
-#| msgid "This device does not make courses of GPX files."
+#, python-brace-format
 msgid "The device does not play {formats} files."
-msgstr "Toto zařízení nevytváří trasy ze souborů GPX."
+msgstr "Zařízení nepřehrává soubory ve formátu {formats}."
 
 #: openexpress/gui/music_page.py
 #, python-brace-format
 msgid "Convert {count} Track to MP3"
 msgid_plural "Convert {count} Tracks to MP3"
-msgstr[0] ""
-msgstr[1] ""
-msgstr[2] ""
+msgstr[0] "Převést {count} skladbu do MP3"
+msgstr[1] "Převést {count} skladby do MP3"
+msgstr[2] "Převést {count} skladeb do MP3"
 
 #. TRANSLATORS: after "The device does not play FLAC files.", under the switch that
 #. converts them to MP3
 #: openexpress/gui/music_page.py
 #, python-brace-format
 msgid "Without converting, they will be skipped."
-msgstr ""
+msgstr "Bez převodu budou tyto soubory přeskočeny."
 
 #. TRANSLATORS: under the switch that converts music to MP3; ALAC is a file format
 #: openexpress/gui/music_page.py
@@ -9714,6 +9695,8 @@ msgid ""
 "The device may not play ALAC files; without converting they are copied as "
 "they are."
 msgstr ""
+"Zařízení nemusí podporovat přehrávání souborů ALAC; bez převodu budou "
+"zkopírovány beze změny."
 
 #. TRANSLATORS: heading of the message when no track of a playlist can be added
 #: openexpress/gui/music_page.py
@@ -9725,29 +9708,28 @@ msgstr "Žádné skladby k přidání"
 #: openexpress/gui/music_page.py
 #, python-brace-format
 msgid "The originals stay as they are."
-msgstr ""
+msgstr "Původní soubory zůstanou beze změny."
 
 #: openexpress/gui/music_page.py
 #, python-brace-format
 msgid "Convert {count} Track to MP3?"
 msgid_plural "Convert {count} Tracks to MP3?"
-msgstr[0] ""
-msgstr[1] ""
-msgstr[2] ""
+msgstr[0] "Převést {count} skladbu do MP3?"
+msgstr[1] "Převést {count} skladby do MP3?"
+msgstr[2] "Převést {count} skladeb do MP3?"
 
 #. TRANSLATORS: button: converts the tracks to MP3, then copies them to the device
 #: openexpress/gui/music_page.py
 #, python-brace-format
 msgid "Convert and Copy"
-msgstr ""
+msgstr "Převést a zkopírovat"
 
 #. TRANSLATORS: heading of the message after some of the music files were removed from the
 #. device and others could not be (they are listed below, each with why)
 #: openexpress/gui/music_page.py
-#, fuzzy, python-brace-format
-#| msgid "Not All Files Removed"
+#, python-brace-format
 msgid "Not All Music Removed"
-msgstr "Nepodařilo se odstranit všechny soubory"
+msgstr "Nepodařilo se odstranit všechny skladby"
 
 #. TRANSLATORS: heading of the error when music, a podcast, an audiobook
 #. or a playlist could not be removed from the device
@@ -9757,10 +9739,9 @@ msgid "Music Not Removed"
 msgstr "Hudební obsah se nepodařilo odebrat"
 
 #: openexpress/gui/music_page.py
-#, fuzzy, python-brace-format
-#| msgid "Copying Music…"
+#, python-brace-format
 msgid "Converting Music…"
-msgstr "Kopíruje se hudba…"
+msgstr "Převádí se hudba…"
 
 #. TRANSLATORS: heading of the error when music, podcasts or audiobooks
 #. could not be copied to the device
@@ -9772,10 +9753,9 @@ msgstr "Hudbu se nepodařilo zkopírovat"
 #. TRANSLATORS: heading of the message after music was copied without the tracks that could
 #. not be converted to MP3 (they are listed below, each with why)
 #: openexpress/gui/music_page.py
-#, fuzzy, python-brace-format
-#| msgid "Music Not Copied"
+#, python-brace-format
 msgid "Not All Music Copied"
-msgstr "Hudbu se nepodařilo zkopírovat"
+msgstr "Nepodařilo se zkopírovat všechny skladby"
 
 #. TRANSLATORS: the Music page of a device without music
 #: openexpress/gui/music_page.py
@@ -9887,24 +9867,22 @@ msgid "Playlists (.m3u, .m3u8)"
 msgstr "Playlisty (.m3u, .m3u8)"
 
 #: openexpress/gui/music_page.py
-#, fuzzy, python-brace-format
-#| msgid "{size} will be copied to the device ({count} file already there)."
-#| msgid_plural ""
-#| "{size} will be copied to the device ({count} files already there)."
+#, python-brace-format
 msgid "About {size} will be copied to the device ({count} file already there)."
 msgid_plural ""
 "About {size} will be copied to the device ({count} files already there)."
-msgstr[0] "Do zařízení se zkopíruje {size} ({count} soubor už v něm je)."
-msgstr[1] "Do zařízení se zkopíruje {size} ({count} soubory už v něm jsou)."
-msgstr[2] "Do zařízení se zkopíruje {size} ({count} souborů už v něm je)."
+msgstr[0] "Do zařízení se zkopíruje přibližně {size} ({count} soubor už v něm je)."
+msgstr[1] ""
+"Do zařízení se zkopíruje přibližně {size} ({count} soubory už v něm jsou)."
+msgstr[2] ""
+"Do zařízení se zkopíruje přibližně {size} ({count} souborů už v něm je)."
 
 #. TRANSLATORS: in the question before music is copied, some of it converted to MP3
 #. first; {size}: e.g. 1.2 GB
 #: openexpress/gui/music_page.py
-#, fuzzy, python-brace-format
-#| msgid "{size} will be copied to the device."
+#, python-brace-format
 msgid "About {size} will be copied to the device."
-msgstr "Do zařízení bude zkopírováno {size} dat."
+msgstr "Do zařízení bude zkopírováno přibližně {size} dat."
 
 #: openexpress/gui/music_page.py
 #, python-brace-format
@@ -10630,13 +10608,12 @@ msgstr[2] "{count} vynechaných regionů"
 #. TRANSLATORS: subtitle of a safety camera subscription on the Maps page: regions whose
 #. kind of file the device has no folder for
 #: openexpress/gui/safety_cameras_group.py
-#, fuzzy, python-brace-format
-#| msgid "{count} not on the device"
+#, python-brace-format
 msgid "{count} region not for this device"
 msgid_plural "{count} regions not for this device"
-msgstr[0] "{count} není v zařízení"
-msgstr[1] "{count} není v zařízení"
-msgstr[2] "{count} není v zařízení"
+msgstr[0] "{count} region nepodporovaný tímto zařízením"
+msgstr[1] "{count} regiony nepodporované tímto zařízením"
+msgstr[2] "{count} regionů nepodporovaných tímto zařízením"
 
 #. TRANSLATORS: toast after a command was copied to the clipboard
 #: openexpress/gui/safety_cameras_group.py
@@ -11406,11 +11383,9 @@ msgstr "Zkopírováno, ale dosud nenainstalováno zařízením"
 #. TRANSLATORS: a row of "Free Up Space" when the files of updates the device did not
 #. install could not be looked for
 #: openexpress/gui/status_page.py
-#, fuzzy, python-brace-format
-#| msgctxt "tab"
-#| msgid "Updates"
+#, python-brace-format
 msgid "Update Files"
-msgstr "Aktualizace"
+msgstr "Soubory aktualizací"
 
 #. TRANSLATORS: button and answer that copy the older memory dumps to this computer, then
 #. remove them from the device
@@ -12896,12 +12871,10 @@ msgstr "Nahráno"
 #. TRANSLATORS: on the tile of an activity: Garmin did not accept its file, which is not
 #. sent again
 #: openexpress/gui/words.py
-#, fuzzy, python-brace-format
-#| msgid "{count} file was rejected by Garmin"
-#| msgid_plural "{count} files were rejected by Garmin"
+#, python-brace-format
 msgctxt "upload state"
 msgid "Rejected by Garmin"
-msgstr "Garmin odmítl {count} soubor"
+msgstr "Odmítnuto službou Garmin"
 
 #. TRANSLATORS: on the tile of an activity: its upload to Garmin Connect failed and is tried
 #. again at the next sync
@@ -13987,10 +13960,9 @@ msgstr "zařízení odmítlo poslední soubor (CPE_BAD.bin)"
 #. TRANSLATORS: `openexpress sync --apply`, and a toast in the window: one of the two
 #. files of satellite data was written; {reason} says why the other was not
 #: openexpress/gui/words.py
-#, fuzzy, python-brace-format
-#| msgid "Satellite data not updated: {reason}"
+#, python-brace-format
 msgid "Satellite data partly updated ({size}): {reason}"
-msgstr "Satelitní data nebyla aktualizována: {reason}"
+msgstr "Satelitní data byla částečně aktualizována ({size}): {reason}"
 
 #. TRANSLATORS: `openexpress sync --apply`, and a toast in the window: the satellite data
 #. written to the device
@@ -15033,17 +15005,15 @@ msgid "format not supported by the device"
 msgstr "formát není zařízením podporován"
 
 #: openexpress/music.py
-#, fuzzy, python-brace-format
-#| msgid "This device does not make courses of GPX files."
+#, python-brace-format
 msgid "This device does not play MP3 files."
-msgstr "Toto zařízení nevytváří trasy ze souborů GPX."
+msgstr "Toto zařízení nepřehrává soubory MP3."
 
 #. TRANSLATORS: a size in brackets that is not exact: "5 files to copy (about 34 MB)"
 #: openexpress/music.py
-#, fuzzy, python-brace-format
-#| msgid "Total: {size}"
+#, python-brace-format
 msgid "about {size}"
-msgstr "Celkem: {size}"
+msgstr "přibližně {size}"
 
 #: openexpress/music.py
 #, python-brace-format
@@ -15109,26 +15079,29 @@ msgstr ""
 "a Stažené."
 
 #: openexpress/music.py
-#, fuzzy, python-brace-format
-#| msgid "{count} file could not be uploaded"
-#| msgid_plural "{count} files could not be uploaded"
+#, python-brace-format
 msgid "{count} file could not be removed:"
 msgid_plural "{count} files could not be removed:"
-msgstr[0] "{count} soubor se nepodařilo nahrát"
-msgstr[1] "{count} soubory se nepodařilo nahrát"
-msgstr[2] "{count} souborů se nepodařilo nahrát"
+msgstr[0] "{count} soubor se nepodařilo odstranit:"
+msgstr[1] "{count} soubory se nepodařilo odstranit:"
+msgstr[2] "{count} souborů se nepodařilo odstranit:"
 
 #. TRANSLATORS: after the music files that could not be removed from the device, each
 #. with the reason
 #: openexpress/music.py
-#, fuzzy, python-brace-format
-#| msgid "still being written: unplug the device and plug it in again"
+#, python-brace-format
 msgid "The device may still be using it; restart the device and try again."
 msgid_plural ""
 "The device may still be using them; restart the device and try again."
-msgstr[0] "soubor se stále zapisuje: odpojte zařízení a znovu ho připojte"
-msgstr[1] "soubor se stále zapisuje: odpojte zařízení a znovu ho připojte"
-msgstr[2] "soubor se stále zapisuje: odpojte zařízení a znovu ho připojte"
+msgstr[0] ""
+"Zařízení může tento soubor stále používat; restartujte zařízení a zkuste to "
+"znovu."
+msgstr[1] ""
+"Zařízení může tyto soubory stále používat; restartujte zařízení a zkuste to "
+"znovu."
+msgstr[2] ""
+"Zařízení může tyto soubory stále používat; restartujte zařízení a zkuste to "
+"znovu."
 
 #. TRANSLATORS: state of Garmin's servers, at the bottom of the side panel
 #: openexpress/netstatus.py
@@ -16139,11 +16112,9 @@ msgstr "Varování: Garmin Connect nepotvrdil zpracování položky {item}"
 #. TRANSLATORS: a line of the details of "Last Sync" and of the end of
 #. `openexpress sync --apply`; {types}: kinds of data, e.g. "HRV status, sleep"
 #: openexpress/service.py
-#, fuzzy, python-brace-format
-#| msgid "{count} file from Garmin Connect: {types}"
-#| msgid_plural "{count} files from Garmin Connect: {types}"
+#, python-brace-format
 msgid "Not uploaded, no consent given in Garmin Connect: {types}"
-msgstr "{count} soubor z Garmin Connect: {types}"
+msgstr "Nenahráno kvůli chybějícímu souhlasu v Garmin Connect: {types}"
 
 #: openexpress/service.py
 #, python-brace-format
@@ -16441,10 +16412,9 @@ msgid "Looking for new files on the device…"
 msgstr "Hledání nových souborů v zařízení…"
 
 #: openexpress/service.py
-#, fuzzy, python-brace-format
-#| msgid "Garmin offers beta software for this device."
+#, python-brace-format
 msgid "Garmin does not accept data of the type {type} from this device."
-msgstr "Garmin pro toto zařízení nabízí beta verzi softwaru."
+msgstr "Garmin nepřijímá data typu {type} z tohoto zařízení."
 
 #: openexpress/service.py
 #, python-brace-format
@@ -16456,16 +16426,17 @@ msgstr "Kontrola souborů z Garmin Connect…"
 #: openexpress/service.py
 #, python-brace-format
 msgid "Garmin did not accept the file ({reason}); it will not be sent again"
-msgstr ""
+msgstr "Garmin nepřijal soubor ({reason}); soubor nebude znovu odeslán"
 
 #. TRANSLATORS: an error of a sync; {types}: kinds of data, e.g. "HRV status, sleep"
 #: openexpress/service.py
-#, fuzzy, python-brace-format
-#| msgid "the upload consent could not be checked; try again later"
+#, python-brace-format
 msgid ""
 "{types}: not uploaded because your consent could not be checked; try again "
 "later"
-msgstr "souhlas s nahráváním se nepodařilo ověřit; zkuste to později"
+msgstr ""
+"{types}: nenahráno, protože se nepodařilo ověřit váš souhlas; zkuste to "
+"znovu později"
 
 #: openexpress/service.py
 #, python-brace-format
@@ -16530,22 +16501,20 @@ msgstr "V souboru {path} nebyly nalezeny údaje pro podepisování URL"
 #: openexpress/status.py
 #, python-brace-format
 msgid "Counted {when}, before the latest changes"
-msgstr ""
+msgstr "Spočítáno {when}, před posledními změnami"
 
 #. TRANSLATORS: when the space of each category of file was counted, e.g. "Counted 10 min ago"
 #: openexpress/status.py
-#, fuzzy, python-brace-format
-#| msgctxt "satellite data"
-#| msgid "updated {when}"
+#, python-brace-format
 msgid "Counted {when}"
-msgstr "aktualizováno {when}"
+msgstr "Spočítáno {when}"
 
 #. TRANSLATORS: on the page Device Status of a device not connected: the space of each
 #. category of file; "Device Status" is the name of that page
 #: openexpress/status.py
 #, python-brace-format
 msgid "Not counted yet; connect the device and open Device Status"
-msgstr ""
+msgstr "Zatím nespočítáno; připojte zařízení a otevřete stránku Stav zařízení"
 
 #. TRANSLATORS: who made a file of Garmin Connect's queue: the open device
 #: openexpress/sync.py
@@ -16573,10 +16542,9 @@ msgstr "diagnostika/telemetrie (--include-diagnostics)"
 
 #. TRANSLATORS: sync dry run, after "skipped: "; {consents}: technical names
 #: openexpress/sync.py
-#, fuzzy, python-brace-format
-#| msgid "consent not given ({consents})"
+#, python-brace-format
 msgid "your consent could not be checked ({consents})"
-msgstr "souhlas nebyl udělen ({consents})"
+msgstr "váš souhlas se nepodařilo ověřit ({consents})"
 
 #: openexpress/sync.py
 #, python-brace-format
@@ -16786,16 +16754,13 @@ msgstr ""
 "nenahraných dat."
 
 #: openexpress/updates.py
-#, fuzzy, python-brace-format
-#| msgid ""
-#| "Warning: installing an update erases the data stored on this device. Sync "
-#| "it with Garmin Connect first, or the data not uploaded yet is lost."
+#, python-brace-format
 msgid ""
 "Could not check whether installing an update erases the data stored on this "
 "device. Sync it first to be safe."
 msgstr ""
-"Upozornění: instalace aktualizace vymaže data uložená v zařízení. Nejprve ho "
-"synchronizujte s Garmin Connect, jinak se dosud nenahraná data ztratí."
+"Nepodařilo se ověřit, zda instalace aktualizace vymaže data uložená v tomto "
+"zařízení. Pro jistotu zařízení nejprve synchronizujte."
 
 #: openexpress/updates.py
 #, python-brace-format
@@ -17149,10 +17114,9 @@ msgstr "Probíhá…"
 #. TRANSLATORS: title of a notification of a background sync that had errors, over what
 #. it did
 #: openexpress/watch.py
-#, fuzzy, python-brace-format
-#| msgid "{device} synced"
+#, python-brace-format
 msgid "{device} synced with errors"
-msgstr "{device} synchronizováno"
+msgstr "{device} synchronizováno s chybami"
 
 #. TRANSLATORS: title of a notification of the background sync, over what it did
 #: openexpress/watch.py
