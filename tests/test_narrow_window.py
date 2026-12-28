@@ -53,7 +53,7 @@ FONT = "Adwaita Sans 11"  # GNOME's: the widths are measured in it
 # window was measured on); GNOME's own default has only "close".
 DECORATION = "appmenu:minimize,maximize,close"
 UNIT = 3000000001
-LANGUAGES = ["en", "pl", "de", "fr", "es", "cs"]  # also those with long words
+LANGUAGES = ["en", "pl", "de", "fr", "es", "cs", "sv"]  # also those with long words
 # Known not to fit in one language (strict: once it fits, the mark goes).
 TILE_TOO_NARROW = pytest.mark.xfail(strict=True, reason=(
     "in German the state and day at the bottom of a tile need more than a third of a line of a "

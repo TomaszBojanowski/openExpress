@@ -116,7 +116,8 @@ def test_garmin_s_servers_are_told_the_language_of_the_system(monkeypatch):
         ("de-DE", "de-DE"), ("de-DE", "de-DE")]
 
 
-WITH_A_COUNTRY = pytest.mark.parametrize("language, locale", [("es", "es_ES"), ("cs", "cs_CZ")])
+WITH_A_COUNTRY = pytest.mark.parametrize("language, locale", [("es", "es_ES"), ("cs", "cs_CZ"),
+                                                              ("sv", "sv_SE")])
 
 
 def chosen(monkeypatch, language) -> GarminClient:
