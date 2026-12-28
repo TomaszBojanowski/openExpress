@@ -8,7 +8,7 @@ msgstr ""
 "Project-Id-Version: openexpress 0.23.0\n"
 "Report-Msgid-Bugs-To: \n"
 "POT-Creation-Date: 2026-12-27 21:09+0100\n"
-"PO-Revision-Date: 2026-12-28 16:40+0000\n"
+"PO-Revision-Date: 2026-12-28 16:41+0000\n"
 "Last-Translator: Daniel Nylander "
 "<yeagersthlm2@users.noreply.hosted.weblate.org>\n"
 "Language-Team: Swedish <https://hosted.weblate.org/projects/openexpress/"
@@ -16220,6 +16220,8 @@ msgid ""
 "Waiting {time} for Garmin Connect to prepare TrueUp (the daily totals of all "
 "your devices)…"
 msgstr ""
+"Väntar {time} på att Garmin Connect ska förbereda TrueUp (dagliga "
+"totalsummor för alla dina enheter) …"
 
 #. TRANSLATORS: the bar at the bottom of the window while TrueUp waits {time} for Garmin
 #. Connect, beside its filling bar and "Stop Waiting": as short as it can be, it has to fit
@@ -16227,12 +16229,12 @@ msgstr ""
 #: openexpress/trueup.py
 #, ignore-same, python-brace-format
 msgid "TrueUp: {time}…"
-msgstr ""
+msgstr "TrueUp: {time} …"
 
 #: openexpress/trueup.py
 #, python-brace-format
 msgid "TrueUp: waiting for Garmin Connect…"
-msgstr ""
+msgstr "TrueUp: väntar på Garmin Connect …"
 
 #: openexpress/updates.py
 #, ignore-newline-count, python-brace-format
@@ -16248,6 +16250,16 @@ msgid ""
 "  4. Plug it in again and run `openexpress updates`: the installed update\n"
 "     should no longer be listed.\n"
 msgstr ""
+"\n"
+"Slutför installationen så här:\n"
+"  1. Koppla från enheten från datorn.\n"
+"  2. Om enheten inte startar själv, slå på den.\n"
+"  3. Enheten installerar uppdateringen själv. Den kan fråga om den ska "
+"installeras.\n"
+"     Välj att installera nu. Den kan också starta om. Vänta tills den är "
+"klar.\n"
+"  4. Anslut den igen och kör openexpress updates. Den installerade\n"
+"     uppdateringen ska inte längre visas.\n"
 
 #. TRANSLATORS: in the message after an update was copied to the device: one line for each step,
 #. with no line break inside a sentence (the window wraps the words itself)
@@ -16262,6 +16274,14 @@ msgid ""
 "4. Plug it in again and check for updates again: the installed update should "
 "no longer be listed."
 msgstr ""
+"Slutför installationen så här:\n"
+"1. Koppla från enheten från datorn.\n"
+"2. Om enheten inte startar själv, slå på den.\n"
+"3. Enheten installerar uppdateringen själv. Den kan fråga om den ska "
+"installeras. Välj att installera nu. Den kan också starta om. Vänta tills "
+"den är klar.\n"
+"4. Anslut den igen och sök efter uppdateringar på nytt. Den installerade "
+"uppdateringen ska inte längre visas."
 
 #: openexpress/updates.py
 #, python-brace-format
@@ -16277,6 +16297,16 @@ msgid ""
 "  4. Plug it in again if you want to check it: the software version stays\n"
 "     the same.\n"
 msgstr ""
+"\n"
+"Slutför installationen så här:\n"
+"  1. Koppla från enheten från datorn.\n"
+"  2. Om enheten inte startar själv, slå på den.\n"
+"  3. Enheten installerar uppdateringen själv. Den kan fråga om den ska "
+"installeras.\n"
+"     Välj att installera nu. Den kan också starta om. Vänta tills den är "
+"klar.\n"
+"  4. Anslut den igen om du vill kontrollera den. Programvarans version\n"
+"     förblir densamma.\n"
 
 #. TRANSLATORS: in the message after a component already on the device was copied to it again:
 #. one line for each step, with no line break inside a sentence (the window wraps the words)
@@ -16291,6 +16321,14 @@ msgid ""
 "4. Plug it in again if you want to check it: the software version stays the "
 "same."
 msgstr ""
+"Slutför installationen så här:\n"
+"1. Koppla från enheten från datorn.\n"
+"2. Om enheten inte startar själv, slå på den.\n"
+"3. Enheten installerar uppdateringen själv. Den kan fråga om den ska "
+"installeras. Välj att installera nu. Den kan också starta om. Vänta tills "
+"den är klar.\n"
+"4. Anslut den igen om du vill kontrollera den. Programvarans version förblir "
+"densamma."
 
 #: openexpress/updates.py
 #, python-brace-format
@@ -16298,6 +16336,8 @@ msgid ""
 "Warning: this is a device system update. Charge the device and do not unplug "
 "it while copying."
 msgstr ""
+"Varning: detta är en systemuppdatering för enheten. Ladda enheten och koppla "
+"inte från den under kopieringen."
 
 #: openexpress/updates.py
 #, python-brace-format
@@ -16305,6 +16345,8 @@ msgid ""
 "Warning: this updates the software of a part of the device. Charge the "
 "device and do not unplug it while copying."
 msgstr ""
+"Varning: detta uppdaterar programvaran i en del av enheten. Ladda enheten "
+"och koppla inte från den under kopieringen."
 
 #: openexpress/updates.py
 #, python-brace-format
@@ -16312,6 +16354,8 @@ msgid ""
 "Warning: installing an update erases the data stored on this device. Sync it "
 "with Garmin Connect first, or the data not uploaded yet is lost."
 msgstr ""
+"Varning: installationen raderar data som lagras på enheten. Synkronisera "
+"först med Garmin Connect, annars förloras data som ännu inte laddats upp."
 
 #: openexpress/updates.py
 #, python-brace-format
@@ -16319,6 +16363,9 @@ msgid ""
 "Warning: installing an update erases the data stored on this device. Sync it "
 "first (openexpress sync --apply), or the data not uploaded yet is lost."
 msgstr ""
+"Varning: installationen raderar data som lagras på enheten. Synkronisera "
+"först (openexpress sync --apply), annars förloras data som ännu inte laddats "
+"upp."
 
 #: openexpress/updates.py
 #, python-brace-format
@@ -16327,6 +16374,9 @@ msgid ""
 "openExpress cannot sync this device: sync it with the Garmin Connect app "
 "first, or the data not uploaded yet is lost."
 msgstr ""
+"Varning: installationen raderar data som lagras på enheten. openExpress kan "
+"inte synkronisera den. Synkronisera först med Garmin Connect-appen, annars "
+"förloras data som ännu inte laddats upp."
 
 #: openexpress/updates.py
 #, python-brace-format
@@ -16334,59 +16384,61 @@ msgid ""
 "Could not check whether installing an update erases the data stored on this "
 "device. Sync it first to be safe."
 msgstr ""
+"Det gick inte att kontrollera om installationen raderar data på enheten. "
+"Synkronisera den först för säkerhets skull."
 
 #: openexpress/updates.py
 #, python-brace-format
 msgid "Garmin offers beta software for this device."
-msgstr ""
+msgstr "Garmin erbjuder betaprogramvara för enheten."
 
 #. TRANSLATORS: kind of update: a file that belongs to a map (Garmin/SID/*.sid)
 #: openexpress/updates.py
 #, python-brace-format
 msgid "Map support file"
-msgstr ""
+msgstr "Kartstödfil"
 
 #. TRANSLATORS: kind of update
 #: openexpress/updates.py
 #, python-brace-format
 msgid "Software"
-msgstr ""
+msgstr "Programvara"
 
 #. TRANSLATORS: kind of update
 #: openexpress/updates.py
 #, ignore-reused, python-brace-format
 msgid "Configuration"
-msgstr ""
+msgstr "Konfiguration"
 
 #. TRANSLATORS: kind of update: a file that describes other updates
 #: openexpress/updates.py
 #, python-brace-format
 msgid "Update information"
-msgstr ""
+msgstr "Uppdateringsinformation"
 
 #. TRANSLATORS: importance of an update
 #: openexpress/updates.py
 #, python-brace-format
 msgid "Critical"
-msgstr ""
+msgstr "Kritisk"
 
 #. TRANSLATORS: importance of an update
 #: openexpress/updates.py
 #, python-brace-format
 msgid "Recommended"
-msgstr ""
+msgstr "Rekommenderad"
 
 #. TRANSLATORS: importance of an update
 #: openexpress/updates.py
 #, python-brace-format
 msgid "Optional"
-msgstr ""
+msgstr "Valfri"
 
 #. TRANSLATORS: importance of an update, when the server does not say
 #: openexpress/updates.py
 #, python-brace-format
 msgid "Unspecified"
-msgstr ""
+msgstr "Ospecificerad"
 
 #. TRANSLATORS: a step of the Updates page: a file on the device of the size Garmin offers is
 #. read whole to compare it with the server's ("… · 12.3 MB of 61.8 MB"); short, so that the
@@ -16394,7 +16446,7 @@ msgstr ""
 #: openexpress/updates.py
 #, python-brace-format
 msgid "Checking the update file"
-msgstr ""
+msgstr "Kontrollerar uppdateringsfilen"
 
 #. TRANSLATORS: `openexpress updates --reinstalls`, under a component whose version on
 #. the device ({on_device}) is higher than the one Garmin offers ({offered}), while the
@@ -16402,7 +16454,7 @@ msgstr ""
 #: openexpress/updates.py
 #, python-brace-format
 msgid "On the device {on_device}, Garmin offers {offered}: the same file."
-msgstr ""
+msgstr "På enheten {on_device}, Garmin erbjuder {offered}: samma fil."
 
 #. TRANSLATORS: `openexpress updates --reinstalls`, under a component whose version on
 #. the device ({on_device}) is higher than the one Garmin offers ({offered}); its file is
@@ -16413,6 +16465,8 @@ msgid ""
 "On the device {on_device}, Garmin offers {offered}: the same size, its "
 "contents not compared."
 msgstr ""
+"På enheten {on_device}, Garmin erbjuder {offered}: samma storlek, innehållet "
+"jämfördes inte."
 
 #. TRANSLATORS: `openexpress updates --reinstalls`, under a component whose version on
 #. the device ({on_device}) is higher than the one Garmin offers ({offered}), while the
@@ -16424,6 +16478,8 @@ msgid ""
 "On the device {on_device}, Garmin offers {offered}, an older version: not "
 "reinstalled."
 msgstr ""
+"På enheten {on_device}, Garmin erbjuder {offered}, en äldre version. "
+"Installeras inte om."
 
 #. TRANSLATORS: `openexpress updates --reinstalls`, under a component whose version on
 #. the device ({on_device}) is higher than the one Garmin offers ({offered}), while its
@@ -16434,6 +16490,8 @@ msgid ""
 "On the device {on_device}, Garmin offers {offered}, an older version; the "
 "file on the device could not be compared: not reinstalled."
 msgstr ""
+"På enheten {on_device}, Garmin erbjuder {offered}, en äldre version. Filen "
+"på enheten kunde inte jämföras och installeras inte om."
 
 #. TRANSLATORS: Updates page, in the row of a component whose version on the device
 #. ({on_device}) is higher than the one Garmin offers ({offered}), while the file on the
@@ -16441,7 +16499,7 @@ msgstr ""
 #: openexpress/updates.py
 #, python-brace-format
 msgid "On the device {on_device} · Garmin offers {offered}, the same file"
-msgstr ""
+msgstr "På enheten {on_device} · Garmin erbjuder {offered}, samma fil"
 
 #. TRANSLATORS: Updates page, in the row of a component whose version on the device
 #. ({on_device}) is higher than the one Garmin offers ({offered}); its file is in a folder
@@ -16449,7 +16507,7 @@ msgstr ""
 #: openexpress/updates.py
 #, python-brace-format
 msgid "On the device {on_device} · Garmin offers {offered}, the same size"
-msgstr ""
+msgstr "På enheten {on_device} · Garmin erbjuder {offered}, samma storlek"
 
 #. TRANSLATORS: Updates page, in the row of a component whose version on the device
 #. ({on_device}) is higher than the one Garmin offers ({offered}), while the file on the
@@ -16458,7 +16516,7 @@ msgstr ""
 #: openexpress/updates.py
 #, python-brace-format
 msgid "On the device {on_device} · Garmin offers {offered}, an older version"
-msgstr ""
+msgstr "På enheten {on_device} · Garmin erbjuder {offered}, en äldre version"
 
 #. TRANSLATORS: Updates page, in the row of a component whose version on the device
 #. ({on_device}) is higher than the one Garmin offers ({offered}), while its file could
@@ -16469,6 +16527,8 @@ msgid ""
 "On the device {on_device} · Garmin offers {offered}, an older version; the "
 "file on the device could not be compared"
 msgstr ""
+"På enheten {on_device} · Garmin erbjuder {offered}, en äldre version. Filen "
+"på enheten kunde inte jämföras"
 
 #. TRANSLATORS: `openexpress updates`: an update openExpress does not install; {folder}: the
 #. folder of the device's top level its file goes to, e.g. .System
@@ -16478,6 +16538,8 @@ msgid ""
 "Not installed: {name} {version} goes to the folder {folder}, which "
 "openExpress cannot see on the device."
 msgstr ""
+"Inte installerad: {name} {version} ska till mappen {folder}, som openExpress "
+"inte ser på enheten."
 
 #. TRANSLATORS: `openexpress updates`: an update not installed because openExpress cannot
 #. reach the folder its file goes to; {folder}: that folder, which the device hides from the
@@ -16490,6 +16552,10 @@ msgid ""
 "connection to this device to write there (the Flatpak version needs access "
 "to USB devices for it, see the README). The other updates install as usual."
 msgstr ""
+"Inte installerad: {name} {version} ska till mappen {folder}, som enheten "
+"döljer för filhanteraren. openExpress kan inte öppna en direkt USB-"
+"anslutning för att skriva där. Flatpak-versionen behöver åtkomst till USB-"
+"enheter för detta, se README. Övriga uppdateringar installeras som vanligt."
 
 #. TRANSLATORS: why an update was not installed, after its name and version in the list of
 #. those not installed (lower case, no full stop); {folder}: the folder the device hides from
@@ -16501,21 +16567,24 @@ msgid ""
 "and openExpress cannot open a direct USB connection to this device to write "
 "there (the Flatpak version needs access to USB devices for it)"
 msgstr ""
+"Enheten lagrar den i mappen {folder}, som är dold för filhanteraren, och "
+"openExpress kan inte öppna en direkt USB-anslutning för att skriva där "
+"(Flatpak-versionen behöver åtkomst till USB-enheter för detta)"
 
 #. TRANSLATORS: after updates were copied: the head of the list of those that were not
 #: openexpress/updates.py
 #, python-brace-format
 msgid "{count} update was not installed:"
 msgid_plural "{count} updates were not installed:"
-msgstr[0] ""
-msgstr[1] ""
+msgstr[0] "{count} uppdatering installerades inte:"
+msgstr[1] "{count} uppdateringar installerades inte:"
 
 #. TRANSLATORS: an update not installed and why ({why}: the error's words)
 #: openexpress/updates.py
 #, python-brace-format
 msgctxt "update not installed"
 msgid "{name} {version}: {why}"
-msgstr ""
+msgstr "{name} {version}: {why}"
 
 #. TRANSLATORS: several updates not installed for one reason: the first by its name
 #. and version, {count}: how many others, {why}: the error's words
@@ -16523,8 +16592,8 @@ msgstr ""
 #, python-brace-format
 msgid "{name} {version} and {count} more: {why}"
 msgid_plural "{name} {version} and {count} more: {why}"
-msgstr[0] ""
-msgstr[1] ""
+msgstr[0] "{name} {version} och {count} till: {why}"
+msgstr[1] "{name} {version} och {count} till: {why}"
 
 #. TRANSLATORS: `openexpress updates`: the device keeps its software in a folder openExpress
 #. cannot see over MTP; {folder}: e.g. .System
@@ -16535,6 +16604,9 @@ msgid ""
 "software, so it installs nothing there. Some devices, such as car "
 "navigators, hide it from the file manager."
 msgstr ""
+"openExpress ser inte mappen {folder}, där enheten lagrar sin programvara, "
+"och installerar därför inget där. Vissa enheter, till exempel "
+"bilnavigatorer, döljer den för filhanteraren."
 
 #. TRANSLATORS: after the device's own software was written into the folder a car navigator
 #. hides: it installs it once unplugged, and must not lose power meanwhile
@@ -16544,6 +16616,8 @@ msgid ""
 "Keep the device powered until it has installed its software: connect it to "
 "its car cable or a USB charger, or make sure its battery is well charged."
 msgstr ""
+"Låt enheten ha ström tills programvaran installerats. Anslut den till "
+"bilkabeln eller en USB-laddare, eller se till att batteriet är väl laddat."
 
 #. TRANSLATORS: `openexpress updates`: items Garmin offers to add to the device (voices,
 #. vehicles) that it does not have
@@ -16556,7 +16630,11 @@ msgid_plural ""
 "{count} add-ons that are not on the device are not listed: openExpress does "
 "not install add-ons yet."
 msgstr[0] ""
+"{count} tillägg som inte finns på enheten visas inte. openExpress "
+"installerar ännu inte tillägg."
 msgstr[1] ""
+"{count} tillägg som inte finns på enheten visas inte. openExpress "
+"installerar ännu inte tillägg."
 
 #. TRANSLATORS: `openexpress updates`: offers of Garmin's update server that are no updates,
 #. because the device has the version offered or a newer one; they are neither listed nor
@@ -16567,12 +16645,14 @@ msgid "Left out {count} offer: the device has the same or a newer version."
 msgid_plural ""
 "Left out {count} offers: the device has the same or a newer version."
 msgstr[0] ""
+"Utelämnade {count} erbjudande: enheten har samma eller en nyare version."
 msgstr[1] ""
+"Utelämnade {count} erbjudanden: enheten har samma eller en nyare version."
 
 #: openexpress/updates.py
 #, python-brace-format
 msgid "Not in the list: {items}"
-msgstr ""
+msgstr "Saknas i listan: {items}"
 
 #: openexpress/updates.py
 #, python-brace-format
@@ -16580,85 +16660,86 @@ msgid ""
 "The server gave a name that cannot be used as a path on this computer: "
 "“{name}”"
 msgstr ""
+"Servern gav ett namn som inte kan användas som sökväg på datorn: ”{name}”"
 
 #: openexpress/updates.py
 #, python-brace-format
 msgid "{part}: the server did not provide a download URL"
-msgstr ""
+msgstr "{part}: servern angav ingen hämtnings-URL"
 
 #: openexpress/updates.py
 #, python-brace-format
 msgid "{part}: the RGN format is not supported by openExpress"
-msgstr ""
+msgstr "{part}: formatet RGN stöds inte av openExpress"
 
 #. TRANSLATORS: a step: the small file of information about an update ({name}) is
 #. downloaded ("… · 1.2 MB of 3.4 MB")
 #: openexpress/updates.py
 #, python-brace-format
 msgid "Downloading the update information of {name}"
-msgstr ""
+msgstr "Hämtar uppdateringsinformationen för {name}"
 
 #. TRANSLATORS: a step: the small file of information about an update ({name}) is
 #. copied to the device
 #: openexpress/updates.py
 #, python-brace-format
 msgid "Copying the update information of {name} to the device"
-msgstr ""
+msgstr "Kopierar uppdateringsinformationen för {name} till enheten"
 
 #. TRANSLATORS: a step: the small file of information about an update ({name}) is read
 #. back from the device and compared
 #: openexpress/updates.py
 #, python-brace-format
 msgid "Checking the update information of {name} on the device"
-msgstr ""
+msgstr "Kontrollerar uppdateringsinformationen för {name} på enheten"
 
 #. TRANSLATORS: title of a notification of the background sync:
 #. the first sync of a device waits for the user's choice
 #: openexpress/watch.py
 #, python-brace-format
 msgid "{device}: choose how to sync it first"
-msgstr ""
+msgstr "{device}: välj först hur den ska synkroniseras"
 
 #: openexpress/watch.py
 #, python-brace-format
 msgid "Open openExpress and choose how to sync the device."
-msgstr ""
+msgstr "Öppna openExpress och välj hur enheten ska synkroniseras."
 
 #. TRANSLATORS: title of the notification while the background service
 #. syncs; {device}: the device's name
 #: openexpress/watch.py
 #, python-brace-format
 msgid "Syncing {device}"
-msgstr ""
+msgstr "Synkroniserar {device}"
 
 #. TRANSLATORS: notification body while the watch is syncing
 #: openexpress/watch.py
 #, python-brace-format
 msgid "In progress…"
-msgstr ""
+msgstr "Pågår …"
 
 #. TRANSLATORS: title of a notification of a background sync that had errors, over what
 #. it did
 #: openexpress/watch.py
 #, python-brace-format
 msgid "{device} synced with errors"
-msgstr ""
+msgstr "{device} synkroniserades med fel"
 
 #. TRANSLATORS: title of a notification of the background sync, over what it did
 #: openexpress/watch.py
 #, python-brace-format
 msgid "{device} synced"
-msgstr ""
+msgstr "{device} synkroniserades"
 
 #. TRANSLATORS: title of a notification of the background sync, over why
 #: openexpress/watch.py
 #, python-brace-format
 msgid "{device} not synced"
-msgstr ""
+msgstr "{device} synkroniserades inte"
 
 #: openexpress/data/io.github.tomaszbojanowski.OpenExpress.metainfo.xml.in
 msgid "Manage your Garmin device on Linux"
-msgstr ""
+msgstr "Hantera din Garmin-enhet i Linux"
 
 #: openexpress/data/io.github.tomaszbojanowski.OpenExpress.metainfo.xml.in
 msgid ""
@@ -16666,38 +16747,49 @@ msgid ""
 "connected with a USB cable. It syncs them with Garmin Connect and installs "
 "software updates, maps, Connect IQ apps and music."
 msgstr ""
+"openExpress är en inofficiell Linux-app för Garmins klockor och cykeldatorer "
+"som ansluts med USB-kabel. Den synkroniserar dem med Garmin Connect och "
+"installerar programuppdateringar, kartor, Connect IQ-appar och musik."
 
 #: openexpress/data/io.github.tomaszbojanowski.OpenExpress.metainfo.xml.in
 msgid "Upload new activities, sleep, HRV and other data to Garmin Connect"
-msgstr ""
+msgstr "Ladda upp nya aktiviteter, sömn, HRV och andra data till Garmin Connect"
 
 #: openexpress/data/io.github.tomaszbojanowski.OpenExpress.metainfo.xml.in
 msgid ""
 "Send courses, workouts and Connect IQ apps queued in Garmin Connect to the "
 "device"
 msgstr ""
+"Skicka banor, träningspass och Connect IQ-appar som köats i Garmin Connect "
+"till enheten"
 
 #: openexpress/data/io.github.tomaszbojanowski.OpenExpress.metainfo.xml.in
 msgid ""
 "Install and update software and free maps such as TopoActive, and copy maps "
 "of your own"
 msgstr ""
+"Installera och uppdatera programvara och kostnadsfria kartor som TopoActive "
+"samt kopiera egna kartor"
 
 #: openexpress/data/io.github.tomaszbojanowski.OpenExpress.metainfo.xml.in
 msgid ""
 "Copy courses from GPX files to the device, without Garmin Connect "
 "(experimental)"
 msgstr ""
+"Kopiera banor från GPX-filer till enheten utan Garmin Connect "
+"(experimentellt)"
 
 #: openexpress/data/io.github.tomaszbojanowski.OpenExpress.metainfo.xml.in
 msgid ""
 "Install, update and remove Connect IQ apps, turn them on or off and put them "
 "back in order"
 msgstr ""
+"Installera, uppdatera och ta bort Connect IQ-appar, aktivera eller "
+"inaktivera dem och återställ deras ordning"
 
 #: openexpress/data/io.github.tomaszbojanowski.OpenExpress.metainfo.xml.in
 msgid "Copy music, podcasts and audiobooks, with playlists"
-msgstr ""
+msgstr "Kopiera musik, poddar och ljudböcker med spellistor"
 
 #: openexpress/data/io.github.tomaszbojanowski.OpenExpress.metainfo.xml.in
 msgid ""
@@ -16705,44 +16797,55 @@ msgid ""
 "elevation, pace or speed, its elevation along the distance, charts, laps, "
 "heart rate zones and training effect"
 msgstr ""
+"Visa varje aktivitet på en egen sida med spåret färgat efter puls, höjd, "
+"tempo eller hastighet, höjd längs sträckan, diagram, varv, pulszoner och "
+"träningseffekt"
 
 #: openexpress/data/io.github.tomaszbojanowski.OpenExpress.metainfo.xml.in
 msgid ""
 "See the year of a device in an activity journal kept on this computer: its "
 "numbers, a calendar and its records"
 msgstr ""
+"Visa enhetens år i en aktivitetsjournal på datorn med statistik, kalender "
+"och rekord"
 
 #: openexpress/data/io.github.tomaszbojanowski.OpenExpress.metainfo.xml.in
 msgid ""
 "See the device's crashes, software updates and storage, and free up space "
 "taken by older memory dumps and updates it did not install"
 msgstr ""
+"Visa enhetens krascher, programuppdateringar och lagring samt frigör utrymme "
+"från äldre minnesdumpar och uppdateringar som inte installerats"
 
 #: openexpress/data/io.github.tomaszbojanowski.OpenExpress.metainfo.xml.in
 msgid ""
 "Keep the GPS satellite data of some devices current without the phone "
 "(experimental)"
 msgstr ""
+"Håll GPS-satellitdata för vissa enheter aktuella utan telefonen "
+"(experimentellt)"
 
 #: openexpress/data/io.github.tomaszbojanowski.OpenExpress.metainfo.xml.in
 msgid ""
 "See the batteries of the sensors on your Garmin Connect account and the "
 "solar charging of a device"
 msgstr ""
+"Visa batterinivåerna för sensorerna på ditt Garmin Connect-konto och "
+"enhetens solladdning"
 
 #: openexpress/data/io.github.tomaszbojanowski.OpenExpress.metainfo.xml.in
 msgid "Make backups of the device"
-msgstr ""
+msgstr "Skapa säkerhetskopior av enheten"
 
 #: openexpress/data/io.github.tomaszbojanowski.OpenExpress.metainfo.xml.in
 msgid "Sync in the background whenever the device is connected"
-msgstr ""
+msgstr "Synkronisera i bakgrunden när enheten är ansluten"
 
 #. TRANSLATORS: a feature in the description for software centres: the program sends no
 #. usage data
 #: openexpress/data/io.github.tomaszbojanowski.OpenExpress.metainfo.xml.in
 msgid "No telemetry"
-msgstr ""
+msgstr "Ingen telemetri"
 
 #: openexpress/data/io.github.tomaszbojanowski.OpenExpress.metainfo.xml.in
 msgid ""
@@ -16752,48 +16855,62 @@ msgid ""
 "Garmin, fēnix, Garmin Connect and Garmin Express are trademarks of Garmin "
 "Ltd. or its subsidiaries."
 msgstr ""
+"Engångskonfigurationen läser de data som behövs för att kommunicera med "
+"Garmins servrar från din egen kopia av den officiella Garmin Express-"
+"installationsfilen för Windows. openExpress är inte knutet till, godkänt av "
+"eller stött av Garmin Ltd. Garmin, fēnix, Garmin Connect och Garmin Express "
+"är varumärken som tillhör Garmin Ltd. eller dess dotterbolag."
 
 #: openexpress/data/io.github.tomaszbojanowski.OpenExpress.metainfo.xml.in
 msgid ""
 "The page of an activity: its numbers and its track coloured by heart rate"
-msgstr ""
+msgstr "En aktivitets sida med statistik och spåret färgat efter puls"
 
 #: openexpress/data/io.github.tomaszbojanowski.OpenExpress.metainfo.xml.in
 msgid ""
 "The start page: the devices connected and those seen before, with labels "
 "such as Update available"
 msgstr ""
+"Startsidan med anslutna och tidigare sedda enheter samt etiketter som "
+"Uppdatering tillgänglig"
 
 #: openexpress/data/io.github.tomaszbojanowski.OpenExpress.metainfo.xml.in
 msgid ""
 "Software updates: the device software and two more updates offered for it"
 msgstr ""
+"Programuppdateringar med enhetens programvara och ytterligare två erbjudna "
+"uppdateringar"
 
 #: openexpress/data/io.github.tomaszbojanowski.OpenExpress.metainfo.xml.in
 msgid ""
 "The device page: the sensors on the Garmin Connect account with their "
 "batteries, and solar charging"
 msgstr ""
+"Enhetssidan med sensorerna på Garmin Connect-kontot, deras batterinivåer och "
+"solladdning"
 
 #: openexpress/data/io.github.tomaszbojanowski.OpenExpress.metainfo.xml.in
 msgid "Maps on the device and free maps to install"
-msgstr ""
+msgstr "Kartor på enheten och kostnadsfria kartor att installera"
 
 #: openexpress/data/io.github.tomaszbojanowski.OpenExpress.metainfo.xml.in
 msgid "Connect IQ apps"
-msgstr ""
+msgstr "Connect IQ-appar"
 
 #: openexpress/data/io.github.tomaszbojanowski.OpenExpress.metainfo.xml.in
 msgid "Music, podcasts and audiobooks"
-msgstr ""
+msgstr "Musik, poddar och ljudböcker"
 
 #: openexpress/data/io.github.tomaszbojanowski.OpenExpress.metainfo.xml.in
 msgid ""
 "Activities: what is new since the last connection, and the year at a glance"
 msgstr ""
+"Aktiviteter: vad som är nytt sedan senaste anslutningen och en överblick "
+"över året"
 
 #: openexpress/data/io.github.tomaszbojanowski.OpenExpress.metainfo.xml.in
 msgid ""
 "Device Status: the device's crashes in the last 30 days and its storage by "
 "kind of file"
 msgstr ""
+"Enhetsstatus: krascher de senaste 30 dagarna och lagringsutrymme per filtyp"
