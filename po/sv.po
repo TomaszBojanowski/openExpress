@@ -8,7 +8,7 @@ msgstr ""
 "Project-Id-Version: openexpress 0.23.0\n"
 "Report-Msgid-Bugs-To: \n"
 "POT-Creation-Date: 2026-12-27 21:09+0100\n"
-"PO-Revision-Date: 2026-12-28 16:26+0000\n"
+"PO-Revision-Date: 2026-12-28 16:27+0000\n"
 "Last-Translator: Daniel Nylander "
 "<yeagersthlm2@users.noreply.hosted.weblate.org>\n"
 "Language-Team: Swedish <https://hosted.weblate.org/projects/openexpress/"
@@ -7981,27 +7981,27 @@ msgstr "Nästa"
 #: openexpress/gui/apps_page.py
 #, python-brace-format
 msgid "Reading the Copies of the App List…"
-msgstr ""
+msgstr "Läser kopiorna av applistan …"
 
 #. TRANSLATORS: heading of the error when the copies of the app list (made
 #. before each change of the apps) could not be read
 #: openexpress/gui/apps_page.py
 #, python-brace-format
 msgid "Copies of the App List Not Read"
-msgstr ""
+msgstr "Kopiorna av applistan kunde inte läsas"
 
 #. TRANSLATORS: heading of the confirmation before the order of the apps on the device is
 #. restored from a copy
 #: openexpress/gui/apps_page.py
 #, python-brace-format
 msgid "Restore This Order?"
-msgstr ""
+msgstr "Återställ den här ordningen?"
 
 #. TRANSLATORS: answer that restores the order of the apps from the chosen copy
 #: openexpress/gui/apps_page.py
 #, python-brace-format
 msgid "Restore the Order"
-msgstr ""
+msgstr "Återställ ordningen"
 
 #. TRANSLATORS: toasts after the order of the apps was restored from a copy
 #: openexpress/gui/apps_page.py
@@ -8010,17 +8010,19 @@ msgid ""
 "Wrote the new order to the device; it takes effect after the device is "
 "unplugged"
 msgstr ""
+"Den nya ordningen skrevs till enheten och börjar gälla när enheten kopplas "
+"från"
 
 #: openexpress/gui/apps_page.py
 #, python-brace-format
 msgid "The apps on the device are already in this order"
-msgstr ""
+msgstr "Apparna på enheten har redan den här ordningen"
 
 #. TRANSLATORS: shown while the order of the apps on the device is restored from a copy
 #: openexpress/gui/apps_page.py
 #, python-brace-format
 msgid "Restoring the Order…"
-msgstr ""
+msgstr "Återställer ordningen …"
 
 #. TRANSLATORS: the last line of the confirmation before installing apps that ask for
 #. new permissions, under what each of them asks for: "it"/"them" are the apps
@@ -8029,22 +8031,22 @@ msgstr ""
 msgid "openExpress installs it only if you allow its new permissions."
 msgid_plural ""
 "openExpress installs them only if you allow their new permissions."
-msgstr[0] ""
-msgstr[1] ""
+msgstr[0] "openExpress installerar den bara om du tillåter dess nya behörigheter."
+msgstr[1] "openExpress installerar dem bara om du tillåter deras nya behörigheter."
 
 #. TRANSLATORS: button of the confirmation about new permissions: skip the apps that
 #. ask for them and install or update only the others
 #: openexpress/gui/apps_page.py
 #, python-brace-format
 msgid "Skip These Apps"
-msgstr ""
+msgstr "Hoppa över dessa appar"
 
 #. TRANSLATORS: button of the confirmation about new permissions: install the apps and allow
 #. what they ask for
 #: openexpress/gui/apps_page.py
 #, python-brace-format
 msgid "Allow"
-msgstr ""
+msgstr "Tillåt"
 
 #. TRANSLATORS: heading of the confirmation before installing apps that ask for new
 #. permissions ({count}: how many apps, more than one)
@@ -8052,39 +8054,39 @@ msgstr ""
 #, python-brace-format
 msgid "Allow New Permissions?"
 msgid_plural "Allow New Permissions for {count} Apps?"
-msgstr[0] ""
-msgstr[1] ""
+msgstr[0] "Tillåt nya behörigheter?"
+msgstr[1] "Tillåt nya behörigheter för {count} appar?"
 
 #. TRANSLATORS: heading of the error when apps could not be installed or
 #. updated on the device
 #: openexpress/gui/apps_page.py
 #, python-brace-format
 msgid "Apps Not Installed"
-msgstr ""
+msgstr "Apparna installerades inte"
 
 #. TRANSLATORS: heading of the message after some of the apps chosen were
 #. installed and others not (the text says which and why)
 #: openexpress/gui/apps_page.py
 #, python-brace-format
 msgid "Not All Apps Installed"
-msgstr ""
+msgstr "Alla appar installerades inte"
 
 #: openexpress/gui/apps_page.py
 #, python-brace-format
 msgid "Queued in Garmin Connect"
-msgstr ""
+msgstr "I kö i Garmin Connect"
 
 #. TRANSLATORS: toast after apps were installed ({names}: their names,
 #. comma-separated)
 #: openexpress/gui/apps_page.py
 #, python-brace-format
 msgid "Installed {names}"
-msgstr ""
+msgstr "Installerade {names}"
 
 #: openexpress/gui/apps_page.py
 #, python-brace-format
 msgid "Installing Apps…"
-msgstr ""
+msgstr "Installerar appar …"
 
 #: openexpress/gui/apps_page.py
 #, python-brace-format
@@ -8097,12 +8099,18 @@ msgid_plural ""
 "They wait in the queue in Garmin Connect and will be installed by the phone "
 "or Garmin Express."
 msgstr[0] ""
+"{names}: openExpress kan ännu inte installera den här appen på enheten via "
+"USB. Den väntar i kön i Garmin Connect och installeras av telefonen eller "
+"Garmin Express."
 msgstr[1] ""
+"{names}: openExpress kan ännu inte installera dessa appar på enheten via "
+"USB. De väntar i kön i Garmin Connect och installeras av telefonen eller "
+"Garmin Express."
 
 #: openexpress/gui/apps_page.py
 #, python-brace-format
 msgid "Here you can only remove it from the app list of your Garmin account."
-msgstr ""
+msgstr "Här kan du bara ta bort den från applistan på ditt Garmin-konto."
 
 #: openexpress/gui/apps_page.py
 #, python-brace-format
@@ -8112,26 +8120,30 @@ msgid ""
 "\n"
 "Here you can only remove it from the app list of your Garmin account."
 msgstr ""
+"{name} kan inte tas bort via USB eftersom enheten inte visar några appfiler. "
+"Ta bort den på själva enheten eller i Garmin Connect på telefonen.\n"
+"\n"
+"Här kan du bara ta bort den från applistan på ditt Garmin-konto."
 
 #. TRANSLATORS: shown while an app or a map is removed ({name}: its name)
 #: openexpress/gui/apps_page.py openexpress/gui/courses_page.py
 #: openexpress/gui/maps_page.py
 #, python-brace-format
 msgid "Removing {name}…"
-msgstr ""
+msgstr "Tar bort {name} …"
 
 #. TRANSLATORS: toast after an app was removed from the account's list of apps
 #: openexpress/gui/apps_page.py
 #, python-brace-format
 msgid "Removed {name} from the app list of your Garmin account"
-msgstr ""
+msgstr "Tog bort {name} från applistan på ditt Garmin-konto"
 
 #. TRANSLATORS: heading of the error when an app could not be removed (from the
 #. device or from the account's list of apps)
 #: openexpress/gui/apps_page.py
 #, python-brace-format
 msgid "App Not Removed"
-msgstr ""
+msgstr "Appen togs inte bort"
 
 #. TRANSLATORS: heading of the confirmation before an app or a map is removed ({name}: its
 #. name)
@@ -8140,14 +8152,14 @@ msgstr ""
 #: openexpress/gui/music_page.py
 #, python-brace-format
 msgid "Remove {name}?"
-msgstr ""
+msgstr "Ta bort {name}?"
 
 #. TRANSLATORS: answer: removes the app only from the account's list of apps, not
 #. from the device
 #: openexpress/gui/apps_page.py
 #, python-brace-format
 msgid "Remove From Account"
-msgstr ""
+msgstr "Ta bort från kontot"
 
 #: openexpress/gui/apps_page.py
 #, python-brace-format
@@ -8156,31 +8168,34 @@ msgid ""
 "connection; the device disappears from the file manager for a moment. The "
 "device finishes the removal after it is unplugged."
 msgstr ""
+"Appen och dess inställningar raderas från enheten via en direkt USB-"
+"anslutning. Enheten försvinner en kort stund från filhanteraren. "
+"Borttagningen slutförs när enheten kopplas från."
 
 #: openexpress/gui/apps_page.py
 #, python-brace-format
 msgid "The app and its settings will be deleted from the device."
-msgstr ""
+msgstr "Appen och dess inställningar raderas från enheten."
 
 #. TRANSLATORS: heading of the message after an app was removed from the
 #. device and the account could not be asked to take it off its list
 #: openexpress/gui/apps_page.py
 #, python-brace-format
 msgid "Still in Your Account"
-msgstr ""
+msgstr "Finns kvar på ditt konto"
 
 #. TRANSLATORS: toasts after an app was removed from the device ({name}: its
 #. name); the second when a direct USB connection wrote the change
 #: openexpress/gui/apps_page.py
 #, python-brace-format
 msgid "Removed {name}; the device finishes the removal after it is unplugged"
-msgstr ""
+msgstr "Tog bort {name}. Enheten slutför borttagningen när den kopplas från"
 
 #: openexpress/gui/apps_page.py openexpress/gui/courses_page.py
 #: openexpress/gui/maps_page.py
 #, python-brace-format
 msgid "Removed {name}"
-msgstr ""
+msgstr "Tog bort {name}"
 
 #. TRANSLATORS: answer: removes the app from the device and also from the account's
 #. list of apps; keep it short: about 25 characters fit a question in the narrowest
@@ -8188,7 +8203,7 @@ msgstr ""
 #: openexpress/gui/apps_page.py
 #, python-brace-format
 msgid "Remove From Account Too"
-msgstr ""
+msgstr "Ta även bort från kontot"
 
 #. TRANSLATORS: button that removes an app, map or music file from the device; also
 #. the tooltip of a trash button
@@ -8205,32 +8220,32 @@ msgstr "Ta bort"
 #: openexpress/gui/apps_page.py
 #, python-brace-format
 msgid "{name} enabled"
-msgstr ""
+msgstr "{name} aktiverad"
 
 #. TRANSLATORS: toast after a Connect IQ app is turned off on the device ({name}:
 #. the app)
 #: openexpress/gui/apps_page.py
 #, python-brace-format
 msgid "{name} disabled"
-msgstr ""
+msgstr "{name} inaktiverad"
 
 #: openexpress/gui/apps_page.py
 #, python-brace-format
 msgid "Saving…"
-msgstr ""
+msgstr "Sparar …"
 
 #. TRANSLATORS: heading of the error when an app could not be turned on or
 #. off on the device
 #: openexpress/gui/apps_page.py
 #, python-brace-format
 msgid "Change Not Saved"
-msgstr ""
+msgstr "Ändringen sparades inte"
 
 #. TRANSLATORS: for a screen reader: the map in the confirmation before a GPX file is copied
 #: openexpress/gui/course_map.py
 #, python-brace-format
 msgid "Map of the GPX file"
-msgstr ""
+msgstr "Karta över GPX-filen"
 
 #. TRANSLATORS: the points of a track of a GPX file, on the Courses page (not its
 #. waypoints)
@@ -8239,8 +8254,8 @@ msgstr ""
 msgctxt "course file"
 msgid "{count} track point"
 msgid_plural "{count} track points"
-msgstr[0] ""
-msgstr[1] ""
+msgstr[0] "{count} spårpunkt"
+msgstr[1] "{count} spårpunkter"
 
 #. TRANSLATORS: the points of a route of a GPX file, on the Courses page (not its waypoints)
 #: openexpress/gui/courses_page.py
@@ -8248,38 +8263,38 @@ msgstr[1] ""
 msgctxt "course file"
 msgid "{count} route point"
 msgid_plural "{count} route points"
-msgstr[0] ""
-msgstr[1] ""
+msgstr[0] "{count} ruttpunkt"
+msgstr[1] "{count} ruttpunkter"
 
 #. TRANSLATORS: what a GPX file holds, on the Courses page: one track
 #: openexpress/gui/courses_page.py
 #, python-brace-format
 msgctxt "course file"
 msgid "track"
-msgstr ""
+msgstr "spår"
 
 #: openexpress/gui/courses_page.py
 #, python-brace-format
 msgctxt "course file"
 msgid "{count} track, {distance}"
 msgid_plural "{count} tracks, {distance}"
-msgstr[0] ""
-msgstr[1] ""
+msgstr[0] "{count} spår, {distance}"
+msgstr[1] "{count} spår, {distance}"
 
 #. TRANSLATORS: what a GPX file holds, on the Courses page: one route
 #: openexpress/gui/courses_page.py
 #, python-brace-format
 msgctxt "course file"
 msgid "route"
-msgstr ""
+msgstr "rutt"
 
 #: openexpress/gui/courses_page.py
 #, python-brace-format
 msgctxt "course file"
 msgid "{count} route"
 msgid_plural "{count} routes"
-msgstr[0] ""
-msgstr[1] ""
+msgstr[0] "{count} rutt"
+msgstr[1] "{count} rutter"
 
 #. TRANSLATORS: what a GPX file holds, on the Courses page: its waypoints, which the
 #. device saves as saved locations
@@ -8288,8 +8303,8 @@ msgstr[1] ""
 msgctxt "course file"
 msgid "{count} waypoint"
 msgid_plural "{count} waypoints"
-msgstr[0] ""
-msgstr[1] ""
+msgstr[0] "{count} brytpunkt"
+msgstr[1] "{count} brytpunkter"
 
 #. TRANSLATORS: banner of the Courses page: GPX files copied to the device that it has not
 #. imported yet (it does when it is unplugged)
@@ -8298,71 +8313,72 @@ msgstr[1] ""
 #, python-brace-format
 msgid "{count} file waiting – unplug the device so it can import it"
 msgid_plural "{count} files waiting – unplug the device so it can import them"
-msgstr[0] ""
-msgstr[1] ""
+msgstr[0] "{count} fil väntar – koppla från enheten så att den kan importera den"
+msgstr[1] "{count} filer väntar – koppla från enheten så att den kan importera dem"
 
 #. TRANSLATORS: heading of the confirmation before a course or a GPX file waiting for the device
 #. is removed from it
 #: openexpress/gui/courses_page.py
 #, python-brace-format
 msgid "Remove “{name}” From the Device?"
-msgstr ""
+msgstr "Ta bort ”{name}” från enheten?"
 
 #. TRANSLATORS: toast after a GPX file was copied to the device; {name}: its course's name,
 #. else the file's
 #: openexpress/gui/courses_page.py
 #, python-brace-format
 msgid "Copied {name}; unplug the device so it can import the file"
-msgstr ""
+msgstr "Kopierade {name}. Koppla från enheten så att den kan importera filen"
 
 #. TRANSLATORS: heading of the confirmation before a GPX file of waypoints only is copied
 #: openexpress/gui/courses_page.py
 #, python-brace-format
 msgid "Copy the Waypoints to the Device?"
-msgstr ""
+msgstr "Kopiera brytpunkterna till enheten?"
 
 #. TRANSLATORS: heading of the confirmation before a GPX file is copied to the device
 #: openexpress/gui/courses_page.py
 #, ignore-same-plurals, python-brace-format
 msgid "Copy the Course to the Device?"
 msgid_plural "Copy the Courses to the Device?"
-msgstr[0] ""
-msgstr[1] ""
+msgstr[0] "Kopiera banan till enheten?"
+msgstr[1] "Kopiera banorna till enheten?"
 
 #: openexpress/gui/courses_page.py
 #, python-brace-format
 msgid "No Courses on the Device"
-msgstr ""
+msgstr "Inga banor på enheten"
 
 #: openexpress/gui/courses_page.py
 #, python-brace-format
 msgid ""
 "Copy a GPX file with a track or a route – the device turns it into a course"
 msgstr ""
+"Kopiera en GPX-fil med ett spår eller en rutt så gör enheten en bana av den"
 
 #: openexpress/gui/courses_page.py
 #, python-brace-format
 msgid "Add Course…"
-msgstr ""
+msgstr "Lägg till bana …"
 
 #. TRANSLATORS: group of the Courses page: the device's saved locations
 #: openexpress/gui/courses_page.py
 #, python-brace-format
 msgctxt "courses"
 msgid "Saved Locations"
-msgstr ""
+msgstr "Sparade platser"
 
 #. TRANSLATORS: the row of the saved locations kept on the device
 #: openexpress/gui/courses_page.py
 #, python-brace-format
 msgctxt "saved locations"
 msgid "On the Device"
-msgstr ""
+msgstr "På enheten"
 
 #: openexpress/gui/courses_page.py
 #, python-brace-format
 msgid "Waypoints from GPX files and locations saved on the device"
-msgstr ""
+msgstr "Brytpunkter från GPX-filer och platser sparade på enheten"
 
 #. TRANSLATORS: in place of how many saved locations the device keeps, when its
 #. locations file does not read whole
@@ -8370,13 +8386,13 @@ msgstr ""
 #, python-brace-format
 msgctxt "saved locations"
 msgid "Could not be counted"
-msgstr ""
+msgstr "Kunde inte räknas"
 
 #. TRANSLATORS: tooltip of Add Course… on the Courses page
 #: openexpress/gui/courses_page.py
 #, python-brace-format
 msgid "Copy a GPX file to the device (experimental)"
-msgstr ""
+msgstr "Kopiera en GPX-fil till enheten (experimentellt)"
 
 #. TRANSLATORS: the entry of the confirmation before a GPX file is copied: the name the
 #. device gives the course
@@ -8384,28 +8400,28 @@ msgstr ""
 #, python-brace-format
 msgctxt "course"
 msgid "Course Name"
-msgstr ""
+msgstr "Banans namn"
 
 #. TRANSLATORS: a line of the confirmation before a GPX file is copied: what the file holds
 #: openexpress/gui/courses_page.py
 #, python-brace-format
 msgctxt "course"
 msgid "Contents"
-msgstr ""
+msgstr "Innehåll"
 
 #. TRANSLATORS: a line of the confirmation before a GPX file is copied: its name and size there
 #: openexpress/gui/courses_page.py
 #, python-brace-format
 msgctxt "course"
 msgid "File on the Device"
-msgstr ""
+msgstr "Fil på enheten"
 
 #. TRANSLATORS: a line of the confirmation before a GPX file is copied: the space left after it
 #: openexpress/gui/courses_page.py
 #, python-brace-format
 msgctxt "course"
 msgid "Free After Copying"
-msgstr ""
+msgstr "Ledigt efter kopiering"
 
 #. TRANSLATORS: the Courses page of a device that takes GPX files in a folder of its own
 #. ({folder}, e.g. GPX), not in Garmin/NewFiles, where openExpress copies them
@@ -8415,82 +8431,84 @@ msgid ""
 "This device takes GPX files in its own folder {folder}, where openExpress "
 "does not copy them"
 msgstr ""
+"Enheten tar emot GPX-filer i sin egen mapp {folder}, dit openExpress inte "
+"kopierar dem"
 
 #. TRANSLATORS: the Courses page of a device that does not take GPX files
 #: openexpress/gui/courses_page.py
 #, python-brace-format
 msgid "This device does not make courses of GPX files"
-msgstr ""
+msgstr "Enheten skapar inga banor av GPX-filer"
 
 #. TRANSLATORS: group of the Courses page: the courses the device keeps
 #: openexpress/gui/courses_page.py
 #, python-brace-format
 msgctxt "courses"
 msgid "On the Device"
-msgstr ""
+msgstr "På enheten"
 
 #. TRANSLATORS: a row of the Courses page when the courses could not be read
 #: openexpress/gui/courses_page.py
 #, python-brace-format
 msgid "Courses"
-msgstr ""
+msgstr "Banor"
 
 #: openexpress/gui/courses_page.py
 #, python-brace-format
 msgid "Could not be read from the device"
-msgstr ""
+msgstr "Kunde inte läsas från enheten"
 
 #. TRANSLATORS: group of the Courses page: GPX files the device has not imported yet
 #: openexpress/gui/courses_page.py
 #, python-brace-format
 msgctxt "courses"
 msgid "Waiting for the Device"
-msgstr ""
+msgstr "Väntar på enheten"
 
 #. TRANSLATORS: a row of the Courses page when the GPX files waiting for the
 #. device could not be read
 #: openexpress/gui/courses_page.py
 #, python-brace-format
 msgid "Files Waiting"
-msgstr ""
+msgstr "Väntande filer"
 
 #: openexpress/gui/courses_page.py
 #, python-brace-format
 msgid "Choose a GPX File"
-msgstr ""
+msgstr "Välj en GPX-fil"
 
 #: openexpress/gui/courses_page.py
 #, python-brace-format
 msgid "GPX files (*.gpx)"
-msgstr ""
+msgstr "GPX-filer (*.gpx)"
 
 #: openexpress/gui/courses_page.py openexpress/gui/maps_page.py
 #: openexpress/gui/music_page.py openexpress/gui/preferences.py
 #, python-brace-format
 msgid "Choose a file stored on this computer"
-msgstr ""
+msgstr "Välj en fil som är sparad på datorn"
 
 #. TRANSLATORS: title of the message why a GPX file was not copied
 #: openexpress/gui/courses_page.py
 #, python-brace-format
 msgid "Course Not Added"
-msgstr ""
+msgstr "Banan lades inte till"
 
 #. TRANSLATORS: title of the message why a course or a waiting file was not removed
 #: openexpress/gui/courses_page.py
 #, python-brace-format
 msgid "Course Not Removed"
-msgstr ""
+msgstr "Banan togs inte bort"
 
 #: openexpress/gui/courses_page.py openexpress/gui/maps_page.py
 #, python-brace-format
 msgid "Checking the File…"
-msgstr ""
+msgstr "Kontrollerar filen …"
 
 #: openexpress/gui/courses_page.py
 #, python-brace-format
 msgid "Copying the Course…"
-msgstr ""
+msgstr "Kopierar banan …"
 
 #. TRANSLATORS: button
 #: openexpress/gui/courses_page.py openexpress/gui/maps_page.py
@@ -8506,6 +8524,8 @@ msgid ""
 "If the device is not locked and is not asking for anything, unplug the cable "
 "and plug it in again."
 msgstr ""
+"Om enheten inte är låst och inte frågar efter något, koppla från kabeln och "
+"anslut den igen."
 
 #. TRANSLATORS: the same, after the sentence about a PIN, which names the device already
 #: openexpress/gui/detection.py
@@ -8514,61 +8534,63 @@ msgid ""
 "If it is not locked and is not asking for anything, unplug the cable and "
 "plug it in again."
 msgstr ""
+"Om enheten inte är låst och inte frågar efter något, koppla från kabeln och "
+"anslut den igen."
 
 #: openexpress/gui/detection.py
 #, python-brace-format
 msgid "Device Not Ready"
-msgstr ""
+msgstr "Enheten är inte klar"
 
 #: openexpress/gui/detection.py
 #, python-brace-format
 msgid "This takes a moment after the cable is plugged in."
-msgstr ""
+msgstr "Det tar en liten stund efter att kabeln anslutits."
 
 #: openexpress/gui/detection.py
 #, ignore-reused, python-brace-format
 msgid "Device Starting…"
-msgstr ""
+msgstr "Enheten startar …"
 
 #: openexpress/gui/detection.py openexpress/gui/device_page.py
 #, python-brace-format
 msgid ""
 "Connect your Garmin device with a USB cable. It will be detected "
 "automatically."
-msgstr ""
+msgstr "Anslut din Garmin-enhet med en USB-kabel. Den identifieras automatiskt."
 
 #. TRANSLATORS: title while a drive ejected by openExpress is still plugged in
 #: openexpress/gui/detection.py
 #, python-brace-format
 msgid "Device Ejected"
-msgstr ""
+msgstr "Enheten har matats ut"
 
 #: openexpress/gui/detection.py
 #, python-brace-format
 msgid "This takes a moment after the cable is plugged in"
-msgstr ""
+msgstr "Det tar en liten stund efter att kabeln anslutits"
 
 #: openexpress/gui/detection.py
 #, python-brace-format
 msgid "Device Not Opened"
-msgstr ""
+msgstr "Enheten öppnades inte"
 
 #: openexpress/gui/detection.py
 #, python-brace-format
 msgid "Opening the Device…"
-msgstr ""
+msgstr "Öppnar enheten …"
 
 #. TRANSLATORS: subtitle of the row "Backup" of a device without one
 #: openexpress/gui/device_page.py
 #, python-brace-format
 msgid "No backup yet"
-msgstr ""
+msgstr "Ingen säkerhetskopia ännu"
 
 #. TRANSLATORS: subtitle of the row "Backup": when the last backup was made
 #: openexpress/gui/device_page.py
 #, python-brace-format
 msgid "Last on {when}"
-msgstr ""
+msgstr "Senast {when}"
 
 #. TRANSLATORS: subtitle of the row "Backup", after "Last on …": how many backups
 #. there are
@@ -8576,40 +8598,40 @@ msgstr ""
 #, python-brace-format
 msgid "{count} backup"
 msgid_plural "{count} backups"
-msgstr[0] ""
-msgstr[1] ""
+msgstr[0] "{count} säkerhetskopia"
+msgstr[1] "{count} säkerhetskopior"
 
 #. TRANSLATORS: message after a backup of the device ({size}: "34.4 MB")
 #: openexpress/gui/device_page.py
 #, python-brace-format
 msgid "Backup made: {count} file ({size})"
 msgid_plural "Backup made: {count} files ({size})"
-msgstr[0] ""
-msgstr[1] ""
+msgstr[0] "Säkerhetskopia skapad: {count} fil ({size})"
+msgstr[1] "Säkerhetskopia skapad: {count} filer ({size})"
 
 #: openexpress/gui/device_page.py
 #, python-brace-format
 msgid "Backup Incomplete"
-msgstr ""
+msgstr "Säkerhetskopian är ofullständig"
 
 #. TRANSLATORS: Garmin's name of the setting (in Polish its manuals say "Podstawowe urządzenie
 #. noszone na ciele")
 #: openexpress/gui/device_page.py openexpress/gui/start_window.py
 #, ignore-reused, python-brace-format
 msgid "Primary Wearable"
-msgstr ""
+msgstr "Primär bärbar enhet"
 
 #. TRANSLATORS: button beside "Primary Wearable" or "Primary Training Device": makes this
 #. device the account's primary one
 #: openexpress/gui/device_page.py
 #, python-brace-format
 msgid "Set as Primary"
-msgstr ""
+msgstr "Ange som primär"
 
 #: openexpress/gui/device_page.py
 #, python-brace-format
 msgid "Change the Primary Wearable?"
-msgstr ""
+msgstr "Ändra primär bärbar enhet?"
 
 #: openexpress/gui/device_page.py
 #, python-brace-format
@@ -8619,34 +8641,38 @@ msgid ""
 "Current: {old}\n"
 "New: {new}"
 msgstr ""
+"Steg och sömn i Garmin Connect kommer från den primära bärbara enheten.\n"
+"\n"
+"Nuvarande: {old}\n"
+"Ny: {new}"
 
 #. TRANSLATORS: button that makes this device the primary training device
 #: openexpress/gui/device_page.py
 #, python-brace-format
 msgid "Change"
-msgstr ""
+msgstr "Ändra"
 
 #: openexpress/gui/device_page.py
 #, python-brace-format
 msgid "Primary wearable changed"
-msgstr ""
+msgstr "Primär bärbar enhet ändrades"
 
 #: openexpress/gui/device_page.py
 #, python-brace-format
 msgid "Changing the Primary Wearable…"
-msgstr ""
+msgstr "Ändrar primär bärbar enhet …"
 
 #. TRANSLATORS: heading of the error when the primary wearable could not be
 #. changed on the account
 #: openexpress/gui/device_page.py
 #, python-brace-format
 msgid "Primary Wearable Not Changed"
-msgstr ""
+msgstr "Primär bärbar enhet ändrades inte"
 
 #: openexpress/gui/device_page.py
 #, python-brace-format
 msgid "Device Picture"
-msgstr ""
+msgstr "Bild på enheten"
 
 #: openexpress/gui/device_page.py
 #, python-brace-format
