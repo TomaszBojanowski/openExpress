@@ -569,14 +569,17 @@ class GarminClient:
     def software_updates(self, device_xml: bytes, include_reinstalls: bool = False,
                          fresh: bool = False) -> dict:
         """The updates offered to the device; kept by its GarminDevice.xml (answers), so that
-        the device page and its page Updates share one answer. `fresh`: asked anew."""
+        the device page and its page Updates share one answer. `fresh`: asked anew. The server
+        lists the updates also when there are none (an empty list): an answer without the list
+        is an error, never "no updates", and is not kept."""
         def ask():
-            return self._omt(
+            # TRANSLATORS: name of a server request (looking for device software updates), shown
+            # before an error
+            what = _("Software update check")
+            answer = self._omt(
                 "POST",
                 "api/device-software/v1/updates",
-                # TRANSLATORS: name of a server request (looking for device software updates), shown
-                # before an error
-                _("Software update check"),
+                what,
                 params={"filter": "all"} if include_reinstalls else None,
                 json={
                     "garminDeviceXml": device_xml.decode("utf-8"),
@@ -584,6 +587,9 @@ class GarminClient:
                     "clientInfo": {},
                 },
             )
+            if not isinstance(answer, dict) or not isinstance(answer.get("updates"), list):
+                raise ApiError(unexpected_answer_text(what))
+            return answer
 
         return answers.ANSWERS.ask(
             answers.SOFTWARE_UPDATES,
