@@ -12237,160 +12237,160 @@ msgstr "Programvara {version} (Garmin Connect)"
 #: openexpress/gui/words.py
 #, python-brace-format
 msgid "Reading…"
-msgstr ""
+msgstr "Läser …"
 
 #: openexpress/gui/words.py
 #, python-brace-format
 msgid "{free} free of {total}"
-msgstr ""
+msgstr "{free} ledigt av {total}"
 
 #. TRANSLATORS: free space on the device when its capacity is not known; {size}: e.g. "3.2 GB"
 #: openexpress/gui/words.py
 #, python-brace-format
 msgid "{size} free"
-msgstr ""
+msgstr "{size} ledigt"
 
 #. TRANSLATORS: line of the confirmation before a map is installed or copied, when the device
 #. does not say how much space is free
 #: openexpress/gui/words.py
 #, python-brace-format
 msgid "Free space on the device: unknown"
-msgstr ""
+msgstr "Ledigt utrymme på enheten: okänt"
 
 #. TRANSLATORS: line of the confirmation before a map is installed or copied: {size} more
 #. would have to be free
 #: openexpress/gui/words.py
 #, python-brace-format
 msgid "Not enough space on the device: {size} missing"
-msgstr ""
+msgstr "Otillräckligt utrymme på enheten: {size} saknas"
 
 #. TRANSLATORS: line of the confirmation before a map is installed: the space free once it
 #. is installed
 #: openexpress/gui/words.py
 #, python-brace-format
 msgid "Free space after installing: {free}"
-msgstr ""
+msgstr "Ledigt utrymme efter installation: {free}"
 
 #. TRANSLATORS: line of the confirmation before a map is updated: the space free once the
 #. new files are written and the old ones removed
 #: openexpress/gui/words.py
 #, python-brace-format
 msgid "Free space after updating: {free}"
-msgstr ""
+msgstr "Ledigt utrymme efter uppdatering: {free}"
 
 #. TRANSLATORS: line of the confirmation before a map of your own is copied to the device:
 #. the space free once it is copied
 #: openexpress/gui/words.py
 #, python-brace-format
 msgid "Free space after copying: {free}"
-msgstr ""
+msgstr "Ledigt utrymme efter kopiering: {free}"
 
 #. TRANSLATORS: the time of an activity in hours and minutes ("1 h 02 min")
 #. TRANSLATORS: a length of time in hours and minutes
 #: openexpress/gui/words.py openexpress/i18n.py
 #, ignore-same, python-brace-format
 msgid "{hours} h {minutes} min"
-msgstr ""
+msgstr "{hours} h {minutes} min"
 
 #. TRANSLATORS: a length of time in minutes
 #: openexpress/gui/words.py openexpress/i18n.py openexpress/readings.py
 #, ignore-same, python-brace-format
 msgid "{minutes} min"
-msgstr ""
+msgstr "{minutes} min"
 
 #. TRANSLATORS: a length of time in seconds
 #: openexpress/gui/words.py openexpress/i18n.py
 #, python-brace-format
 msgid "{seconds} s"
-msgstr ""
+msgstr "{seconds} s"
 
 #. TRANSLATORS: title of the row of an activity whose file is not a FIT file, in place of its
 #. sport
 #: openexpress/gui/words.py
 #, python-brace-format
 msgid "Unreadable File"
-msgstr ""
+msgstr "Oläsbar fil"
 
 #. TRANSLATORS: in the details of an activity on the Activities page: where it was read
 #: openexpress/gui/words.py
 #, python-brace-format
 msgctxt "activity source"
 msgid "Device"
-msgstr ""
+msgstr "Enhet"
 
 #: openexpress/gui/words.py
 #, python-brace-format
 msgctxt "activity source"
 msgid "Backup of {date}"
-msgstr ""
+msgstr "Säkerhetskopia från {date}"
 
 #: openexpress/gui/words.py
 #, python-brace-format
 msgid "Still being written: unplug the device and plug it in again"
-msgstr ""
+msgstr "Skrivning pågår fortfarande. Koppla från enheten och anslut den igen"
 
 #. TRANSLATORS: title of the page of an activity whose file the device was still writing when
 #. it was connected
 #: openexpress/gui/words.py
 #, python-brace-format
 msgid "Still Being Written"
-msgstr ""
+msgstr "Skrivning pågår fortfarande"
 
 #: openexpress/gui/words.py
 #, python-brace-format
 msgid "Unplug the device and plug it in again"
-msgstr ""
+msgstr "Koppla från enheten och anslut den igen"
 
 #: openexpress/gui/words.py
 #, python-brace-format
 msgid "Damaged file"
-msgstr ""
+msgstr "Skadad fil"
 
 #: openexpress/gui/words.py
 #, python-brace-format
 msgid "The file of this activity could not be read."
-msgstr ""
+msgstr "Filen för den här aktiviteten kunde inte läsas."
 
 #. TRANSLATORS: title of the page of an activity whose file could not be read
 #: openexpress/gui/words.py
 #, python-brace-format
 msgid "Activity Not Read"
-msgstr ""
+msgstr "Aktiviteten lästes inte"
 
 #: openexpress/gui/words.py
 #, python-brace-format
 msgid "The file of this activity could not be read"
-msgstr ""
+msgstr "Filen för den här aktiviteten kunde inte läsas"
 
 #. TRANSLATORS: title of the page of an activity whose file has no summary (no tiles to show)
 #: openexpress/gui/words.py
 #, python-brace-format
 msgid "No Summary"
-msgstr ""
+msgstr "Ingen sammanfattning"
 
 #: openexpress/gui/words.py
 #, python-brace-format
 msgid "This activity has no summary"
-msgstr ""
+msgstr "Aktiviteten saknar sammanfattning"
 
 #: openexpress/gui/words.py
 #, ignore-reused, python-brace-format
 msgid "Reading the Activity…"
-msgstr ""
+msgstr "Läser aktiviteten …"
 
 #. TRANSLATORS: above the rows of the Activities page: how many activities are listed
 #: openexpress/gui/words.py
 #, python-brace-format
 msgid "{count} activity"
 msgid_plural "{count} activities"
-msgstr[0] ""
-msgstr[1] ""
+msgstr[0] "{count} aktivitet"
+msgstr[1] "{count} aktiviteter"
 
 #. TRANSLATORS: on the Activities page: how many activities only a backup has
 #: openexpress/gui/words.py
 #, python-brace-format
 msgid "{count} only in backups"
-msgstr ""
+msgstr "Endast i säkerhetskopior: {count}"
 
 #. TRANSLATORS: under the name of a page (such as "Activities") with a spinner, while the page
 #. waits for another task of the window (a sync, another page reading the device) to end before
@@ -12398,7 +12398,7 @@ msgstr ""
 #: openexpress/gui/words.py
 #, python-brace-format
 msgid "Waiting for another operation to finish."
-msgstr ""
+msgstr "Väntar på att en annan åtgärd ska slutföras."
 
 #. TRANSLATORS: under "Reading Activities…" and the like, while a page reads the device and has
 #. to wait because the device is at work for something else (another program copies files to it,
@@ -12406,7 +12406,7 @@ msgstr ""
 #: openexpress/gui/words.py
 #, python-brace-format
 msgid "The device is busy, so this takes longer."
-msgstr ""
+msgstr "Enheten är upptagen, så det tar längre tid."
 
 #. TRANSLATORS: a banner of the window; {names}: the names of the devices, e.g.
 #. "fēnix 8" or "fēnix 8, Edge 1050"
@@ -12415,8 +12415,8 @@ msgstr ""
 msgid "The device {names} stopped responding. Unplug it and plug it in again."
 msgid_plural ""
 "The devices {names} stopped responding. Unplug them and plug them in again."
-msgstr[0] ""
-msgstr[1] ""
+msgstr[0] "Enheten {names} slutade svara. Koppla från den och anslut den igen."
+msgstr[1] "Enheterna {names} slutade svara. Koppla från dem och anslut dem igen."
 
 #. TRANSLATORS: the same banner, when the name of a device is not known
 #: openexpress/gui/words.py
@@ -12424,106 +12424,106 @@ msgstr[1] ""
 msgid "The device stopped responding. Unplug it and plug it in again."
 msgid_plural ""
 "The devices stopped responding. Unplug them and plug them in again."
-msgstr[0] ""
-msgstr[1] ""
+msgstr[0] "Enheten slutade svara. Koppla från den och anslut den igen."
+msgstr[1] "Enheterna slutade svara. Koppla från dem och anslut dem igen."
 
 #. TRANSLATORS: under the heading of the Activities page: the activities since the device's
 #. connection before this one, on a Monday two to six days back
 #: openexpress/gui/words.py
 #, python-brace-format
 msgid "Since Monday"
-msgstr ""
+msgstr "Sedan måndag"
 
 #. TRANSLATORS: the same, on a Tuesday two to six days back
 #: openexpress/gui/words.py
 #, python-brace-format
 msgid "Since Tuesday"
-msgstr ""
+msgstr "Sedan tisdag"
 
 #. TRANSLATORS: the same, on a Wednesday two to six days back
 #: openexpress/gui/words.py
 #, python-brace-format
 msgid "Since Wednesday"
-msgstr ""
+msgstr "Sedan onsdag"
 
 #. TRANSLATORS: the same, on a Thursday two to six days back
 #: openexpress/gui/words.py
 #, python-brace-format
 msgid "Since Thursday"
-msgstr ""
+msgstr "Sedan torsdag"
 
 #. TRANSLATORS: the same, on a Friday two to six days back
 #: openexpress/gui/words.py
 #, python-brace-format
 msgid "Since Friday"
-msgstr ""
+msgstr "Sedan fredag"
 
 #. TRANSLATORS: the same, on a Saturday two to six days back
 #: openexpress/gui/words.py
 #, python-brace-format
 msgid "Since Saturday"
-msgstr ""
+msgstr "Sedan lördag"
 
 #. TRANSLATORS: the same, on a Sunday two to six days back
 #: openexpress/gui/words.py
 #, python-brace-format
 msgid "Since Sunday"
-msgstr ""
+msgstr "Sedan söndag"
 
 #. TRANSLATORS: under the heading of the Activities page: the activities since the device's
 #. connection before this one, earlier today
 #: openexpress/gui/words.py
 #, python-brace-format
 msgid "Since today"
-msgstr ""
+msgstr "Sedan i dag"
 
 #. TRANSLATORS: the same, the connection before this one yesterday
 #: openexpress/gui/words.py
 #, python-brace-format
 msgid "Since yesterday"
-msgstr ""
+msgstr "Sedan i går"
 
 #. TRANSLATORS: under the heading of the Activities page: the activities since the device's
 #. connection before this one, more than six days ago; {date} in digits, e.g. 2026-11-12
 #: openexpress/gui/words.py
 #, python-brace-format
 msgid "Since {date}"
-msgstr ""
+msgstr "Sedan {date}"
 
 #. TRANSLATORS: heading of the Activities page when none started since the device's
 #. connection before this one
 #: openexpress/gui/words.py
 #, python-brace-format
 msgid "No new activities"
-msgstr ""
+msgstr "Inga nya aktiviteter"
 
 #. TRANSLATORS: above the tiles of the newest activities on the Activities page, when none is
 #. new
 #: openexpress/gui/words.py
 #, python-brace-format
 msgid "Latest"
-msgstr ""
+msgstr "Senaste"
 
 #. TRANSLATORS: heading of the Activities page after the activity journal read a device for
 #. the first time (no connection of it before)
 #: openexpress/gui/words.py
 #, python-brace-format
 msgid "Activity journal started"
-msgstr ""
+msgstr "Aktivitetsjournalen startades"
 
 #. TRANSLATORS: under "Activity journal started"; {date} in digits, e.g. 2024-11-03
 #: openexpress/gui/words.py
 #, python-brace-format
 msgid "{count} activity read from this device, from {date}"
 msgid_plural "{count} activities read from this device, from {date}"
-msgstr[0] ""
-msgstr[1] ""
+msgstr[0] "{count} aktivitet läst från enheten, från {date}"
+msgstr[1] "{count} aktiviteter lästa från enheten, från {date}"
 
 #. TRANSLATORS: the Activities page while the activity journal reads the device's activities
 #: openexpress/gui/words.py
 #, python-brace-format
 msgid "Reading the activities of this device…"
-msgstr ""
+msgstr "Läser aktiviteterna på enheten …"
 
 #. TRANSLATORS: under the heading of the Activities page, when the device deleted activities
 #. the journal had not read yet (too many between two connections, or the journal was off)
@@ -12532,6 +12532,8 @@ msgstr ""
 msgid ""
 "Some older activities left the device before openExpress could record them"
 msgstr ""
+"Vissa äldre aktiviteter försvann från enheten innan openExpress kunde "
+"registrera dem"
 
 #. TRANSLATORS: at the bottom of the Activities page, beside Show All: the activities still
 #. on the device that are not new
@@ -12539,8 +12541,8 @@ msgstr ""
 #, python-brace-format
 msgid "{count} earlier activity on this device"
 msgid_plural "{count} earlier activities on this device"
-msgstr[0] ""
-msgstr[1] ""
+msgstr[0] "{count} tidigare aktivitet på enheten"
+msgstr[1] "{count} tidigare aktiviteter på enheten"
 
 #. TRANSLATORS: on the tile of an activity: Garmin Connect has this activity, as far as
 #. this computer's syncs know
@@ -12548,7 +12550,7 @@ msgstr[1] ""
 #, python-brace-format
 msgctxt "upload state"
 msgid "Uploaded"
-msgstr ""
+msgstr "Uppladdad"
 
 #. TRANSLATORS: on the tile of an activity: Garmin did not accept its file, which is not
 #. sent again
@@ -12556,7 +12558,7 @@ msgstr ""
 #, python-brace-format
 msgctxt "upload state"
 msgid "Rejected by Garmin"
-msgstr ""
+msgstr "Avvisad av Garmin"
 
 #. TRANSLATORS: on the tile of an activity: its upload to Garmin Connect failed and is tried
 #. again at the next sync
@@ -12564,38 +12566,38 @@ msgstr ""
 #, python-brace-format
 msgctxt "upload state"
 msgid "Not uploaded yet"
-msgstr ""
+msgstr "Inte uppladdad ännu"
 
 #. TRANSLATORS: a distance in miles on the Activities page ("33.0 mi")
 #: openexpress/gui/words.py
 #, python-brace-format
 msgid "{value} mi"
-msgstr ""
+msgstr "{value} mi"
 
 #. TRANSLATORS: a distance in kilometres on the page of an activity ("10.24 km")
 #: openexpress/gui/words.py
 #, python-brace-format
 msgid "{distance} km"
-msgstr ""
+msgstr "{distance} km"
 
 #. TRANSLATORS: an ascent in feet on the Activities page ("2930 ft")
 #: openexpress/gui/words.py
 #, python-brace-format
 msgid "{value} ft"
-msgstr ""
+msgstr "{value} ft"
 
 #. TRANSLATORS: a distance or an ascent in whole metres on the page of an activity
 #: openexpress/gui/words.py
 #, python-brace-format
 msgid "{metres} m"
-msgstr ""
+msgstr "{metres} m"
 
 #. TRANSLATORS: heading of the year on the Activities page when it has no activity yet;
 #. {year} in digits, e.g. 2027
 #: openexpress/gui/words.py
 #, python-brace-format
 msgid "No activities in {year} yet"
-msgstr ""
+msgstr "Inga aktiviteter under {year} ännu"
 
 #. TRANSLATORS: heading of the year on the Activities page when the activities of the
 #. device are known only from a day of it on; {date} in digits, e.g. 2026-03-14
@@ -12604,16 +12606,16 @@ msgstr ""
 msgctxt "year"
 msgid "{count} activity since {date}"
 msgid_plural "{count} activities since {date}"
-msgstr[0] ""
-msgstr[1] ""
+msgstr[0] "{count} aktivitet sedan {date}"
+msgstr[1] "{count} aktiviteter sedan {date}"
 
 #. TRANSLATORS: heading of the year on the Activities page; {year} in digits, e.g. 2026
 #: openexpress/gui/words.py
 #, python-brace-format
 msgid "{count} activity in {year}"
 msgid_plural "{count} activities in {year}"
-msgstr[0] ""
-msgstr[1] ""
+msgstr[0] "{count} aktivitet under {year}"
+msgstr[1] "{count} aktiviteter under {year}"
 
 #. TRANSLATORS: for screen readers: the name of the group of the buttons that choose the year
 #. shown ("2025", "2026"), beside "145 activities in 2026" on the Activities page
@@ -12621,20 +12623,20 @@ msgstr[1] ""
 #, python-brace-format
 msgctxt "year switch"
 msgid "Year"
-msgstr ""
+msgstr "År"
 
 #. TRANSLATORS: under "119 activities since 2026-03-14" on the Activities page: why not from
 #. the first of January; {date} in digits
 #: openexpress/gui/words.py
 #, python-brace-format
 msgid "The activity journal covers this device from {date}"
-msgstr ""
+msgstr "Aktivitetsjournalen omfattar den här enheten från {date}"
 
 #. TRANSLATORS: a length of time in hours
 #: openexpress/gui/words.py openexpress/i18n.py
 #, python-brace-format
 msgid "{hours} h"
-msgstr ""
+msgstr "{hours} h"
 
 #. TRANSLATORS: name of a number of the year on the Activities page: the most days in a row
 #. with an activity
@@ -12642,7 +12644,7 @@ msgstr ""
 #, python-brace-format
 msgctxt "activity tile"
 msgid "Longest Streak"
-msgstr ""
+msgstr "Längsta svit"
 
 #. TRANSLATORS: the longest streak of the year on the Activities page: how many days in a row
 #: openexpress/gui/words.py
@@ -12650,49 +12652,49 @@ msgstr ""
 msgctxt "streak"
 msgid "{count} day"
 msgid_plural "{count} days"
-msgstr[0] ""
-msgstr[1] ""
+msgstr[0] "{count} dag"
+msgstr[1] "{count} dagar"
 
 #. TRANSLATORS: above the records of a year on the Activities page; {year} in digits
 #: openexpress/gui/words.py
 #, python-brace-format
 msgid "Records in {year}"
-msgstr ""
+msgstr "Rekord under {year}"
 
 #. TRANSLATORS: a record of the year on the Activities page: the run with the longest
 #. distance
 #: openexpress/gui/words.py
 #, python-brace-format
 msgid "Longest Run"
-msgstr ""
+msgstr "Längsta löprunda"
 
 #. TRANSLATORS: a record of the year on the Activities page: the bike ride with the longest
 #. distance
 #: openexpress/gui/words.py
 #, python-brace-format
 msgid "Longest Ride"
-msgstr ""
+msgstr "Längsta cykeltur"
 
 #. TRANSLATORS: a record of the year on the Activities page: the day whose activities climbed
 #. the most together
 #: openexpress/gui/words.py
 #, python-brace-format
 msgid "Most Ascent in a Day"
-msgstr ""
+msgstr "Mest stigning på en dag"
 
 #. TRANSLATORS: beside a record of the year: one of the new activities set it
 #: openexpress/gui/words.py
 #, python-brace-format
 msgctxt "record"
 msgid "New"
-msgstr ""
+msgstr "Ny"
 
 #. TRANSLATORS: the name of the calendar of the year on the Activities page, for a screen
 #. reader
 #: openexpress/gui/words.py
 #, python-brace-format
 msgid "Activities by day"
-msgstr ""
+msgstr "Aktiviteter per dag"
 
 #. TRANSLATORS: January, above the calendar of the year on the Activities page: as short as
 #. your language allows, at most 5 characters
@@ -12700,7 +12702,7 @@ msgstr ""
 #, ignore-same, python-brace-format
 msgctxt "month"
 msgid "Jan"
-msgstr ""
+msgstr "jan"
 
 #. TRANSLATORS: February, above the calendar of the year on the Activities page: as short as
 #. your language allows, at most 5 characters
@@ -12708,7 +12710,7 @@ msgstr ""
 #, ignore-same, python-brace-format
 msgctxt "month"
 msgid "Feb"
-msgstr ""
+msgstr "feb"
 
 #. TRANSLATORS: March, above the calendar of the year on the Activities page: as short as
 #. your language allows, at most 5 characters
@@ -12716,7 +12718,7 @@ msgstr ""
 #, ignore-same, python-brace-format
 msgctxt "month"
 msgid "Mar"
-msgstr ""
+msgstr "mars"
 
 #. TRANSLATORS: April, above the calendar of the year on the Activities page: as short as
 #. your language allows, at most 5 characters
@@ -12724,7 +12726,7 @@ msgstr ""
 #, ignore-same, python-brace-format
 msgctxt "month"
 msgid "Apr"
-msgstr ""
+msgstr "apr"
 
 #. TRANSLATORS: May, above the calendar of the year on the Activities page: as short as
 #. your language allows, at most 5 characters
@@ -12732,7 +12734,7 @@ msgstr ""
 #, ignore-same, python-brace-format
 msgctxt "month"
 msgid "May"
-msgstr ""
+msgstr "maj"
 
 #. TRANSLATORS: June, above the calendar of the year on the Activities page: as short as
 #. your language allows, at most 5 characters
@@ -12740,7 +12742,7 @@ msgstr ""
 #, ignore-same, python-brace-format
 msgctxt "month"
 msgid "Jun"
-msgstr ""
+msgstr "juni"
 
 #. TRANSLATORS: July, above the calendar of the year on the Activities page: as short as
 #. your language allows, at most 5 characters
@@ -12748,7 +12750,7 @@ msgstr ""
 #, ignore-same, python-brace-format
 msgctxt "month"
 msgid "Jul"
-msgstr ""
+msgstr "juli"
 
 #. TRANSLATORS: August, above the calendar of the year on the Activities page: as short as
 #. your language allows, at most 5 characters
@@ -12756,7 +12758,7 @@ msgstr ""
 #, ignore-same, python-brace-format
 msgctxt "month"
 msgid "Aug"
-msgstr ""
+msgstr "aug"
 
 #. TRANSLATORS: September, above the calendar of the year on the Activities page: as short as
 #. your language allows, at most 5 characters
@@ -12764,7 +12766,7 @@ msgstr ""
 #, ignore-same, python-brace-format
 msgctxt "month"
 msgid "Sep"
-msgstr ""
+msgstr "sep"
 
 #. TRANSLATORS: October, above the calendar of the year on the Activities page: as short as
 #. your language allows, at most 5 characters
@@ -12772,7 +12774,7 @@ msgstr ""
 #, ignore-same, python-brace-format
 msgctxt "month"
 msgid "Oct"
-msgstr ""
+msgstr "okt"
 
 #. TRANSLATORS: November, above the calendar of the year on the Activities page: as short as
 #. your language allows, at most 5 characters
@@ -12780,7 +12782,7 @@ msgstr ""
 #, ignore-same, python-brace-format
 msgctxt "month"
 msgid "Nov"
-msgstr ""
+msgstr "nov"
 
 #. TRANSLATORS: December, above the calendar of the year on the Activities page: as short as
 #. your language allows, at most 5 characters
@@ -12788,7 +12790,7 @@ msgstr ""
 #, ignore-same, python-brace-format
 msgctxt "month"
 msgid "Dec"
-msgstr ""
+msgstr "dec"
 
 #. TRANSLATORS: under the calendar of the year, before its shades from the lightest to the
 #. strongest: less time
@@ -12796,7 +12798,7 @@ msgstr ""
 #, python-brace-format
 msgctxt "calendar"
 msgid "Less"
-msgstr ""
+msgstr "Mindre"
 
 #. TRANSLATORS: under the calendar of the year, after its shades from the lightest to the
 #. strongest: more time
@@ -12804,7 +12806,7 @@ msgstr ""
 #, python-brace-format
 msgctxt "calendar"
 msgid "More"
-msgstr ""
+msgstr "Mer"
 
 #. TRANSLATORS: under the calendar of the year, beside a hatched cell: days whose activities
 #. the device may have deleted before openExpress could record them
@@ -12812,20 +12814,20 @@ msgstr ""
 #, python-brace-format
 msgctxt "calendar"
 msgid "Not known"
-msgstr ""
+msgstr "Okänt"
 
 #. TRANSLATORS: a day of the calendar of the year whose activities openExpress may not
 #. know; {date} in digits, e.g. 2026-07-01
 #: openexpress/gui/words.py
 #, python-brace-format
 msgid "{date}: not known"
-msgstr ""
+msgstr "{date}: okänt"
 
 #. TRANSLATORS: a day of the calendar of the year without an activity; {date} in digits
 #: openexpress/gui/words.py
 #, python-brace-format
 msgid "{date}: no activities"
-msgstr ""
+msgstr "{date}: inga aktiviteter"
 
 #. TRANSLATORS: a day of the calendar of the year: how many activities and how long they took
 #. together; {date} in digits, {time} in hours and minutes, e.g. 1:13
@@ -12833,8 +12835,8 @@ msgstr ""
 #, python-brace-format
 msgid "{date}: {count} activity, {time}"
 msgid_plural "{date}: {count} activities, {time}"
-msgstr[0] ""
-msgstr[1] ""
+msgstr[0] "{date}: {count} aktivitet, {time}"
+msgstr[1] "{date}: {count} aktiviteter, {time}"
 
 #. TRANSLATORS: under the calendar of the year, for its hatched days; {start} and {end} in
 #. digits, e.g. 2026-06-24; without a full stop
@@ -12844,20 +12846,22 @@ msgid ""
 "The device may have deleted activities from {start} to {end} before "
 "openExpress could record them"
 msgstr ""
+"Enheten kan ha raderat aktiviteter från {start} till {end} innan openExpress "
+"kunde registrera dem"
 
 #. TRANSLATORS: the trivia of the Activities page, first sentence; {climbed}: the ascent
 #. of the new activities ("893 m climbed.")
 #: openexpress/gui/words.py
 #, python-brace-format
 msgid "{climbed} climbed."
-msgstr ""
+msgstr "{climbed} stigning."
 
 #. TRANSLATORS: the trivia of the Activities page, first sentence; {distance}: the distance of
 #. the new activities ("53.0 km covered.")
 #: openexpress/gui/words.py
 #, python-brace-format
 msgid "{distance} covered."
-msgstr ""
+msgstr "{distance} avverkade."
 
 #. TRANSLATORS: the trivia of the Activities page after "893 m climbed."; {times} is always
 #. a number with one decimal, e.g. 2.7 (also the sentences of the other heights and
@@ -12865,58 +12869,58 @@ msgstr ""
 #: openexpress/gui/words.py
 #, python-brace-format
 msgid "That is the Statue of Liberty {times} times."
-msgstr ""
+msgstr "Det motsvarar Frihetsgudinnan {times} gånger."
 
 #: openexpress/gui/words.py
 #, python-brace-format
 msgid "That is the Great Pyramid of Giza {times} times."
-msgstr ""
+msgstr "Det motsvarar den stora pyramiden i Giza {times} gånger."
 
 #: openexpress/gui/words.py
 #, python-brace-format
 msgid "That is the Eiffel Tower {times} times."
-msgstr ""
+msgstr "Det motsvarar Eiffeltornet {times} gånger."
 
 #: openexpress/gui/words.py
 #, python-brace-format
 msgid "That is the Empire State Building {times} times."
-msgstr ""
+msgstr "Det motsvarar Empire State Building {times} gånger."
 
 #: openexpress/gui/words.py
 #, python-brace-format
 msgid "That is the Burj Khalifa {times} times."
-msgstr ""
+msgstr "Det motsvarar Burj Khalifa {times} gånger."
 
 #: openexpress/gui/words.py
 #, python-brace-format
 msgid "That is Table Mountain {times} times."
-msgstr ""
+msgstr "Det motsvarar Taffelberget {times} gånger."
 
 #: openexpress/gui/words.py
 #, python-brace-format
 msgid "That is Mont Blanc {times} times."
-msgstr ""
+msgstr "Det motsvarar Mont Blanc {times} gånger."
 
 #: openexpress/gui/words.py
 #, python-brace-format
 msgid "That is Kilimanjaro {times} times."
-msgstr ""
+msgstr "Det motsvarar Kilimanjaro {times} gånger."
 
 #: openexpress/gui/words.py
 #, python-brace-format
 msgid "That is Mount Everest {times} times."
-msgstr ""
+msgstr "Det motsvarar Mount Everest {times} gånger."
 
 #. TRANSLATORS: the edge of space: the Kármán line, 100 km up
 #: openexpress/gui/words.py
 #, python-brace-format
 msgid "That is the edge of space {times} times."
-msgstr ""
+msgstr "Det motsvarar rymdens gräns {times} gånger."
 
 #: openexpress/gui/words.py
 #, python-brace-format
 msgid "That is a marathon {times} times."
-msgstr ""
+msgstr "Det motsvarar ett maraton {times} gånger."
 
 #: openexpress/gui/words.py
 #, python-brace-format
