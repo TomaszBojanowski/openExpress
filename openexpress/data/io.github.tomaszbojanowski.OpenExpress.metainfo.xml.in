@@ -106,6 +106,33 @@
   </supports>
   <content_rating type="oars-1.1"/>
   <releases>
+    <release version="0.24.0" date="2026-12-28">
+      <description translate="no">
+        <p>openExpress now opens devices faster, and the Maps page can update several maps in one
+        go.</p>
+        <ul>
+          <li><em>Faster opening.</em> openExpress no longer counts the device's storage by category
+          every time you connect it. It now does this when you open Device Status, which shows the
+          previous numbers with their date until the new ones are ready.</li>
+          <li><em>Update All for maps.</em> When more than one map has an update, Update All on the
+          Maps page installs them one after another. If one fails, the rest still go ahead, and you
+          see which ones weren't updated and why.</li>
+          <li><em>Notification after updates.</em> After you install updates from the window, a
+          notification tells you when you can unplug the device, or that some updates weren't
+          installed.</li>
+          <li><em>Clearer update checks.</em> If Garmin's server sends an empty or unreadable
+          answer, openExpress says the check failed instead of telling you the software is up to
+          date.</li>
+          <li><em>Forgetting a device.</em> openExpress now warns you that backups of safety camera
+          files will be deleted too.</li>
+          <li><em>Fixes.</em> Show All no longer opens an empty page, and Show 30 More keeps working
+          after a background sync.</li>
+          <li><em>Translations.</em> openExpress is now available in Swedish, thanks to Daniel
+          Nylander. Thanks also to prajzner for the Czech translation and to everyone else who helps
+          translate openExpress.</li>
+        </ul>
+      </description>
+    </release>
     <release version="0.23.0" date="2026-12-27">
       <description translate="no">
         <p>openExpress can now convert music your device can't play to MP3 as it copies it, and it
