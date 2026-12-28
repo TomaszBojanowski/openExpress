@@ -8,7 +8,7 @@ msgstr ""
 "Project-Id-Version: openexpress 0.10.4\n"
 "Report-Msgid-Bugs-To: \n"
 "POT-Creation-Date: 2026-12-27 21:09+0100\n"
-"PO-Revision-Date: 2026-12-27 06:21+0000\n"
+"PO-Revision-Date: 2026-12-28 15:33+0000\n"
 "Last-Translator: Tomasz Bojanowski "
 "<tbojanowski@users.noreply.hosted.weblate.org>\n"
 "Language-Team: French <https://hosted.weblate.org/projects/openexpress/"
@@ -1700,11 +1700,9 @@ msgstr "Stockage à la dernière connexion : {sizes}"
 #. TRANSLATORS: on the page Device Status and in `openexpress diagnostics`: the space of
 #. each category of file on the device
 #: openexpress/cli.py openexpress/status.py
-#, fuzzy, python-brace-format
-#| msgctxt "upload state"
-#| msgid "Not uploaded yet"
+#, python-brace-format
 msgid "Not counted yet"
-msgstr "Pas encore envoyée"
+msgstr "Pas encore calculé"
 
 #: openexpress/cli.py
 #, python-brace-format
@@ -7293,6 +7291,9 @@ msgid ""
 "Backups of the safety camera files will also be deleted. Without them, you "
 "cannot restore the previous files or finish an interrupted update."
 msgstr ""
+"Les sauvegardes des fichiers de radars seront aussi supprimées. Sans elles, "
+"vous ne pourrez ni restaurer les fichiers précédents ni terminer une mise à "
+"jour interrompue."
 
 #. TRANSLATORS: why a file is still on the device after its removal: the device said it
 #. removed it, but the file is there
@@ -12205,10 +12206,9 @@ msgstr "Éjection de l’appareil…"
 #. TRANSLATORS: title of a notification: the updates started from the window are copied to
 #. the device ({device}: its name) and its cable can go out
 #: openexpress/gui/window_tasks.py
-#, fuzzy, python-brace-format
-#| msgid "Do not unplug the device"
+#, python-brace-format
 msgid "You can now unplug {device}"
-msgstr "Ne débranchez pas l’appareil"
+msgstr "Vous pouvez maintenant débrancher {device}"
 
 #. TRANSLATORS: text of the notification "You can now unplug {device}"
 #: openexpress/gui/window_tasks.py
@@ -12217,23 +12217,22 @@ msgid ""
 "The updates have been copied. The device will finish installing them after "
 "you unplug it and may restart."
 msgstr ""
+"Les mises à jour ont été copiées. L’appareil terminera leur installation une "
+"fois débranché et redémarrera peut-être."
 
 #. TRANSLATORS: title of a notification: of the updates of the device's software, maps or
 #. apps started from the window, one or more (or all) were not installed
 #: openexpress/gui/window_tasks.py
-#, fuzzy, python-brace-format
-#| msgid "{count} update was not installed:"
-#| msgid_plural "{count} updates were not installed:"
+#, python-brace-format
 msgid "Some updates were not installed"
-msgstr "{count} mise à jour n’a pas été installée :"
+msgstr "Certaines mises à jour n’ont pas été installées"
 
 #. TRANSLATORS: text of the notification "Some updates were not installed"; a click on it
 #. opens the window of openExpress
 #: openexpress/gui/window_tasks.py
-#, fuzzy, python-brace-format
-#| msgid "Open openExpress and choose how to sync the device."
+#, python-brace-format
 msgid "Open openExpress to see what to do."
-msgstr "Ouvrez openExpress et choisissez comment synchroniser l’appareil."
+msgstr "Ouvrez openExpress pour voir ce qu’il faut faire."
 
 #. TRANSLATORS: on the bar at the bottom of a device's view, for a few seconds after it
 #. is connected: the program reads from the device the crashes it logged
@@ -16508,15 +16507,13 @@ msgstr "Données de signature d’URL introuvables dans {path}"
 #: openexpress/status.py
 #, python-brace-format
 msgid "Counted {when}, before the latest changes"
-msgstr ""
+msgstr "Calculé {when}, avant les dernières modifications"
 
 #. TRANSLATORS: when the space of each category of file was counted, e.g. "Counted 10 min ago"
 #: openexpress/status.py
-#, fuzzy, python-brace-format
-#| msgctxt "satellite data"
-#| msgid "updated {when}"
+#, python-brace-format
 msgid "Counted {when}"
-msgstr "mises à jour {when}"
+msgstr "Calculé {when}"
 
 #. TRANSLATORS: on the page Device Status of a device not connected: the space of each
 #. category of file; "Device Status" is the name of that page
@@ -16524,6 +16521,7 @@ msgstr "mises à jour {when}"
 #, python-brace-format
 msgid "Not counted yet; connect the device and open Device Status"
 msgstr ""
+"Pas encore calculé ; connectez l’appareil et ouvrez « État de l’appareil »"
 
 #. TRANSLATORS: who made a file of Garmin Connect's queue: the open device
 #: openexpress/sync.py
