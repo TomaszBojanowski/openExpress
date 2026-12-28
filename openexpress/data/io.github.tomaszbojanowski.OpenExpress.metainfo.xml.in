@@ -126,7 +126,8 @@
           <li><em>Forgetting a device.</em> openExpress now warns you that backups of safety camera
           files will be deleted too.</li>
           <li><em>Fixes.</em> Show All no longer opens an empty page, and Show 30 More keeps working
-          after a background sync.</li>
+          after a background sync. The sign-in window no longer stays blank on some systems where
+          Chrome or Brave is installed.</li>
           <li><em>Translations.</em> openExpress is now available in Swedish, thanks to Daniel
           Nylander. Thanks also to prajzner for the Czech translation and to everyone else who helps
           translate openExpress.</li>
