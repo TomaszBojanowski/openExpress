@@ -42,7 +42,7 @@ def settings_file():
     (["de-DE"], "de_DE"),
     # A language without a country: the obvious country for a few, the rest as it is.
     (["de", "C"], "de_DE"), (["en"], "en_US"), (["pl"], "pl_PL"), (["fr"], "fr_FR"),
-    (["nb"], "nb"),
+    (["qaa"], "qaa"),  # a code for private use, which no translation will ever have
     (["C"], "en_US"), (["POSIX"], "en_US"), (["C.UTF-8", "C"], "en_US"), ([""], "en_US"),
     ([], "en_US"),
 ])
