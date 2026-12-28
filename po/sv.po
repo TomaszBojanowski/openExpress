@@ -8,7 +8,7 @@ msgstr ""
 "Project-Id-Version: openexpress 0.23.0\n"
 "Report-Msgid-Bugs-To: \n"
 "POT-Creation-Date: 2026-12-27 21:09+0100\n"
-"PO-Revision-Date: 2026-12-28 16:24+0000\n"
+"PO-Revision-Date: 2026-12-28 16:25+0000\n"
 "Last-Translator: Daniel Nylander "
 "<yeagersthlm2@users.noreply.hosted.weblate.org>\n"
 "Language-Team: Swedish <https://hosted.weblate.org/projects/openexpress/"
@@ -6675,36 +6675,38 @@ msgid ""
 "No Garmin device (MTP) found. Connect the device with a USB cable and unlock "
 "it if it asks to allow the connection."
 msgstr ""
+"Ingen Garmin-enhet (MTP) hittades. Anslut enheten med en USB-kabel och lås "
+"upp den om den ber om att få tillåta anslutningen."
 
 #: openexpress/device/gio_storage.py
 #, python-brace-format
 msgid "The device is starting. Try again in a moment."
-msgstr ""
+msgstr "Enheten startar. Försök igen om en stund."
 
 #: openexpress/device/gio_storage.py
 #, ignore-reused, python-brace-format
 msgid "The device is starting…"
-msgstr ""
+msgstr "Enheten startar …"
 
 #: openexpress/device/gio_storage.py
 #, python-brace-format
 msgid "Several devices connected, choose one with --device-uri: {names}"
-msgstr ""
+msgstr "Flera enheter är anslutna. Välj en med --device-uri: {names}"
 
 #: openexpress/device/gio_storage.py
 #, python-brace-format
 msgid "Cannot open the device"
-msgstr ""
+msgstr "Kan inte öppna enheten"
 
 #: openexpress/device/gio_storage.py
 #, python-brace-format
 msgid "GARMIN/GarminDevice.xml not found on device {uri}"
-msgstr ""
+msgstr "GARMIN/GarminDevice.xml hittades inte på enheten {uri}"
 
 #: openexpress/device/gio_storage.py
 #, python-brace-format
 msgid "{action}: the device did not answer in time"
-msgstr ""
+msgstr "{action}: enheten svarade inte i tid"
 
 #: openexpress/device/gio_storage.py
 #, python-brace-format
@@ -6722,11 +6724,14 @@ msgid ""
 "The device is busy with another operation, such as a copy in the file "
 "manager or another task of openExpress. Try again when it ends."
 msgstr ""
+"Enheten är upptagen med en annan åtgärd, till exempel en kopiering i "
+"filhanteraren eller en annan uppgift i openExpress. Försök igen när den är "
+"klar."
 
 #: openexpress/device/gio_storage.py
 #, python-brace-format
 msgid "The device was mounted again but its files are not visible."
-msgstr ""
+msgstr "Enheten monterades igen men dess filer är inte synliga."
 
 #: openexpress/device/gio_storage.py
 #, python-brace-format
@@ -6734,107 +6739,112 @@ msgid ""
 "The device did not come back after an unmount that did not finish in time. "
 "Unplug it and plug it in again."
 msgstr ""
+"Enheten kom inte tillbaka efter en avmontering som inte slutfördes i tid. "
+"Koppla från den och anslut den igen."
 
 #: openexpress/device/ptp.py
 #, python-brace-format
 msgid "The device refused {operation} ({reason})."
-msgstr ""
+msgstr "Enheten avvisade {operation} ({reason})."
 
 #: openexpress/device/ptp.py
 #, python-brace-format
 msgid "The name “{name}” is too long for the device."
-msgstr ""
+msgstr "Namnet ”{name}” är för långt för enheten."
 
 #: openexpress/device/ptp.py
 #, python-brace-format
 msgid "The device sent an incomplete answer."
-msgstr ""
+msgstr "Enheten skickade ett ofullständigt svar."
 
 #: openexpress/device/ptp.py
 #, python-brace-format
 msgid "libusb is not available: {error}"
-msgstr ""
+msgstr "libusb är inte tillgängligt: {error}"
 
 #: openexpress/device/ptp.py
 #, python-brace-format
 msgid "The USB device was not found."
-msgstr ""
+msgstr "USB-enheten hittades inte."
 
 #: openexpress/device/ptp.py
 #, python-brace-format
 msgid "This libusb cannot use a device opened by the system."
 msgstr ""
+"Den här versionen av libusb kan inte använda en enhet som systemet har "
+"öppnat."
 
 #: openexpress/device/ptp.py
 #, python-brace-format
 msgid "The USB device cannot be opened: {error}"
-msgstr ""
+msgstr "USB-enheten kan inte öppnas: {error}"
 
 #: openexpress/device/ptp.py
 #, python-brace-format
 msgid "The USB device cannot be used: {error}"
-msgstr ""
+msgstr "USB-enheten kan inte användas: {error}"
 
 #: openexpress/device/ptp.py
 #, python-brace-format
 msgid "The USB device has no file transfer interface."
-msgstr ""
+msgstr "USB-enheten saknar gränssnitt för filöverföring."
 
 #: openexpress/device/ptp.py
 #, python-brace-format
 msgid "Sending to the device failed: {error}"
-msgstr ""
+msgstr "Sändningen till enheten misslyckades: {error}"
 
 #: openexpress/device/ptp.py
 #, python-brace-format
 msgid "The device did not answer in time."
-msgstr ""
+msgstr "Enheten svarade inte i tid."
 
 #: openexpress/device/ptp.py
 #, python-brace-format
 msgid "Reading from the device failed: {error}"
-msgstr ""
+msgstr "Läsningen från enheten misslyckades: {error}"
 
 #: openexpress/device/ptp.py
 #, python-brace-format
 msgid ""
 "An earlier exchange with the device failed, so nothing more is sent to it."
 msgstr ""
+"Ett tidigare utbyte med enheten misslyckades, så inget mer skickas till den."
 
 #: openexpress/device/ptp.py
 #, python-brace-format
 msgid "The file is too large to send."
-msgstr ""
+msgstr "Filen är för stor för att skickas."
 
 #: openexpress/device/ptp.py
 #, python-brace-format
 msgid "The device's answer does not match the request."
-msgstr ""
+msgstr "Enhetens svar matchar inte begäran."
 
 #: openexpress/device/ptp.py
 #, python-brace-format
 msgid "The file on this computer ended before all of it was sent."
-msgstr ""
+msgstr "Filen på datorn tog slut innan den hade skickats i sin helhet."
 
 #: openexpress/device/ptp.py
 #, python-brace-format
 msgid "Refusing to write into the top folder of the device."
-msgstr ""
+msgstr "Vägrar skriva till enhetens rotmapp."
 
 #: openexpress/device/ptp.py
 #, python-brace-format
 msgid "“{name}” already exists on the device."
-msgstr ""
+msgstr "”{name}” finns redan på enheten."
 
 #: openexpress/device/ptp.py
 #, python-brace-format
 msgid "“{name}” was not written correctly."
-msgstr ""
+msgstr "”{name}” skrevs inte korrekt."
 
 #: openexpress/device/ptp.py
 #, python-brace-format
 msgid "The device did not say where it put “{name}”."
-msgstr ""
+msgstr "Enheten angav inte var den lade ”{name}”."
 
 #: openexpress/device/storage.py
 #, python-brace-format
@@ -6842,6 +6852,8 @@ msgid ""
 "The device was disconnected while openExpress was working with it. Plug it "
 "back in and try again."
 msgstr ""
+"Enheten kopplades från medan openExpress arbetade med den. Anslut den igen "
+"och försök på nytt."
 
 #. TRANSLATORS: error; {folder}: a folder on the device, e.g. GARMIN/Activity
 #: openexpress/device/storage.py
@@ -6850,27 +6862,29 @@ msgid ""
 "openExpress could not read the folder {folder} on the device, so it stopped "
 "here. Wait a moment and try again."
 msgstr ""
+"openExpress kunde inte läsa mappen {folder} på enheten och stannade därför "
+"här. Vänta en stund och försök igen."
 
 #: openexpress/device/storage.py
 #, python-brace-format
 msgid ""
 "{action}: the device stopped responding. Unplug it and plug it in again."
-msgstr ""
+msgstr "{action}: enheten slutade svara. Koppla från den och anslut den igen."
 
 #: openexpress/device/storage.py
 #, python-brace-format
 msgid "{error} Unplug the device and plug it in again."
-msgstr ""
+msgstr "{error} Koppla från enheten och anslut den igen."
 
 #: openexpress/device/storage.py
 #, python-brace-format
 msgid "File not found on the device: {path}"
-msgstr ""
+msgstr "Filen hittades inte på enheten: {path}"
 
 #: openexpress/device/storage.py
 #, python-brace-format
 msgid "Cannot write {path}: it is a directory"
-msgstr ""
+msgstr "Kan inte skriva {path}: det är en katalog"
 
 #: openexpress/device/storage.py
 #, python-brace-format
@@ -6878,38 +6892,40 @@ msgid ""
 "Not enough space on the device: {need} needed and {margin} kept free, but "
 "only {free} free"
 msgstr ""
+"Otillräckligt utrymme på enheten: {need} behövs och {margin} hålls ledigt, "
+"men bara {free} är ledigt"
 
 #: openexpress/device/storage.py
 #, python-brace-format
 msgid "Not enough space on the device: {need} needed, {free} free"
-msgstr ""
+msgstr "Otillräckligt utrymme på enheten: {need} behövs, {free} är ledigt"
 
 #: openexpress/device/storage.py
 #, python-brace-format
 msgid "Refusing to delete the root of the device storage"
-msgstr ""
+msgstr "Vägrar radera roten på enhetens lagringsutrymme"
 
 #: openexpress/device/storage.py
 #, python-brace-format
 msgid "Invalid file name: “{path}”"
-msgstr ""
+msgstr "Ogiltigt filnamn: ”{path}”"
 
 #: openexpress/device/storage.py
 #, python-brace-format
 msgid "Not a directory: {path}"
-msgstr ""
+msgstr "Inte en katalog: {path}"
 
 #. TRANSLATORS: a step of copying the diagnostic files the device shows ("… · 3 of 12")
 #: openexpress/diagnostics.py
 #, python-brace-format
 msgid "Copying diagnostic files"
-msgstr ""
+msgstr "Kopierar diagnostikfiler"
 
 #. TRANSLATORS: a step of copying the memory dumps ("… · 1 of 3")
 #: openexpress/diagnostics.py openexpress/freeing.py
 #, python-brace-format
 msgid "Copying memory dumps"
-msgstr ""
+msgstr "Kopierar minnesdumpar"
 
 #: openexpress/diagnostics.py
 #, python-brace-format
@@ -6918,6 +6934,9 @@ msgid ""
 "hidden crash logs. Give it the permission (see the README) or use the "
 "version from source."
 msgstr ""
+"Flatpak-versionen saknar åtkomst till USB-enheter och kan därför inte läsa "
+"dolda kraschloggar. Ge den behörigheten (se README) eller använd versionen "
+"från källkod."
 
 #: openexpress/diagnostics.py
 #, python-brace-format
@@ -6925,88 +6944,90 @@ msgid ""
 "openExpress cannot open a direct USB connection to this device, so it cannot "
 "read the hidden crash logs."
 msgstr ""
+"openExpress kan inte öppna en direkt USB-anslutning till enheten och kan "
+"därför inte läsa de dolda kraschloggarna."
 
 #. TRANSLATORS: a step of copying the hidden crash logs ("… · 1 of 7")
 #: openexpress/diagnostics.py
 #, python-brace-format
 msgid "Copying crash logs"
-msgstr ""
+msgstr "Kopierar kraschloggar"
 
 #. TRANSLATORS: shown after "Copies on this computer:" when no copy of the device's
 #. diagnostic files has been made
 #: openexpress/diagnostics.py
 #, python-brace-format
 msgid "No copy yet"
-msgstr ""
+msgstr "Ingen kopia ännu"
 
 #: openexpress/diagnostics.py
 #, python-brace-format
 msgid "{count} copy, {size}, the last on {when}"
 msgid_plural "{count} copies, {size}, the last on {when}"
-msgstr[0] ""
-msgstr[1] ""
+msgstr[0] "{count} kopia, {size}, den senaste {when}"
+msgstr[1] "{count} kopior, {size}, den senaste {when}"
 
 #: openexpress/download.py
 #, python-brace-format
 msgid "Refusing to download {url}: files are downloaded only over HTTPS"
-msgstr ""
+msgstr "Vägrar hämta {url}: filer hämtas endast via HTTPS"
 
 #: openexpress/download.py
 #, python-brace-format
 msgid "The server gave no MD5 checksum for this file, so it was not downloaded"
-msgstr ""
+msgstr "Servern gav ingen MD5-kontrollsumma för filen, så den hämtades inte"
 
 #: openexpress/download.py
 #, python-brace-format
 msgid "Invalid MD5 checksum from the server: {value}"
-msgstr ""
+msgstr "Ogiltig MD5-kontrollsumma från servern: {value}"
 
 #: openexpress/download.py
 #, python-brace-format
 msgid "{url}: size {got} instead of {size}"
-msgstr ""
+msgstr "{url}: storleken är {got} i stället för {size}"
 
 #: openexpress/download.py
 #, python-brace-format
 msgid "{url}: MD5 checksum mismatch"
-msgstr ""
+msgstr "{url}: MD5-kontrollsumman stämmer inte"
 
 #: openexpress/download.py
 #, python-brace-format
 msgid "Could not download the file:"
-msgstr ""
+msgstr "Kunde inte hämta filen:"
 
 #: openexpress/fit.py
 #, python-brace-format
 msgid "Damaged FIT file ({error})"
-msgstr ""
+msgstr "Skadad FIT-fil ({error})"
 
 #. TRANSLATORS: error reading a FIT activity file: too few bytes to be one
 #: openexpress/fit.py
 #, python-brace-format
 msgid "File too short"
-msgstr ""
+msgstr "Filen är för kort"
 
 #: openexpress/fit.py
 #, python-brace-format
 msgid "Not a FIT file"
-msgstr ""
+msgstr "Inte en FIT-fil"
 
 #: openexpress/fit.py
 #, python-brace-format
 msgid "Truncated FIT definition message"
-msgstr ""
+msgstr "Avkortat FIT-definitionsmeddelande"
 
 #: openexpress/fit.py
 #, python-brace-format
 msgid "Data message without a definition (local type {local})"
-msgstr ""
+msgstr "Datameddelande utan definition (lokal typ {local})"
 
 #. TRANSLATORS: error reading a FIT file; file_id is the name of a FIT message, keep it
 #: openexpress/fit.py
 #, python-brace-format
 msgid "No file_id message"
-msgstr ""
+msgstr "Inget file_id-meddelande"
 
 #: openexpress/forget.py
 #, python-brace-format
@@ -7015,7 +7036,9 @@ msgid ""
 msgid_plural ""
 "{count} files of this device have not been uploaded yet and would be lost."
 msgstr[0] ""
+"{count} fil från enheten har ännu inte laddats upp och skulle gå förlorad."
 msgstr[1] ""
+"{count} filer från enheten har ännu inte laddats upp och skulle gå förlorade."
 
 #. TRANSLATORS: added to the question before a device is forgotten: its activity
 #. journal (Preferences: "Activity Journal") goes with it
@@ -7023,8 +7046,8 @@ msgstr[1] ""
 #, python-brace-format
 msgid "Its activity journal, {count} activity, is deleted too."
 msgid_plural "Its activity journal, {count} activities, is deleted too."
-msgstr[0] ""
-msgstr[1] ""
+msgstr[0] "Även aktivitetsjournalen, {count} aktivitet, raderas."
+msgstr[1] "Även aktivitetsjournalen, {count} aktiviteter, raderas."
 
 #. TRANSLATORS: added to the question before a device is forgotten: the copies openExpress
 #. made of its safety camera files before it updated them go too ("Restore…" and "Finish
@@ -7035,13 +7058,15 @@ msgid ""
 "Backups of the safety camera files will also be deleted. Without them, you "
 "cannot restore the previous files or finish an interrupted update."
 msgstr ""
+"Säkerhetskopior av filerna för säkerhetskameror raderas också. Utan dem kan "
+"du inte återställa tidigare filer eller slutföra en avbruten uppdatering."
 
 #. TRANSLATORS: why a file is still on the device after its removal: the device said it
 #. removed it, but the file is there
 #: openexpress/freeing.py
 #, python-brace-format
 msgid "the device kept it"
-msgstr ""
+msgstr "enheten behöll den"
 
 #. TRANSLATORS: why nothing was removed from the device after the confirmation was
 #. answered
@@ -7051,30 +7076,33 @@ msgid ""
 "The files on the device changed while the confirmation was open; nothing was "
 "removed. Check the list again."
 msgstr ""
+"Filerna på enheten ändrades medan bekräftelsen var öppen. Inget togs bort. "
+"Kontrollera listan igen."
 
 #. TRANSLATORS: a step of removing the memory dumps ("… · 1 of 3")
 #: openexpress/freeing.py
 #, python-brace-format
 msgid "Removing memory dumps"
-msgstr ""
+msgstr "Tar bort minnesdumpar"
 
 #: openexpress/gpx.py
 #, python-brace-format
 msgid "This activity has no GPS positions, so it cannot be exported as GPX."
 msgstr ""
+"Aktiviteten saknar GPS-positioner och kan därför inte exporteras som GPX."
 
 #. TRANSLATORS: row in the group of the Garmin account on the device page, which opens on the
 #. sensors on the account (a heart rate strap, a Varia, a power meter…) and their batteries
 #: openexpress/gui/account_readings.py
 #, python-brace-format
 msgid "Account Sensors"
-msgstr ""
+msgstr "Kontots sensorer"
 
 #. TRANSLATORS: subtitle of "Primary Training Device" while not logged in
 #: openexpress/gui/account_readings.py openexpress/gui/device_page.py
 #, python-brace-format
 msgid "Sign in to see"
-msgstr ""
+msgstr "Logga in för att se"
 
 #. TRANSLATORS: subtitle of a row (Device software, Maps, Primary training device) while Garmin's
 #. server is asked
@@ -7082,21 +7110,21 @@ msgstr ""
 #: openexpress/gui/words.py
 #, python-brace-format
 msgid "Checking…"
-msgstr ""
+msgstr "Kontrollerar …"
 
 #. TRANSLATORS: subtitle of the row Account Sensors when the Garmin account has no
 #. sensor (a heart rate strap, a Varia, a power meter…)
 #: openexpress/gui/account_readings.py
 #, python-brace-format
 msgid "No sensors on the account"
-msgstr ""
+msgstr "Inga sensorer på kontot"
 
 #. TRANSLATORS: subtitle of "Primary Training Device" when the account could not be asked
 #: openexpress/gui/account_readings.py openexpress/gui/device_page.py
 #: openexpress/gui/safety_cameras_group.py openexpress/gui/status_page.py
 #, python-brace-format
 msgid "Could not check"
-msgstr ""
+msgstr "Kunde inte kontrollera"
 
 #. TRANSLATORS: subtitle of the row Account Sensors: how many sensors the account has
 #: openexpress/gui/account_readings.py
@@ -7104,8 +7132,8 @@ msgstr ""
 msgctxt "account sensors"
 msgid "{count} sensor"
 msgid_plural "{count} sensors"
-msgstr[0] ""
-msgstr[1] ""
+msgstr[0] "{count} sensor"
+msgstr[1] "{count} sensorer"
 
 #. TRANSLATORS: subtitle of the row Account Sensors, after "3 sensors · "
 #: openexpress/gui/account_readings.py
@@ -7113,41 +7141,41 @@ msgstr[1] ""
 msgctxt "account sensors"
 msgid "{count} with a low battery"
 msgid_plural "{count} with a low battery"
-msgstr[0] ""
-msgstr[1] ""
+msgstr[0] "{count} med låg batterinivå"
+msgstr[1] "{count} med låg batterinivå"
 
 #. TRANSLATORS: row in the group of the Garmin account on the device page: the activity time
 #. the sun gained a device that charges from the sun
 #: openexpress/gui/account_readings.py
 #, python-brace-format
 msgid "Solar Charging"
-msgstr ""
+msgstr "Solladdning"
 
 #. TRANSLATORS: subtitle of the row Solar Charging when the sun gained the device less
 #. than a minute of activity time in the last 7 days, today among them
 #: openexpress/gui/account_readings.py
 #, python-brace-format
 msgid "Activity time gained: under a minute in the last 7 days"
-msgstr ""
+msgstr "Tillkommen aktivitetstid: under en minut de senaste 7 dagarna"
 
 #. TRANSLATORS: subtitle of the row Solar Charging, before "last 7 days …"
 #: openexpress/gui/account_readings.py
 #, python-brace-format
 msgid "Activity time gained: today {today}"
-msgstr ""
+msgstr "Tillkommen aktivitetstid: i dag {today}"
 
 #. TRANSLATORS: subtitle of the row Solar Charging, after "Activity time gained: today …"
 #: openexpress/gui/account_readings.py
 #, python-brace-format
 msgid "last 7 days {week}"
-msgstr ""
+msgstr "senaste 7 dagarna {week}"
 
 #. TRANSLATORS: title of the card on top of the Activities page that asks whether to keep
 #. an activity journal
 #: openexpress/gui/activities_journal.py
 #, python-brace-format
 msgid "Keep an Activity Journal?"
-msgstr ""
+msgstr "Spara en aktivitetsjournal?"
 
 #. TRANSLATORS: text of the card about the activity journal; "the device's last connection":
 #. the one before the device is plugged in now
@@ -7160,18 +7188,23 @@ msgid ""
 "files. Nothing is sent anywhere. You can turn it off or delete it in "
 "Preferences."
 msgstr ""
+"openExpress kan spara en sammanfattning och formen på varje aktivitet på "
+"datorn, så att aktivitetssidan visar vad som är nytt sedan enhetens senaste "
+"anslutning och behåller aktiviteterna efter att enheten raderat gamla filer. "
+"Inget skickas någonstans. Du kan stänga av funktionen eller radera journalen "
+"i inställningarna."
 
 #. TRANSLATORS: button of the card about the activity journal: the no
 #: openexpress/gui/activities_journal.py
 #, python-brace-format
 msgid "Not Now"
-msgstr ""
+msgstr "Inte nu"
 
 #. TRANSLATORS: button of the card about the activity journal: the yes
 #: openexpress/gui/activities_journal.py
 #, python-brace-format
 msgid "Keep a Journal"
-msgstr ""
+msgstr "Spara en journal"
 
 #. TRANSLATORS: line at the very bottom of the Activities page after the no to the
 #. activity journal, beside the button Preferences
@@ -7179,6 +7212,7 @@ msgstr ""
 #, python-brace-format
 msgid "An activity journal shows what is new since the last connection"
 msgstr ""
+"En aktivitetsjournal visar vad som är nytt sedan den senaste anslutningen"
 
 #. TRANSLATORS: line at the very bottom of the Activities page of a device on another
 #. Garmin Connect account than the one signed in
@@ -7188,6 +7222,8 @@ msgid ""
 "The activity journal is not kept for a device on another Garmin Connect "
 "account"
 msgstr ""
+"Aktivitetsjournalen sparas inte för en enhet på ett annat Garmin Connect-"
+"konto"
 
 #: openexpress/gui/activities_journal.py openexpress/gui/app.py
 #: openexpress/gui/preferences.py
@@ -7200,17 +7236,17 @@ msgstr "Inställningar"
 #: openexpress/gui/activities_journal.py openexpress/gui/window_tasks.py
 #, python-brace-format
 msgid "Setting Not Saved"
-msgstr ""
+msgstr "Inställningen sparades inte"
 
 #: openexpress/gui/activities_page.py
 #, python-brace-format
 msgid "Export as GPX…"
-msgstr ""
+msgstr "Exportera som GPX …"
 
 #: openexpress/gui/activities_page.py
 #, python-brace-format
 msgid "No GPS positions in this activity"
-msgstr ""
+msgstr "Aktiviteten saknar GPS-positioner"
 
 #: openexpress/gui/activities_page.py openexpress/gui/activities_since.py
 #: openexpress/gui/activity_page.py openexpress/gui/app.py
@@ -7219,62 +7255,62 @@ msgstr ""
 #: openexpress/gui/safety_cameras_group.py openexpress/gui/window_tasks.py
 #, python-brace-format
 msgid "Another operation is in progress"
-msgstr ""
+msgstr "En annan åtgärd pågår"
 
 #: openexpress/gui/activities_page.py
 #, python-brace-format
 msgid "Export as GPX"
-msgstr ""
+msgstr "Exportera som GPX"
 
 #: openexpress/gui/activities_page.py
 #, python-brace-format
 msgid "Exporting as GPX…"
-msgstr ""
+msgstr "Exporterar som GPX …"
 
 #. TRANSLATORS: heading of the error when an activity could not be saved
 #. as a GPX file
 #: openexpress/gui/activities_page.py
 #, python-brace-format
 msgid "Activity Not Exported"
-msgstr ""
+msgstr "Aktiviteten exporterades inte"
 
 #: openexpress/gui/activities_page.py
 #, python-brace-format
 msgid "This activity could not be exported: {error}"
-msgstr ""
+msgstr "Aktiviteten kunde inte exporteras: {error}"
 
 #: openexpress/gui/activities_page.py
 #, python-brace-format
 msgid "The GPX file could not be written there. Choose another folder."
-msgstr ""
+msgstr "GPX-filen kunde inte skrivas där. Välj en annan mapp."
 
 #. TRANSLATORS: a toast after an activity was exported ("Saved as 2026-10-30 07.00 Running.gpx")
 #: openexpress/gui/activities_page.py
 #, python-brace-format
 msgid "Saved as {name}"
-msgstr ""
+msgstr "Sparad som {name}"
 
 #. TRANSLATORS: title of the Activities page when there are none
 #: openexpress/gui/activities_page.py
 #, python-brace-format
 msgid "No Activities"
-msgstr ""
+msgstr "Inga aktiviteter"
 
 #: openexpress/gui/activities_page.py
 #, python-brace-format
 msgid "There are none on the device or in its backups"
-msgstr ""
+msgstr "Det finns inga på enheten eller i dess säkerhetskopior"
 
 #: openexpress/gui/activities_page.py
 #, python-brace-format
 msgid "This device does not keep activities"
-msgstr ""
+msgstr "Enheten sparar inga aktiviteter"
 
 #: openexpress/gui/activities_page.py openexpress/gui/activities_since.py
 #: openexpress/gui/app.py
 #, ignore-reused, python-brace-format
 msgid "Reading Activities…"
-msgstr ""
+msgstr "Läser aktiviteter …"
 
 #. TRANSLATORS: button below the rows of the Activities page: read the next ones
 #: openexpress/gui/activities_page.py
