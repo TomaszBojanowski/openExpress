@@ -8,7 +8,7 @@ msgstr ""
 "Project-Id-Version: openexpress 0.23.0\n"
 "Report-Msgid-Bugs-To: \n"
 "POT-Creation-Date: 2026-12-27 21:09+0100\n"
-"PO-Revision-Date: 2026-12-28 16:34+0000\n"
+"PO-Revision-Date: 2026-12-28 16:36+0000\n"
 "Last-Translator: Daniel Nylander "
 "<yeagersthlm2@users.noreply.hosted.weblate.org>\n"
 "Language-Team: Swedish <https://hosted.weblate.org/projects/openexpress/"
@@ -13565,38 +13565,38 @@ msgstr "km/h"
 #: openexpress/gui/words.py
 #, python-brace-format
 msgid "{series} over time"
-msgstr ""
+msgstr "{series} över tid"
 
 #: openexpress/gui/words.py
 #, python-brace-format
 msgid "No heart rate, elevation or speed in this activity"
-msgstr ""
+msgstr "Aktiviteten saknar puls, höjd och hastighet"
 
 #. TRANSLATORS: beside the chart of an activity and beside the title of its elevation
 #. profile, where the cursor is on a gap or a pause
 #: openexpress/gui/words.py
 #, python-brace-format
 msgid "no reading"
-msgstr ""
+msgstr "ingen avläsning"
 
 #. TRANSLATORS: the name of the elevation profile on the page of an activity for a screen
 #. reader; it is moved along the distance like a slider
 #: openexpress/gui/words.py
 #, python-brace-format
 msgid "Elevation along the distance"
-msgstr ""
+msgstr "Höjd längs sträckan"
 
 #. TRANSLATORS: why the satellite data was not updated, after "not updated: "
 #: openexpress/gui/words.py
 #, python-brace-format
 msgid "Garmin's file is not in the format the device has"
-msgstr ""
+msgstr "Garmins fil har inte det format som enheten har"
 
 #. TRANSLATORS: why the satellite data was not updated, after "not updated: "
 #: openexpress/gui/words.py
 #, python-brace-format
 msgid "the file could not be written to the device"
-msgstr ""
+msgstr "Filen kunde inte skrivas till enheten"
 
 #. TRANSLATORS: why the satellite data was not updated, after "not updated: ": the watch
 #. keeps them hidden from the file manager and the app cannot open its own connection to
@@ -13604,7 +13604,7 @@ msgstr ""
 #: openexpress/gui/words.py
 #, python-brace-format
 msgid "the device's hidden files cannot be reached here"
-msgstr ""
+msgstr "Enhetens dolda filer kan inte nås här"
 
 #. TRANSLATORS: why the satellite data was not updated, after "not updated: ": Garmin's
 #. server answered that it was asked too often; {time} is when it may be asked again,
@@ -13612,55 +13612,55 @@ msgstr ""
 #: openexpress/gui/words.py
 #, python-brace-format
 msgid "Garmin's server asks to wait until {time}"
-msgstr ""
+msgstr "Garmins server ber dig vänta till {time}"
 
 #. TRANSLATORS: `openexpress status` and `sync`: the watch did not take the satellite
 #. data file written (left it as written after it was unplugged, or renamed it)
 #: openexpress/gui/words.py
 #, python-brace-format
 msgid "the device did not take the last file"
-msgstr ""
+msgstr "Enheten tog inte emot den senaste filen"
 
 #. TRANSLATORS: `openexpress status` and `sync`: the satellite data file written was not
 #. on the watch twice in a row
 #: openexpress/gui/words.py
 #, python-brace-format
 msgid "the written file disappeared twice"
-msgstr ""
+msgstr "Den skrivna filen försvann två gånger"
 
 #. TRANSLATORS: `openexpress status` and `sync`: the watch renamed the file written to
 #. CPE_BAD.bin
 #: openexpress/gui/words.py
 #, python-brace-format
 msgid "the device rejected the last file (CPE_BAD.bin)"
-msgstr ""
+msgstr "Enheten avvisade den senaste filen (CPE_BAD.bin)"
 
 #. TRANSLATORS: `openexpress sync --apply`, and a toast in the window: one of the two
 #. files of satellite data was written; {reason} says why the other was not
 #: openexpress/gui/words.py
 #, python-brace-format
 msgid "Satellite data partly updated ({size}): {reason}"
-msgstr ""
+msgstr "Satellitdata delvis uppdaterade ({size}): {reason}"
 
 #. TRANSLATORS: `openexpress sync --apply`, and a toast in the window: the satellite data
 #. written to the device
 #: openexpress/gui/words.py
 #, python-brace-format
 msgid "Satellite data updated ({size})"
-msgstr ""
+msgstr "Satellitdata uppdaterade ({size})"
 
 #. TRANSLATORS: `openexpress sync`, and a toast in the window: the device has Garmin's
 #. current file already
 #: openexpress/gui/words.py
 #, python-brace-format
 msgid "Satellite data already current"
-msgstr ""
+msgstr "Satellitdata är redan aktuella"
 
 #. TRANSLATORS: `openexpress sync`, and a toast in the window; {reason} says why
 #: openexpress/gui/words.py
 #, python-brace-format
 msgid "Satellite data not updated: {reason}"
-msgstr ""
+msgstr "Satellitdata uppdaterades inte: {reason}"
 
 #. TRANSLATORS: subtitle of the row Satellite Data: the watch did not take the file
 #. written (left it as written after it was unplugged, or renamed it), so the switch
@@ -13668,21 +13668,21 @@ msgstr ""
 #: openexpress/gui/words.py
 #, python-brace-format
 msgid "Turned off: the device did not take the last file"
-msgstr ""
+msgstr "Avstängt: enheten tog inte emot den senaste filen"
 
 #. TRANSLATORS: subtitle of the row Satellite Data: the file written was not on the
 #. watch twice in a row, so the switch was turned off
 #: openexpress/gui/words.py
 #, python-brace-format
 msgid "Turned off: the written file disappeared twice"
-msgstr ""
+msgstr "Avstängt: den skrivna filen försvann två gånger"
 
 #. TRANSLATORS: subtitle of the row Satellite Data: the watch renamed the file written to
 #. CPE_BAD.bin, so the switch was turned off
 #: openexpress/gui/words.py
 #, python-brace-format
 msgid "Turned off: the device rejected the last file (CPE_BAD.bin)"
-msgstr ""
+msgstr "Avstängt: enheten avvisade den senaste filen (CPE_BAD.bin)"
 
 #. TRANSLATORS: the first part of the subtitle of the row Satellite Data: the feature is
 #. experimental (in Polish plural, as "dane satelitarne")
@@ -13690,7 +13690,7 @@ msgstr ""
 #, python-brace-format
 msgctxt "satellite data"
 msgid "Experimental"
-msgstr ""
+msgstr "Experimentellt"
 
 #. TRANSLATORS: in the subtitle of the row Satellite Data while its switch is off: once
 #. turned on, each sync updates them, and so does the button the row then shows (in
@@ -13699,6 +13699,8 @@ msgstr ""
 #, python-brace-format
 msgid "when on, updated by each sync or on demand"
 msgstr ""
+"När funktionen är på uppdateras data vid varje synkronisering eller på "
+"begäran"
 
 #. TRANSLATORS: in the subtitle of the row Satellite Data: when the last sync wrote them,
 #. e.g. "updated yesterday, 20:39"
@@ -13706,7 +13708,7 @@ msgstr ""
 #, python-brace-format
 msgctxt "satellite data"
 msgid "updated {when}"
-msgstr ""
+msgstr "uppdaterad {when}"
 
 #. TRANSLATORS: in the subtitle of the row Satellite Data, after "updated just now": the
 #. file written waits for the device, which takes it in (unpacks it) once it is
@@ -13715,14 +13717,14 @@ msgstr ""
 #, python-brace-format
 msgctxt "satellite data"
 msgid "the device takes it in once unplugged"
-msgstr ""
+msgstr "Enheten läser in den när den kopplas från"
 
 #. TRANSLATORS: in the subtitle of the row Satellite Data and in `openexpress status`:
 #. the satellite data the watch keeps (e.g. from the phone), read now, is current
 #: openexpress/gui/words.py
 #, python-brace-format
 msgid "the data on the device is current"
-msgstr ""
+msgstr "Uppgifterna på enheten är aktuella"
 
 #. TRANSLATORS: in the subtitle of the row Satellite Data and in `openexpress status`,
 #. when the data on the device could not be read: when openExpress last wrote it;
@@ -13732,7 +13734,7 @@ msgstr ""
 #, python-brace-format
 msgctxt "satellite data"
 msgid "written by openExpress {when}"
-msgstr ""
+msgstr "skriven av openExpress {when}"
 
 #. TRANSLATORS: in the subtitle of the row Satellite Data: on, not written yet; the button
 #. beside it, an icon in the same row, updates them now (in Polish plural, as "dane
@@ -13740,14 +13742,14 @@ msgstr ""
 #: openexpress/gui/words.py
 #, python-brace-format
 msgid "the next sync or the button beside it updates it"
-msgstr ""
+msgstr "Nästa synkronisering eller knappen bredvid uppdaterar den"
 
 #. TRANSLATORS: in `openexpress status`, after "on": the satellite data is on, not written
 #. yet
 #: openexpress/gui/words.py
 #, python-brace-format
 msgid "the next sync updates it"
-msgstr ""
+msgstr "Nästa synkronisering uppdaterar den"
 
 #. TRANSLATORS: in the subtitle of the row Satellite Data and in `openexpress status`,
 #. after "Experimental": the satellite data the device keeps, read when it was opened, is
@@ -13757,8 +13759,8 @@ msgstr ""
 msgctxt "satellite data"
 msgid "the data on the device is {count} hour old"
 msgid_plural "the data on the device is {count} hours old"
-msgstr[0] ""
-msgstr[1] ""
+msgstr[0] "Uppgifterna på enheten är {count} timme gamla"
+msgstr[1] "Uppgifterna på enheten är {count} timmar gamla"
 
 #. TRANSLATORS: in the subtitle of the row Satellite Data and in `openexpress status`, after
 #. "Experimental": the satellite data the device keeps, read when it was opened, is older than
@@ -13768,8 +13770,8 @@ msgstr[1] ""
 msgctxt "satellite data"
 msgid "the data on the device is {count} day old"
 msgid_plural "the data on the device is {count} days old"
-msgstr[0] ""
-msgstr[1] ""
+msgstr[0] "Uppgifterna på enheten är {count} dag gamla"
+msgstr[1] "Uppgifterna på enheten är {count} dagar gamla"
 
 #. TRANSLATORS: under the summary of the page Device Status of a watch that hides its crash
 #. logs; "below" is the row "Crash Logs" with its button "Copy"; one sentence, no full stop
@@ -13777,21 +13779,23 @@ msgstr[1] ""
 #, python-brace-format
 msgid "Crash logs not copied yet may hold more crashes: copy them below"
 msgstr ""
+"Kraschloggar som ännu inte kopierats kan innehålla fler krascher. Kopiera "
+"dem nedan"
 
 #. TRANSLATORS: subtitle of the row Device Status of a device that keeps no error logs or
 #. memory dumps openExpress can read (its page says so in a sentence)
 #: openexpress/gui/words.py
 #, python-brace-format
 msgid "No diagnostic data"
-msgstr ""
+msgstr "Inga diagnostikdata"
 
 #. TRANSLATORS: title of the summary of the page Device Status
 #: openexpress/gui/words.py
 #, python-brace-format
 msgid "{count} Crash in the Last 30 Days"
 msgid_plural "{count} Crashes in the Last 30 Days"
-msgstr[0] ""
-msgstr[1] ""
+msgstr[0] "{count} krasch de senaste 30 dagarna"
+msgstr[1] "{count} krascher de senaste 30 dagarna"
 
 #. TRANSLATORS: subtitle of the row Device Status: as the title of the page's summary
 #. "{count} Crashes in the Last 30 Days", as a sentence
@@ -13799,61 +13803,61 @@ msgstr[1] ""
 #, python-brace-format
 msgid "{count} crash in the last 30 days"
 msgid_plural "{count} crashes in the last 30 days"
-msgstr[0] ""
-msgstr[1] ""
+msgstr[0] "{count} krasch de senaste 30 dagarna"
+msgstr[1] "{count} krascher de senaste 30 dagarna"
 
 #. TRANSLATORS: in the summary of the page Device Status: the last crash, e.g. "Last one
 #. 2 days ago"
 #: openexpress/gui/words.py
 #, python-brace-format
 msgid "Last one {when}"
-msgstr ""
+msgstr "Senaste {when}"
 
 #. TRANSLATORS: in the summary of the page Device Status, after "Last one …"
 #: openexpress/gui/words.py
 #, python-brace-format
 msgid "the same error each time"
-msgstr ""
+msgstr "samma fel varje gång"
 
 #. TRANSLATORS: subtitle of the row Device Status: as the title of the page's summary
 #. "Little Free Space", as a sentence
 #: openexpress/gui/words.py
 #, python-brace-format
 msgid "Little free space"
-msgstr ""
+msgstr "Lite ledigt utrymme"
 
 #. TRANSLATORS: title of the summary of the page Device Status
 #: openexpress/gui/words.py
 #, python-brace-format
 msgid "Little Free Space"
-msgstr ""
+msgstr "Lite ledigt utrymme"
 
 #. TRANSLATORS: subtitle of the row Device Status: as the title of the page's summary
 #. "Error Logs Not Read", as a sentence
 #: openexpress/gui/words.py
 #, python-brace-format
 msgid "Error logs not read"
-msgstr ""
+msgstr "Felloggarna lästes inte"
 
 #. TRANSLATORS: subtitle of the row Device Status: as the title of the page's summary "No
 #. Problems Found", as a sentence
 #: openexpress/gui/words.py
 #, python-brace-format
 msgid "No problems found"
-msgstr ""
+msgstr "Inga problem hittades"
 
 #. TRANSLATORS: title of the summary of the page Device Status
 #: openexpress/gui/words.py
 #, python-brace-format
 msgid "No Problems Found"
-msgstr ""
+msgstr "Inga problem hittades"
 
 #. TRANSLATORS: a step: the device was connected a moment ago and is not ready yet for the
 #. USB session openExpress opens of its own
 #: openexpress/hidden_folders.py
 #, python-brace-format
 msgid "Waiting for the device to get ready…"
-msgstr ""
+msgstr "Väntar på att enheten ska bli klar …"
 
 #. TRANSLATORS: a step: openExpress reads folders of the device through a direct USB
 #. connection, also those the device hides from the file manager; {folder}: the folders of the
@@ -13861,7 +13865,7 @@ msgstr ""
 #: openexpress/hidden_folders.py
 #, python-brace-format
 msgid "Reading the folder {folder}…"
-msgstr ""
+msgstr "Läser mappen {folder} …"
 
 #. TRANSLATORS: {folder}: a folder the device hides from the file manager, e.g.
 #. .System
@@ -13872,6 +13876,9 @@ msgid ""
 "folder {folder}. Give it the permission (see the README) or use the version "
 "from source."
 msgstr ""
+"Flatpak-versionen saknar åtkomst till USB-enheter och kan därför inte läsa "
+"mappen {folder}. Ge den behörigheten (se README) eller använd versionen från "
+"källkod."
 
 #. TRANSLATORS: {folder}: a folder the device hides from the file manager, e.g. .System
 #: openexpress/hidden_folders.py
@@ -13880,6 +13887,8 @@ msgid ""
 "openExpress cannot open a direct USB connection to this device, so it cannot "
 "read the folder {folder}."
 msgstr ""
+"openExpress kan inte öppna en direkt USB-anslutning till enheten och kan "
+"därför inte läsa mappen {folder}."
 
 #. TRANSLATORS: {name} is an update, e.g. "Time Zone Map"; its old file was deleted before
 #. the new one was written, as Garmin Express does, and the new one failed
@@ -13889,6 +13898,8 @@ msgid ""
 "{name} was not written: its old file was removed and the new one is not on "
 "the device. Nothing else was changed; install it again."
 msgstr ""
+"{name} skrevs inte. Den gamla filen togs bort och den nya finns inte på "
+"enheten. Inget annat ändrades. Installera den igen."
 
 #. TRANSLATORS: {name} is an update, e.g. "Time Zone Map"
 #: openexpress/hidden_folders.py
@@ -13897,6 +13908,7 @@ msgid ""
 "{name} was not written; nothing of it is on the device and nothing else was "
 "changed."
 msgstr ""
+"{name} skrevs inte. Inget av den finns på enheten och inget annat ändrades."
 
 #. TRANSLATORS: {name} is an update, e.g. "Time Zone Map", written into a folder the device
 #. hides; the device refused to give it back, so its bytes were not checked
@@ -13907,6 +13919,9 @@ msgid ""
 "openExpress read it back, so its contents were not compared. openExpress "
 "stops here and writes nothing else."
 msgstr ""
+"{name} skrevs och har rätt storlek, men enheten tillät inte openExpress att "
+"läsa tillbaka den. Innehållet jämfördes därför inte. openExpress stannar här "
+"och skriver inget mer."
 
 #. TRANSLATORS: {needed} and {free} are sizes; the old file of the update counts as free, as
 #. it is removed before the new one is written
@@ -13916,13 +13931,16 @@ msgid ""
 "Not enough space for {name}: {needed} needed, {free} free with its old file "
 "counted. openExpress removes nothing else to make room."
 msgstr ""
+"Otillräckligt utrymme för {name}: {needed} behövs, {free} är ledigt när den "
+"gamla filen räknats med. openExpress tar inte bort något annat för att göra "
+"plats."
 
 #. TRANSLATORS: why an update was not installed; {folder}: a folder the device names for
 #. its own files but does not have yet, e.g. Garmin/ASR/Updates
 #: openexpress/hidden_folders.py
 #, python-brace-format
 msgid "The device did not let openExpress create the folder {folder}."
-msgstr ""
+msgstr "Enheten tillät inte openExpress att skapa mappen {folder}."
 
 #. TRANSLATORS: {folder}: e.g. .System/Map
 #: openexpress/hidden_folders.py
@@ -13931,6 +13949,7 @@ msgid ""
 "The folder {folder} is not on the device, and openExpress does not create "
 "folders there."
 msgstr ""
+"Mappen {folder} finns inte på enheten och openExpress skapar inga mappar där."
 
 #. TRANSLATORS: {name} is an update; openExpress copies the file on the device to this
 #. computer before it writes the new one, and that copy failed
@@ -13940,26 +13959,28 @@ msgid ""
 "{name} was not written: the file there now could not be copied whole to this "
 "computer first. Nothing on the device was changed."
 msgstr ""
+"{name} skrevs inte eftersom den befintliga filen först behövde kopieras i "
+"sin helhet till datorn. Inget på enheten ändrades."
 
 #. TRANSLATORS: a step of writing an update into a folder the device hides: a small file
 #. written there, read back and deleted, before anything there is replaced
 #: openexpress/hidden_folders.py
 #, python-brace-format
 msgid "Trying a small test file in {folder}…"
-msgstr ""
+msgstr "Provar en liten testfil i {folder} …"
 
 #. TRANSLATORS: a step of writing an update into a folder the device hides; {name}: an
 #. update, whose file now on the device is copied to this computer before it is replaced
 #: openexpress/hidden_folders.py
 #, python-brace-format
 msgid "Copying the old {name} to this computer"
-msgstr ""
+msgstr "Kopierar den gamla {name} till datorn"
 
 #. TRANSLATORS: a step of writing an update into a folder the device hides; {name}: an update
 #: openexpress/hidden_folders.py
 #, python-brace-format
 msgid "Removing the old {name} from the device"
-msgstr ""
+msgstr "Tar bort den gamla {name} från enheten"
 
 #. TRANSLATORS: a step of writing an update into a folder the device hides; {name}: an
 #. update whose new file was not written whole, so its old one is written back from the copy
@@ -13967,7 +13988,7 @@ msgstr ""
 #: openexpress/hidden_folders.py
 #, python-brace-format
 msgid "Putting the old {name} back on the device"
-msgstr ""
+msgstr "Återställer den gamla {name} på enheten"
 
 #. TRANSLATORS: {name} is an update; before it replaces anything, openExpress writes a small
 #. test file into the folder the device hides, reads it back and deletes it
@@ -13977,13 +13998,15 @@ msgid ""
 "{name} was not written: the device did not take a small test file into that "
 "folder, so the file there now was left as it is."
 msgstr ""
+"{name} skrevs inte. Enheten tog inte emot en liten testfil i mappen, så den "
+"befintliga filen lämnades oförändrad."
 
 #. TRANSLATORS: after an update was not written into a folder the device hides, the file that
 #. was there before was written back from its copy on this computer
 #: openexpress/hidden_folders.py
 #, python-brace-format
 msgid "The file that was there before was put back and read back the same."
-msgstr ""
+msgstr "Den tidigare filen återställdes och lästes tillbaka oförändrad."
 
 #. TRANSLATORS: after an update was not written into a folder the device hides; {path}:
 #. the copy on this computer of the file that was there before; {sha256}: its checksum
@@ -13993,6 +14016,8 @@ msgid ""
 "The file that was there before was put back and read back the same as its "
 "copy ({path}, SHA-256 {sha256})."
 msgstr ""
+"Den tidigare filen återställdes och lästes tillbaka så att den stämmer med "
+"kopian ({path}, SHA-256 {sha256})."
 
 #. TRANSLATORS: after an update was not written into a folder the device hides; {path}: the
 #. copy on this computer of the file that was there before; {sha256}: its checksum
@@ -14002,6 +14027,8 @@ msgid ""
 "The file that was there before could not be put back; its copy is at {path} "
 "(SHA-256 {sha256})."
 msgstr ""
+"Den tidigare filen kunde inte återställas. Kopian finns i {path} (SHA-256 "
+"{sha256})."
 
 #. TRANSLATORS: {name} is a map; it was being written into a folder the device hides and
 #. stopped: {done} of its {count} files are on the device (the verb agrees with {done})
@@ -14016,7 +14043,13 @@ msgid_plural ""
 "Nothing else was removed, and the downloaded files stay on this computer: "
 "install it again and only what is missing is written."
 msgstr[0] ""
+"{name} är ofullständig på enheten: {done} av {count} filer skrevs. Inget "
+"annat togs bort och hämtade filer finns kvar på datorn. Installera igen så "
+"skrivs bara det som saknas."
 msgstr[1] ""
+"{name} är ofullständig på enheten: {done} av {count} filer skrevs. Inget "
+"annat togs bort och hämtade filer finns kvar på datorn. Installera igen så "
+"skrivs bara det som saknas."
 
 #. TRANSLATORS: {name} is a map; {needed} and {free} are sizes; its old files and those it
 #. writes over count as free, as they are removed first
@@ -14026,64 +14059,67 @@ msgid ""
 "Not enough space for {name}: {needed} needed, {free} free with its old files "
 "counted. openExpress removes nothing else to make room."
 msgstr ""
+"Otillräckligt utrymme för {name}: {needed} behövs, {free} är ledigt när de "
+"gamla filerna räknats med. openExpress tar inte bort något annat för att "
+"göra plats."
 
 #. TRANSLATORS: how long ago, under a minute: alone ("just now · 3 new files") or after a
 #. word ("Last seen just now")
 #: openexpress/i18n.py
 #, python-brace-format
 msgid "just now"
-msgstr ""
+msgstr "nyss"
 
 #. TRANSLATORS: how long ago, in minutes
 #: openexpress/i18n.py
 #, ignore-same, ignore-same-plurals, python-brace-format
 msgid "{n} min ago"
 msgid_plural "{n} min ago"
-msgstr[0] ""
-msgstr[1] ""
+msgstr[0] "för {n} min sedan"
+msgstr[1] "för {n} min sedan"
 
 #. TRANSLATORS: how long ago, in hours
 #: openexpress/i18n.py
 #, ignore-same, ignore-same-plurals, python-brace-format
 msgid "{n} h ago"
 msgid_plural "{n} h ago"
-msgstr[0] ""
-msgstr[1] ""
+msgstr[0] "för {n} timme sedan"
+msgstr[1] "för {n} timmar sedan"
 
 #. TRANSLATORS: a moment of yesterday, e.g. "yesterday, 23:41"
 #: openexpress/i18n.py
 #, python-brace-format
 msgid "yesterday, {time}"
-msgstr ""
+msgstr "i går, {time}"
 
 #. TRANSLATORS: how long ago, in days (two to six)
 #: openexpress/i18n.py
 #, python-brace-format
 msgid "{n} day ago"
 msgid_plural "{n} days ago"
-msgstr[0] ""
-msgstr[1] ""
+msgstr[0] "för {n} dag sedan"
+msgstr[1] "för {n} dagar sedan"
 
 #. TRANSLATORS: tooltip of "Last Sync": when the sync was, today; {time}: the hour, e.g.
 #. 23:41
 #: openexpress/i18n.py
 #, python-brace-format
 msgid "Today at {time}"
-msgstr ""
+msgstr "I dag kl. {time}"
 
 #. TRANSLATORS: tooltip of "Last Sync": when the sync was, yesterday; {time}: the hour, e.g.
 #. 23:41
 #: openexpress/i18n.py
 #, python-brace-format
 msgid "Yesterday at {time}"
-msgstr ""
+msgstr "I går kl. {time}"
 
 #. TRANSLATORS: the decimal separator of your language, one character: "." or ","
 #: openexpress/i18n.py
 #, python-brace-format
 msgctxt "decimal separator"
 msgid "."
-msgstr ""
+msgstr "."
 
 #. TRANSLATORS: what sets the thousands of a number from 10 000 on apart in your language,
 #. one character: "," in English; in Polish a hard space (U+00A0)
@@ -14091,13 +14127,13 @@ msgstr ""
 #, python-brace-format
 msgctxt "thousands separator"
 msgid ","
-msgstr ""
+msgstr ","
 
 #. TRANSLATORS: a length of time in minutes and seconds
 #: openexpress/i18n.py
 #, ignore-same, python-brace-format
 msgid "{minutes} min {seconds} s"
-msgstr ""
+msgstr "{minutes} min {seconds} s"
 
 #. TRANSLATORS: setup: the file chosen is not Garmin Express's installer for Windows;
 #. {file} is its name
@@ -14107,6 +14143,8 @@ msgid ""
 "{file} is not the Garmin Express installer for Windows. Download "
 "GarminExpress.exe from garmin.com/express and choose it."
 msgstr ""
+"{file} är inte Garmin Express-installationsfilen för Windows. Hämta "
+"GarminExpress.exe från garmin.com/express och välj den."
 
 #. TRANSLATORS: setup: the file chosen is Garmin Express's installer, but the application key
 #. could not be read from it; {file} is its name
@@ -14117,18 +14155,21 @@ msgid ""
 "application key from it: Garmin may have changed the installer. Please "
 "report this on GitHub."
 msgstr ""
+"{file} är en Garmin Express-installationsfil, men openExpress kan inte läsa "
+"programnyckeln från den. Garmin kan ha ändrat installationsfilen. Rapportera "
+"detta på GitHub."
 
 #: openexpress/installer.py
 #, python-brace-format
 msgid "The 7z tool is required (package p7zip or 7zip)."
-msgstr ""
+msgstr "Verktyget 7z krävs (paketet p7zip eller 7zip)."
 
 #. TRANSLATORS: setup: unpacking the Garmin Express installer with 7z failed; {error}: the
 #. end of 7z's error output
 #: openexpress/installer.py
 #, python-brace-format
 msgid "Extraction failed: {error}"
-msgstr ""
+msgstr "Extraheringen misslyckades: {error}"
 
 #: openexpress/installer.py
 #, python-brace-format
@@ -14137,32 +14178,35 @@ msgid ""
 "installer for Windows (GarminExpress.exe); it only reads it and installs "
 "nothing."
 msgstr ""
+"{file} är en installationsfil för macOS. openExpress behöver Garmin Express-"
+"installationsfilen för Windows (GarminExpress.exe). Den läses bara, inget "
+"installeras."
 
 #: openexpress/installer.py
 #, python-brace-format
 msgid "The installer does not contain the expected MSI package."
-msgstr ""
+msgstr "Installationsfilen innehåller inte det förväntade MSI-paketet."
 
 #. TRANSLATORS: kept to recognise the records of older versions, which said it after every
 #. sync whose device had no new file (the row says it already: "nothing to upload")
 #: openexpress/last_sync.py
 #, python-brace-format
 msgid "No new data to upload"
-msgstr ""
+msgstr "Inga nya data att ladda upp"
 
 #. TRANSLATORS: under the heading of the Activities page, after "Since Thursday"; {when}:
 #. "5 min ago", "yesterday, 23:41", "3 days ago"
 #: openexpress/last_sync.py
 #, python-brace-format
 msgid "uploaded to Garmin Connect {when}"
-msgstr ""
+msgstr "uppladdad till Garmin Connect {when}"
 
 #. TRANSLATORS: in the notification after a sync in the background; {errors}: up to three
 #. errors, separated by "; "
 #: openexpress/last_sync.py
 #, python-brace-format
 msgid "Errors: {errors}"
-msgstr ""
+msgstr "Fel: {errors}"
 
 #. TRANSLATORS: error of a map install or update, in the window and on the command line. To
 #. activate a map: to ask Garmin's server for the file that unlocks it on this device;
@@ -14174,38 +14218,40 @@ msgid ""
 "Garmin's server did not activate the map ({error}). Nothing on the device "
 "was changed, and what was downloaded is kept. Try again later."
 msgstr ""
+"Garmins server aktiverade inte kartan ({error}). Inget på enheten ändrades "
+"och det hämtade materialet behålls. Försök igen senare."
 
 #. TRANSLATORS: map status (`openexpress maps`): the device hides the folder of the
 #. map's files from MTP
 #: openexpress/maps.py
 #, python-brace-format
 msgid "cannot be read: openExpress cannot see the folder of its files"
-msgstr ""
+msgstr "kan inte läsas: openExpress ser inte mappen med dess filer"
 
 #. TRANSLATORS: map status
 #: openexpress/maps.py
 #, python-brace-format
 msgid "will be loaded after the device is unplugged"
-msgstr ""
+msgstr "läses in när enheten kopplas från"
 
 #. TRANSLATORS: map status: a part of the map is on the device; it is to be
 #. installed again
 #: openexpress/maps.py
 #, python-brace-format
 msgid "incomplete on the device"
-msgstr ""
+msgstr "ofullständig på enheten"
 
 #. TRANSLATORS: map status
 #: openexpress/maps.py openexpress/safety_cameras.py
 #, python-brace-format
 msgid "update available"
-msgstr ""
+msgstr "uppdatering tillgänglig"
 
 #. TRANSLATORS: map status
 #: openexpress/maps.py
 #, python-brace-format
 msgid "update not offered in your account's country"
-msgstr ""
+msgstr "uppdateringen erbjuds inte i kontots land"
 
 #. TRANSLATORS: map status (the Maps page, `openexpress maps`): the device has a newer
 #. version of the map than the one Garmin's server offers for it; {version}: Garmin's
@@ -14213,88 +14259,90 @@ msgstr ""
 #: openexpress/maps.py
 #, python-brace-format
 msgid "newer than version {version} Garmin offers"
-msgstr ""
+msgstr "nyare än version {version} som Garmin erbjuder"
 
 #. TRANSLATORS: map status (Garmin does not offer it in the account's country)
 #: openexpress/maps.py
 #, python-brace-format
 msgid "not offered in your account's country"
-msgstr ""
+msgstr "erbjuds inte i kontots land"
 
 #. TRANSLATORS: map status (can be installed)
 #: openexpress/maps.py
 #, python-brace-format
 msgid "available"
-msgstr ""
+msgstr "tillgänglig"
 
 #. TRANSLATORS: on the Maps page and in `openexpress maps`, for a map with an update:
 #. {version} the version Garmin offers, e.g. 2027.20
 #: openexpress/maps.py
 #, python-brace-format
 msgid "{version} available"
-msgstr ""
+msgstr "{version} är tillgänglig"
 
 #: openexpress/maps.py
 #, python-brace-format
 msgid "No maps are available for this device."
-msgstr ""
+msgstr "Inga kartor är tillgängliga för enheten."
 
 #: openexpress/maps.py
 #, python-brace-format
 msgid "Map updates for this device are not supported yet."
-msgstr ""
+msgstr "Kartuppdateringar för enheten stöds ännu inte."
 
 #: openexpress/maps.py
 #, python-brace-format
 msgid "This device has no maps."
-msgstr ""
+msgstr "Enheten har inga kartor."
 
 #. TRANSLATORS: subtitle of the row "Maps" of the device page and the words of the Maps
 #. page of a device without maps, without a full stop
 #: openexpress/maps.py
 #, python-brace-format
 msgid "This device has no maps"
-msgstr ""
+msgstr "Enheten har inga kartor"
 
 #. TRANSLATORS: subtitle of the row "Maps" and title of the Maps page, without a full stop
 #: openexpress/maps.py
 #, python-brace-format
 msgid "Map updates for this device are not supported yet"
-msgstr ""
+msgstr "Kartuppdateringar för enheten stöds ännu inte"
 
 #. TRANSLATORS: {country} is the name of a country, e.g. South Korea
 #: openexpress/maps.py
 #, python-brace-format
 msgid "Garmin does not offer this map in this country: {country}"
-msgstr ""
+msgstr "Garmin erbjuder inte den här kartan i landet {country}"
 
 #: openexpress/maps.py
 #, python-brace-format
 msgid "openExpress does not remove these files yet."
-msgstr ""
+msgstr "openExpress tar ännu inte bort dessa filer."
 
 #: openexpress/maps.py
 #, python-brace-format
 msgid ""
 "Cannot be installed: it would replace a file of another map on the device"
 msgstr ""
+"Kan inte installeras: det skulle ersätta en fil för en annan karta på enheten"
 
 #: openexpress/maps.py
 #, python-brace-format
 msgid "Cannot be installed: two map files would use the same path"
-msgstr ""
+msgstr "Kan inte installeras: två kartfiler skulle använda samma sökväg"
 
 #: openexpress/maps.py
 #, python-brace-format
 msgid ""
 "Cannot be installed: Garmin does not offer this map in your account's country"
-msgstr ""
+msgstr "Kan inte installeras: Garmin erbjuder inte kartan i kontots land"
 
 #: openexpress/maps.py
 #, python-brace-format
 msgid ""
 "Cannot be installed: the server gave an invalid checksum for one of its files"
 msgstr ""
+"Kan inte installeras: servern gav en ogiltig kontrollsumma för en av filerna"
 
 #: openexpress/maps.py
 #, python-brace-format
