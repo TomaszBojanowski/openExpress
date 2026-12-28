@@ -8,226 +8,229 @@ msgstr ""
 "Project-Id-Version: openexpress 0.23.0\n"
 "Report-Msgid-Bugs-To: \n"
 "POT-Creation-Date: 2026-12-27 21:09+0100\n"
-"PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
-"Last-Translator: Automatically generated\n"
-"Language-Team: none\n"
+"PO-Revision-Date: 2026-12-28 12:19+0000\n"
+"Last-Translator: Daniel Nylander "
+"<yeagersthlm2@users.noreply.hosted.weblate.org>\n"
+"Language-Team: Swedish <https://hosted.weblate.org/projects/openexpress/"
+"openexpress/sv/>\n"
 "Language: sv\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
 "Plural-Forms: nplurals=2; plural=n != 1;\n"
+"X-Generator: Weblate 2027.1.0.dev0\n"
 
 #: openexpress/activities.py
 #, python-brace-format
 msgctxt "sport"
 msgid "Activity"
-msgstr ""
+msgstr "Aktivitet"
 
 #: openexpress/activities.py
 #, python-brace-format
 msgctxt "sport"
 msgid "Running"
-msgstr ""
+msgstr "Löpning"
 
 #: openexpress/activities.py
 #, python-brace-format
 msgctxt "sport"
 msgid "Cycling"
-msgstr ""
+msgstr "Cykling"
 
 #: openexpress/activities.py
 #, python-brace-format
 msgctxt "sport"
 msgid "Fitness equipment"
-msgstr ""
+msgstr "Träningsutrustning"
 
 #: openexpress/activities.py
 #, python-brace-format
 msgctxt "sport"
 msgid "Swimming"
-msgstr ""
+msgstr "Simning"
 
 #: openexpress/activities.py
 #, python-brace-format
 msgctxt "sport"
 msgid "Training"
-msgstr ""
+msgstr "Träning"
 
 #: openexpress/activities.py
 #, python-brace-format
 msgctxt "sport"
 msgid "Walking"
-msgstr ""
+msgstr "Promenad"
 
 #: openexpress/activities.py
 #, python-brace-format
 msgctxt "sport"
 msgid "Cross-country skiing"
-msgstr ""
+msgstr "Längdskidåkning"
 
 #: openexpress/activities.py
 #, python-brace-format
 msgctxt "sport"
 msgid "Alpine skiing"
-msgstr ""
+msgstr "Alpin skidåkning"
 
 #: openexpress/activities.py
 #, python-brace-format
 msgctxt "sport"
 msgid "Snowboarding"
-msgstr ""
+msgstr "Snowboard"
 
 #: openexpress/activities.py
 #, python-brace-format
 msgctxt "sport"
 msgid "Rowing"
-msgstr ""
+msgstr "Rodd"
 
 #: openexpress/activities.py
 #, python-brace-format
 msgctxt "sport"
 msgid "Mountaineering"
-msgstr ""
+msgstr "Bergsbestigning"
 
 #: openexpress/activities.py
 #, python-brace-format
 msgctxt "sport"
 msgid "Hiking"
-msgstr ""
+msgstr "Vandring"
 
 #: openexpress/activities.py
 #, ignore-same, python-brace-format
 msgctxt "sport"
 msgid "Multisport"
-msgstr ""
+msgstr "Multisport"
 
 #: openexpress/activities.py
 #, ignore-reused, python-brace-format
 msgctxt "sport"
 msgid "Paddling"
-msgstr ""
+msgstr "Paddling"
 
 #: openexpress/activities.py
 #, python-brace-format
 msgctxt "sport"
 msgid "E-biking"
-msgstr ""
+msgstr "Elcykling"
 
 #: openexpress/activities.py
 #, python-brace-format
 msgctxt "sport"
 msgid "Golf"
-msgstr ""
+msgstr "Golf"
 
 #: openexpress/activities.py
 #, python-brace-format
 msgctxt "sport"
 msgid "Rock climbing"
-msgstr ""
+msgstr "Klippklättring"
 
 #: openexpress/activities.py
 #, python-brace-format
 msgctxt "sport"
 msgid "Snowshoeing"
-msgstr ""
+msgstr "Snöskovandring"
 
 #: openexpress/activities.py
 #, ignore-multiple-capital, python-brace-format
 msgctxt "sport"
 msgid "Stand-up paddleboarding"
-msgstr ""
+msgstr "Paddling på ståbräda"
 
 #: openexpress/activities.py
 #, ignore-reused, python-brace-format
 msgctxt "sport"
 msgid "Kayaking"
-msgstr ""
+msgstr "Kajakpaddling"
 
 #: openexpress/activities.py
 #, python-brace-format
 msgctxt "sport"
 msgid "HIIT"
-msgstr ""
+msgstr "HIIT"
 
 #. TRANSLATORS: a sport the program has no name for, by its number in the FIT profile
 #: openexpress/activities.py
 #, python-brace-format
 msgctxt "sport"
 msgid "Sport {number}"
-msgstr ""
+msgstr "Sport {number}"
 
 #. TRANSLATORS: kinds of a sport, by the sub sport of the FIT profile
 #: openexpress/activities.py
 #, python-brace-format
 msgctxt "sport"
 msgid "Treadmill running"
-msgstr ""
+msgstr "Löpning på löpband"
 
 #: openexpress/activities.py
 #, python-brace-format
 msgctxt "sport"
 msgid "Trail running"
-msgstr ""
+msgstr "Terränglöpning"
 
 #: openexpress/activities.py
 #, python-brace-format
 msgctxt "sport"
 msgid "Track running"
-msgstr ""
+msgstr "Banlöpning"
 
 #: openexpress/activities.py
 #, python-brace-format
 msgctxt "sport"
 msgid "Indoor cycling"
-msgstr ""
+msgstr "Inomhuscykling"
 
 #: openexpress/activities.py
 #, python-brace-format
 msgctxt "sport"
 msgid "Road cycling"
-msgstr ""
+msgstr "Landsvägscykling"
 
 #: openexpress/activities.py
 #, python-brace-format
 msgctxt "sport"
 msgid "Mountain biking"
-msgstr ""
+msgstr "Mountainbike"
 
 #: openexpress/activities.py
 #, python-brace-format
 msgctxt "sport"
 msgid "Gravel cycling"
-msgstr ""
+msgstr "Gravelcykling"
 
 #: openexpress/activities.py
 #, python-brace-format
 msgctxt "sport"
 msgid "Pool swimming"
-msgstr ""
+msgstr "Bassängsimning"
 
 #: openexpress/activities.py
 #, python-brace-format
 msgctxt "sport"
 msgid "Open water swimming"
-msgstr ""
+msgstr "Simning i öppet vatten"
 
 #: openexpress/activities.py
 #, python-brace-format
 msgctxt "sport"
 msgid "Indoor rowing"
-msgstr ""
+msgstr "Inomhusrodd"
 
 #: openexpress/activities.py
 #, python-brace-format
 msgctxt "sport"
 msgid "Strength training"
-msgstr ""
+msgstr "Styrketräning"
 
 #: openexpress/activities.py
 #, python-brace-format
 msgctxt "sport"
 msgid "Cardio training"
-msgstr ""
+msgstr "Konditionsträning"
 
 #. TRANSLATORS: a step of a long task: the activity files read ("… · 2 of 30")
 #: openexpress/activities.py
@@ -1950,7 +1953,7 @@ msgstr ""
 #: openexpress/cli.py
 #, python-brace-format
 msgid "Date"
-msgstr ""
+msgstr "Datum"
 
 #. TRANSLATORS: column heading in `openexpress activities`: the activity's sport
 #: openexpress/cli.py
@@ -1962,7 +1965,7 @@ msgstr ""
 #, python-brace-format
 msgctxt "activity list column"
 msgid "Time"
-msgstr ""
+msgstr "Tid"
 
 #. TRANSLATORS: column heading in `openexpress activities`: the distance covered
 #: openexpress/cli.py
@@ -1988,7 +1991,7 @@ msgstr ""
 #: openexpress/cli.py
 #, python-brace-format
 msgid "File"
-msgstr ""
+msgstr "Fil"
 
 #: openexpress/cli.py openexpress/installer.py
 #, python-brace-format
@@ -4378,7 +4381,7 @@ msgstr ""
 #: openexpress/cli.py
 #, python-brace-format
 msgid "show this help message and exit"
-msgstr ""
+msgstr "visa detta hjälpmeddelande och avsluta"
 
 #: openexpress/cli.py
 #, python-brace-format
@@ -5490,7 +5493,7 @@ msgstr ""
 #: openexpress/connect.py
 #, python-brace-format
 msgid "Upload"
-msgstr ""
+msgstr "Ladda upp"
 
 #. TRANSLATORS: name of a server request (information about the device), shown before
 #. an error
@@ -6213,7 +6216,7 @@ msgstr ""
 #: openexpress/device/gio_storage.py
 #, python-brace-format
 msgid "Cannot unmount the device"
-msgstr ""
+msgstr "Det går inte att avmontera enheten."
 
 #. TRANSLATORS: an error: openExpress could not open a direct USB connection to the device,
 #. because another operation on it was under way (in the file manager or another program,
@@ -6697,7 +6700,7 @@ msgstr ""
 #: openexpress/gui/preferences.py
 #, python-brace-format
 msgid "Preferences"
-msgstr ""
+msgstr "Inställningar"
 
 #. TRANSLATORS: heading of the error when a switch of a setting could not be saved (in
 #. the preferences, on the device page, under the map of an activity)
@@ -6819,7 +6822,7 @@ msgstr ""
 #, python-brace-format
 msgctxt "activity tile"
 msgid "Time"
-msgstr ""
+msgstr "Tid"
 
 #: openexpress/gui/activities_since.py openexpress/gui/activities_year.py
 #: openexpress/gui/words.py
@@ -7117,7 +7120,7 @@ msgstr ""
 #: openexpress/gui/app.py openexpress/gui/preferences.py
 #, python-brace-format
 msgid "Refresh"
-msgstr ""
+msgstr "Uppdatera"
 
 #. TRANSLATORS: button that starts syncing
 #: openexpress/gui/app.py openexpress/gui/preferences.py
@@ -7401,7 +7404,7 @@ msgstr ""
 #: openexpress/gui/updates_page.py
 #, python-brace-format
 msgid "Close"
-msgstr ""
+msgstr "Stäng"
 
 #: openexpress/gui/apps_page.py
 #, python-brace-format
@@ -7412,7 +7415,7 @@ msgstr ""
 #: openexpress/gui/apps_page.py
 #, python-brace-format
 msgid "Next"
-msgstr ""
+msgstr "Nästa"
 
 #: openexpress/gui/apps_page.py
 #, python-brace-format
@@ -7635,7 +7638,7 @@ msgstr ""
 #: openexpress/gui/status_page.py
 #, python-brace-format
 msgid "Remove"
-msgstr ""
+msgstr "Ta bort"
 
 #. TRANSLATORS: toast after a Connect IQ app is turned on on the device ({name}: the app)
 #: openexpress/gui/apps_page.py
@@ -7933,7 +7936,7 @@ msgstr ""
 #: openexpress/gui/music_page.py openexpress/gui/report_dialog.py
 #, python-brace-format
 msgid "Copy"
-msgstr ""
+msgstr "Kopiera"
 
 #. TRANSLATORS: added to the page while a device on USB is not offered over MTP
 #: openexpress/gui/detection.py
@@ -8288,7 +8291,7 @@ msgstr ""
 #: openexpress/gui/device_page.py
 #, python-brace-format
 msgid "Create"
-msgstr ""
+msgstr "Skapa"
 
 #. TRANSLATORS: row with the device's Garmin part number, a product code such as 006-B1234-00
 #: openexpress/gui/device_page.py openexpress/gui/start.py
@@ -8965,7 +8968,7 @@ msgstr ""
 #, python-brace-format
 msgctxt "music"
 msgid "Files"
-msgstr ""
+msgstr "Filer"
 
 #: openexpress/gui/music_page.py
 #, python-brace-format
@@ -9103,7 +9106,7 @@ msgstr ""
 #: openexpress/gui/music_page.py
 #, python-brace-format
 msgid "Add"
-msgstr ""
+msgstr "Lägg till"
 
 #: openexpress/gui/music_page.py
 #, python-brace-format
@@ -9231,7 +9234,7 @@ msgstr[1] ""
 #: openexpress/gui/preferences.py
 #, python-brace-format
 msgid "Delete"
-msgstr ""
+msgstr "Ta bort"
 
 #. TRANSLATORS: group in the preferences: the street map from OpenStreetMap under the track of an
 #. activity
@@ -9325,7 +9328,7 @@ msgstr ""
 #: openexpress/gui/preferences.py
 #, python-brace-format
 msgid "Clear"
-msgstr ""
+msgstr "Rensa"
 
 #. TRANSLATORS: toast after the cache was cleared
 #: openexpress/gui/preferences.py
@@ -9346,7 +9349,7 @@ msgstr ""
 #: openexpress/gui/preferences.py
 #, python-brace-format
 msgid "Quit"
-msgstr ""
+msgstr "Avsluta"
 
 #: openexpress/gui/preferences.py
 #, python-brace-format
@@ -9390,7 +9393,7 @@ msgstr ""
 #: openexpress/gui/preferences.py
 #, python-brace-format
 msgid "Language"
-msgstr ""
+msgstr "Språk"
 
 #. TRANSLATORS: first choice under "Interface Language": the language of the system
 #: openexpress/gui/preferences.py
@@ -9581,7 +9584,7 @@ msgstr ""
 #: openexpress/gui/report_dialog.py
 #, python-brace-format
 msgid "Open on GitHub"
-msgstr ""
+msgstr "Öppna på GitHub"
 
 #. TRANSLATORS: toast after the problem report was copied to the clipboard
 #: openexpress/gui/report_dialog.py
@@ -9685,7 +9688,7 @@ msgstr[1] ""
 #: openexpress/gui/safety_cameras_group.py
 #, python-brace-format
 msgid "Up to date"
-msgstr ""
+msgstr "Uppdaterad"
 
 #. TRANSLATORS: subtitle of a safety camera subscription on the Maps page: regions whose
 #. activation was sent to Garmin's server with an outcome nobody knows; the row of each
@@ -10707,7 +10710,7 @@ msgstr ""
 #, python-brace-format
 msgctxt "open the folder of the copies"
 msgid "Open"
-msgstr ""
+msgstr "Öppna"
 
 #. TRANSLATORS: the full name of the button that opens the folder of the copies
 #: openexpress/gui/status_page.py
@@ -10742,7 +10745,7 @@ msgstr ""
 #, python-brace-format
 msgctxt "dumps"
 msgid "None"
-msgstr ""
+msgstr "Ingen"
 
 #. TRANSLATORS: subtitle of "Memory Dumps": how many memory dump files the device holds
 #: openexpress/gui/status_page.py
@@ -10770,7 +10773,7 @@ msgstr ""
 #, python-brace-format
 msgctxt "copy diagnostic files"
 msgid "Copy"
-msgstr ""
+msgstr "Kopiera"
 
 #. TRANSLATORS: in the subtitle of "Memory Dumps" of a device not connected: the dumps were
 #. counted at its last connection, e.g. "6 dumps · 54.0 MB · at the last connection"
@@ -11182,7 +11185,7 @@ msgstr ""
 #: openexpress/gui/window_tasks.py
 #, python-brace-format
 msgid "Cancel"
-msgstr ""
+msgstr "Avbryt"
 
 #: openexpress/gui/window_tasks.py
 #, python-brace-format
@@ -12313,7 +12316,7 @@ msgstr ""
 #, python-brace-format
 msgctxt "activity"
 msgid "Details"
-msgstr ""
+msgstr "Detaljer"
 
 #. TRANSLATORS: the details of the page of an activity, as Garmin Connect names them in
 #. your language: the time with the pauses
