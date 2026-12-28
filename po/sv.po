@@ -8,7 +8,7 @@ msgstr ""
 "Project-Id-Version: openexpress 0.23.0\n"
 "Report-Msgid-Bugs-To: \n"
 "POT-Creation-Date: 2026-12-27 21:09+0100\n"
-"PO-Revision-Date: 2026-12-28 16:41+0000\n"
+"PO-Revision-Date: 2026-12-28 16:43+0000\n"
 "Last-Translator: Daniel Nylander "
 "<yeagersthlm2@users.noreply.hosted.weblate.org>\n"
 "Language-Team: Swedish <https://hosted.weblate.org/projects/openexpress/"
@@ -6516,7 +6516,7 @@ msgstr ""
 #: openexpress/gui/window_tasks.py
 #, python-brace-format
 msgid "Report a Device or Problem…"
-msgstr ""
+msgstr "Rapportera en enhet eller ett problem …"
 
 #. TRANSLATORS: the same on the command line; "openexpress report" is a command, not to be
 #. translated
@@ -15083,7 +15083,7 @@ msgstr "Avkortat fält med fast storlek"
 #: openexpress/proto.py
 #, python-brace-format
 msgid "Unsupported wire type {type}"
-msgstr "Trådtyp som inte stöds: {type}"
+msgstr "Kodningstyp som inte stöds: {type}"
 
 #. TRANSLATORS: a sensor's battery, in per cent ("Battery 80%")
 #: openexpress/readings.py
