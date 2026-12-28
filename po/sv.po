@@ -8,7 +8,7 @@ msgstr ""
 "Project-Id-Version: openexpress 0.23.0\n"
 "Report-Msgid-Bugs-To: \n"
 "POT-Creation-Date: 2026-12-27 21:09+0100\n"
-"PO-Revision-Date: 2026-12-28 16:27+0000\n"
+"PO-Revision-Date: 2026-12-28 16:28+0000\n"
 "Last-Translator: Daniel Nylander "
 "<yeagersthlm2@users.noreply.hosted.weblate.org>\n"
 "Language-Team: Swedish <https://hosted.weblate.org/projects/openexpress/"
@@ -8680,73 +8680,76 @@ msgid ""
 "Garmin's update server has no picture of this device. Getting one sends its "
 "Unit ID to your Garmin Connect account."
 msgstr ""
+"Garmins uppdateringsserver har ingen bild av enheten. Om du hämtar en "
+"skickas enhetens ID till ditt Garmin Connect-konto."
 
 #: openexpress/gui/device_page.py
 #, python-brace-format
 msgid "Get Picture From Account"
-msgstr ""
+msgstr "Hämta bild från kontot"
 
 #: openexpress/gui/device_page.py
 #, python-brace-format
 msgid "Your Garmin Connect account has no picture of this device"
-msgstr ""
+msgstr "Ditt Garmin Connect-konto saknar en bild av enheten"
 
 #. TRANSLATORS: heading of the error when the device's picture could not be downloaded
 #. from the account
 #: openexpress/gui/device_page.py
 #, python-brace-format
 msgid "Picture Not Downloaded"
-msgstr ""
+msgstr "Bilden hämtades inte"
 
 #: openexpress/gui/device_page.py
 #, python-brace-format
 msgid "Getting the Picture…"
-msgstr ""
+msgstr "Hämtar bilden …"
 
 #: openexpress/gui/device_page.py
 #, python-brace-format
 msgid "Garmin Connect does not know this device, so it has no picture of it."
 msgstr ""
+"Garmin Connect känner inte till enheten och har därför ingen bild av den."
 
 #: openexpress/gui/device_page.py
 #, python-brace-format
 msgid "Garmin Connect could not be asked for the picture. Try again later."
-msgstr ""
+msgstr "Det gick inte att be Garmin Connect om bilden. Försök igen senare."
 
 #. TRANSLATORS: row of the device page, with a switch: the GPS satellite data of a watch
 #. that keeps it as CPE.BIN, written with each sync while on
 #: openexpress/gui/device_page.py
 #, python-brace-format
 msgid "Satellite Data"
-msgstr ""
+msgstr "Satellitdata"
 
 #. TRANSLATORS: tooltip of the button with an icon in the row "Satellite Data": gets Garmin's
 #. current file and writes it to the device, without a sync
 #: openexpress/gui/device_page.py
 #, python-brace-format
 msgid "Update Satellite Data Now"
-msgstr ""
+msgstr "Uppdatera satellitdata nu"
 
 #. TRANSLATORS: the bar at the bottom while Garmin's file of the satellite data is downloaded
 #. and written to the device, without a sync
 #: openexpress/gui/device_page.py
 #, python-brace-format
 msgid "Updating Satellite Data…"
-msgstr ""
+msgstr "Uppdaterar satellitdata …"
 
 #. TRANSLATORS: heading of the error when the button of the row "Satellite Data"
 #. could not update them (e.g. the device stopped answering)
 #: openexpress/gui/device_page.py
 #, python-brace-format
 msgid "Satellite Data Not Updated"
-msgstr ""
+msgstr "Satellitdata uppdaterades inte"
 
 #. TRANSLATORS: subtitle of "Primary Training Device" of a device off the account
 #: openexpress/gui/device_page.py
 #, python-brace-format
 msgctxt "primary training device"
 msgid "Not available"
-msgstr ""
+msgstr "Inte tillgängligt"
 
 #. TRANSLATORS: the pages Maps, Apps and Music of a device connected as a USB drive
 #: openexpress/gui/device_page.py
@@ -8755,12 +8758,14 @@ msgid ""
 "The device is connected in mass storage mode (as a USB drive): apps, maps "
 "and music are not supported in this mode"
 msgstr ""
+"Enheten är ansluten i masslagringsläge (som en USB-disk). Appar, kartor och "
+"musik stöds inte i det här läget"
 
 #. TRANSLATORS: heading of an error of a task that has no heading of its own
 #: openexpress/gui/device_page.py openexpress/gui/window_tasks.py
 #, python-brace-format
 msgid "Something Went Wrong"
-msgstr ""
+msgstr "Något gick fel"
 
 #: openexpress/gui/device_page.py
 #, python-brace-format
@@ -8768,6 +8773,8 @@ msgid ""
 "This page could not be shown. Try again; if it happens again, report the "
 "problem with the log attached."
 msgstr ""
+"Sidan kunde inte visas. Försök igen och rapportera problemet med loggen "
+"bifogad om det händer igen."
 
 #. TRANSLATORS: banner of the device page until the one-time setup is done.
 #. GarminExpress.exe is the file name of the Garmin Express installer for Windows:
@@ -8779,34 +8786,36 @@ msgid ""
 "One-time setup: choose GarminExpress.exe from garmin.com. openExpress only "
 "reads it."
 msgstr ""
+"Engångsinställning: välj GarminExpress.exe från garmin.com. openExpress "
+"läser bara filen."
 
 #: openexpress/gui/device_page.py openexpress/gui/preferences.py
 #, python-brace-format
 msgid "Choose Installer…"
-msgstr ""
+msgstr "Välj installationsfil …"
 
 #: openexpress/gui/device_page.py openexpress/gui/preferences.py
 #, python-brace-format
 msgid "Sign In"
-msgstr ""
+msgstr "Logga in"
 
 #. TRANSLATORS: group on the device page: the device's own storage
 #. TRANSLATORS: group of the page Device Status: the device's own storage
 #: openexpress/gui/device_page.py openexpress/gui/status_page.py
 #, python-brace-format
 msgid "Storage"
-msgstr ""
+msgstr "Lagring"
 
 #: openexpress/gui/device_page.py
 #, python-brace-format
 msgid "Device Storage"
-msgstr ""
+msgstr "Enhetens lagringsutrymme"
 
 #: openexpress/gui/device_page.py openexpress/gui/preferences.py
 #: openexpress/gui/start.py
 #, python-brace-format
 msgid "Sync With Garmin Connect"
-msgstr ""
+msgstr "Synkronisera med Garmin Connect"
 
 #. TRANSLATORS: under "Sync With Garmin Connect" on the page of a device
 #. connected as a USB drive, which has no row of the background sync
@@ -8816,18 +8825,20 @@ msgid ""
 "A device connected as a USB drive is synced with the Sync button only, never "
 "in the background"
 msgstr ""
+"En enhet som ansluts som USB-disk synkroniseras bara med knappen "
+"Synkronisera, aldrig i bakgrunden"
 
 #: openexpress/gui/device_page.py openexpress/gui/start.py
 #, python-brace-format
 msgid "Last Sync"
-msgstr ""
+msgstr "Senaste synkronisering"
 
 #. TRANSLATORS: subtitle of "Last Sync" of a device that cannot be synced
 #: openexpress/gui/device_page.py
 #, python-brace-format
 msgctxt "sync"
 msgid "Not available"
-msgstr ""
+msgstr "Inte tillgängligt"
 
 #. TRANSLATORS: row of the device's own software (firmware) and its updates
 #. TRANSLATORS: title of the row of an update of the device's own software (firmware), on
@@ -8836,43 +8847,43 @@ msgstr ""
 #: openexpress/gui/updates_page.py
 #, python-brace-format
 msgid "Device Software"
-msgstr ""
+msgstr "Enhetsprogramvara"
 
 #. TRANSLATORS: group on the device page with the rows "Apps" and "Music"
 #: openexpress/gui/device_page.py
 #, python-brace-format
 msgid "Apps and Music"
-msgstr ""
+msgstr "Appar och musik"
 
 #: openexpress/gui/device_page.py openexpress/gui/preferences.py
 #: openexpress/gui/start.py
 #, python-brace-format
 msgid "Garmin Connect Account"
-msgstr ""
+msgstr "Garmin Connect-konto"
 
 #: openexpress/gui/device_page.py openexpress/gui/preferences.py
 #, python-brace-format
 msgid "Sign Out"
-msgstr ""
+msgstr "Logga ut"
 
 #. TRANSLATORS: title of the row with the Garmin account's primary training
 #. device (the main source of performance and training data)
 #: openexpress/gui/device_page.py
 #, ignore-reused, python-brace-format
 msgid "Primary Training Device"
-msgstr ""
+msgstr "Primär träningsenhet"
 
 #: openexpress/gui/device_page.py openexpress/gui/start.py
 #, python-brace-format
 msgid "Tools"
-msgstr ""
+msgstr "Verktyg"
 
 #. TRANSLATORS: a noun: row under "Tools" on the device page, with the button that makes a
 #. copy of the device's files
 #: openexpress/gui/device_page.py
 #, python-brace-format
 msgid "Backup"
-msgstr ""
+msgstr "Säkerhetskopia"
 
 #. TRANSLATORS: button that creates a backup
 #: openexpress/gui/device_page.py
@@ -8884,12 +8895,12 @@ msgstr "Skapa"
 #: openexpress/gui/device_page.py openexpress/gui/start.py
 #, python-brace-format
 msgid "Part Number"
-msgstr ""
+msgstr "Artikelnummer"
 
 #: openexpress/gui/device_page.py
 #, python-brace-format
 msgid "Change the Primary Training Device?"
-msgstr ""
+msgstr "Ändra primär träningsenhet?"
 
 #: openexpress/gui/device_page.py
 #, python-brace-format
@@ -8900,30 +8911,35 @@ msgid ""
 "Current: {old}\n"
 "New: {new}"
 msgstr ""
+"Den primära träningsenheten är den huvudsakliga källan till prestations- och "
+"träningsdata i Garmin Connect.\n"
+"\n"
+"Nuvarande: {old}\n"
+"Ny: {new}"
 
 #: openexpress/gui/device_page.py
 #, python-brace-format
 msgid "Primary training device changed"
-msgstr ""
+msgstr "Primär träningsenhet ändrades"
 
 #: openexpress/gui/device_page.py
 #, python-brace-format
 msgid "Changing the Primary Training Device…"
-msgstr ""
+msgstr "Ändrar primär träningsenhet …"
 
 #. TRANSLATORS: heading of the error when the primary training device could
 #. not be changed on the account
 #: openexpress/gui/device_page.py
 #, python-brace-format
 msgid "Primary Training Device Not Changed"
-msgstr ""
+msgstr "Primär träningsenhet ändrades inte"
 
 #: openexpress/gui/device_page.py openexpress/gui/words.py
 #, python-brace-format
 msgid "{count} update available"
 msgid_plural "{count} updates available"
-msgstr[0] ""
-msgstr[1] ""
+msgstr[0] "{count} uppdatering tillgänglig"
+msgstr[1] "{count} uppdateringar tillgängliga"
 
 #. TRANSLATORS: subtitle of the row "Maps" of the device page when Garmin offers a newer
 #. version that openExpress does not install (a car navigator), without a full stop
@@ -8931,69 +8947,69 @@ msgstr[1] ""
 #, python-brace-format
 msgid "{count} map on the device"
 msgid_plural "{count} maps on the device"
-msgstr[0] ""
-msgstr[1] ""
+msgstr[0] "{count} karta på enheten"
+msgstr[1] "{count} kartor på enheten"
 
 #. TRANSLATORS: subtitle of the row "Maps" of the device page, without a full stop
 #: openexpress/gui/device_page.py
 #, python-brace-format
 msgid "All installed maps are up to date"
-msgstr ""
+msgstr "Alla installerade kartor är aktuella"
 
 #: openexpress/gui/device_page.py
 #, python-brace-format
 msgid "No maps are installed"
-msgstr ""
+msgstr "Inga kartor är installerade"
 
 #. TRANSLATORS: subtitle of the row "Maps" of the device page, without a full stop
 #: openexpress/gui/device_page.py
 #, python-brace-format
 msgid "No maps are available for this device"
-msgstr ""
+msgstr "Inga kartor är tillgängliga för enheten"
 
 #: openexpress/gui/device_page.py openexpress/gui/words.py
 #, python-brace-format
 msgid "Could not check for updates"
-msgstr ""
+msgstr "Det gick inte att söka efter uppdateringar"
 
 #: openexpress/gui/device_page.py
 #, python-brace-format
 msgid "Creating Backup…"
-msgstr ""
+msgstr "Skapar säkerhetskopia …"
 
 #. TRANSLATORS: heading of the error when the backup of the device was not made
 #: openexpress/gui/device_page.py
 #, python-brace-format
 msgid "Backup Not Made"
-msgstr ""
+msgstr "Säkerhetskopian skapades inte"
 
 #: openexpress/gui/device_page.py
 #, python-brace-format
 msgid "Sync finished"
-msgstr ""
+msgstr "Synkroniseringen är klar"
 
 #: openexpress/gui/device_page.py
 #, python-brace-format
 msgid "Sync finished with errors"
-msgstr ""
+msgstr "Synkroniseringen slutfördes med fel"
 
 #: openexpress/gui/device_page.py
 #, python-brace-format
 msgid "Syncing…"
-msgstr ""
+msgstr "Synkroniserar …"
 
 #. TRANSLATORS: heading of the error when a sync stopped before its end
 #. (what it uploaded before stays uploaded)
 #: openexpress/gui/device_page.py
 #, python-brace-format
 msgid "Sync Not Finished"
-msgstr ""
+msgstr "Synkroniseringen slutfördes inte"
 
 #. TRANSLATORS: heading of the confirmation before the first sync of a device
 #: openexpress/gui/device_page.py
 #, python-brace-format
 msgid "First Sync"
-msgstr ""
+msgstr "Första synkroniseringen"
 
 #: openexpress/gui/device_page.py
 #, python-brace-format
@@ -9002,13 +9018,16 @@ msgid ""
 "Connect. You can mark the current files as uploaded and upload only new "
 "ones, or upload everything (Garmin Connect skips duplicates)."
 msgstr ""
+"Om enheten också synkroniseras via telefonen finns de flesta data redan i "
+"Garmin Connect. Du kan markera de aktuella filerna som uppladdade och bara "
+"ladda upp nya, eller ladda upp allt (Garmin Connect hoppar över dubbletter)."
 
 #. TRANSLATORS: button of the confirmation "First Sync": uploads every activity file
 #. on the device
 #: openexpress/gui/device_page.py
 #, python-brace-format
 msgid "Upload Everything"
-msgstr ""
+msgstr "Ladda upp allt"
 
 #. TRANSLATORS: button of the confirmation "First Sync": marks the files on the
 #. device as uploaded and uploads only new ones; keep it short: about 25 characters
@@ -9016,7 +9035,7 @@ msgstr ""
 #: openexpress/gui/device_page.py
 #, python-brace-format
 msgid "Upload New Data Only"
-msgstr ""
+msgstr "Ladda bara upp nya data"
 
 #. TRANSLATORS: title of a message about forgetting a device (the button "Forget
 #. Device…" on the page of a device not connected)
@@ -9025,7 +9044,7 @@ msgstr ""
 #: openexpress/gui/forget_device.py openexpress/gui/start.py
 #, python-brace-format
 msgid "Forget Device"
-msgstr ""
+msgstr "Glöm enhet"
 
 #: openexpress/gui/forget_device.py
 #, python-brace-format
@@ -9038,54 +9057,61 @@ msgid ""
 "When it is connected again, it counts as a new device: its first sync asks "
 "again whether to upload everything or new data only."
 msgstr ""
+"openExpress glömmer det som sparats om enheten på den här datorn: vad som "
+"laddats upp, senaste synkroniseringen, anslutningsloggen, egna kartor som "
+"kopierats till enheten och kopior av dess diagnostikfiler. Inget ändras på "
+"enheten eller ditt Garmin-konto.\n"
+"\n"
+"När den ansluts igen räknas den som en ny enhet. Vid första synkroniseringen "
+"får du åter välja om allt eller bara nya data ska laddas upp."
 
 #: openexpress/gui/forget_device.py
 #, python-brace-format
 msgid "Discard the file not uploaded yet"
 msgid_plural "Discard the {count} files not uploaded yet"
-msgstr[0] ""
-msgstr[1] ""
+msgstr[0] "Kasta filen som ännu inte laddats upp"
+msgstr[1] "Kasta de {count} filer som ännu inte laddats upp"
 
 #: openexpress/gui/forget_device.py
 #, python-brace-format
 msgid "Also delete its backup"
 msgid_plural "Also delete its {count} backups"
-msgstr[0] ""
-msgstr[1] ""
+msgstr[0] "Ta även bort dess säkerhetskopia"
+msgstr[1] "Ta även bort dess {count} säkerhetskopior"
 
 #. TRANSLATORS: confirmation before forgetting a device; {name} is its model
 #: openexpress/gui/forget_device.py
 #, python-brace-format
 msgid "Forget {name}?"
-msgstr ""
+msgstr "Glöm {name}?"
 
 #. TRANSLATORS: button that forgets a device (in the confirmation "Forget …?")
 #: openexpress/gui/forget_device.py
 #, python-brace-format
 msgid "Forget"
-msgstr ""
+msgstr "Glöm"
 
 #. TRANSLATORS: toast after a remembered device was forgotten
 #: openexpress/gui/forget_device.py
 #, python-brace-format
 msgid "Forgot {device}"
-msgstr ""
+msgstr "Glömde {device}"
 
 #: openexpress/gui/forget_device.py
 #, python-brace-format
 msgid "A sync is running. Forget the device once it has finished."
-msgstr ""
+msgstr "En synkronisering pågår. Glöm enheten när den är klar."
 
 #. TRANSLATORS: {type} is a word of Garmin's server, e.g. "Gemini"
 #: openexpress/gui/maps_page.py
 #, python-brace-format
 msgid "Garmin's map update type for this device: {type}"
-msgstr ""
+msgstr "Garmins kartuppdateringstyp för enheten: {type}"
 
 #: openexpress/gui/maps_page.py openexpress/gui/updates_page.py
 #, python-brace-format
 msgid "Check Again"
-msgstr ""
+msgstr "Kontrollera igen"
 
 #. TRANSLATORS: on the Maps page, under a map whose files are in a folder the device hides
 #. from the file manager (a car navigator's .System), without a full stop
@@ -9093,115 +9119,115 @@ msgstr ""
 #, python-brace-format
 msgid ""
 "Cannot be read: openExpress cannot see the folder of its files on this device"
-msgstr ""
+msgstr "Kan inte läsas. openExpress ser inte mappen med sina filer på enheten"
 
 #. TRANSLATORS: title of the Maps page when map updates of the device are not
 #. supported
 #: openexpress/gui/maps_page.py
 #, python-brace-format
 msgid "Map Updates Not Supported Yet"
-msgstr ""
+msgstr "Kartuppdateringar stöds ännu inte"
 
 #. TRANSLATORS: title of the Maps page when Garmin offers no map for the device
 #: openexpress/gui/maps_page.py
 #, python-brace-format
 msgid "No Maps Available"
-msgstr ""
+msgstr "Inga kartor tillgängliga"
 
 #. TRANSLATORS: subtitle under the free space of the device on the Maps page
 #. ({size}: the space the files of the maps take on the device)
 #: openexpress/gui/maps_page.py
 #, python-brace-format
 msgid "Maps use {size}"
-msgstr ""
+msgstr "Kartor använder {size}"
 
 #. TRANSLATORS: title of a row of the Maps page: files of old map versions that stayed
 #. on the device and no map there uses any more
 #: openexpress/gui/maps_page.py
 #, python-brace-format
 msgid "Old Map Files"
-msgstr ""
+msgstr "Gamla kartfiler"
 
 #. TRANSLATORS: subtitle of the row "Old Map Files"; {size}: all of them together
 #: openexpress/gui/maps_page.py
 #, python-brace-format
 msgid "{size}, not used by any map on the device"
-msgstr ""
+msgstr "{size}, används inte av någon karta på enheten"
 
 #. TRANSLATORS: tooltip of the trash can of the row "Old Map Files"
 #: openexpress/gui/maps_page.py
 #, python-brace-format
 msgid "Remove Old Map Files"
-msgstr ""
+msgstr "Ta bort gamla kartfiler"
 
 #. TRANSLATORS: group title: maps that can be installed
 #: openexpress/gui/maps_page.py
 #, python-brace-format
 msgid "Available"
-msgstr ""
+msgstr "Tillgänglig"
 
 #: openexpress/gui/maps_page.py
 #, python-brace-format
 msgid "Free maps available for this device"
-msgstr ""
+msgstr "Gratis kartor tillgängliga för enheten"
 
 #: openexpress/gui/maps_page.py
 #, python-brace-format
 msgid "Search maps or regions"
-msgstr ""
+msgstr "Sök kartor eller regioner"
 
 #. TRANSLATORS: heading of the group of maps the user added, not from Garmin
 #: openexpress/gui/maps_page.py
 #, python-brace-format
 msgid "Own Maps"
-msgstr ""
+msgstr "Egna kartor"
 
 #: openexpress/gui/maps_page.py
 #, python-brace-format
 msgid "Maps not from Garmin, e.g. from OpenStreetMap"
-msgstr ""
+msgstr "Kartor som inte kommer från Garmin, till exempel från OpenStreetMap"
 
 #: openexpress/gui/maps_page.py
 #, python-brace-format
 msgid "Add Map…"
-msgstr ""
+msgstr "Lägg till karta …"
 
 #. TRANSLATORS: title of the row of the device's folder of own maps, when it could
 #. not be read
 #: openexpress/gui/maps_page.py
 #, python-brace-format
 msgid "Map Folder"
-msgstr ""
+msgstr "Kartmapp"
 
 #: openexpress/gui/maps_page.py
 #, python-brace-format
 msgid "The map folder could not be read"
-msgstr ""
+msgstr "Kartmappen kunde inte läsas"
 
 #: openexpress/gui/maps_page.py
 #, python-brace-format
 msgid "No Own Maps on the Device"
-msgstr ""
+msgstr "Inga egna kartor på enheten"
 
 #: openexpress/gui/maps_page.py
 #, python-brace-format
 msgid "not copied by this installation"
-msgstr ""
+msgstr "kopierades inte av den här installationen"
 
 #: openexpress/gui/maps_page.py
 #, python-brace-format
 msgid "not recognised as a map; remove it in the file manager"
-msgstr ""
+msgstr "känns inte igen som en karta. Ta bort den i filhanteraren"
 
 #: openexpress/gui/maps_page.py
 #, python-brace-format
 msgid "Choose a Map File (.img)"
-msgstr ""
+msgstr "Välj en kartfil (.img)"
 
 #: openexpress/gui/maps_page.py
 #, python-brace-format
 msgid "Garmin map files (*.img)"
-msgstr ""
+msgstr "Garmin-kartfiler (*.img)"
 
 #. TRANSLATORS: line of the confirmation before a map is installed or updated, and before a
 #. map of your own is copied: the size of all its files once on the device (what is
@@ -9209,66 +9235,67 @@ msgstr ""
 #: openexpress/gui/maps_page.py
 #, python-brace-format
 msgid "Map size: {size}"
-msgstr ""
+msgstr "Kartstorlek: {size}"
 
 #: openexpress/gui/maps_page.py
 #, python-brace-format
 msgid "Map Not Added"
-msgstr ""
+msgstr "Kartan lades inte till"
 
 #. TRANSLATORS: toast after a map of the user's own was copied to the device; {name}:
 #. its title, else its file's name
 #: openexpress/gui/maps_page.py
 #, python-brace-format
 msgid "Copied {name}"
-msgstr ""
+msgstr "Kopierade {name}"
 
 #: openexpress/gui/maps_page.py
 #, python-brace-format
 msgid "Copying the Map…"
-msgstr ""
+msgstr "Kopierar kartan …"
 
 #: openexpress/gui/maps_page.py
 #, python-brace-format
 msgid "Copy This Map to the Device?"
-msgstr ""
+msgstr "Kopiera den här kartan till enheten?"
 
 #: openexpress/gui/maps_page.py
 #, python-brace-format
 msgid "Map Not Removed"
-msgstr ""
+msgstr "Kartan togs inte bort"
 
 #: openexpress/gui/maps_page.py
 #, python-brace-format
 msgid "Took {name} off the list of own maps; the file was not on the device"
 msgstr ""
+"Tog bort {name} från listan över egna kartor. Filen fanns inte på enheten"
 
 #: openexpress/gui/maps_page.py openexpress/gui/music_page.py
 #, python-brace-format
 msgid "{path} ({size}) will be removed from the device."
-msgstr ""
+msgstr "{path} ({size}) tas bort från enheten."
 
 #: openexpress/gui/maps_page.py
 #, python-brace-format
 msgid "openExpress did not copy this map to the device."
-msgstr ""
+msgstr "openExpress kopierade inte kartan till enheten."
 
 #. TRANSLATORS: button that removes an own map openExpress did not copy to the device
 #: openexpress/gui/maps_page.py
 #, python-brace-format
 msgid "Remove Anyway"
-msgstr ""
+msgstr "Ta bort ändå"
 
 #: openexpress/gui/maps_page.py
 #, python-brace-format
 msgid "Map Not Installed"
-msgstr ""
+msgstr "Kartan installerades inte"
 
 #. TRANSLATORS: progress while the free space on the device is read before a map is installed
 #: openexpress/gui/maps_page.py
 #, python-brace-format
 msgid "Checking the Space…"
-msgstr ""
+msgstr "Kontrollerar utrymmet …"
 
 #. TRANSLATORS: on the Maps page and in `openexpress maps`, for a map with an update, and in
 #. the question before a map partly on the device is installed again: {size} what is
@@ -9276,25 +9303,25 @@ msgstr ""
 #: openexpress/gui/maps_page.py openexpress/maps.py
 #, python-brace-format
 msgid "{size} to download"
-msgstr ""
+msgstr "{size} att hämta"
 
 #. TRANSLATORS: line of the confirmation before a map is installed: how many files
 #. the map has
 #: openexpress/gui/maps_page.py
 #, python-brace-format
 msgid "Files: {count}"
-msgstr ""
+msgstr "Filer: {count}"
 
 #: openexpress/gui/maps_page.py
 #, python-brace-format
 msgid "Old files to remove: {count}"
-msgstr ""
+msgstr "Gamla filer att ta bort: {count}"
 
 #: openexpress/gui/maps_page.py openexpress/gui/safety_cameras_group.py
 #: openexpress/gui/updates_page.py
 #, python-brace-format
 msgid "License: {url}"
-msgstr ""
+msgstr "Licens: {url}"
 
 #: openexpress/gui/maps_page.py
 #, python-brace-format
