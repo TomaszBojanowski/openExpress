@@ -8,7 +8,7 @@ msgstr ""
 "Project-Id-Version: openexpress 0.23.0\n"
 "Report-Msgid-Bugs-To: \n"
 "POT-Creation-Date: 2026-12-27 21:09+0100\n"
-"PO-Revision-Date: 2026-12-28 16:28+0000\n"
+"PO-Revision-Date: 2026-12-28 16:29+0000\n"
 "Last-Translator: Daniel Nylander "
 "<yeagersthlm2@users.noreply.hosted.weblate.org>\n"
 "Language-Team: Swedish <https://hosted.weblate.org/projects/openexpress/"
@@ -9326,69 +9326,69 @@ msgstr "Licens: {url}"
 #: openexpress/gui/maps_page.py
 #, python-brace-format
 msgid "Copying large maps over USB can take tens of minutes."
-msgstr ""
+msgstr "Det kan ta tiotals minuter att kopiera stora kartor via USB."
 
 #. TRANSLATORS: heading of the confirmation before an installed map is updated ({name}: the
 #. map)
 #: openexpress/gui/maps_page.py
 #, python-brace-format
 msgid "Update {name}?"
-msgstr ""
+msgstr "Uppdatera {name}?"
 
 #. TRANSLATORS: heading of the confirmation before a map is installed ({name}: the
 #. map)
 #: openexpress/gui/maps_page.py
 #, python-brace-format
 msgid "Install {name}?"
-msgstr ""
+msgstr "Installera {name}?"
 
 #. TRANSLATORS: toast after a map of Garmin was installed; {name}: the map's name
 #: openexpress/gui/maps_page.py
 #, python-brace-format
 msgid "Copied {name}; unplug the device to load it"
-msgstr ""
+msgstr "Kopierade {name}. Koppla från enheten för att läsa in den"
 
 #. TRANSLATORS: progress of a map install ({name}: the map)
 #: openexpress/gui/maps_page.py
 #, python-brace-format
 msgid "Installing {name}…"
-msgstr ""
+msgstr "Installerar {name} …"
 
 #. TRANSLATORS: button that accepts the license agreement and installs the map or
 #. update
 #: openexpress/gui/maps_page.py openexpress/gui/updates_page.py
 #, python-brace-format
 msgid "Accept and Install"
-msgstr ""
+msgstr "Godkänn och installera"
 
 #: openexpress/gui/maps_page.py openexpress/gui/music_page.py
 #, python-brace-format
 msgid "Removing…"
-msgstr ""
+msgstr "Tar bort …"
 
 #. TRANSLATORS: title of an error: removing the old map files failed
 #: openexpress/gui/maps_page.py
 #, python-brace-format
 msgid "Old Map Files Not Removed"
-msgstr ""
+msgstr "Gamla kartfiler togs inte bort"
 
 #. TRANSLATORS: heading of the question before old map files are removed
 #: openexpress/gui/maps_page.py
 #, python-brace-format
 msgid "Remove Old Map Files?"
-msgstr ""
+msgstr "Ta bort gamla kartfiler?"
 
 #: openexpress/gui/maps_page.py
 #, python-brace-format
 msgid "These files will be removed from the device:"
-msgstr ""
+msgstr "Dessa filer tas bort från enheten:"
 
 #. TRANSLATORS: heading of an error: the one-time setup (files read from Garmin Express)
 #. is not done
 #: openexpress/gui/maps_page.py
 #, python-brace-format
 msgid "Setup Missing"
-msgstr ""
+msgstr "Konfiguration saknas"
 
 #: openexpress/gui/maps_page.py
 #, python-brace-format
@@ -9396,41 +9396,43 @@ msgid ""
 "Downloading maps needs data from the Garmin Express installer for Windows: "
 "choose it in Preferences (Choose Installer…)."
 msgstr ""
+"För att hämta kartor behövs data från Garmin Express-installationsfilen för "
+"Windows. Välj den i inställningarna (Välj installationsfil …)."
 
 #. TRANSLATORS: heading of the message after some of the updates were copied and
 #. others were not (the list says which and why)
 #: openexpress/gui/maps_page.py openexpress/gui/updates_page.py
 #, python-brace-format
 msgid "Not All Updates Installed"
-msgstr ""
+msgstr "Alla uppdateringar installerades inte"
 
 #. TRANSLATORS: heading of the error message when installing an update failed
 #: openexpress/gui/maps_page.py openexpress/gui/updates_page.py
 #, python-brace-format
 msgid "Update Not Installed"
-msgstr ""
+msgstr "Uppdateringen installerades inte"
 
 #: openexpress/gui/maps_page.py openexpress/gui/updates_page.py
 #, python-brace-format
 msgid "Files copied to the device."
-msgstr ""
+msgstr "Filerna kopierades till enheten."
 
 #. TRANSLATORS: in the confirmation before installing updates: their size; {size}: e.g.
 #. "25.4 MB"
 #: openexpress/gui/maps_page.py openexpress/gui/updates_page.py
 #, python-brace-format
 msgid "Size: {size}"
-msgstr ""
+msgstr "Storlek: {size}"
 
 #: openexpress/gui/maps_page.py openexpress/gui/updates_page.py
 #, python-brace-format
 msgid "Install Updates?"
-msgstr ""
+msgstr "Installera uppdateringar?"
 
 #: openexpress/gui/maps_page.py openexpress/gui/updates_page.py
 #, python-brace-format
 msgid "Installing Updates…"
-msgstr ""
+msgstr "Installerar uppdateringar …"
 
 #. TRANSLATORS: the question before old map files are removed, under their names: "them" and
 #. "they" are those files
@@ -9440,6 +9442,8 @@ msgid ""
 "Garmin's server lists them as old, and no map on the device needs them. They "
 "cannot be downloaded again."
 msgstr ""
+"Garmins server anger att de är gamla och ingen karta på enheten behöver dem. "
+"De kan inte hämtas igen."
 
 #. TRANSLATORS: subtitle of the row "Music" and of the groups of the music page: the
 #. files and their total size
@@ -9447,28 +9451,28 @@ msgstr ""
 #, python-brace-format
 msgid "{count} file · {size}"
 msgid_plural "{count} files · {size}"
-msgstr[0] ""
-msgstr[1] ""
+msgstr[0] "{count} fil · {size}"
+msgstr[1] "{count} filer · {size}"
 
 #. TRANSLATORS: {formats}: e.g. "FLAC" or "FLAC, OGG and Opus"
 #: openexpress/gui/music_page.py
 #, python-brace-format
 msgid "The device does not play {formats} files."
-msgstr ""
+msgstr "Enheten spelar inte upp filer i formatet {formats}."
 
 #: openexpress/gui/music_page.py
 #, python-brace-format
 msgid "Convert {count} Track to MP3"
 msgid_plural "Convert {count} Tracks to MP3"
-msgstr[0] ""
-msgstr[1] ""
+msgstr[0] "Konvertera {count} spår till MP3"
+msgstr[1] "Konvertera {count} spår till MP3"
 
 #. TRANSLATORS: after "The device does not play FLAC files.", under the switch that
 #. converts them to MP3
 #: openexpress/gui/music_page.py
 #, python-brace-format
 msgid "Without converting, they will be skipped."
-msgstr ""
+msgstr "Utan konvertering hoppas de över."
 
 #. TRANSLATORS: under the switch that converts music to MP3; ALAC is a file format
 #: openexpress/gui/music_page.py
@@ -9477,104 +9481,106 @@ msgid ""
 "The device may not play ALAC files; without converting they are copied as "
 "they are."
 msgstr ""
+"Enheten kanske inte spelar upp ALAC-filer. Utan konvertering kopieras de som "
+"de är."
 
 #. TRANSLATORS: heading of the message when no track of a playlist can be added
 #: openexpress/gui/music_page.py
 #, python-brace-format
 msgid "No Tracks to Add"
-msgstr ""
+msgstr "Inga spår att lägga till"
 
 #. TRANSLATORS: after "The device does not play FLAC files.": the user's own music files
 #: openexpress/gui/music_page.py
 #, python-brace-format
 msgid "The originals stay as they are."
-msgstr ""
+msgstr "Originalen lämnas oförändrade."
 
 #: openexpress/gui/music_page.py
 #, python-brace-format
 msgid "Convert {count} Track to MP3?"
 msgid_plural "Convert {count} Tracks to MP3?"
-msgstr[0] ""
-msgstr[1] ""
+msgstr[0] "Konvertera {count} spår till MP3?"
+msgstr[1] "Konvertera {count} spår till MP3?"
 
 #. TRANSLATORS: button: converts the tracks to MP3, then copies them to the device
 #: openexpress/gui/music_page.py
 #, python-brace-format
 msgid "Convert and Copy"
-msgstr ""
+msgstr "Konvertera och kopiera"
 
 #. TRANSLATORS: heading of the message after some of the music files were removed from the
 #. device and others could not be (they are listed below, each with why)
 #: openexpress/gui/music_page.py
 #, python-brace-format
 msgid "Not All Music Removed"
-msgstr ""
+msgstr "All musik togs inte bort"
 
 #. TRANSLATORS: heading of the error when music, a podcast, an audiobook
 #. or a playlist could not be removed from the device
 #: openexpress/gui/music_page.py
 #, python-brace-format
 msgid "Music Not Removed"
-msgstr ""
+msgstr "Musiken togs inte bort"
 
 #: openexpress/gui/music_page.py
 #, python-brace-format
 msgid "Converting Music…"
-msgstr ""
+msgstr "Konverterar musik …"
 
 #. TRANSLATORS: heading of the error when music, podcasts or audiobooks
 #. could not be copied to the device
 #: openexpress/gui/music_page.py
 #, python-brace-format
 msgid "Music Not Copied"
-msgstr ""
+msgstr "Musiken kopierades inte"
 
 #. TRANSLATORS: heading of the message after music was copied without the tracks that could
 #. not be converted to MP3 (they are listed below, each with why)
 #: openexpress/gui/music_page.py
 #, python-brace-format
 msgid "Not All Music Copied"
-msgstr ""
+msgstr "All musik kopierades inte"
 
 #. TRANSLATORS: the Music page of a device without music
 #: openexpress/gui/music_page.py
 #, python-brace-format
 msgid "This device does not play music, podcasts or audiobooks"
-msgstr ""
+msgstr "Enheten spelar inte upp musik, poddar eller ljudböcker"
 
 #: openexpress/gui/music_page.py
 #, python-brace-format
 msgid "Add to the Device"
-msgstr ""
+msgstr "Lägg till på enheten"
 
 #. TRANSLATORS: button beside Music, Podcasts or Audiobooks: chooses folders to copy to
 #. the device
 #: openexpress/gui/music_page.py
 #, python-brace-format
 msgid "Folders…"
-msgstr ""
+msgstr "Mappar …"
 
 #. TRANSLATORS: button beside Music, Podcasts or Audiobooks: chooses files to copy to the
 #. device
 #: openexpress/gui/music_page.py
 #, python-brace-format
 msgid "Files…"
-msgstr ""
+msgstr "Filer …"
 
 #: openexpress/gui/music_page.py
 #, python-brace-format
 msgid "Music on the Device"
-msgstr ""
+msgstr "Musik på enheten"
 
 #: openexpress/gui/music_page.py
 #, python-brace-format
 msgid "Podcasts on the Device"
-msgstr ""
+msgstr "Poddar på enheten"
 
 #: openexpress/gui/music_page.py
 #, python-brace-format
 msgid "Audiobooks on the Device"
-msgstr ""
+msgstr "Ljudböcker på enheten"
 
 #. TRANSLATORS: title of an expandable row that lists the music files of this kind on
 #. the device (its group says how many and their size)
@@ -9587,91 +9593,91 @@ msgstr "Filer"
 #: openexpress/gui/music_page.py
 #, python-brace-format
 msgid "Playlists"
-msgstr ""
+msgstr "Spellistor"
 
 #: openexpress/gui/music_page.py
 #, python-brace-format
 msgid "Add Playlist…"
-msgstr ""
+msgstr "Lägg till spellista …"
 
 #: openexpress/gui/music_page.py
 #, python-brace-format
 msgid "Choose Music to Copy to the Device"
-msgstr ""
+msgstr "Välj musik att kopiera till enheten"
 
 #: openexpress/gui/music_page.py
 #, python-brace-format
 msgid "Choose files stored on this computer"
-msgstr ""
+msgstr "Välj filer som är sparade på datorn"
 
 #: openexpress/gui/music_page.py
 #, python-brace-format
 msgid "Nothing new to copy"
-msgstr ""
+msgstr "Inget nytt att kopiera"
 
 #: openexpress/gui/music_page.py
 #, python-brace-format
 msgid "Copying Music…"
-msgstr ""
+msgstr "Kopierar musik …"
 
 #: openexpress/gui/music_page.py
 #, python-brace-format
 msgid "Copied {count} file"
 msgid_plural "Copied {count} files"
-msgstr[0] ""
-msgstr[1] ""
+msgstr[0] "Kopierade {count} fil"
+msgstr[1] "Kopierade {count} filer"
 
 #: openexpress/gui/music_page.py
 #, python-brace-format
 msgid "Copy {count} File?"
 msgid_plural "Copy {count} Files?"
-msgstr[0] ""
-msgstr[1] ""
+msgstr[0] "Kopiera {count} fil?"
+msgstr[1] "Kopiera {count} filer?"
 
 #: openexpress/gui/music_page.py
 #, python-brace-format
 msgid "Scanning Files…"
-msgstr ""
+msgstr "Söker igenom filer …"
 
 #: openexpress/gui/music_page.py
 #, python-brace-format
 msgid "Choose a Playlist to Add to the Device"
-msgstr ""
+msgstr "Välj en spellista att lägga till på enheten"
 
 #: openexpress/gui/music_page.py
 #, python-brace-format
 msgid "Playlists (.m3u, .m3u8)"
-msgstr ""
+msgstr "Spellistor (.m3u, .m3u8)"
 
 #: openexpress/gui/music_page.py
 #, python-brace-format
 msgid "About {size} will be copied to the device ({count} file already there)."
 msgid_plural ""
 "About {size} will be copied to the device ({count} files already there)."
-msgstr[0] ""
-msgstr[1] ""
+msgstr[0] "Ungefär {size} kopieras till enheten ({count} fil finns redan där)."
+msgstr[1] "Ungefär {size} kopieras till enheten ({count} filer finns redan där)."
 
 #. TRANSLATORS: in the question before music is copied, some of it converted to MP3
 #. first; {size}: e.g. 1.2 GB
 #: openexpress/gui/music_page.py
 #, python-brace-format
 msgid "About {size} will be copied to the device."
-msgstr ""
+msgstr "Ungefär {size} kopieras till enheten."
 
 #: openexpress/gui/music_page.py
 #, python-brace-format
 msgid "{size} will be copied to the device ({count} file already there)."
 msgid_plural ""
 "{size} will be copied to the device ({count} files already there)."
-msgstr[0] ""
-msgstr[1] ""
+msgstr[0] "{size} kopieras till enheten ({count} fil finns redan där)."
+msgstr[1] "{size} kopieras till enheten ({count} filer finns redan där)."
 
 #. TRANSLATORS: in the question before music is copied, when none of it is on the
 #. device yet; {size}: e.g. 1.2 GB
 #: openexpress/gui/music_page.py
 #, python-brace-format
 msgid "{size} will be copied to the device."
-msgstr ""
+msgstr "{size} kopieras till enheten."
 
 #. TRANSLATORS: first line of the confirmation before a playlist is added: how many songs it
 #. has (music tracks, not GPS tracks)
@@ -9679,15 +9685,15 @@ msgstr ""
 #, python-brace-format
 msgid "{count} track"
 msgid_plural "{count} tracks"
-msgstr[0] ""
-msgstr[1] ""
+msgstr[0] "{count} spår"
+msgstr[1] "{count} spår"
 
 #: openexpress/gui/music_page.py
 #, python-brace-format
 msgid "{count} file to copy ({size}), {already} already on the device"
 msgid_plural "{count} files to copy ({size}), {already} already on the device"
-msgstr[0] ""
-msgstr[1] ""
+msgstr[0] "{count} fil att kopiera ({size}), {already} finns redan på enheten"
+msgstr[1] "{count} filer att kopiera ({size}), {already} finns redan på enheten"
 
 #. TRANSLATORS: a line of the question before a playlist is added, when none of its
 #. files is on the device yet; {size}: their size, e.g. 1.2 GB
@@ -9695,26 +9701,26 @@ msgstr[1] ""
 #, python-brace-format
 msgid "{count} file to copy ({size})"
 msgid_plural "{count} files to copy ({size})"
-msgstr[0] ""
-msgstr[1] ""
+msgstr[0] "{count} fil att kopiera ({size})"
+msgstr[1] "{count} filer att kopiera ({size})"
 
 #. TRANSLATORS: heading of the error when a playlist could not be added to
 #. the device
 #: openexpress/gui/music_page.py
 #, python-brace-format
 msgid "Playlist Not Added"
-msgstr ""
+msgstr "Spellistan lades inte till"
 
 #. TRANSLATORS: toast after a playlist was added to the device
 #: openexpress/gui/music_page.py
 #, python-brace-format
 msgid "Added the playlist {name}"
-msgstr ""
+msgstr "La till spellistan {name}"
 
 #: openexpress/gui/music_page.py
 #, python-brace-format
 msgid "Add the Playlist “{name}”?"
-msgstr ""
+msgstr "Lägg till spellistan ”{name}”?"
 
 #. TRANSLATORS: button that adds the playlist to the device
 #: openexpress/gui/music_page.py
@@ -9725,14 +9731,14 @@ msgstr "Lägg till"
 #: openexpress/gui/music_page.py
 #, python-brace-format
 msgid "Reading the Playlist…"
-msgstr ""
+msgstr "Läser spellistan …"
 
 #. TRANSLATORS: the confirmation before a playlist is removed: the music files it lists
 #. stay on the device
 #: openexpress/gui/music_page.py
 #, python-brace-format
 msgid "{path} will be removed from the device; its music stays."
-msgstr ""
+msgstr "{path} tas bort från enheten. Musiken finns kvar."
 
 #. TRANSLATORS: in the popover of the server state button, in place of the parts of
 #. Garmin's servers, while this window has asked none of them (what its pages show may
@@ -9740,12 +9746,12 @@ msgstr ""
 #: openexpress/gui/netstatus_view.py openexpress/netstatus.py
 #, python-brace-format
 msgid "Not checked yet in this window"
-msgstr ""
+msgstr "Ännu inte kontrollerat i det här fönstret"
 
 #: openexpress/gui/netstatus_view.py
 #, python-brace-format
 msgid "Show the state of Garmin's servers"
-msgstr ""
+msgstr "Visa status för Garmins servrar"
 
 #: openexpress/gui/pictures.py
 #, python-brace-format
@@ -9755,18 +9761,22 @@ msgid ""
 "during the install; when it is done, a light flashes green and the main "
 "light comes on."
 msgstr ""
+"Koppla från enheten och slå på den. Den installerar uppdateringen själv och "
+"fungerar inte under en kort stund. Lamporna blinkar och kan slockna "
+"tillfälligt under installationen. När den är klar blinkar en lampa grönt och "
+"huvudlampan tänds."
 
 #: openexpress/gui/preferences.py
 #, python-brace-format
 msgid "Diagnostics"
-msgstr ""
+msgstr "Diagnostik"
 
 #. TRANSLATORS: switch in the preferences and on the page Device Status: a copy of the
 #. device's diagnostic files at each connection
 #: openexpress/gui/preferences.py
 #, python-brace-format
 msgid "Keep Diagnostic Files"
-msgstr ""
+msgstr "Behåll diagnostikfiler"
 
 #: openexpress/gui/preferences.py
 #, python-brace-format
@@ -9774,19 +9784,21 @@ msgid ""
 "A copy of the device's diagnostic files stays on this computer; openExpress "
 "never sends them"
 msgstr ""
+"En kopia av enhetens diagnostikfiler stannar på datorn. openExpress skickar "
+"dem aldrig"
 
 #. TRANSLATORS: group in the preferences: what openExpress keeps of each activity on this
 #. computer, so that the Activities page can show it after the device deleted its file
 #: openexpress/gui/preferences.py
 #, python-brace-format
 msgid "Activity Journal"
-msgstr ""
+msgstr "Aktivitetsjournal"
 
 #. TRANSLATORS: switch in the preferences: keep the activity journal (on is the yes to it)
 #: openexpress/gui/preferences.py
 #, python-brace-format
 msgid "Keep an Activity Journal"
-msgstr ""
+msgstr "Spara en aktivitetsjournal"
 
 #: openexpress/gui/preferences.py
 #, python-brace-format
@@ -9794,43 +9806,46 @@ msgid ""
 "A summary and the shape of each activity stay on this computer, also after "
 "the device deletes its file"
 msgstr ""
+"En sammanfattning och formen på varje aktivitet sparas på datorn även efter "
+"att enheten raderat filen"
 
 #. TRANSLATORS: a toast after the activity journal was turned off in the preferences
 #: openexpress/gui/preferences.py
 #, python-brace-format
 msgid "Activity journal turned off; what it holds stays until you delete it"
 msgstr ""
+"Aktivitetsjournalen stängdes av. Innehållet finns kvar tills du raderar det"
 
 #. TRANSLATORS: row in the preferences, with the button Delete…: every device's activity
 #. journal deleted from this computer
 #: openexpress/gui/preferences.py
 #, python-brace-format
 msgid "Delete the Activity Journal"
-msgstr ""
+msgstr "Radera aktivitetsjournalen"
 
 #. TRANSLATORS: button of the row "Delete the Activity Journal" in the preferences: asks first
 #: openexpress/gui/preferences.py
 #, python-brace-format
 msgid "Delete…"
-msgstr ""
+msgstr "Radera …"
 
 #. TRANSLATORS: heading of the error when the activity journal could not be deleted
 #: openexpress/gui/preferences.py
 #, python-brace-format
 msgid "Activity Journal Not Deleted"
-msgstr ""
+msgstr "Aktivitetsjournalen raderades inte"
 
 #. TRANSLATORS: a toast after the activity journal was deleted in the preferences
 #: openexpress/gui/preferences.py
 #, python-brace-format
 msgid "Activity journal deleted"
-msgstr ""
+msgstr "Aktivitetsjournalen raderades"
 
 #. TRANSLATORS: heading of the question before the activity journal is deleted
 #: openexpress/gui/preferences.py
 #, python-brace-format
 msgid "Delete the Activity Journal?"
-msgstr ""
+msgstr "Radera aktivitetsjournalen?"
 
 #. TRANSLATORS: the question before the activity journal is deleted
 #: openexpress/gui/preferences.py
@@ -9842,7 +9857,11 @@ msgid_plural ""
 "The journal of {count} activities is deleted from this computer. Activities "
 "the devices no longer keep cannot be read again."
 msgstr[0] ""
+"Journalen för {count} aktivitet raderas från datorn. Aktiviteter som "
+"enheterna inte längre behåller kan inte läsas igen."
 msgstr[1] ""
+"Journalen för {count} aktiviteter raderas från datorn. Aktiviteter som "
+"enheterna inte längre behåller kan inte läsas igen."
 
 #. TRANSLATORS: button of the question before the activity journal is deleted
 #: openexpress/gui/preferences.py
@@ -9855,22 +9874,22 @@ msgstr "Ta bort"
 #: openexpress/gui/preferences.py
 #, python-brace-format
 msgid "Activity Maps"
-msgstr ""
+msgstr "Aktivitetskartor"
 
 #: openexpress/gui/preferences.py
 #, python-brace-format
 msgid "Streets and Terrain From OpenStreetMap"
-msgstr ""
+msgstr "Gator och terräng från OpenStreetMap"
 
 #: openexpress/gui/preferences.py
 #, python-brace-format
 msgid "The OpenStreetMap server learns the area of each activity you open"
-msgstr ""
+msgstr "OpenStreetMaps server får veta området för varje aktivitet du öppnar"
 
 #: openexpress/gui/preferences.py
 #, python-brace-format
 msgid "Not Signed In"
-msgstr ""
+msgstr "Inte inloggad"
 
 #. TRANSLATORS: under "Not Signed In" in the preferences, before the installer is
 #. chosen (the button beside it: Choose Installer…)
@@ -9880,56 +9899,58 @@ msgid ""
 "First choose the Garmin Express installer for Windows: openExpress reads the "
 "application key from it"
 msgstr ""
+"Välj först Garmin Express-installationsfilen för Windows. openExpress läser "
+"programnyckeln från den"
 
 #. TRANSLATORS: row of the cache in the preferences: downloaded device software
 #: openexpress/gui/preferences.py
 #, ignore-reused, python-brace-format
 msgid "Software Updates"
-msgstr ""
+msgstr "Programuppdateringar"
 
 #. TRANSLATORS: row of the cache in the preferences: downloaded pictures of devices and icons
 #. of apps
 #: openexpress/gui/preferences.py
 #, ignore-reused, python-brace-format
 msgid "Pictures and Icons"
-msgstr ""
+msgstr "Bilder och ikoner"
 
 #. TRANSLATORS: row of the cache in the preferences: answers of Garmin's servers kept for a
 #. while
 #: openexpress/gui/preferences.py
 #, python-brace-format
 msgid "Garmin Server Responses"
-msgstr ""
+msgstr "Svar från Garmins servrar"
 
 #. TRANSLATORS: row of the cache in the preferences: OpenStreetMap tiles under the maps of
 #. activities
 #: openexpress/gui/preferences.py
 #, ignore-reused, python-brace-format
 msgid "Activity Map Tiles"
-msgstr ""
+msgstr "Kartrutor för aktiviteter"
 
 #. TRANSLATORS: row of the cache in the preferences: files on their way to the device
 #: openexpress/gui/preferences.py
 #, ignore-reused, python-brace-format
 msgid "Temporary Files"
-msgstr ""
+msgstr "Tillfälliga filer"
 
 #: openexpress/gui/preferences.py
 #, python-brace-format
 msgid "Clear the Downloaded Maps?"
-msgstr ""
+msgstr "Rensa hämtade kartor?"
 
 #: openexpress/gui/preferences.py
 #, python-brace-format
 msgid ""
 "This deletes the downloaded maps ({size}). They will have to be downloaded "
 "again."
-msgstr ""
+msgstr "Detta raderar hämtade kartor ({size}). De måste hämtas igen."
 
 #: openexpress/gui/preferences.py
 #, python-brace-format
 msgid "Clear the Downloaded Updates?"
-msgstr ""
+msgstr "Rensa hämtade uppdateringar?"
 
 #: openexpress/gui/preferences.py
 #, python-brace-format
@@ -9937,6 +9958,8 @@ msgid ""
 "This deletes the downloaded software updates ({size}). They are downloaded "
 "again when needed."
 msgstr ""
+"Detta raderar hämtade programuppdateringar ({size}). De hämtas igen när de "
+"behövs."
 
 #. TRANSLATORS: button that clears the cache
 #: openexpress/gui/preferences.py
@@ -9948,17 +9971,17 @@ msgstr "Rensa"
 #: openexpress/gui/preferences.py
 #, python-brace-format
 msgid "Freed {size}"
-msgstr ""
+msgstr "Frigjorde {size}"
 
 #: openexpress/gui/preferences.py
 #, python-brace-format
 msgid "Cache Not Cleared"
-msgstr ""
+msgstr "Cachen rensades inte"
 
 #: openexpress/gui/preferences.py
 #, python-brace-format
 msgid "Clearing the Cache…"
-msgstr ""
+msgstr "Rensar cachen …"
 
 #: openexpress/gui/preferences.py
 #, python-brace-format
