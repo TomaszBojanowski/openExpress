@@ -8,7 +8,7 @@ msgstr ""
 "Project-Id-Version: openexpress 0.23.0\n"
 "Report-Msgid-Bugs-To: \n"
 "POT-Creation-Date: 2026-12-27 21:09+0100\n"
-"PO-Revision-Date: 2026-12-28 16:30+0000\n"
+"PO-Revision-Date: 2026-12-28 16:31+0000\n"
 "Last-Translator: Daniel Nylander "
 "<yeagersthlm2@users.noreply.hosted.weblate.org>\n"
 "Language-Team: Swedish <https://hosted.weblate.org/projects/openexpress/"
@@ -10719,42 +10719,43 @@ msgstr "Finns inte på ditt konto"
 #, python-brace-format
 msgctxt "chip"
 msgid "Synced"
-msgstr ""
+msgstr "Synkroniserad"
 
 #. TRANSLATORS: heading above the tiles of the devices connected now
 #: openexpress/gui/start.py
 #, python-brace-format
 msgid "Connected"
-msgstr ""
+msgstr "Ansluten"
 
 #. TRANSLATORS: heading above the tiles of the devices seen before, not connected now
 #: openexpress/gui/start.py
 #, python-brace-format
 msgid "Remembered"
-msgstr ""
+msgstr "I minnet"
 
 #. TRANSLATORS: heading above the tiles of the devices of the Garmin account that
 #. were never connected to this computer
 #: openexpress/gui/start.py
 #, python-brace-format
 msgid "On the Account"
-msgstr ""
+msgstr "På kontot"
 
 #. TRANSLATORS: title of the start page, which lists the Garmin devices
 #: openexpress/gui/start.py
 #, python-brace-format
 msgid "Devices"
-msgstr ""
+msgstr "Enheter"
 
 #: openexpress/gui/start.py
 #, python-brace-format
 msgid "Device not connected – connect it to sync or update"
 msgstr ""
+"Enheten är inte ansluten – anslut den för att synkronisera eller uppdatera"
 
 #: openexpress/gui/start.py openexpress/gui/words.py
 #, python-brace-format
 msgid "Connect the device to check"
-msgstr ""
+msgstr "Anslut enheten för att kontrollera"
 
 #. TRANSLATORS: for screen readers: the row of buttons on top of the start page's
 #. menu, how the devices are shown
@@ -10762,7 +10763,7 @@ msgstr ""
 #, python-brace-format
 msgctxt "start view"
 msgid "View"
-msgstr ""
+msgstr "Visa"
 
 #. TRANSLATORS: buttons on top of the menu of the start page: how the devices are
 #. shown (automatic: tiles, a list for more than six in a section)
@@ -10770,19 +10771,19 @@ msgstr ""
 #, python-brace-format
 msgctxt "start view"
 msgid "Automatic"
-msgstr ""
+msgstr "Automatiskt"
 
 #: openexpress/gui/start_window.py
 #, python-brace-format
 msgctxt "start view"
 msgid "Grid"
-msgstr ""
+msgstr "Rutnät"
 
 #: openexpress/gui/start_window.py
 #, python-brace-format
 msgctxt "start view"
 msgid "List"
-msgstr ""
+msgstr "Lista"
 
 #. TRANSLATORS: the tooltip of the button Automatic on top of the start page's menu
 #. (its icon shows tiles above a list); {count}: from how many devices on a section
@@ -10793,7 +10794,9 @@ msgid "Automatic: tiles, or a list when a section has more than {count} device"
 msgid_plural ""
 "Automatic: tiles, or a list when a section has more than {count} devices"
 msgstr[0] ""
+"Automatiskt: rutor, eller en lista när en sektion har fler än {count} enhet"
 msgstr[1] ""
+"Automatiskt: rutor, eller en lista när en sektion har fler än {count} enheter"
 
 #. TRANSLATORS: under the tiles of the start page
 #: openexpress/gui/start_window.py
@@ -10802,6 +10805,8 @@ msgid ""
 "Not signed in to Garmin Connect: the tiles do not show what is on your "
 "account or what there is to sync"
 msgstr ""
+"Inte inloggad på Garmin Connect. Rutorna visar inte vad som finns på kontot "
+"eller vad som ska synkroniseras"
 
 #. TRANSLATORS: under the tiles of the start page
 #: openexpress/gui/start_window.py
@@ -10810,84 +10815,86 @@ msgid ""
 "Your Garmin Connect account could not be read: the tiles show only what was "
 "known of it before"
 msgstr ""
+"Ditt Garmin Connect-konto kunde inte läsas. Rutorna visar bara tidigare "
+"kända uppgifter"
 
 #: openexpress/gui/start_window.py
 #, python-brace-format
 msgid "Not mounted; choose it to open it"
-msgstr ""
+msgstr "Inte monterad. Välj den för att öppna den"
 
 #: openexpress/gui/start_window.py
 #, python-brace-format
 msgid "Its device description (GarminDevice.xml) was not found"
-msgstr ""
+msgstr "Enhetsbeskrivningen (GarminDevice.xml) hittades inte"
 
 #: openexpress/gui/start_window.py
 #, python-brace-format
 msgid "Could not be read"
-msgstr ""
+msgstr "Kunde inte läsas"
 
 #: openexpress/gui/start_window.py
 #, python-brace-format
 msgid "Not seen on this computer"
-msgstr ""
+msgstr "Inte sedd på den här datorn"
 
 #. TRANSLATORS: title of the device pages when several devices are connected and none is
 #. open; also why Sync cannot start
 #: openexpress/gui/start_window.py
 #, python-brace-format
 msgid "Choose a Device"
-msgstr ""
+msgstr "Välj en enhet"
 
 #: openexpress/gui/start_window.py
 #, python-brace-format
 msgid "Several Garmin devices are connected. Choose one on the Device page."
-msgstr ""
+msgstr "Flera Garmin-enheter är anslutna. Välj en på enhetssidan."
 
 #. TRANSLATORS: the number of an error the device logged, e.g. "error 0x003"
 #: openexpress/gui/status_page.py
 #, python-brace-format
 msgid "error {number}"
-msgstr ""
+msgstr "fel {number}"
 
 #. TRANSLATORS: where in its software the device stopped (a program counter)
 #: openexpress/gui/status_page.py
 #, python-brace-format
 msgid "at {address}"
-msgstr ""
+msgstr "vid {address}"
 
 #. TRANSLATORS: the number of the screen the device showed when the error came
 #: openexpress/gui/status_page.py
 #, python-brace-format
 msgid "screen {number}"
-msgstr ""
+msgstr "skärm {number}"
 
 #: openexpress/gui/status_page.py
 #, python-brace-format
 msgid "Crash logs copied to this computer"
-msgstr ""
+msgstr "Kraschloggar kopierades till datorn"
 
 #: openexpress/gui/status_page.py
 #, python-brace-format
 msgid "The device has no hidden crash logs"
-msgstr ""
+msgstr "Enheten har inga dolda kraschloggar"
 
 #: openexpress/gui/status_page.py
 #, python-brace-format
 msgid "Copying the Crash Logs…"
-msgstr ""
+msgstr "Kopierar kraschloggarna …"
 
 #. TRANSLATORS: heading of the error when the crash logs could not be copied
 #: openexpress/gui/status_page.py
 #, python-brace-format
 msgid "Crash Logs Not Copied"
-msgstr ""
+msgstr "Kraschloggarna kopierades inte"
 
 #: openexpress/gui/status_page.py
 #, python-brace-format
 msgid "{count} memory dump copied to this computer"
 msgid_plural "{count} memory dumps copied to this computer"
-msgstr[0] ""
-msgstr[1] ""
+msgstr[0] "{count} minnesdump kopierades till datorn"
+msgstr[1] "{count} minnesdumpar kopierades till datorn"
 
 #. TRANSLATORS: after the files copied to this computer: those left out as they
 #. did not fit in the room the copies may take ({size}: "50 MB")
@@ -10895,62 +10902,62 @@ msgstr[1] ""
 #, python-brace-format
 msgid "{count} file skipped: did not fit in {size}"
 msgid_plural "{count} files skipped: did not fit in {size}"
-msgstr[0] ""
-msgstr[1] ""
+msgstr[0] "{count} fil hoppades över: fick inte plats i {size}"
+msgstr[1] "{count} filer hoppades över: fick inte plats i {size}"
 
 #: openexpress/gui/status_page.py
 #, python-brace-format
 msgid "Copying the Memory Dumps…"
-msgstr ""
+msgstr "Kopierar minnesdumparna …"
 
 #. TRANSLATORS: heading of the error when the memory dumps could not be copied
 #: openexpress/gui/status_page.py
 #, python-brace-format
 msgid "Memory Dumps Not Copied"
-msgstr ""
+msgstr "Minnesdumparna kopierades inte"
 
 #. TRANSLATORS: a kind of file in the storage of the page Device Status
 #: openexpress/gui/status_page.py
 #, python-brace-format
 msgctxt "storage kind"
 msgid "Maps"
-msgstr ""
+msgstr "Kartor"
 
 #: openexpress/gui/status_page.py
 #, python-brace-format
 msgctxt "storage kind"
 msgid "Activities"
-msgstr ""
+msgstr "Aktiviteter"
 
 #: openexpress/gui/status_page.py
 #, python-brace-format
 msgctxt "storage kind"
 msgid "Music and Audio"
-msgstr ""
+msgstr "Musik och ljud"
 
 #: openexpress/gui/status_page.py
 #, python-brace-format
 msgctxt "storage kind"
 msgid "Apps"
-msgstr ""
+msgstr "Appar"
 
 #: openexpress/gui/status_page.py
 #, python-brace-format
 msgctxt "storage kind"
 msgid "Courses and Locations"
-msgstr ""
+msgstr "Banor och platser"
 
 #: openexpress/gui/status_page.py
 #, python-brace-format
 msgctxt "storage kind"
 msgid "Updates and Satellite Data"
-msgstr ""
+msgstr "Uppdateringar och satellitdata"
 
 #: openexpress/gui/status_page.py
 #, python-brace-format
 msgctxt "storage kind"
 msgid "Logs and Memory Dumps"
-msgstr ""
+msgstr "Loggar och minnesdumpar"
 
 #. TRANSLATORS: the rest of the used space: the device's own files and what its file
 #. system keeps
@@ -10958,21 +10965,21 @@ msgstr ""
 #, python-brace-format
 msgctxt "storage kind"
 msgid "System"
-msgstr ""
+msgstr "System"
 
 #. TRANSLATORS: the used space when it was not counted by kind of file
 #: openexpress/gui/status_page.py
 #, python-brace-format
 msgctxt "storage kind"
 msgid "Used"
-msgstr ""
+msgstr "Använt"
 
 #. TRANSLATORS: the free space in the storage of the page Device Status
 #: openexpress/gui/status_page.py
 #, python-brace-format
 msgctxt "storage kind"
 msgid "Free"
-msgstr ""
+msgstr "Ledigt"
 
 #. TRANSLATORS: banner on top of the page Device Status while another task (such as a
 #. sync) runs: freeing space and copying crash logs and memory dumps wait until it ends
@@ -10981,69 +10988,71 @@ msgstr ""
 msgid ""
 "Another task is running – free up space or copy diagnostic files when it ends"
 msgstr ""
+"En annan uppgift pågår. Frigör utrymme eller kopiera diagnostikfiler när den "
+"är klar"
 
 #. TRANSLATORS: group of the page Device Status
 #: openexpress/gui/status_page.py
 #, python-brace-format
 msgid "Crashes and Updates"
-msgstr ""
+msgstr "Krascher och uppdateringar"
 
 #: openexpress/gui/status_page.py
 #, python-brace-format
 msgid "Crashes that restarted the device, and its software updates"
-msgstr ""
+msgstr "Krascher som startade om enheten samt dess programuppdateringar"
 
 #. TRANSLATORS: beside "… free of …" on the page Device Status
 #: openexpress/gui/status_page.py
 #, python-brace-format
 msgid "{size} used"
-msgstr ""
+msgstr "{size} används"
 
 #. TRANSLATORS: row of the page Device Status that opens to each kind of file
 #: openexpress/gui/status_page.py
 #, python-brace-format
 msgid "Category Details"
-msgstr ""
+msgstr "Kategoriuppgifter"
 
 #. TRANSLATORS: in the subtitle of a crash on the page Device Status
 #: openexpress/gui/status_page.py
 #, python-brace-format
 msgid "the same error as the one before"
 msgid_plural "the same error as the {count} before"
-msgstr[0] ""
-msgstr[1] ""
+msgstr[0] "samma fel som det föregående"
+msgstr[1] "samma fel som de {count} föregående"
 
 #. TRANSLATORS: a row of "Crashes and Updates" on the page Device Status
 #: openexpress/gui/status_page.py
 #, python-brace-format
 msgid "Crash"
-msgstr ""
+msgstr "Krasch"
 
 #. TRANSLATORS: the error number of a crash in the boot log, e.g. "boot log error
 #. 0x6e5d8003"
 #: openexpress/gui/status_page.py
 #, python-brace-format
 msgid "boot log error {number}"
-msgstr ""
+msgstr "startloggsfel {number}"
 
 #. TRANSLATORS: title of the row with what the device wrote in its error log about a
 #. crash
 #: openexpress/gui/status_page.py
 #, python-brace-format
 msgid "Error Details"
-msgstr ""
+msgstr "Feluppgifter"
 
 #. TRANSLATORS: a row of "Crashes and Updates": a new version of the device's software
 #: openexpress/gui/status_page.py
 #, python-brace-format
 msgid "Software Updated"
-msgstr ""
+msgstr "Programvara uppdaterad"
 
 #. TRANSLATORS: a row of "Crashes and Updates": the first connection to this computer
 #: openexpress/gui/status_page.py
 #, python-brace-format
 msgid "First Connected Here"
-msgstr ""
+msgstr "Ansluten här första gången"
 
 #. TRANSLATORS: a row of "Crashes and Updates" when the device's error logs could not be
 #. read
@@ -11052,58 +11061,58 @@ msgstr ""
 #: openexpress/gui/status_page.py openexpress/gui/words.py
 #, python-brace-format
 msgid "Error Logs Not Read"
-msgstr ""
+msgstr "Felloggarna lästes inte"
 
 #: openexpress/gui/status_page.py
 #, python-brace-format
 msgid "Only the crashes kept on this computer are shown"
-msgstr ""
+msgstr "Bara krascher som sparats på datorn visas"
 
 #. TRANSLATORS: the only row of "Crashes and Updates" when there is none of either
 #: openexpress/gui/status_page.py
 #, python-brace-format
 msgid "No Crashes or Updates Yet"
-msgstr ""
+msgstr "Inga krascher eller uppdateringar ännu"
 
 #. TRANSLATORS: group of the page Device Status: files the device no longer needs, each
 #. with a button that removes it
 #: openexpress/gui/status_page.py
 #, python-brace-format
 msgid "Free Up Space"
-msgstr ""
+msgstr "Frigör utrymme"
 
 #. TRANSLATORS: description of "Free Up Space"
 #: openexpress/gui/status_page.py
 #, python-brace-format
 msgid "Activities, maps, music, courses and settings are never removed"
-msgstr ""
+msgstr "Aktiviteter, kartor, musik, banor och inställningar tas aldrig bort"
 
 #. TRANSLATORS: a row of "Free Up Space": the memory dumps but the newest
 #: openexpress/gui/status_page.py
 #, python-brace-format
 msgid "Older Memory Dumps"
-msgstr ""
+msgstr "Äldre minnesdumpar"
 
 #. TRANSLATORS: the free space of the device when it does not say
 #: openexpress/gui/status_page.py openexpress/gui/words.py
 #, python-brace-format
 msgid "Not known"
-msgstr ""
+msgstr "Okänt"
 
 #. TRANSLATORS: subtitle of "Older Memory Dumps", followed by their size
 #: openexpress/gui/status_page.py
 #, python-brace-format
 msgid "{count} dump; the newest stays"
 msgid_plural "{count} dumps; the newest stays"
-msgstr[0] ""
-msgstr[1] ""
+msgstr[0] "{count} dump, den senaste behålls"
+msgstr[1] "{count} dumpar, den senaste behålls"
 
 #. TRANSLATORS: the title of the row of an update file in "Free Up Space": the update's
 #. name and version, e.g. "GPS software 6.20"; what became of it is the subtitle
 #: openexpress/gui/status_page.py
 #, ignore-same, python-brace-format
 msgid "{name} {version}"
-msgstr ""
+msgstr "{name} {version}"
 
 #. TRANSLATORS: subtitle of a row of "Free Up Space": a file of the device's own
 #. software it has not installed yet; removing it would cancel the update, so the
@@ -11111,28 +11120,28 @@ msgstr ""
 #: openexpress/gui/status_page.py
 #, python-brace-format
 msgid "Waits to be installed; removing the file would cancel the update"
-msgstr ""
+msgstr "Väntar på installation. Om filen tas bort avbryts uppdateringen"
 
 #. TRANSLATORS: subtitle of a row of "Free Up Space" whose title is an update: openExpress
 #. copied it, the device did not install it; followed by the size of its file
 #: openexpress/gui/status_page.py
 #, python-brace-format
 msgid "Copied, not installed by the device"
-msgstr ""
+msgstr "Kopierad men inte installerad av enheten"
 
 #. TRANSLATORS: a row of "Free Up Space" when the files of updates the device did not
 #. install could not be looked for
 #: openexpress/gui/status_page.py
 #, python-brace-format
 msgid "Update Files"
-msgstr ""
+msgstr "Uppdateringsfiler"
 
 #. TRANSLATORS: button and answer that copy the older memory dumps to this computer, then
 #. remove them from the device
 #: openexpress/gui/status_page.py
 #, python-brace-format
 msgid "Copy and Remove"
-msgstr ""
+msgstr "Kopiera och ta bort"
 
 #: openexpress/gui/status_page.py
 #, python-brace-format
@@ -11143,7 +11152,11 @@ msgid_plural ""
 "{count} memory dumps ({size}) will be copied to this computer and then "
 "removed from the device."
 msgstr[0] ""
+"{count} minnesdump ({size}) kopieras till datorn och tas sedan bort från "
+"enheten."
 msgstr[1] ""
+"{count} minnesdumpar ({size}) kopieras till datorn och tas sedan bort från "
+"enheten."
 
 #. TRANSLATORS: {limit} is the most the copies of removed dumps may take, "100 MB"
 #: openexpress/gui/status_page.py
@@ -11155,7 +11168,11 @@ msgid_plural ""
 "{count} memory dumps ({size}) will be removed from the device without a "
 "copy, as the copies would not fit in {limit}."
 msgstr[0] ""
+"{count} minnesdump ({size}) tas bort från enheten utan kopia eftersom kopian "
+"inte skulle få plats i {limit}."
 msgstr[1] ""
+"{count} minnesdumpar ({size}) tas bort från enheten utan kopia eftersom "
+"kopiorna inte skulle få plats i {limit}."
 
 #. TRANSLATORS: the first part of the confirmation when some dumps are copied first and
 #. some are too large; "{copied part}, {not copied part}." follows
@@ -11163,8 +11180,8 @@ msgstr[1] ""
 #, python-brace-format
 msgid "{count} memory dump ({size}) will be removed from the device:"
 msgid_plural "{count} memory dumps ({size}) will be removed from the device:"
-msgstr[0] ""
-msgstr[1] ""
+msgstr[0] "{count} minnesdump ({size}) tas bort från enheten:"
+msgstr[1] "{count} minnesdumpar ({size}) tas bort från enheten:"
 
 #. TRANSLATORS: a part of the confirmation: how many dumps are copied first, e.g.
 #. "2 (75.3 MB) after a copy on this computer"
@@ -11172,8 +11189,8 @@ msgstr[1] ""
 #, python-brace-format
 msgid "{count} ({size}) after a copy on this computer"
 msgid_plural "{count} ({size}) after a copy on this computer"
-msgstr[0] ""
-msgstr[1] ""
+msgstr[0] "{count} ({size}) efter en kopia på datorn"
+msgstr[1] "{count} ({size}) efter en kopia på datorn"
 
 #. TRANSLATORS: a part of the confirmation: how many dumps are removed without a copy
 #. TRANSLATORS: {limit} is the most the copies of removed dumps may take, "100 MB"
@@ -11183,14 +11200,16 @@ msgid "{count} ({size}) without a copy, as the copies would not fit in {limit}"
 msgid_plural ""
 "{count} ({size}) without a copy, as the copies would not fit in {limit}"
 msgstr[0] ""
+"{count} ({size}) utan kopia eftersom kopiorna inte skulle få plats i {limit}"
 msgstr[1] ""
+"{count} ({size}) utan kopia eftersom kopiorna inte skulle få plats i {limit}"
 
 #. TRANSLATORS: in the question before older memory dumps are removed: only the dumps go;
 #. the error logs, from which the crashes are counted, stay
 #: openexpress/gui/status_page.py
 #, python-brace-format
 msgid "The error logs stay on the device: the crashes are still counted."
-msgstr ""
+msgstr "Felloggarna stannar på enheten så att krascherna fortfarande räknas."
 
 #. TRANSLATORS: in the question before older memory dumps are removed, when some of them
 #. are removed without a copy on this computer: nothing is left that could be sent to
@@ -11198,32 +11217,32 @@ msgstr ""
 #: openexpress/gui/status_page.py
 #, python-brace-format
 msgid "A dump removed without a copy cannot be sent to Garmin later."
-msgstr ""
+msgstr "En dump som tas bort utan kopia kan inte skickas till Garmin senare."
 
 #: openexpress/gui/status_page.py
 #, python-brace-format
 msgid "The newest dump stays on the device."
-msgstr ""
+msgstr "Den senaste dumpen stannar på enheten."
 
 #. TRANSLATORS: why a removal from the device did not go to its end
 #: openexpress/gui/status_page.py
 #, python-brace-format
 msgid "the device stopped responding"
-msgstr ""
+msgstr "enheten slutade svara"
 
 #. TRANSLATORS: why a removal from the device did not go to its end, or was not counted
 #. after it
 #: openexpress/gui/status_page.py
 #, python-brace-format
 msgid "the device could not be read again after the removal"
-msgstr ""
+msgstr "enheten kunde inte läsas igen efter borttagningen"
 
 #. TRANSLATORS: heading of the message when the device was unplugged or opened again
 #. while a confirmation of the page Device Status was open
 #: openexpress/gui/status_page.py
 #, python-brace-format
 msgid "Nothing Removed"
-msgstr ""
+msgstr "Inget togs bort"
 
 #: openexpress/gui/status_page.py
 #, python-brace-format
@@ -11231,57 +11250,59 @@ msgid ""
 "The device was unplugged or plugged in again while the confirmation was "
 "open. Check the list again."
 msgstr ""
+"Enheten kopplades från eller anslöts igen medan bekräftelsen var öppen. "
+"Kontrollera listan igen."
 
 #: openexpress/gui/status_page.py
 #, python-brace-format
 msgid "{count} memory dump removed, {size} freed"
 msgid_plural "{count} memory dumps removed, {size} freed"
-msgstr[0] ""
-msgstr[1] ""
+msgstr[0] "{count} minnesdump togs bort, {size} frigjordes"
+msgstr[1] "{count} minnesdumpar togs bort, {size} frigjordes"
 
 #. TRANSLATORS: while the older memory dumps are copied and removed
 #: openexpress/gui/status_page.py
 #, python-brace-format
 msgid "Removing the Memory Dumps…"
-msgstr ""
+msgstr "Tar bort minnesdumparna …"
 
 #. TRANSLATORS: heading of the error when the older memory dumps were not removed
 #: openexpress/gui/status_page.py
 #, python-brace-format
 msgid "Memory Dumps Not Removed"
-msgstr ""
+msgstr "Minnesdumparna togs inte bort"
 
 #. TRANSLATORS: heading of the confirmation before the older memory dumps are removed
 #: openexpress/gui/status_page.py
 #, python-brace-format
 msgid "Remove Older Memory Dumps?"
-msgstr ""
+msgstr "Ta bort äldre minnesdumpar?"
 
 #. TRANSLATORS: after the file of an update the device did not install was removed
 #: openexpress/gui/status_page.py
 #, python-brace-format
 msgid "Update file removed, {size} freed"
-msgstr ""
+msgstr "Uppdateringsfilen togs bort, {size} frigjordes"
 
 #. TRANSLATORS: while the file of an update the device did not install is removed
 #: openexpress/gui/status_page.py
 #, python-brace-format
 msgid "Removing the Update File…"
-msgstr ""
+msgstr "Tar bort uppdateringsfilen …"
 
 #. TRANSLATORS: heading of the error when the file of an update the device
 #. did not install was not removed
 #: openexpress/gui/status_page.py
 #, python-brace-format
 msgid "Update File Not Removed"
-msgstr ""
+msgstr "Uppdateringsfilen togs inte bort"
 
 #. TRANSLATORS: heading of the confirmation before the file of an update the device
 #. did not install is removed
 #: openexpress/gui/status_page.py
 #, python-brace-format
 msgid "Remove the Update File?"
-msgstr ""
+msgstr "Ta bort uppdateringsfilen?"
 
 #: openexpress/gui/status_page.py
 #, python-brace-format
@@ -11289,19 +11310,21 @@ msgid ""
 "The file of {name} {version} ({size}) will be removed from the device; the "
 "Updates page will offer the update again."
 msgstr ""
+"Filen för {name} {version} ({size}) tas bort från enheten. Uppdateringen "
+"erbjuds igen på uppdateringssidan."
 
 #. TRANSLATORS: why a removal from the device did not go to its end
 #: openexpress/gui/status_page.py
 #, python-brace-format
 msgid "the device was unplugged"
-msgstr ""
+msgstr "enheten kopplades från"
 
 #. TRANSLATORS: in the message when a removal from the device stopped, or was not
 #. counted again, after files were removed; {done} tells what was removed, {why} why
 #: openexpress/gui/status_page.py
 #, python-brace-format
 msgid "{done}. Then {why}."
-msgstr ""
+msgstr "{done}. Sedan {why}."
 
 #: openexpress/gui/status_page.py
 #, python-brace-format
@@ -11309,15 +11332,15 @@ msgid ""
 "The device did not remove {count} of the files; the others were removed."
 msgid_plural ""
 "The device did not remove {count} of the files; the others were removed."
-msgstr[0] ""
-msgstr[1] ""
+msgstr[0] "Enheten tog inte bort {count} av filerna. De övriga togs bort."
+msgstr[1] "Enheten tog inte bort {count} av filerna. De övriga togs bort."
 
 #: openexpress/gui/status_page.py
 #, python-brace-format
 msgid "The device did not remove the file."
 msgid_plural "The device did not remove the {count} files."
-msgstr[0] ""
-msgstr[1] ""
+msgstr[0] "Enheten tog inte bort filen."
+msgstr[1] "Enheten tog inte bort {count} filer."
 
 #. TRANSLATORS: after Copy and Remove, the memory dumps left on the device because
 #. their copy on this computer failed; their names follow
@@ -11329,59 +11352,63 @@ msgid_plural ""
 "{count} memory dumps were not removed, as their copies on this computer "
 "failed."
 msgstr[0] ""
+"{count} minnesdump togs inte bort eftersom kopieringen till datorn "
+"misslyckades."
 msgstr[1] ""
+"{count} minnesdumpar togs inte bort eftersom kopieringen till datorn "
+"misslyckades."
 
 #. TRANSLATORS: heading of the message when a removal from the device stopped, or was
 #. not counted again, after files were removed
 #: openexpress/gui/status_page.py
 #, python-brace-format
 msgid "Removal Not Finished"
-msgstr ""
+msgstr "Borttagningen slutfördes inte"
 
 #. TRANSLATORS: heading of the message when the device did not remove every file
 #: openexpress/gui/status_page.py
 #, python-brace-format
 msgid "Not All Files Removed"
-msgstr ""
+msgstr "Alla filer togs inte bort"
 
 #. TRANSLATORS: toast after Remove on the page Device Status when the files were removed
 #. by something else meanwhile
 #: openexpress/gui/status_page.py
 #, python-brace-format
 msgid "Nothing removed: the files were no longer on the device"
-msgstr ""
+msgstr "Inget togs bort. Filerna fanns inte längre på enheten"
 
 #. TRANSLATORS: subtitle of "Copies on This Computer" when none was made
 #: openexpress/gui/status_page.py
 #, python-brace-format
 msgctxt "copies"
 msgid "None yet"
-msgstr ""
+msgstr "Inga ännu"
 
 #: openexpress/gui/status_page.py
 #, python-brace-format
 msgid "{count} copy"
 msgid_plural "{count} copies"
-msgstr[0] ""
-msgstr[1] ""
+msgstr[0] "{count} kopia"
+msgstr[1] "{count} kopior"
 
 #. TRANSLATORS: in the subtitle of "Copies on This Computer": when the last was made
 #: openexpress/gui/status_page.py
 #, python-brace-format
 msgid "the last {when}"
-msgstr ""
+msgstr "den senaste {when}"
 
 #. TRANSLATORS: group of the page Device Status
 #: openexpress/gui/status_page.py
 #, python-brace-format
 msgid "Diagnostic Files"
-msgstr ""
+msgstr "Diagnostikfiler"
 
 #. TRANSLATORS: row of the page Device Status: the copies of the diagnostic files kept here
 #: openexpress/gui/status_page.py
 #, python-brace-format
 msgid "Copies on This Computer"
-msgstr ""
+msgstr "Kopior på den här datorn"
 
 #. TRANSLATORS: button of "Copies on This Computer": opens the folder of the copies in
 #. the file manager; short, for a narrow window
