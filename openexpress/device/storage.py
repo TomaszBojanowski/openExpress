@@ -424,17 +424,24 @@ class Storage(ABC):
         """Write a file, creating missing directories. Returns the real path. After a failure
         the storage cleans up what the write left under the name, as write_file does
         (_discard_partial): never half a file; the old file stays when the write never
-        started (CopyNotStarted, DeviceLost)."""
-        with self._in_use(), self._changing():
-            real = self._target(path)
-            try:
-                self._write(real, data)
-            except (CopyNotStarted, DeviceLost):
-                raise
-            except BaseException:
-                self._discard_partial(real)
-                raise
-        self._written()
+        started (CopyNotStarted, DeviceLost). A failed write that changed the device is told as
+        a write is (_written)."""
+        changed = False
+        try:
+            with self._in_use(), self._changing():
+                real = self._target(path)
+                try:
+                    self._write(real, data)
+                except (CopyNotStarted, DeviceLost):
+                    raise
+                except BaseException:
+                    changed = True  # also when the clean-up itself fails
+                    changed = self._discard_partial(real)
+                    raise
+                changed = True
+        finally:
+            if changed:
+                self._written()
         return real
 
     def write_file(self, path: str, local: Path, progress=None, keep_partial: bool = False) -> str:
@@ -443,18 +450,25 @@ class Storage(ABC):
         the copy never started (CopyNotStarted: the old file is untouched; DeviceLost: a copy
         has no time limit, so the device stopped responding or left before it, and a clean-up
         would wait on it) or `keep_partial` (the caller's to keep or remove: a file other maps
-        use, never deleted, or an own map, removed and said by the caller)."""
-        with self._in_use(), self._changing():
-            real = self._target(path)
-            try:
-                self._write_file(real, Path(local), progress)
-            except (CopyNotStarted, DeviceLost):
-                raise
-            except BaseException:
-                if not keep_partial:
-                    self._discard_partial(real)
-                raise
-        self._written()
+        use, never deleted, or an own map, removed and said by the caller). Told as in write,
+        with `keep_partial` after any copy that started."""
+        changed = False
+        try:
+            with self._in_use(), self._changing():
+                real = self._target(path)
+                try:
+                    self._write_file(real, Path(local), progress)
+                except (CopyNotStarted, DeviceLost):
+                    raise
+                except BaseException:
+                    changed = True  # also when the clean-up itself fails
+                    if not keep_partial:
+                        changed = self._discard_partial(real)
+                    raise
+                changed = True
+        finally:
+            if changed:
+                self._written()
         return real
 
     def write_checked(self, path: str, data: bytes, *, error: type[Exception] = DeviceError) -> str:
@@ -529,9 +543,11 @@ class Storage(ABC):
                         .format(need=human_size(need), free=human_size(free)))
         return free
 
-    def _discard_partial(self, real_path: str) -> None:  # noqa: B027 - nothing by default
-        """What a copy that started and failed left under the name. Nothing here: a drive
-        copies to a temporary file, which it removes itself."""
+    def _discard_partial(self, real_path: str) -> bool:
+        """Cleans up what a copy that started and failed left under the name. Whether the copy
+        changed the device, also when nothing of it is left. Nothing here: a drive copies to a
+        temporary file, which it removes itself."""
+        return False
 
     def _write_file(self, real_path: str, local: Path, progress=None) -> None:
         self._write(real_path, local.read_bytes())
