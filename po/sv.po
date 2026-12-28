@@ -8,7 +8,7 @@ msgstr ""
 "Project-Id-Version: openexpress 0.23.0\n"
 "Report-Msgid-Bugs-To: \n"
 "POT-Creation-Date: 2026-12-27 21:09+0100\n"
-"PO-Revision-Date: 2026-12-28 16:39+0000\n"
+"PO-Revision-Date: 2026-12-28 16:40+0000\n"
 "Last-Translator: Daniel Nylander "
 "<yeagersthlm2@users.noreply.hosted.weblate.org>\n"
 "Language-Team: Swedish <https://hosted.weblate.org/projects/openexpress/"
@@ -15813,12 +15813,16 @@ msgid_plural ""
 "Skipped {count} files: another device is your primary wearable in Garmin "
 "Connect"
 msgstr[0] ""
+"Hoppade över {count} fil: en annan enhet är din primära bärbara enhet i "
+"Garmin Connect"
 msgstr[1] ""
+"Hoppade över {count} filer: en annan enhet är din primära bärbara enhet i "
+"Garmin Connect"
 
 #: openexpress/service.py
 #, python-brace-format
 msgid "Installed Connect IQ apps: {names}"
-msgstr ""
+msgstr "Installerade Connect IQ-appar: {names}"
 
 #: openexpress/service.py
 #, python-brace-format
@@ -15829,7 +15833,10 @@ msgid_plural ""
 "The Flatpak has no access to USB devices; {count} Connect IQ apps wait in "
 "the queue"
 msgstr[0] ""
+"Flatpak saknar åtkomst till USB-enheter. {count} Connect IQ-app väntar i kön"
 msgstr[1] ""
+"Flatpak saknar åtkomst till USB-enheter. {count} Connect IQ-appar väntar i "
+"kön"
 
 #: openexpress/service.py
 #, python-brace-format
@@ -15840,19 +15847,23 @@ msgid_plural ""
 "{count} Connect IQ apps wait in the queue: openExpress cannot install apps "
 "on this device over USB yet"
 msgstr[0] ""
+"{count} Connect IQ-app väntar i kön. openExpress kan ännu inte installera "
+"appar på den här enheten via USB"
 msgstr[1] ""
+"{count} Connect IQ-appar väntar i kön. openExpress kan ännu inte installera "
+"appar på den här enheten via USB"
 
 #: openexpress/service.py
 #, python-brace-format
 msgid "TrueUp: daily totals aligned with your other Garmin devices"
-msgstr ""
+msgstr "TrueUp: dagliga totalsummor anpassade till dina andra Garmin-enheter"
 
 #. TRANSLATORS: a line of the details of "Last Sync" and of the end of
 #. `openexpress sync --apply`
 #: openexpress/service.py
 #, python-brace-format
 msgid "TrueUp: waiting stopped; it comes with the next sync"
-msgstr ""
+msgstr "TrueUp: väntan avbröts. Uppgifterna kommer vid nästa synkronisering"
 
 #. TRANSLATORS: a line of the details of "Last Sync" and of the end of
 #. `openexpress sync --apply`
@@ -15865,7 +15876,11 @@ msgid_plural ""
 "{count} ECG recordings were not uploaded: ECG recordings need a Garmin "
 "Health account"
 msgstr[0] ""
+"{count} EKG-inspelning laddades inte upp. EKG-inspelningar kräver ett Garmin "
+"Health-konto"
 msgstr[1] ""
+"{count} EKG-inspelningar laddades inte upp. EKG-inspelningar kräver ett "
+"Garmin Health-konto"
 
 #: openexpress/service.py
 #, python-brace-format
@@ -15873,27 +15888,29 @@ msgid "Skipped {count} item from Garmin Connect (not accepted by the device)"
 msgid_plural ""
 "Skipped {count} items from Garmin Connect (not accepted by the device)"
 msgstr[0] ""
+"Hoppade över {count} objekt från Garmin Connect (godtas inte av enheten)"
 msgstr[1] ""
+"Hoppade över {count} objekt från Garmin Connect (godtas inte av enheten)"
 
 #. TRANSLATORS: under "Last Sync": the uploads were not looked at (sync --download-only)
 #: openexpress/service.py
 #, python-brace-format
 msgid "upload skipped"
-msgstr ""
+msgstr "uppladdning hoppades över"
 
 #. TRANSLATORS: under "Last Sync": nothing was uploaded
 #: openexpress/service.py
 #, python-brace-format
 msgid "nothing uploaded"
-msgstr ""
+msgstr "inget uppladdat"
 
 #. TRANSLATORS: files found on the device, e.g. "8 new files, 6 uploaded"
 #: openexpress/service.py
 #, python-brace-format
 msgid "{count} new file"
 msgid_plural "{count} new files"
-msgstr[0] ""
-msgstr[1] ""
+msgstr[0] "{count} ny fil"
+msgstr[1] "{count} nya filer"
 
 #. TRANSLATORS: under "Last Sync", after "8 new files, ": how many of them were uploaded to
 #. Garmin Connect
@@ -15901,27 +15918,27 @@ msgstr[1] ""
 #, python-brace-format
 msgid "{count} uploaded"
 msgid_plural "{count} uploaded"
-msgstr[0] ""
-msgstr[1] ""
+msgstr[0] "{count} uppladdad"
+msgstr[1] "{count} uppladdade"
 
 #. TRANSLATORS: after "3 new files, ": not one of them was uploaded
 #: openexpress/service.py
 #, python-brace-format
 msgid "none uploaded"
-msgstr ""
+msgstr "inga uppladdade"
 
 #. TRANSLATORS: the device had no new file to upload to Garmin Connect
 #: openexpress/service.py
 #, python-brace-format
 msgid "nothing to upload"
-msgstr ""
+msgstr "inget att ladda upp"
 
 #. TRANSLATORS: under "Last Sync": a sync of only these data types (sync --type), e.g.
 #. "activities only: 3 new files, 3 uploaded"
 #: openexpress/service.py
 #, python-brace-format
 msgid "{types} only: {numbers}"
-msgstr ""
+msgstr "Bara {types}: {numbers}"
 
 #. TRANSLATORS: under "Last Sync", after " · ": files, TrueUp and apps from Garmin Connect
 #. written to the device
@@ -15929,8 +15946,8 @@ msgstr ""
 #, python-brace-format
 msgid "{count} received"
 msgid_plural "{count} received"
-msgstr[0] ""
-msgstr[1] ""
+msgstr[0] "{count} mottagen"
+msgstr[1] "{count} mottagna"
 
 #. TRANSLATORS: a line of the details of "Last Sync" and of a sync's dry run: a USB drive
 #. taken for a Garmin drive for testing carries the files of a real device
@@ -15940,6 +15957,8 @@ msgid ""
 "A test drive: Garmin Connect's queue and TrueUp are left to the device it "
 "stands in for"
 msgstr ""
+"En provkörning: Garmin Connects kö och TrueUp lämnas åt enheten som det här "
+"ersätter"
 
 #. TRANSLATORS: a line of the details of "Last Sync" and of a sync's dry run: the Flatpak
 #. of openExpress synced the device after the version from source; {date} as %Y-%m-%d
@@ -15949,34 +15968,38 @@ msgid ""
 "This device was also synced by openExpress (Flatpak), last on {date}; files "
 "it sent are not sent again"
 msgstr ""
+"Den här enheten synkroniserades också av openExpress (Flatpak), senast {date}"
+". Filer som den skickade skickas inte igen"
 
 #: openexpress/service.py
 #, python-brace-format
 msgid "A sync is already running in another process."
-msgstr ""
+msgstr "En synkronisering pågår redan i en annan process."
 
 #: openexpress/service.py
 #, python-brace-format
 msgid ""
 "openExpress (Flatpak) is syncing a device now; try again when it is done."
 msgstr ""
+"openExpress (Flatpak) synkroniserar en enhet nu. Försök igen när det är "
+"klart."
 
 #: openexpress/service.py
 #, python-brace-format
 msgid "A device connected as a USB drive is not synced."
-msgstr ""
+msgstr "En enhet ansluten som USB-disk synkroniseras inte."
 
 #. TRANSLATORS: under "Last Sync", in its details: Ctrl+C on the command line
 #: openexpress/service.py
 #, python-brace-format
 msgid "The sync was interrupted before the end (Ctrl+C)"
-msgstr ""
+msgstr "Synkroniseringen avbröts innan den var klar (Ctrl+C)"
 
 #. TRANSLATORS: under "Last Sync", in its details: the error that stopped the sync
 #: openexpress/service.py
 #, python-brace-format
 msgid "The sync stopped before the end: {error}"
-msgstr ""
+msgstr "Synkroniseringen stoppades innan den var klar: {error}"
 
 #. TRANSLATORS: a sync uploaded nothing: Garmin's server that gives the upload settings
 #. (its host, e.g. omt.garmin.com) could not be reached; the error in brackets
@@ -15986,6 +16009,8 @@ msgid ""
 "Uploads skipped: {host}, Garmin's server that says what to upload, could not "
 "be reached ({error})."
 msgstr ""
+"Uppladdningar hoppades över. {host}, Garmins server som anger vad som ska "
+"laddas upp, kunde inte nås ({error})."
 
 #: openexpress/service.py
 #, python-brace-format
@@ -15993,38 +16018,40 @@ msgid ""
 "Uploads skipped: {host}, Garmin's server that says what to upload, answered "
 "with an error ({error})."
 msgstr ""
+"Uppladdningar hoppades över. {host}, Garmins server som anger vad som ska "
+"laddas upp, svarade med ett fel ({error})."
 
 #: openexpress/service.py
 #, python-brace-format
 msgid "Not signed in to Garmin Connect."
-msgstr ""
+msgstr "Inte inloggad på Garmin Connect."
 
 #: openexpress/service.py
 #, python-brace-format
 msgid "Fetching configuration from the Garmin server…"
-msgstr ""
+msgstr "Hämtar konfiguration från Garmins server …"
 
 #: openexpress/service.py
 #, python-brace-format
 msgid "Looking for new files on the device…"
-msgstr ""
+msgstr "Söker efter nya filer på enheten …"
 
 #: openexpress/service.py
 #, python-brace-format
 msgid "Garmin does not accept data of the type {type} from this device."
-msgstr ""
+msgstr "Garmin godtar inte data av typen {type} från enheten."
 
 #: openexpress/service.py
 #, python-brace-format
 msgid "Checking for files from Garmin Connect…"
-msgstr ""
+msgstr "Söker efter filer från Garmin Connect …"
 
 #. TRANSLATORS: an error of a sync, after the name of the file; {reason}: what
 #. Garmin's server says, e.g. "HTTP 413"
 #: openexpress/service.py
 #, python-brace-format
 msgid "Garmin did not accept the file ({reason}); it will not be sent again"
-msgstr ""
+msgstr "Garmin godtog inte filen ({reason}). Den skickas inte igen"
 
 #. TRANSLATORS: an error of a sync; {types}: kinds of data, e.g. "HRV status, sleep"
 #: openexpress/service.py
@@ -16033,28 +16060,32 @@ msgid ""
 "{types}: not uploaded because your consent could not be checked; try again "
 "later"
 msgstr ""
+"{types}: inte uppladdat eftersom medgivandet inte kunde kontrolleras. Försök "
+"igen senare"
 
 #: openexpress/service.py
 #, python-brace-format
 msgid "{name}: written, but Garmin Connect was not notified (will retry)"
 msgstr ""
+"{name}: skriven, men Garmin Connect kunde inte meddelas. Ett nytt försök görs"
 
 #: openexpress/settings.py
 #, python-brace-format
 msgid "The settings file {path} is damaged ({error}); fix or delete it."
 msgstr ""
+"Inställningsfilen {path} är skadad ({error}). Rätta till eller radera den."
 
 #: openexpress/settings.py
 #, python-brace-format
 msgid "The settings file {path} is damaged; fix or delete it."
-msgstr ""
+msgstr "Inställningsfilen {path} är skadad. Rätta till eller radera den."
 
 #. TRANSLATORS: error: the settings file names a set of Garmin servers openExpress does
 #. not know; {name}: e.g. "production"
 #: openexpress/settings.py
 #, python-brace-format
 msgid "Unknown environment: {name}"
-msgstr ""
+msgstr "Okänd miljö: {name}"
 
 #: openexpress/settings.py
 #, python-brace-format
@@ -16065,6 +16096,11 @@ msgid ""
 "created in Garmin Connect. First run: openexpress setup --from-installer /"
 "path/to/GarminExpress.exe"
 msgstr ""
+"openExpress är inte konfigurerat ännu. Garmin Express-installationsfilen för "
+"Windows behövs (GarminExpress.exe, en kostnadsfri hämtning från garmin.com). "
+"Den läses bara för att hämta Garmin Express programnyckel, så ingen nyckel "
+"behöver skapas i Garmin Connect. Kör först: openexpress setup --from-"
+"installer /path/to/GarminExpress.exe"
 
 #: openexpress/settings.py
 #, python-brace-format
@@ -16072,16 +16108,18 @@ msgid ""
 "The saved application key in {path} is damaged. Run again: openexpress setup "
 "--from-installer /path/to/GarminExpress.exe"
 msgstr ""
+"Den sparade programnyckeln i {path} är skadad. Kör igen: openexpress setup --"
+"from-installer /path/to/GarminExpress.exe"
 
 #: openexpress/settings.py
 #, python-brace-format
 msgid "Application key not found in {path}"
-msgstr ""
+msgstr "Programnyckeln hittades inte i {path}"
 
 #: openexpress/settings.py
 #, python-brace-format
 msgid "URL signing data not found in {path}"
-msgstr ""
+msgstr "Data för URL-signering hittades inte i {path}"
 
 #. TRANSLATORS: when the space of each category of file was counted; the program has
 #. written files to the device or removed some since, so the sizes may differ now; e.g.
@@ -16089,88 +16127,92 @@ msgstr ""
 #: openexpress/status.py
 #, python-brace-format
 msgid "Counted {when}, before the latest changes"
-msgstr ""
+msgstr "Räknades {when}, före de senaste ändringarna"
 
 #. TRANSLATORS: when the space of each category of file was counted, e.g. "Counted 10 min ago"
 #: openexpress/status.py
 #, python-brace-format
 msgid "Counted {when}"
-msgstr ""
+msgstr "Räknades {when}"
 
 #. TRANSLATORS: on the page Device Status of a device not connected: the space of each
 #. category of file; "Device Status" is the name of that page
 #: openexpress/status.py
 #, python-brace-format
 msgid "Not counted yet; connect the device and open Device Status"
-msgstr ""
+msgstr "Ännu inte räknad. Anslut enheten och öppna Enhetsstatus"
 
 #. TRANSLATORS: who made a file of Garmin Connect's queue: the open device
 #: openexpress/sync.py
 #, python-brace-format
 msgid "this device"
-msgstr ""
+msgstr "den här enheten"
 
 #. TRANSLATORS: who made a file of Garmin Connect's queue: a product not on the account
 #: openexpress/sync.py
 #, python-brace-format
 msgid "Garmin product {number}"
-msgstr ""
+msgstr "Garmin-produkt {number}"
 
 #: openexpress/sync.py
 #, python-brace-format
 msgid "ECG (needs a Garmin Health account)"
-msgstr ""
+msgstr "EKG (kräver ett Garmin Health-konto)"
 
 #. TRANSLATORS: sync dry run, after "skipped: ": diagnostic data kept back unless
 #. the option is given; keep "--include-diagnostics"
 #: openexpress/sync.py
 #, python-brace-format
 msgid "diagnostics/telemetry (--include-diagnostics)"
-msgstr ""
+msgstr "diagnostik/telemetri (--include-diagnostics)"
 
 #. TRANSLATORS: sync dry run, after "skipped: "; {consents}: technical names
 #: openexpress/sync.py
 #, python-brace-format
 msgid "your consent could not be checked ({consents})"
-msgstr ""
+msgstr "ditt medgivande kunde inte kontrolleras ({consents})"
 
 #: openexpress/sync.py
 #, python-brace-format
 msgid "consent not given ({consents})"
-msgstr ""
+msgstr "medgivande saknas ({consents})"
 
 #. TRANSLATORS: a step of the progress of a sync; {what}: a kind of data, e.g.
 #. "activities", "monitoring" ("Uploading activities · 3 of 8")
 #: openexpress/sync.py
 #, python-brace-format
 msgid "Uploading {what}"
-msgstr ""
+msgstr "Laddar upp {what}"
 
 #: openexpress/sync.py
 #, python-brace-format
 msgid "too many uploads; files of this kind wait for the next sync"
 msgstr ""
+"för många uppladdningar. Filer av den här typen väntar till nästa "
+"synkronisering"
 
 #: openexpress/sync.py
 #, python-brace-format
 msgid "server rejected the file (codes {codes})"
-msgstr ""
+msgstr "servern avvisade filen (koder {codes})"
 
 #: openexpress/sync.py
 #, python-brace-format
 msgid "device does not accept this type"
-msgstr ""
+msgstr "enheten godtar inte den här typen"
 
 #. TRANSLATORS: a step of the progress of a sync ("… · 5 of 21")
 #: openexpress/sync.py
 #, python-brace-format
 msgid "Downloading from Garmin Connect"
-msgstr ""
+msgstr "Hämtar från Garmin Connect"
 
 #: openexpress/trueup.py
 #, python-brace-format
 msgid "Stopped waiting for TrueUp; Garmin Connect sends it with the next sync."
 msgstr ""
+"Väntan på TrueUp avbröts. Garmin Connect skickar det vid nästa "
+"synkronisering."
 
 #: openexpress/trueup.py
 #, python-brace-format
