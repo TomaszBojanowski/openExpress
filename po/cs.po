@@ -8,7 +8,7 @@ msgstr ""
 "Project-Id-Version: openexpress 0.9.1\n"
 "Report-Msgid-Bugs-To: \n"
 "POT-Creation-Date: 2026-12-27 07:39+0100\n"
-"PO-Revision-Date: 2026-12-26 14:50+0000\n"
+"PO-Revision-Date: 2026-12-27 19:21+0000\n"
 "Last-Translator: prajzner <prajzner@users.noreply.hosted.weblate.org>\n"
 "Language-Team: Czech <https://hosted.weblate.org/projects/openexpress/"
 "openexpress/cs/>\n"
@@ -594,6 +594,7 @@ msgstr[2] ""
 #, python-brace-format
 msgid "Not queued by Garmin Connect yet: {names}. Try again in a moment."
 msgstr ""
+"Garmin Connect zatím nezařadil do fronty: {names}. Zkuste to znovu za chvíli."
 
 #. TRANSLATORS: on the Apps page and in `openexpress apps`, without a full stop
 #: openexpress/ciq.py
@@ -916,14 +917,13 @@ msgid "the GARMIN folder was not found on the device"
 msgstr "v zařízení nebyla nalezena složka GARMIN"
 
 #: openexpress/ciq.py
-#, fuzzy, python-brace-format
-#| msgid ""
-#| "remove it from the device (with --forget: also from the app list of your "
-#| "Garmin account)"
+#, python-brace-format
 msgid ""
 "{name} was removed from the device, but not from the app list of your Garmin "
 "account: {error}"
-msgstr "odebrat ze zařízení (s --forget také ze seznamu aplikací účtu Garmin)"
+msgstr ""
+"Aplikace {name} byla odebrána ze zařízení, ale nepodařilo se ji odebrat ze "
+"seznamu aplikací vašeho účtu Garmin: {error}"
 
 #: openexpress/ciq.py
 #, python-brace-format
@@ -1185,12 +1185,13 @@ msgstr "Načíst aplikační klíč a podpisová data pro stahování ze souboru
 #. TRANSLATORS: `openexpress setup --from-installer` given a file without the data
 #. map downloads need
 #: openexpress/cli.py
-#, fuzzy, python-brace-format
-#| msgid "Read the application key and download signing data from {file}"
+#, python-brace-format
 msgid ""
 "Read the application key from {file}, without the download signing data: map "
 "downloads will not work"
-msgstr "Načíst aplikační klíč a podpisová data pro stahování ze souboru {file}"
+msgstr ""
+"Aplikační klíč načten ze souboru {file}, ale bez podpisových dat pro "
+"stahování: stahování map nebude fungovat"
 
 #: openexpress/cli.py
 #, python-brace-format
@@ -3352,6 +3353,8 @@ msgid ""
 "There are old map files, but {map} may still use them: its version on the "
 "device is not known."
 msgstr ""
+"V zařízení jsou staré soubory map, ale mapa {map} je může stále používat: "
+"její verze v zařízení není známa."
 
 #. TRANSLATORS: `openexpress maps cleanup` with nothing to do
 #: openexpress/cli.py
@@ -3662,6 +3665,8 @@ msgid ""
 "The other regions were not updated this time. Run the command again to "
 "update them."
 msgstr ""
+"Ostatní regiony tentokrát nebyly aktualizovány. Pro jejich aktualizaci "
+"spusťte příkaz znovu."
 
 #: openexpress/cli.py
 #, python-brace-format
@@ -3769,6 +3774,8 @@ msgid ""
 "Activations on Garmin's server stay: updating a restored region again takes "
 "another activation."
 msgstr ""
+"Aktivace na serveru Garmin zůstávají zachovány: opětovná aktualizace "
+"obnoveného regionu vyžaduje další aktivaci."
 
 #. TRANSLATORS: `openexpress safety-cameras restore`; {date}: when the copy was made
 #: openexpress/cli.py openexpress/gui/safety_cameras_group.py
@@ -4664,11 +4671,13 @@ msgstr "Audioknihy: {count} ({size})"
 #, python-brace-format
 msgid "Add --convert to convert {formats} files to MP3."
 msgstr ""
+"Přidejte parametr --convert pro převod souborů ve formátech {formats} do "
+"formátu MP3."
 
 #: openexpress/cli.py
 #, python-brace-format
 msgid "Tracks to convert to MP3: {count}"
-msgstr ""
+msgstr "Počet skladeb k převodu do MP3: {count}"
 
 #: openexpress/cli.py
 #, python-brace-format
@@ -4755,7 +4764,7 @@ msgstr "Playlist neobsahuje žádné skladby, které lze přidat."
 #: openexpress/cli.py
 #, python-brace-format
 msgid "Nothing on the device matches “{text}”; nothing was removed."
-msgstr ""
+msgstr "V zařízení nic neodpovídá výrazu „{text}“; nic nebylo odstraněno."
 
 #: openexpress/cli.py
 #, python-brace-format
@@ -5841,6 +5850,8 @@ msgid ""
 "convert the tracks the device does not play (FLAC, OGG, Opus, ALAC) to MP3 "
 "with ffmpeg; the originals stay as they are"
 msgstr ""
+"převést skladby ve formátech nepodporovaných zařízením (FLAC, OGG, Opus, "
+"ALAC) do MP3 pomocí ffmpeg; původní soubory zůstanou beze změny"
 
 #: openexpress/cli.py
 #, python-brace-format
@@ -5996,11 +6007,12 @@ msgstr ""
 #. TRANSLATORS: an error of a sync or of an app installation, after the name of a course,
 #. workout or app
 #: openexpress/connect.py
-#, fuzzy, python-brace-format
-#| msgid "Garmin Connect has no file for it"
+#, python-brace-format
 msgid ""
 "Garmin Connect has no file for it and removed it from the queue; add it again"
-msgstr "Garmin Connect pro tuto položku nemá soubor"
+msgstr ""
+"Garmin Connect pro tuto položku nemá soubor a odstranil ji z fronty; "
+"přidejte ji znovu"
 
 #: openexpress/connect.py
 #, python-brace-format
@@ -6275,13 +6287,15 @@ msgstr ""
 msgid ""
 "Converting to MP3 needs ffmpeg, which is not installed on this computer."
 msgstr ""
+"Převod do formátu MP3 vyžaduje program ffmpeg, který není v tomto počítači "
+"nainstalován."
 
 #. TRANSLATORS: joins names of file formats: {formats} is "FLAC" or "FLAC, OGG", {last} is
 #. "Opus"
 #: openexpress/convert.py
 #, python-brace-format
 msgid "{formats} and {last}"
-msgstr ""
+msgstr "{formats} a {last}"
 
 #: openexpress/convert.py
 #, fuzzy, python-brace-format
