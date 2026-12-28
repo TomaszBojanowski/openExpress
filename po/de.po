@@ -6,7 +6,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: openexpress\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-27 21:06+0100\n"
+"POT-Creation-Date: 2026-12-27 21:09+0100\n"
 "PO-Revision-Date: 2026-12-27 06:21+0000\n"
 "Last-Translator: Tomasz Bojanowski "
 "<tbojanowski@users.noreply.hosted.weblate.org>\n"
@@ -7229,6 +7229,16 @@ msgstr[0] ""
 "Sein Aktivitätstagebuch, {count} Aktivität, wird ebenfalls gelöscht."
 msgstr[1] ""
 "Sein Aktivitätstagebuch, {count} Aktivitäten, wird ebenfalls gelöscht."
+
+#. TRANSLATORS: added to the question before a device is forgotten: the copies openExpress
+#. made of its safety camera files before it updated them go too ("Restore…" and "Finish
+#. Update" on the Maps page need them)
+#: openexpress/forget.py
+#, python-brace-format
+msgid ""
+"Backups of the safety camera files will also be deleted. Without them, you "
+"cannot restore the previous files or finish an interrupted update."
+msgstr ""
 
 #. TRANSLATORS: why a file is still on the device after its removal: the device said it
 #. removed it, but the file is there
