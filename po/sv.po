@@ -8,7 +8,7 @@ msgstr ""
 "Project-Id-Version: openexpress 0.23.0\n"
 "Report-Msgid-Bugs-To: \n"
 "POT-Creation-Date: 2026-12-27 21:09+0100\n"
-"PO-Revision-Date: 2026-12-28 12:32+0000\n"
+"PO-Revision-Date: 2026-12-28 16:24+0000\n"
 "Last-Translator: Daniel Nylander "
 "<yeagersthlm2@users.noreply.hosted.weblate.org>\n"
 "Language-Team: Swedish <https://hosted.weblate.org/projects/openexpress/"
@@ -5914,49 +5914,49 @@ msgstr "Ladda upp"
 #: openexpress/connect.py
 #, python-brace-format
 msgid "Device info"
-msgstr ""
+msgstr "Enhetsinformation"
 
 #. TRANSLATORS: name of a server request (looking for device software updates), shown
 #. before an error
 #: openexpress/connect.py
 #, python-brace-format
 msgid "Software update check"
-msgstr ""
+msgstr "Kontroll av programuppdateringar"
 
 #. TRANSLATORS: name of a server request (looking for map updates), shown before an
 #. error
 #: openexpress/connect.py openexpress/maps.py
 #, python-brace-format
 msgid "Map check"
-msgstr ""
+msgstr "Kartkontroll"
 
 #. TRANSLATORS: name of a server request (activating the maps installed on the
 #. device), shown before an error
 #: openexpress/connect.py
 #, python-brace-format
 msgid "Map activation"
-msgstr ""
+msgstr "Kartaktivering"
 
 #. TRANSLATORS: name of a server request (looking for updates of Garmin's safety
 #. cameras), shown before an error
 #: openexpress/connect.py openexpress/safety_cameras.py
 #, python-brace-format
 msgid "Safety camera check"
-msgstr ""
+msgstr "Kontroll av säkerhetskameror"
 
 #. TRANSLATORS: name of a server request (activating a region of Garmin's safety
 #. cameras for the device), shown before an error
 #: openexpress/connect.py
 #, python-brace-format
 msgid "Safety camera activation"
-msgstr ""
+msgstr "Aktivering av säkerhetskameror"
 
 #. TRANSLATORS: name of a server request (the devices on the Garmin account), shown
 #. before an error
 #: openexpress/connect.py
 #, python-brace-format
 msgid "Account device list"
-msgstr ""
+msgstr "Enhetslista för kontot"
 
 #. TRANSLATORS: the name of a request to Garmin's server (the sensors on the Garmin
 #. account, with their batteries), shown before its error
@@ -5964,7 +5964,7 @@ msgstr ""
 #, python-brace-format
 msgctxt "server request"
 msgid "Account sensors"
-msgstr ""
+msgstr "Sensorer på kontot"
 
 #. TRANSLATORS: the name of a request to Garmin's server (the activity time the sun
 #. gained a device), shown before its error
@@ -5972,28 +5972,28 @@ msgstr ""
 #, python-brace-format
 msgctxt "server request"
 msgid "Solar charging"
-msgstr ""
+msgstr "Solladdning"
 
 #. TRANSLATORS: name of a server request (the account's consent to uploads to Garmin
 #. Connect), shown before an error
 #: openexpress/connect.py
 #, python-brace-format
 msgid "Upload consent"
-msgstr ""
+msgstr "Uppladdningsmedgivande"
 
 #. TRANSLATORS: name of a server request (the account's setting for syncing devices), shown
 #. before an error
 #: openexpress/connect.py
 #, python-brace-format
 msgid "Device sync setting"
-msgstr ""
+msgstr "Inställning för enhetssynkronisering"
 
 #. TRANSLATORS: name of a server request (the country set on the account), shown before
 #. an error
 #: openexpress/connect.py
 #, python-brace-format
 msgid "Account location"
-msgstr ""
+msgstr "Kontots plats"
 
 #. TRANSLATORS: the name of a request to Garmin's server, shown before its error
 #. ("Primary training device: network error (…)")
@@ -6001,7 +6001,7 @@ msgstr ""
 #, ignore-reused, python-brace-format
 msgctxt "server request"
 msgid "Primary training device"
-msgstr ""
+msgstr "Primär träningsenhet"
 
 #. TRANSLATORS: the name of a request to Garmin's server, shown before its error
 #. ("Primary wearable: network error (…)")
@@ -6009,24 +6009,25 @@ msgstr ""
 #, ignore-reused, python-brace-format
 msgctxt "server request"
 msgid "Primary wearable"
-msgstr ""
+msgstr "Primär bärbar enhet"
 
 #: openexpress/connect.py
 #, python-brace-format
 msgid "Adding the device to the account"
-msgstr ""
+msgstr "Lägger till enheten på kontot"
 
 #: openexpress/connect.py
 #, python-brace-format
 msgid ""
 "Garmin did not accept the description of this device. Nothing was changed."
-msgstr ""
+msgstr "Garmin godtog inte beskrivningen av enheten. Inget ändrades."
 
 #: openexpress/connect.py
 #, python-brace-format
 msgid ""
 "Garmin does not allow adding this device to an account. Nothing was changed."
 msgstr ""
+"Garmin tillåter inte att enheten läggs till på ett konto. Inget ändrades."
 
 #: openexpress/connect.py
 #, python-brace-format
@@ -6034,6 +6035,8 @@ msgid ""
 "Garmin accepted the request, but its answer names another device. Check the "
 "devices of your account in Garmin Connect."
 msgstr ""
+"Garmin godtog begäran men svaret anger en annan enhet. Kontrollera enheterna "
+"på ditt konto i Garmin Connect."
 
 #: openexpress/connect.py
 #, python-brace-format
@@ -6041,6 +6044,8 @@ msgid ""
 "Another Garmin account has an active subscription on this device; its owner "
 "has to end it first. Nothing was changed."
 msgstr ""
+"Ett annat Garmin-konto har en aktiv prenumeration på enheten. Ägaren måste "
+"avsluta den först. Inget ändrades."
 
 #: openexpress/connect.py
 #, python-brace-format
@@ -6050,30 +6055,34 @@ msgid ""
 "to remove it from their account in Garmin Connect; then add it here. Nothing "
 "was changed."
 msgstr ""
+"Enheten är registrerad på ett annat Garmin-konto. Om det är ditt andra konto "
+"loggar du in på det i openExpress. Om det är någon annans måste ägaren ta "
+"bort enheten från sitt konto i Garmin Connect. Lägg sedan till den här. "
+"Inget ändrades."
 
 #: openexpress/connect.py
 #, python-brace-format
 msgid "Making the device active"
-msgstr ""
+msgstr "Aktiverar enheten"
 
 #. TRANSLATORS: name of a server request (files Garmin Connect has queued for the device),
 #. shown before an error
 #: openexpress/connect.py
 #, python-brace-format
 msgid "Connect file queue"
-msgstr ""
+msgstr "Connect-filkö"
 
 #: openexpress/connect.py
 #, python-brace-format
 msgid "Downloading a file from Garmin Connect"
-msgstr ""
+msgstr "Hämtar en fil från Garmin Connect"
 
 #. TRANSLATORS: name of a server request (telling Garmin Connect that a queued file was
 #. received), shown before an error
 #: openexpress/connect.py
 #, python-brace-format
 msgid "Receipt acknowledgement"
-msgstr ""
+msgstr "Mottagningsbekräftelse"
 
 #. TRANSLATORS: an error: Garmin's server answered something openExpress cannot read; {what}:
 #. the name of the request
@@ -6083,6 +6092,8 @@ msgid ""
 "{what}: Garmin's server gave an answer openExpress does not understand; try "
 "again later"
 msgstr ""
+"{what}: Garmins server gav ett svar som openExpress inte förstår. Försök "
+"igen senare"
 
 #. TRANSLATORS: after "The device does not play FLAC files."; ffmpeg: the name of a program
 #: openexpress/convert.py
@@ -6090,48 +6101,50 @@ msgstr ""
 msgid ""
 "Converting to MP3 needs ffmpeg, which is not installed on this computer."
 msgstr ""
+"För att konvertera till MP3 behövs ffmpeg, som inte är installerat på datorn."
 
 #. TRANSLATORS: joins names of file formats: {formats} is "FLAC" or "FLAC, OGG", {last} is
 #. "Opus"
 #: openexpress/convert.py
 #, python-brace-format
 msgid "{formats} and {last}"
-msgstr ""
+msgstr "{formats} och {last}"
 
 #: openexpress/convert.py
 #, python-brace-format
 msgid "ffmpeg on this computer cannot create MP3 files."
-msgstr ""
+msgstr "ffmpeg på datorn kan inte skapa MP3-filer."
 
 #. TRANSLATORS: in brackets after a track that could not be converted to MP3: the
 #. program ffmpeg was ended by the system, e.g. for lack of memory
 #: openexpress/convert.py
 #, python-brace-format
 msgid "ffmpeg stopped unexpectedly"
-msgstr ""
+msgstr "ffmpeg stoppades oväntat"
 
 #: openexpress/convert.py
 #, python-brace-format
 msgid "There is not enough space on this computer to convert the music."
 msgstr ""
+"Det finns inte tillräckligt med utrymme på datorn för att konvertera musiken."
 
 #. TRANSLATORS: a step before music is copied: tracks converted to MP3 ("… · 3 of 5")
 #: openexpress/convert.py
 #, python-brace-format
 msgid "Converting music"
-msgstr ""
+msgstr "Konverterar musik"
 
 #: openexpress/course_gpx.py openexpress/music.py openexpress/ownmaps.py
 #, python-brace-format
 msgid "Not found: {path}"
-msgstr ""
+msgstr "Hittades inte: {path}"
 
 #. TRANSLATORS: a GPX file chosen to be copied to the device as a course is too large;
 #. {size} and {limit}: sizes such as "31.2 MB"
 #: openexpress/course_gpx.py
 #, python-brace-format
 msgid "{file} is too large for a course: {size}, at most {limit}."
-msgstr ""
+msgstr "{file} är för stor för en bana: {size}, högst {limit}."
 
 #. TRANSLATORS: a GPX file declares a document type (<!DOCTYPE …>) or entities, which
 #. could make a parser expand them or read other files: it is not read at all
@@ -6141,24 +6154,26 @@ msgid ""
 "{file} is not read: it declares a document type, which a GPX file has no "
 "need of."
 msgstr ""
+"{file} läses inte eftersom den anger en dokumenttyp som en GPX-fil inte "
+"behöver."
 
 #. TRANSLATORS: a point of a GPX file has a latitude or longitude out of range, or none
 #: openexpress/course_gpx.py
 #, python-brace-format
 msgid "{file} has a point with an impossible position."
-msgstr ""
+msgstr "{file} innehåller en punkt med en omöjlig position."
 
 #. TRANSLATORS: a file chosen to be copied to the device as a course is not a GPX file
 #: openexpress/course_gpx.py
 #, python-brace-format
 msgid "{file} is not a GPX file."
-msgstr ""
+msgstr "{file} är ingen GPX-fil."
 
 #. TRANSLATORS: a GPX file has nothing the device could navigate by
 #: openexpress/course_gpx.py
 #, python-brace-format
 msgid "{file} has no track, route or waypoint."
-msgstr ""
+msgstr "{file} saknar spår, rutt och brytpunkter."
 
 #. TRANSLATORS: the course's name cannot be written into this GPX file (its text is
 #. written in UTF-16 or UTF-32); the file can be copied with the name it has
@@ -6167,7 +6182,7 @@ msgstr ""
 msgid ""
 "The name of the course cannot be changed in {file}; copy it with the name it "
 "has."
-msgstr ""
+msgstr "Banans namn kan inte ändras i {file}. Kopiera den med befintligt namn."
 
 #. TRANSLATORS: `courses add FILE --name NAME` for a GPX file of waypoints only
 #: openexpress/courses.py
@@ -6176,6 +6191,8 @@ msgid ""
 "{file} has only waypoints: no course is made of it, so it takes no course "
 "name."
 msgstr ""
+"{file} innehåller bara brytpunkter. Ingen bana skapas och den får därför "
+"inget bannamn."
 
 #. TRANSLATORS: `courses add FILE --name NAME` for a GPX file of several tracks and routes,
 #. each of which the device makes a course of, with the name it has
@@ -6188,19 +6205,23 @@ msgid_plural ""
 "{file} makes {count} courses; only a file with one track or route takes a "
 "course name."
 msgstr[0] ""
+"{file} skapar {count} bana. Bara en fil med ett spår eller en rutt får ett "
+"bannamn."
 msgstr[1] ""
+"{file} skapar {count} banor. Bara en fil med ett spår eller en rutt får ett "
+"bannamn."
 
 #: openexpress/courses.py openexpress/ownmaps.py
 #, python-brace-format
 msgid "A file named {name} is already on the device; nothing is overwritten."
-msgstr ""
+msgstr "En fil med namnet {name} finns redan på enheten. Ingenting skrivs över."
 
 #: openexpress/courses.py
 #, python-brace-format
 msgid "The device makes the course when you unplug the cable."
 msgid_plural "The device makes {count} courses when you unplug the cable."
-msgstr[0] ""
-msgstr[1] ""
+msgstr[0] "Enheten skapar banan när du kopplar från kabeln."
+msgstr[1] "Enheten skapar {count} banor när du kopplar från kabeln."
 
 #: openexpress/courses.py
 #, python-brace-format
@@ -6208,11 +6229,13 @@ msgid ""
 "Garmin devices join the points of a route with straight lines, not roads. "
 "For a course along roads, export a track instead of a route."
 msgstr ""
+"Garmin-enheter förenar ruttens punkter med räta linjer, utan att följa "
+"vägar. Exportera ett spår i stället för en rutt för en bana som följer vägar."
 
 #: openexpress/courses.py
 #, python-brace-format
 msgid "Garmin devices save waypoints as saved locations."
-msgstr ""
+msgstr "Garmin-enheter sparar brytpunkter som sparade platser."
 
 #. TRANSLATORS: a device that takes GPX files in a folder of its own ({folder}, e.g. GPX),
 #. not in Garmin/NewFiles, where openExpress copies them
@@ -6222,58 +6245,62 @@ msgid ""
 "This device takes GPX files in its own folder {folder}, where openExpress "
 "does not copy them."
 msgstr ""
+"Enheten tar emot GPX-filer i sin egen mapp {folder}, dit openExpress inte "
+"kopierar dem."
 
 #. TRANSLATORS: a device that does not take GPX files in Garmin/NewFiles
 #: openexpress/courses.py
 #, python-brace-format
 msgid "This device does not make courses of GPX files."
-msgstr ""
+msgstr "Enheten skapar inga banor av GPX-filer."
 
 #. TRANSLATORS: {folder}: a folder the device declares, such as Garmin/NewFiles
 #: openexpress/courses.py
 #, python-brace-format
 msgid "The device has no folder {folder}."
-msgstr ""
+msgstr "Enheten saknar mappen {folder}."
 
 #. TRANSLATORS: copying a map file to the device failed; {path}: the file's path on the
 #. device
 #: openexpress/courses.py openexpress/ownmaps.py
 #, python-brace-format
 msgid "Writing {path} failed."
-msgstr ""
+msgstr "Det gick inte att skriva {path}."
 
 #: openexpress/courses.py openexpress/ownmaps.py
 #, python-brace-format
 msgid "{name} is no longer on the device."
-msgstr ""
+msgstr "{name} finns inte längre på enheten."
 
 #. TRANSLATORS: a course's file or a waiting GPX file chosen to be removed
 #: openexpress/courses.py
 #, python-brace-format
 msgid "{name} has changed since the list was shown, so it is not removed."
-msgstr ""
+msgstr "{name} har ändrats sedan listan visades och tas därför inte bort."
 
 #. TRANSLATORS: what was chosen to be removed is not a course's file or a waiting GPX
 #. file of the device's folders
 #: openexpress/courses.py
 #, python-brace-format
 msgid "{name} is not the file of a course, so it is not removed."
-msgstr ""
+msgstr "{name} är inte en banfil och tas därför inte bort."
 
 #: openexpress/courses.py
 #, python-brace-format
 msgid "The device has not made a course of it yet."
-msgstr ""
+msgstr "Enheten har ännu inte skapat någon bana av den."
 
 #: openexpress/courses.py
 #, python-brace-format
 msgid "The device keeps no other copy of it."
-msgstr ""
+msgstr "Enheten behåller ingen annan kopia av den."
 
 #: openexpress/courses.py
 #, python-brace-format
 msgid "The device keeps no other copy of it; Garmin Connect can send it again."
 msgstr ""
+"Enheten behåller ingen annan kopia av den. Garmin Connect kan skicka den "
+"igen."
 
 #: openexpress/courses.py
 #, python-brace-format
@@ -6281,11 +6308,13 @@ msgid ""
 "openExpress did not copy this course and it did not come from Garmin "
 "Connect. The device keeps no other copy of it."
 msgstr ""
+"openExpress kopierade inte banan och den kom inte från Garmin Connect. "
+"Enheten behåller ingen annan kopia av den."
 
 #: openexpress/courses.py openexpress/ownmaps.py
 #, python-brace-format
 msgid "{path} is still on the device."
-msgstr ""
+msgstr "{path} finns fortfarande på enheten."
 
 #. TRANSLATORS: the name in the application menu of openExpress installed from its source code
 #. (not the Flatpak), so that it can be told apart from the Flatpak's "openExpress"; keep the
@@ -6293,32 +6322,32 @@ msgstr ""
 #: openexpress/desktop.py
 #, python-brace-format
 msgid "openExpress (source)"
-msgstr ""
+msgstr "openExpress (källkod)"
 
 #. TRANSLATORS: name of the hidden desktop entry that syncs in the background when the device is
 #. connected
 #: openexpress/desktop.py
 #, python-brace-format
 msgid "openExpress (background)"
-msgstr ""
+msgstr "openExpress (bakgrund)"
 
 #. TRANSLATORS: generic name of the app in application menus (GenericName in the desktop file): a
 #. tool that syncs Garmin devices
 #: openexpress/desktop.py
 #, python-brace-format
 msgid "Garmin Device Sync"
-msgstr ""
+msgstr "Garmin-enhetssynkronisering"
 
 #: openexpress/desktop.py
 #, python-brace-format
 msgid "Sync, updates and maps for Garmin devices"
-msgstr ""
+msgstr "Synkronisering, uppdateringar och kartor för Garmin-enheter"
 
 #. TRANSLATORS: search keywords for the application menu; keep the ";" separators and the ending ";"
 #: openexpress/desktop.py
 #, python-brace-format
 msgid "Garmin;Fenix;Connect;sync;"
-msgstr ""
+msgstr "Garmin;Fenix;Connect;sync;"
 
 #. TRANSLATORS: after the words of a write or a new folder that failed on the device (e.g.
 #. "Cannot write GARMIN/x.fit: Could not send object info.")
@@ -6326,56 +6355,57 @@ msgstr ""
 #, python-brace-format
 msgid "The device refused it; a device report helps find out why."
 msgstr ""
+"Enheten avvisade det. En enhetsrapport kan hjälpa dig att förstå varför."
 
 #: openexpress/device/gio_storage.py
 #, python-brace-format
 msgid "the Flatpak is missing the permission to copy files to the device"
-msgstr ""
+msgstr "Flatpak saknar behörighet att kopiera filer till enheten"
 
 #. TRANSLATORS: error, after "Cannot write {path}: ": a copy to the device stopped at
 #. its time limit ({seconds}: a number of seconds, e.g. 21600)
 #: openexpress/device/gio_storage.py
 #, python-brace-format
 msgid "timed out after {seconds} seconds"
-msgstr ""
+msgstr "tidsgränsen nåddes efter {seconds} sekunder"
 
 #: openexpress/device/gio_storage.py
 #, python-brace-format
 msgid "flatpak-spawn is not available"
-msgstr ""
+msgstr "flatpak-spawn är inte tillgängligt"
 
 #. TRANSLATORS: error: the contents of a folder on the device cannot be read ({path}: the
 #. folder)
 #: openexpress/device/gio_storage.py
 #, python-brace-format
 msgid "Cannot list {path}"
-msgstr ""
+msgstr "Kan inte lista {path}"
 
 #. TRANSLATORS: error: a file on the device cannot be deleted ({path}: the file)
 #: openexpress/device/gio_storage.py openexpress/device/storage.py
 #, python-brace-format
 msgid "Cannot delete {path}"
-msgstr ""
+msgstr "Kan inte ta bort {path}"
 
 #: openexpress/device/gio_storage.py openexpress/device/storage.py
 #, python-brace-format
 msgid "Cannot create the folder {path}"
-msgstr ""
+msgstr "Kan inte skapa mappen {path}"
 
 #: openexpress/device/gio_storage.py
 #, python-brace-format
 msgid "Cannot read the space on the device"
-msgstr ""
+msgstr "Kan inte läsa ledigt utrymme på enheten"
 
 #: openexpress/device/gio_storage.py
 #, python-brace-format
 msgid "Cannot mount the device"
-msgstr ""
+msgstr "Kan inte montera enheten"
 
 #: openexpress/device/gio_storage.py
 #, python-brace-format
 msgid "The device is not mounted."
-msgstr ""
+msgstr "Enheten är inte monterad."
 
 #: openexpress/device/gio_storage.py
 #, python-brace-format
@@ -6383,11 +6413,12 @@ msgid ""
 "The drive is not mounted any more. If it was ejected, you can unplug the "
 "cable."
 msgstr ""
+"Disken är inte längre monterad. Om den matades ut kan du koppla från kabeln."
 
 #: openexpress/device/gio_storage.py
 #, python-brace-format
 msgid "Cannot eject the device"
-msgstr ""
+msgstr "Kan inte mata ut enheten"
 
 #: openexpress/device/gio_storage.py
 #, python-brace-format
@@ -6395,11 +6426,13 @@ msgid ""
 "The device is ejected. Unplug the cable and leave the device unplugged so it "
 "can install the update."
 msgstr ""
+"Enheten har matats ut. Koppla från kabeln och låt enheten vara frånkopplad "
+"så att den kan installera uppdateringen."
 
 #: openexpress/device/gio_storage.py
 #, python-brace-format
 msgid "The device is ejected. You can unplug the cable."
-msgstr ""
+msgstr "Enheten har matats ut. Du kan koppla från kabeln."
 
 #: openexpress/device/gio_storage.py
 #, python-brace-format
@@ -6408,6 +6441,9 @@ msgid ""
 "Connect. Close any program that uses the drive and try again, or eject it in "
 "the file manager."
 msgstr ""
+"Koppla inte från kabeln ännu. Enheten kanske inte ser filerna från Garmin "
+"Connect. Stäng program som använder disken och försök igen, eller mata ut "
+"den i filhanteraren."
 
 #: openexpress/device/gio_storage.py
 #, python-brace-format
@@ -6416,6 +6452,8 @@ msgid ""
 "Connect. Close any program that uses the drive and eject it in the file "
 "manager."
 msgstr ""
+"Koppla inte från kabeln ännu. Enheten kanske inte ser filerna från Garmin "
+"Connect. Stäng program som använder disken och mata ut den i filhanteraren."
 
 #: openexpress/device/gio_storage.py
 #, python-brace-format
@@ -6423,6 +6461,9 @@ msgid ""
 "Do not unplug the cable yet: the device may not see the update. Close any "
 "program that uses the drive and try again, or eject it in the file manager."
 msgstr ""
+"Koppla inte från kabeln ännu. Enheten kanske inte ser uppdateringen. Stäng "
+"program som använder disken och försök igen, eller mata ut den i "
+"filhanteraren."
 
 #: openexpress/device/gio_storage.py
 #, python-brace-format
@@ -6430,13 +6471,15 @@ msgid ""
 "Do not unplug the cable yet: the device may not see the update. Close any "
 "program that uses the drive and eject it in the file manager."
 msgstr ""
+"Koppla inte från kabeln ännu. Enheten kanske inte ser uppdateringen. Stäng "
+"program som använder disken och mata ut den i filhanteraren."
 
 #. TRANSLATORS: title while the only Garmin device on USB is one openExpress cannot use: it
 #. connects neither over MTP nor as a USB drive
 #: openexpress/device/gio_storage.py
 #, python-brace-format
 msgid "Device Not Supported"
-msgstr ""
+msgstr "Enheten stöds inte"
 
 #. TRANSLATORS: on the start page, after the name of a Garmin device openExpress cannot use
 #. (e.g. "Garmin USB inReach · Unsupported connection"); a line of a caption, so sentence
@@ -6444,7 +6487,7 @@ msgstr ""
 #: openexpress/device/gio_storage.py
 #, python-brace-format
 msgid "Unsupported connection"
-msgstr ""
+msgstr "Anslutningen stöds inte"
 
 #. TRANSLATORS: in the words about a Garmin device openExpress cannot use, after
 #. "Connected:", when the device gives USB no name
@@ -6452,7 +6495,7 @@ msgstr ""
 #, python-brace-format
 msgctxt "in a sentence"
 msgid "Garmin device"
-msgstr ""
+msgstr "Garmin-enhet"
 
 #. TRANSLATORS: the words of the window while the only Garmin device on USB is one
 #. openExpress cannot use; {name}: the name it gives USB (e.g. "Garmin USB inReach");
@@ -6465,6 +6508,9 @@ msgid ""
 "drive. This one uses a different connection. Connected: {name} (USB {id}). "
 "To report it, choose “{item}” in the main menu."
 msgstr ""
+"openExpress fungerar med enheter som ansluts som medieenheter (MTP) eller "
+"USB-diskar. Den här använder en annan anslutning. Ansluten: {name} (USB {id})"
+". Välj ”{item}” i huvudmenyn för att rapportera den."
 
 #: openexpress/device/gio_storage.py openexpress/gui/app.py
 #: openexpress/gui/window_tasks.py
@@ -6481,6 +6527,9 @@ msgid ""
 "drive. This one uses a different connection. Connected: {name} (USB {id}). "
 "To report it, run openexpress report."
 msgstr ""
+"openExpress fungerar med enheter som ansluts som medieenheter (MTP) eller "
+"USB-diskar. Den här använder en annan anslutning. Ansluten: {name} (USB {id})"
+". Kör openexpress report för att rapportera den."
 
 #: openexpress/device/gio_storage.py
 #, python-brace-format
@@ -6488,6 +6537,8 @@ msgid ""
 "The device is connected in mass storage mode (as a USB drive): apps, maps "
 "and music are not supported in this mode."
 msgstr ""
+"Enheten är ansluten i masslagringsläge (som en USB-disk). Appar, kartor och "
+"musik stöds inte i det här läget."
 
 #: openexpress/device/gio_storage.py
 #, python-brace-format
@@ -6495,6 +6546,8 @@ msgid ""
 "After it was ejected, the watch switched to its Garmin USB mode. Unplug the "
 "cable and leave the device unplugged so it can install the update."
 msgstr ""
+"Efter utmatningen växlade klockan till Garmins USB-läge. Koppla från kabeln "
+"och låt enheten vara frånkopplad så att den kan installera uppdateringen."
 
 #: openexpress/device/gio_storage.py
 #, python-brace-format
@@ -6502,6 +6555,8 @@ msgid ""
 "After it was ejected, the watch switched to its Garmin USB mode, which "
 "openExpress does not use. Unplug the cable and plug it in again."
 msgstr ""
+"Efter utmatningen växlade klockan till Garmins USB-läge, som openExpress "
+"inte använder. Koppla från kabeln och anslut den igen."
 
 #: openexpress/device/gio_storage.py
 #, python-brace-format
@@ -6509,6 +6564,8 @@ msgid ""
 "The Garmin device is connected, but its drive is not mounted. Open it in the "
 "file manager, or unplug the cable and plug it in again."
 msgstr ""
+"Garmin-enheten är ansluten men dess disk är inte monterad. Öppna den i "
+"filhanteraren eller koppla från och återanslut kabeln."
 
 #: openexpress/device/gio_storage.py
 #, python-brace-format
@@ -6516,6 +6573,8 @@ msgid ""
 "The Garmin device is connected as a USB drive, but this version (Flatpak) "
 "has no access to /run/media, where the system mounted it."
 msgstr ""
+"Garmin-enheten är ansluten som USB-disk, men den här versionen (Flatpak) "
+"saknar åtkomst till /run/media där systemet monterade den."
 
 #: openexpress/device/gio_storage.py
 #, python-brace-format
@@ -6523,6 +6582,8 @@ msgid ""
 "The Garmin device is connected as a USB drive, but openExpress cannot read "
 "GARMIN/GarminDevice.xml on it. Unplug the cable and plug it in again."
 msgstr ""
+"Garmin-enheten är ansluten som USB-disk, men openExpress kan inte läsa "
+"GARMIN/GarminDevice.xml på den. Koppla från och återanslut kabeln."
 
 #. TRANSLATORS: added once the wait for a device on USB ran out: this user may not open
 #. it (over SSH, another user's session, or no udev rule gives access to it)
@@ -6533,6 +6594,9 @@ msgid ""
 "logged in at this computer's screen, not over SSH, or give this user access "
 "to the device (a udev rule)."
 msgstr ""
+"Den här användaren saknar åtkomst till USB-enheten. Kör openExpress som "
+"användaren som är inloggad vid datorns skärm, inte via SSH, eller ge "
+"användaren åtkomst till enheten med en udev-regel."
 
 #. TRANSLATORS: the same as "This user has no access to the device on USB. …", on the
 #. command line; {node} is a path such as /dev/bus/usb/001/009, not to be translated
@@ -6543,6 +6607,9 @@ msgid ""
 "the user logged in at this computer's screen, not over SSH, or give this "
 "user access to the device (a udev rule)."
 msgstr ""
+"Den här användaren saknar åtkomst till USB-enheten ({node}). Kör openExpress "
+"som användaren som är inloggad vid datorns skärm, inte via SSH, eller ge "
+"användaren åtkomst till enheten med en udev-regel."
 
 #. TRANSLATORS: added once the wait for a device on USB ran out: KDE's MTP service may hold
 #. it; "kquitapp6 kiod6" is a command, not to be translated
@@ -6553,19 +6620,22 @@ msgid ""
 "closed and takes it back when the cable is plugged in again. Close Dolphin "
 "and run kquitapp6 kiod6, then unplug the cable and plug it in again."
 msgstr ""
+"KDE:s MTP-tjänst kan hålla kvar enheten även när Dolphin stängts och tar "
+"tillbaka den när kabeln ansluts igen. Stäng Dolphin och kör kquitapp6 kiod6. "
+"Koppla sedan från och återanslut kabeln."
 
 #. TRANSLATORS: the device on USB but not offered, when what keeps it from openExpress is
 #. known and said in the next sentence
 #: openexpress/device/gio_storage.py
 #, python-brace-format
 msgid "The Garmin device is connected, but it does not offer its files."
-msgstr ""
+msgstr "Garmin-enheten är ansluten men delar inte sina filer."
 
 #. TRANSLATORS: title while a Garmin device is on USB and gvfs has no MTP support
 #: openexpress/device/gio_storage.py
 #, python-brace-format
 msgid "No MTP Support in the System (gvfs-mtp)"
-msgstr ""
+msgstr "MTP-stöd saknas i systemet (gvfs-mtp)"
 
 #: openexpress/device/gio_storage.py
 #, python-brace-format
@@ -6575,6 +6645,10 @@ msgid ""
 "sudo pacman -S gvfs-mtp; Debian and Ubuntu: sudo apt install gvfs-backends), "
 "log out and back in, then plug the device in again."
 msgstr ""
+"openExpress läser enheten via MTP genom gvfs, men gvfs i det här systemet "
+"saknar MTP-stöd. Installera det (Fedora: sudo dnf install gvfs-mtp, Arch: "
+"sudo pacman -S gvfs-mtp, Debian och Ubuntu: sudo apt install gvfs-backends), "
+"logga ut och in igen och anslut sedan enheten på nytt."
 
 #: openexpress/device/gio_storage.py
 #, python-brace-format
@@ -6582,6 +6656,8 @@ msgid ""
 "The device is still starting. Wait until it shows its usual screen, or "
 "unplug it and plug it in again."
 msgstr ""
+"Enheten startar fortfarande. Vänta tills den visar sin vanliga skärm eller "
+"koppla från och återanslut kabeln."
 
 #: openexpress/device/gio_storage.py
 #, python-brace-format
@@ -6589,6 +6665,9 @@ msgid ""
 "The Garmin device is connected, but it does not offer its files. Check its "
 "screen: if it is locked with a PIN or asks something, unlock it or confirm."
 msgstr ""
+"Garmin-enheten är ansluten men delar inte sina filer. Kontrollera skärmen. "
+"Om den är låst med en PIN-kod eller frågar efter något, lås upp den eller "
+"bekräfta."
 
 #: openexpress/device/gio_storage.py
 #, python-brace-format
