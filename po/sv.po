@@ -8,7 +8,7 @@ msgstr ""
 "Project-Id-Version: openexpress 0.23.0\n"
 "Report-Msgid-Bugs-To: \n"
 "POT-Creation-Date: 2026-12-27 21:09+0100\n"
-"PO-Revision-Date: 2026-12-28 16:36+0000\n"
+"PO-Revision-Date: 2026-12-28 16:37+0000\n"
 "Last-Translator: Daniel Nylander "
 "<yeagersthlm2@users.noreply.hosted.weblate.org>\n"
 "Language-Team: Swedish <https://hosted.weblate.org/projects/openexpress/"
@@ -14347,7 +14347,7 @@ msgstr ""
 #: openexpress/maps.py
 #, python-brace-format
 msgid "Cannot be installed: the server did not provide all of its files"
-msgstr ""
+msgstr "Kan inte installeras: servern tillhandahöll inte alla filer"
 
 #. TRANSLATORS: error of a map install: the file it would write is, on the device, a file of
 #. another map
@@ -14357,6 +14357,8 @@ msgid ""
 "Map “{name}” cannot be installed: it would replace a file of another map on "
 "the device."
 msgstr ""
+"Kartan ”{name}” kan inte installeras: den skulle ersätta en fil för en annan "
+"karta på enheten."
 
 #: openexpress/maps.py
 #, python-brace-format
@@ -14364,6 +14366,8 @@ msgid ""
 "Map “{name}” cannot be installed: two files would use the same path on the "
 "device."
 msgstr ""
+"Kartan ”{name}” kan inte installeras: två filer skulle använda samma sökväg "
+"på enheten."
 
 #. TRANSLATORS: {folder}: a folder the device hides from the file manager, e.g.
 #. .System
@@ -14373,6 +14377,8 @@ msgid ""
 "Map “{name}” cannot be installed: openExpress does not install maps into the "
 "folder {folder} yet."
 msgstr ""
+"Kartan ”{name}” kan inte installeras: openExpress installerar ännu inte "
+"kartor i mappen {folder}."
 
 #. TRANSLATORS: {folder}: a folder the device hides inside a folder the file manager
 #. shows, e.g. GARMIN/RegionMaps
@@ -14382,6 +14388,8 @@ msgid ""
 "Map “{name}” cannot be installed: the device hides the folder {folder} from "
 "the file manager, and openExpress does not install maps there yet."
 msgstr ""
+"Kartan ”{name}” kan inte installeras: enheten döljer mappen {folder} för "
+"filhanteraren och openExpress installerar ännu inte kartor där."
 
 #: openexpress/maps.py
 #, python-brace-format
@@ -14389,6 +14397,8 @@ msgid ""
 "Map “{name}” cannot be installed: Garmin does not offer it in your account's "
 "country ({country})."
 msgstr ""
+"Kartan ”{name}” kan inte installeras: Garmin erbjuder den inte i kontots "
+"land ({country})."
 
 #: openexpress/maps.py
 #, python-brace-format
@@ -14396,6 +14406,8 @@ msgid ""
 "Map “{name}” cannot be installed: the server gave an invalid checksum for "
 "one of its files."
 msgstr ""
+"Kartan ”{name}” kan inte installeras: servern gav en ogiltig kontrollsumma "
+"för en av dess filer."
 
 #: openexpress/maps.py
 #, python-brace-format
@@ -14403,11 +14415,12 @@ msgid ""
 "Map “{name}” cannot be installed: the server did not provide all of its "
 "files."
 msgstr ""
+"Kartan ”{name}” kan inte installeras: servern tillhandahöll inte alla filer."
 
 #: openexpress/maps.py
 #, python-brace-format
 msgid "No map named “{name}”"
-msgstr ""
+msgstr "Ingen karta med namnet ”{name}”"
 
 #. TRANSLATORS: `openexpress maps install … --hidden-folder-trial`: the old files of the map are
 #. removed before the new ones are written, as Garmin Express does
@@ -14419,18 +14432,22 @@ msgid ""
 "Once unplugged, keep it powered (its car cable or a USB charger) until it "
 "has loaded the new map."
 msgstr ""
+"Från det att den första gamla filen tas bort tills den sista skrivits saknar "
+"enheten en komplett karta. Koppla inte från den förrän openExpress är klar. "
+"När den kopplats från ska den vara strömförsörjd via bilkabel eller USB-"
+"laddare tills den läst in den nya kartan."
 
 #. TRANSLATORS: {folder}: a folder the device hides, e.g. .System/Map
 #: openexpress/maps.py
 #, python-brace-format
 msgid "The folder {folder} was not read over a direct USB connection."
-msgstr ""
+msgstr "Mappen {folder} lästes inte via en direkt USB-anslutning."
 
 #. TRANSLATORS: {path}: a file of a map on the device; {size}: its size
 #: openexpress/maps.py
 #, python-brace-format
 msgid "{path} is {size}: a file over 4 GiB cannot be sent to the device."
-msgstr ""
+msgstr "{path} är {size}: en fil större än 4 GiB kan inte skickas till enheten."
 
 #. TRANSLATORS: {name}: a map; Garmin's server activated it and gave an unlock file without
 #. saying where it goes on the device, so the map is refused before the device changes
@@ -14440,6 +14457,8 @@ msgid ""
 "{name} was not installed: Garmin's activation did not say where on the "
 "device its unlock file goes. Nothing on the device was changed."
 msgstr ""
+"{name} installerades inte: Garmins aktivering angav inte var "
+"upplåsningsfilen ska placeras på enheten. Inget på enheten ändrades."
 
 #. TRANSLATORS: {name} is a map; {needed} and {free} are sizes
 #: openexpress/maps.py
@@ -14448,20 +14467,22 @@ msgid ""
 "Not enough space on this computer for the download of {name}: {needed} "
 "needed, {free} free."
 msgstr ""
+"Otillräckligt utrymme på datorn för hämtning av {name}: {needed} behövs, "
+"{free} är ledigt."
 
 #. TRANSLATORS: map status (the Maps page, `openexpress maps`): the map is on the device,
 #. but Garmin's server leaves it out of its list of maps at the moment
 #: openexpress/maps.py
 #, python-brace-format
 msgid "not on Garmin's current list"
-msgstr ""
+msgstr "finns inte i Garmins aktuella lista"
 
 #. TRANSLATORS: a step of a map install: files of an older version or of maps it
 #. replaces ("Removing old map files · 2 of 5")
 #: openexpress/maps.py
 #, python-brace-format
 msgid "Removing old map files"
-msgstr ""
+msgstr "Tar bort gamla kartfiler"
 
 #. TRANSLATORS: on the Maps page, under a map whose files go to a folder the device hides
 #. ({folder}, e.g. .System), and under its own maps' folder there, without a full stop;
@@ -14469,7 +14490,7 @@ msgstr ""
 #: openexpress/maps.py
 #, python-brace-format
 msgid "openExpress does not install maps into the folder {folder} yet"
-msgstr ""
+msgstr "openExpress installerar ännu inte kartor i mappen {folder}"
 
 #. TRANSLATORS: on the Maps page, under a map whose files go to a folder ({folder}, e.g.
 #. GARMIN/RegionMaps) that the device hides inside a folder the file manager shows; without a
@@ -14480,13 +14501,15 @@ msgid ""
 "The device hides the folder {folder} from the file manager; openExpress does "
 "not install maps there yet"
 msgstr ""
+"Enheten döljer mappen {folder} för filhanteraren. openExpress installerar "
+"ännu inte kartor där"
 
 #. TRANSLATORS: `openexpress maps`, under a map whose files are in a folder the device hides
 #. ({folder}, e.g. .System); openExpress installs software updates there, not maps
 #: openexpress/maps.py
 #, python-brace-format
 msgid "openExpress does not install maps into the folder {folder} yet."
-msgstr ""
+msgstr "openExpress installerar ännu inte kartor i mappen {folder}."
 
 #. TRANSLATORS: `openexpress maps install`, refused before anything: the device has a newer
 #. version of the map than the one Garmin's server offers ({version}, e.g. 9.0), and the
@@ -14498,6 +14521,9 @@ msgid ""
 "version {version} Garmin offers. Installing it would replace the newer "
 "version with the older one."
 msgstr ""
+"Kartan ”{name}” kan inte installeras: enheten har en nyare version än "
+"version {version} som Garmin erbjuder. Installationen skulle ersätta den "
+"nyare versionen med den äldre."
 
 #: openexpress/maps.py
 #, python-brace-format
@@ -14505,18 +14531,20 @@ msgid ""
 "Map “{name}” is on the device already and will be loaded after the device is "
 "unplugged. Unplug the device first."
 msgstr ""
+"Kartan ”{name}” finns redan på enheten och läses in när den kopplas från. "
+"Koppla först från enheten."
 
 #. TRANSLATORS: progress of a map install, from the second try on: Garmin's server refused
 #. to activate the map and is asked again ("try 2 of 4"); short, for a narrow window
 #: openexpress/maps.py
 #, python-brace-format
 msgid "Activating the map… try {attempt} of {tries}"
-msgstr ""
+msgstr "Aktiverar kartan … försök {attempt} av {tries}"
 
 #: openexpress/maps.py
 #, python-brace-format
 msgid "Activating the map on the Garmin server…"
-msgstr ""
+msgstr "Aktiverar kartan på Garmins server …"
 
 #: openexpress/maps.py
 #, python-brace-format
@@ -14524,6 +14552,8 @@ msgid ""
 "Cannot write {path}, which other maps on the device also use ({maps}). "
 "Install the map again."
 msgstr ""
+"Kan inte skriva {path}, som även andra kartor på enheten använder ({maps}). "
+"Installera kartan igen."
 
 #: openexpress/maps.py
 #, python-brace-format
@@ -14532,6 +14562,9 @@ msgid ""
 "written ({error}). The device may still load the map after it is unplugged; "
 "if it does not, run openexpress maps again."
 msgstr ""
+"Kartfilerna finns på enheten men dess upplåsningsfil {path} kunde inte "
+"skrivas ({error}). Enheten kan ändå läsa in kartan efter frånkoppling. Om "
+"inte, kör openexpress maps igen."
 
 #: openexpress/maps.py
 #, python-brace-format
@@ -14540,16 +14573,19 @@ msgid ""
 "written ({error}). The device may still load the map after it is unplugged; "
 "if it does not, come back to this page."
 msgstr ""
+"Kartfilerna finns på enheten men dess upplåsningsfil {path} kunde inte "
+"skrivas ({error}). Enheten kan ändå läsa in kartan efter frånkoppling. Om "
+"inte, återvänd till den här sidan."
 
 #: openexpress/maps.py
 #, python-brace-format
 msgid "Writing the unlock file again ({attempt} of {tries})"
-msgstr ""
+msgstr "Skriver upplåsningsfilen igen ({attempt} av {tries})"
 
 #: openexpress/maps.py
 #, python-brace-format
 msgid "Map “{name}” cannot be removed"
-msgstr ""
+msgstr "Kartan ”{name}” kan inte tas bort"
 
 #. TRANSLATORS: error of a map removal: the device hides the folder of the map's files
 #: openexpress/maps.py
@@ -14558,6 +14594,8 @@ msgid ""
 "Map “{name}” cannot be read: openExpress cannot see the folder of its files "
 "on the device."
 msgstr ""
+"Kartan ”{name}” kan inte läsas: openExpress ser inte mappen med dess filer "
+"på enheten."
 
 #. TRANSLATORS: error of a map removal; {folder}: a folder the device hides from the
 #. file manager, e.g. .System
@@ -14567,119 +14605,121 @@ msgid ""
 "Map “{name}” cannot be removed: openExpress does not remove maps from the "
 "folder {folder} yet."
 msgstr ""
+"Kartan ”{name}” kan inte tas bort: openExpress tar ännu inte bort kartor "
+"från mappen {folder}."
 
 #. TRANSLATORS: a step of a map removal; {name}: the map ("… · 2 of 5")
 #: openexpress/maps.py
 #, python-brace-format
 msgid "Removing {name}"
-msgstr ""
+msgstr "Tar bort {name}"
 
 #. TRANSLATORS: a kind of audio to add, beside Podcasts and Audiobooks: a row with Folders…
 #. and Files… on the Music page
 #: openexpress/music.py
 #, python-brace-format
 msgid "Music"
-msgstr ""
+msgstr "Musik"
 
 #. TRANSLATORS: a kind of audio to add, beside Music and Audiobooks (a row of the Music page)
 #: openexpress/music.py
 #, python-brace-format
 msgid "Podcasts"
-msgstr ""
+msgstr "Poddar"
 
 #. TRANSLATORS: a kind of audio to add, beside Music and Podcasts (a row of the Music page)
 #: openexpress/music.py
 #, python-brace-format
 msgid "Audiobooks"
-msgstr ""
+msgstr "Ljudböcker"
 
 #: openexpress/music.py
 #, python-brace-format
 msgid "This device does not accept music"
-msgstr ""
+msgstr "Enheten tar inte emot musik"
 
 #: openexpress/music.py
 #, python-brace-format
 msgid "This device does not accept podcasts"
-msgstr ""
+msgstr "Enheten tar inte emot poddar"
 
 #: openexpress/music.py
 #, python-brace-format
 msgid "This device does not accept audiobooks"
-msgstr ""
+msgstr "Enheten tar inte emot ljudböcker"
 
 #: openexpress/music.py
 #, python-brace-format
 msgid "This device does not play music, podcasts or audiobooks."
-msgstr ""
+msgstr "Enheten spelar inte upp musik, poddar eller ljudböcker."
 
 #. TRANSLATORS: in brackets after a track that cannot be added
 #: openexpress/music.py
 #, python-brace-format
 msgid "format not supported by the device"
-msgstr ""
+msgstr "formatet stöds inte av enheten"
 
 #: openexpress/music.py
 #, python-brace-format
 msgid "This device does not play MP3 files."
-msgstr ""
+msgstr "Enheten spelar inte upp MP3-filer."
 
 #. TRANSLATORS: a size in brackets that is not exact: "5 files to copy (about 34 MB)"
 #: openexpress/music.py
 #, python-brace-format
 msgid "about {size}"
-msgstr ""
+msgstr "ungefär {size}"
 
 #: openexpress/music.py
 #, python-brace-format
 msgid "(replaces the file on the device: {old} → {new})"
-msgstr ""
+msgstr "(ersätter filen på enheten: {old} → {new})"
 
 #: openexpress/music.py
 #, python-brace-format
 msgid "{count} file on the device will be replaced."
 msgid_plural "{count} files on the device will be replaced."
-msgstr[0] ""
-msgstr[1] ""
+msgstr[0] "{count} fil på enheten ersätts."
+msgstr[1] "{count} filer på enheten ersätts."
 
 #: openexpress/music.py
 #, python-brace-format
 msgid "{count} file was copied before it."
 msgid_plural "{count} files were copied before it."
-msgstr[0] ""
-msgstr[1] ""
+msgstr[0] "{count} fil kopierades före den."
+msgstr[1] "{count} filer kopierades före den."
 
 #. TRANSLATORS: a step of copying music ("… · 3 of 25 · 120 MB of 1.2 GB")
 #: openexpress/music.py
 #, python-brace-format
 msgid "Copying music"
-msgstr ""
+msgstr "Kopierar musik"
 
 #. TRANSLATORS: a step of copying music to a USB drive: each file read back after its copy
 #. and compared with what was written ("… · 3 of 25 · 120 MB of 1.2 GB")
 #: openexpress/music.py
 #, python-brace-format
 msgid "Checking music"
-msgstr ""
+msgstr "Kontrollerar musik"
 
 #: openexpress/music.py
 #, python-brace-format
 msgid "This device does not support playlists"
-msgstr ""
+msgstr "Enheten stöder inte spellistor"
 
 #. TRANSLATORS: in brackets after a track of a playlist that cannot be added: its file is
 #. missing
 #: openexpress/music.py
 #, python-brace-format
 msgid "file not found"
-msgstr ""
+msgstr "filen hittades inte"
 
 #: openexpress/music.py
 #, python-brace-format
 msgid "{count} track cannot be added:"
 msgid_plural "{count} tracks cannot be added:"
-msgstr[0] ""
-msgstr[1] ""
+msgstr[0] "{count} spår kan inte läggas till:"
+msgstr[1] "{count} spår kan inte läggas till:"
 
 #: openexpress/music.py
 #, python-brace-format
@@ -14687,13 +14727,15 @@ msgid ""
 "openExpress installed as a Flatpak can read music only from the Music and "
 "Downloads folders."
 msgstr ""
+"openExpress installerat som Flatpak kan bara läsa musik från mapparna Musik "
+"och Hämtningar."
 
 #: openexpress/music.py
 #, python-brace-format
 msgid "{count} file could not be removed:"
 msgid_plural "{count} files could not be removed:"
-msgstr[0] ""
-msgstr[1] ""
+msgstr[0] "{count} fil kunde inte tas bort:"
+msgstr[1] "{count} filer kunde inte tas bort:"
 
 #. TRANSLATORS: after the music files that could not be removed from the device, each
 #. with the reason
@@ -14703,180 +14745,183 @@ msgid "The device may still be using it; restart the device and try again."
 msgid_plural ""
 "The device may still be using them; restart the device and try again."
 msgstr[0] ""
+"Enheten kanske fortfarande använder den. Starta om enheten och försök igen."
 msgstr[1] ""
+"Enheten kanske fortfarande använder dem. Starta om enheten och försök igen."
 
 #. TRANSLATORS: state of Garmin's servers, at the bottom of the side panel
 #: openexpress/netstatus.py
 #, python-brace-format
 msgid "Status unknown"
-msgstr ""
+msgstr "Okänd status"
 
 #. TRANSLATORS: state of Garmin's servers at the bottom of the side panel: they answer
 #: openexpress/netstatus.py
 #, python-brace-format
 msgid "Online"
-msgstr ""
+msgstr "Ansluten"
 
 #. TRANSLATORS: state of Garmin's servers at the bottom of the side panel: nothing answered,
 #. the computer has no connection
 #: openexpress/netstatus.py
 #, python-brace-format
 msgid "No connection"
-msgstr ""
+msgstr "Ingen anslutning"
 
 #. TRANSLATORS: state of Garmin's servers at the bottom of the side panel: a server error, or
 #. only some of the servers answer
 #: openexpress/netstatus.py
 #, python-brace-format
 msgid "Garmin server problem"
-msgstr ""
+msgstr "Problem med Garmins server"
 
 #. TRANSLATORS: state of Garmin's servers at the bottom of the side panel: they refuse the
 #. sign-in, which must be renewed
 #: openexpress/netstatus.py
 #, python-brace-format
 msgid "Sign-in expired"
-msgstr ""
+msgstr "Inloggningen har upphört att gälla"
 
 #. TRANSLATORS: state of Garmin's servers at the bottom of the side panel: they refuse the
 #. sign-in because the computer's clock differs too much from theirs
 #: openexpress/netstatus.py
 #, python-brace-format
 msgid "Computer clock is off"
-msgstr ""
+msgstr "Datorns klocka går fel"
 
 #. TRANSLATORS: the parts of Garmin's servers, in the popover of the server state button
 #: openexpress/netstatus.py
 #, ignore-same, python-brace-format
 msgid "Garmin Connect"
-msgstr ""
+msgstr "Garmin Connect"
 
 #. TRANSLATORS: a part of Garmin's servers, in the popover of the server state button: the
 #. one for software updates and maps
 #: openexpress/netstatus.py
 #, python-brace-format
 msgid "Updates and maps"
-msgstr ""
+msgstr "Uppdateringar och kartor"
 
 #. TRANSLATORS: a part of Garmin's servers, in the popover of the server state button: the
 #. sign-in server (a noun, not a button)
 #: openexpress/netstatus.py
 #, python-brace-format
 msgid "Sign-in"
-msgstr ""
+msgstr "Inloggning"
 
 #. TRANSLATORS: the time of an answer today, after a word: "answered at 23:41"
 #: openexpress/netstatus.py
 #, python-brace-format
 msgid "at {time}"
-msgstr ""
+msgstr "kl. {time}"
 
 #. TRANSLATORS: the time of an answer on another day: "answered at 2026-10-14 23:41"
 #: openexpress/netstatus.py
 #, ignore-reused, python-brace-format
 msgid "at {date} {time}"
-msgstr ""
+msgstr "{date} kl. {time}"
 
 #. TRANSLATORS: heading of the window with the state of Garmin's servers, when all is well
 #: openexpress/netstatus.py
 #, python-brace-format
 msgid "Connected to Garmin's servers"
-msgstr ""
+msgstr "Ansluten till Garmins servrar"
 
 #. TRANSLATORS: at the bottom of the window with the state of Garmin's servers
 #: openexpress/netstatus.py
 #, python-brace-format
 msgid "The state comes from the program's last requests."
-msgstr ""
+msgstr "Statusen kommer från programmets senaste förfrågningar."
 
 #. TRANSLATORS: a part of Garmin's servers answered well, read by screen readers; {at}:
 #. "at 23:41", on another day with the date
 #: openexpress/netstatus.py
 #, python-brace-format
 msgid "answered {at}"
-msgstr ""
+msgstr "svarade {at}"
 
 #. TRANSLATORS: how a service of Garmin last answered, beside the time
 #: openexpress/netstatus.py
 #, python-brace-format
 msgid "answered"
-msgstr ""
+msgstr "svarade"
 
 #. TRANSLATORS: a part of Garmin's servers could not be reached, read by screen readers;
 #. {at}: "at 23:41", on another day with the date
 #: openexpress/netstatus.py
 #, python-brace-format
 msgid "no connection {at}"
-msgstr ""
+msgstr "ingen anslutning {at}"
 
 #: openexpress/netstatus.py
 #, python-brace-format
 msgid "server error (HTTP {status}) {at}"
-msgstr ""
+msgstr "serverfel (HTTP {status}) {at}"
 
 #: openexpress/netstatus.py
 #, python-brace-format
 msgid "sign-in refused (HTTP {status}) {at}"
-msgstr ""
+msgstr "inloggningen avvisades (HTTP {status}) {at}"
 
 #: openexpress/netstatus.py
 #, python-brace-format
 msgid "sign-in refused (HTTP {status})"
-msgstr ""
+msgstr "inloggningen avvisades (HTTP {status})"
 
 #: openexpress/netstatus.py
 #, python-brace-format
 msgid "computer clock off by {minutes} min at {time}"
-msgstr ""
+msgstr "datorns klocka avvek med {minutes} min kl. {time}"
 
 #: openexpress/netstatus.py
 #, python-brace-format
 msgid "clock off by {minutes} min"
-msgstr ""
+msgstr "klockan avviker med {minutes} min"
 
 #. TRANSLATORS: when a part of Garmin's servers last answered well (screen readers, tooltip
 #. of its row); {at}: "at 23:41" or with the date
 #: openexpress/netstatus.py
 #, python-brace-format
 msgid "last answer {at}"
-msgstr ""
+msgstr "senaste svar {at}"
 
 #. TRANSLATORS: a line read by screen readers for each part of Garmin's servers; {host}: its
 #. address; {detail}: how it last answered
 #: openexpress/netstatus.py
 #, python-brace-format
 msgid "{service} ({host}): {detail}"
-msgstr ""
+msgstr "{service} ({host}): {detail}"
 
 #: openexpress/ownmaps.py
 #, python-brace-format
 msgid "Rename the file on your computer and add it again."
-msgstr ""
+msgstr "Byt namn på filen på datorn och lägg till den igen."
 
 #: openexpress/ownmaps.py
 #, python-brace-format
 msgid "Choose another name with --name."
-msgstr ""
+msgstr "Välj ett annat namn med --name."
 
 #: openexpress/ownmaps.py
 #, python-brace-format
 msgid "Choose another one with --name."
-msgstr ""
+msgstr "Välj ett annat med --name."
 
 #: openexpress/ownmaps.py
 #, python-brace-format
 msgid "This device has no folder for maps."
-msgstr ""
+msgstr "Enheten saknar en mapp för kartor."
 
 #: openexpress/ownmaps.py
 #, python-brace-format
 msgid "{name} is named like one of Garmin's own maps, so it is not removed."
 msgstr ""
+"{name} har samma namn som en av Garmins egna kartor och tas därför inte bort."
 
 #: openexpress/ownmaps.py
 #, python-brace-format
 msgid "{file} is not a Garmin map file (.img)."
-msgstr ""
+msgstr "{file} är ingen Garmin-kartfil (.img)."
 
 #: openexpress/ownmaps.py
 #, python-brace-format
@@ -14884,11 +14929,13 @@ msgid ""
 "The name {name} cannot be used: only letters, digits, spaces and . _ - ( ) "
 "are allowed, and it must end with .img."
 msgstr ""
+"Namnet {name} kan inte användas. Bara bokstäver, siffror, blanksteg och . "
+"_ - ( ) är tillåtna och namnet måste sluta med .img."
 
 #: openexpress/ownmaps.py
 #, python-brace-format
 msgid "The name {name} is reserved for Garmin's own maps."
-msgstr ""
+msgstr "Namnet {name} är reserverat för Garmins egna kartor."
 
 #. TRANSLATORS: after the words of a failed copy of a map of the user's own to the
 #. device, which name the file (e.g. "Cannot write GARMIN/x.img: Input/output error."):
@@ -14896,7 +14943,7 @@ msgstr ""
 #: openexpress/ownmaps.py
 #, python-brace-format
 msgid "The incomplete file was removed from the device."
-msgstr ""
+msgstr "Den ofullständiga filen togs bort från enheten."
 
 #. TRANSLATORS: after the words of a failed copy of a map of the user's own to the device,
 #. which name the file: what the copy left could not be deleted; {path}: its path on the
@@ -14907,6 +14954,8 @@ msgid ""
 "The incomplete file could not be removed; delete {path} from the device "
 "yourself."
 msgstr ""
+"Den ofullständiga filen kunde inte tas bort. Radera själv {path} från "
+"enheten."
 
 #: openexpress/ownmaps.py
 #, python-brace-format
@@ -14914,11 +14963,15 @@ msgid ""
 "Writing {path} failed and the incomplete file could not be removed; delete "
 "{path} from the device yourself."
 msgstr ""
+"Skrivning av {path} misslyckades och den ofullständiga filen kunde inte tas "
+"bort. Radera själv {path} från enheten."
 
 #: openexpress/ownmaps.py
 #, python-brace-format
 msgid "Writing {path} failed; the incomplete file was removed from the device."
 msgstr ""
+"Skrivning av {path} misslyckades. Den ofullständiga filen togs bort från "
+"enheten."
 
 #: openexpress/ownmaps.py
 #, python-brace-format
@@ -14926,6 +14979,8 @@ msgid ""
 "{name} on the device has {actual}, but the map that was copied had "
 "{expected}: it is not the same file, so it is not removed."
 msgstr ""
+"{name} på enheten har {actual}, men kartan som kopierades hade {expected}. "
+"Det är inte samma fil och den tas därför inte bort."
 
 #: openexpress/ownmaps.py
 #, python-brace-format
@@ -14934,6 +14989,9 @@ msgid ""
 "may have been copied by hand or by another installation), so it is not "
 "removed. Delete it in the file manager if you want it gone."
 msgstr ""
+"{name} kopierades inte till enheten av den här installationen av "
+"openExpress. Den kan ha kopierats manuellt eller av en annan installation "
+"och tas därför inte bort. Radera den i filhanteraren om du vill ta bort den."
 
 #: openexpress/ownmaps.py
 #, python-brace-format
@@ -14941,70 +14999,72 @@ msgid ""
 "{name} has changed since the list was shown (another size or another map "
 "name inside), so it is not removed."
 msgstr ""
+"{name} har ändrats sedan listan visades, antingen i storlek eller genom ett "
+"annat internt kartnamn, och tas därför inte bort."
 
 #: openexpress/ownmaps.py
 #, python-brace-format
 msgid "{path} is still on the device; nothing was taken off the list."
-msgstr ""
+msgstr "{path} finns kvar på enheten. Inget togs bort från listan."
 
 #. TRANSLATORS: how far a step of a long task is: "3 of 8", "412.0 MB of 1.5 GB"
 #: openexpress/progress.py
 #, python-brace-format
 msgid "{done} of {total}"
-msgstr ""
+msgstr "{done} av {total}"
 
 #. TRANSLATORS: a step of a long task: an update, a map, an app or TrueUp downloaded
 #. ("… · 1.2 MB of 3.4 MB", "… · 1 of 2")
 #: openexpress/progress.py
 #, python-brace-format
 msgid "Downloading {name}"
-msgstr ""
+msgstr "Hämtar {name}"
 
 #. TRANSLATORS: a step of a long task: an update or a map copied to the device
 #. ("… · 1.2 MB of 3.4 MB")
 #: openexpress/progress.py
 #, python-brace-format
 msgid "Copying {name} to the device"
-msgstr ""
+msgstr "Kopierar {name} till enheten"
 
 #. TRANSLATORS: a step of a long task: an app or TrueUp written to the device ("… · 1 of 2")
 #: openexpress/progress.py
 #, python-brace-format
 msgid "Writing {name} to the device"
-msgstr ""
+msgstr "Skriver {name} till enheten"
 
 #. TRANSLATORS: a step of a long task: an update or a map read back from the device after its
 #. copy and compared with what was written ("… · 1.2 MB of 3.4 MB")
 #: openexpress/progress.py
 #, python-brace-format
 msgid "Checking {name} on the device"
-msgstr ""
+msgstr "Kontrollerar {name} på enheten"
 
 #. TRANSLATORS: a step of a sync or a backup: the device is unmounted and mounted again, so
 #. that a file it wrote while connected is read whole
 #: openexpress/progress.py
 #, python-brace-format
 msgid "Refreshing the device's files…"
-msgstr ""
+msgstr "Uppdaterar enhetens filer …"
 
 #. TRANSLATORS: error reading protobuf data (the device's Connect IQ files): it ends
 #. inside a varint, a variable-length number
 #: openexpress/proto.py
 #, python-brace-format
 msgid "Truncated varint"
-msgstr ""
+msgstr "Avkortat varint-värde"
 
 #. TRANSLATORS: error reading protobuf data (the device's Connect IQ files): a varint, a
 #. variable-length number, longer than 64 bits
 #: openexpress/proto.py
 #, python-brace-format
 msgid "Varint too long"
-msgstr ""
+msgstr "Varint-värdet är för långt"
 
 #: openexpress/proto.py
 #, python-brace-format
 msgid "Invalid field number 0"
-msgstr ""
+msgstr "Ogiltigt fältnummer 0"
 
 #. TRANSLATORS: error reading protobuf data (the device's Connect IQ files): a field
 #. with a given length runs past the end of the data
