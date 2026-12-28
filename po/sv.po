@@ -8,7 +8,7 @@ msgstr ""
 "Project-Id-Version: openexpress 0.23.0\n"
 "Report-Msgid-Bugs-To: \n"
 "POT-Creation-Date: 2026-12-27 21:09+0100\n"
-"PO-Revision-Date: 2026-12-28 12:19+0000\n"
+"PO-Revision-Date: 2026-12-28 12:22+0000\n"
 "Last-Translator: Daniel Nylander "
 "<yeagersthlm2@users.noreply.hosted.weblate.org>\n"
 "Language-Team: Swedish <https://hosted.weblate.org/projects/openexpress/"
@@ -236,29 +236,29 @@ msgstr "Konditionsträning"
 #: openexpress/activities.py
 #, python-brace-format
 msgid "Reading activities"
-msgstr ""
+msgstr "Läser in aktiviteter"
 
 #: openexpress/applog.py
 #, python-brace-format
 msgid "server error (HTTP {status})"
-msgstr ""
+msgstr "serverfel (HTTP {status})"
 
 #. TRANSLATORS: a part of Garmin's servers could not be reached: the word beside its time
 #. in the popover of the server state button
 #: openexpress/applog.py openexpress/netstatus.py
 #, python-brace-format
 msgid "no connection"
-msgstr ""
+msgstr "ingen anslutning"
 
 #: openexpress/applog.py
 #, python-brace-format
 msgid "No log file: {error}"
-msgstr ""
+msgstr "Ingen loggfil: {error}"
 
 #: openexpress/auth/sso.py
 #, python-brace-format
 msgid "Sign-In Page Not Working"
-msgstr ""
+msgstr "Inloggningssidan fungerar inte"
 
 #: openexpress/auth/sso.py
 #, python-brace-format
@@ -267,28 +267,30 @@ msgid ""
 "sign in in your web browser, then paste the address the browser shows at the "
 "end."
 msgstr ""
+"Försök igen eller logga in utan detta fönster: kör kommandot i en terminal, "
+"logga in i webbläsaren och klistra sedan in adressen som webbläsaren visar."
 
 #: openexpress/auth/sso.py openexpress/gui/activities_since.py
 #: openexpress/gui/device_page.py openexpress/gui/netstatus_view.py
 #: openexpress/gui/updates_page.py
 #, python-brace-format
 msgid "Try Again"
-msgstr ""
+msgstr "Försök igen"
 
 #: openexpress/auth/sso.py
 #, python-brace-format
 msgid "Sign In to Garmin"
-msgstr ""
+msgstr "Logga in på Garmin"
 
 #: openexpress/auth/sso.py
 #, python-brace-format
 msgid "Sign-in cancelled or no SSO ticket received."
-msgstr ""
+msgstr "Inloggningen avbröts eller ingen SSO-biljett togs emot."
 
 #: openexpress/auth/sso.py
 #, python-brace-format
 msgid "1. Open this URL in your browser:"
-msgstr ""
+msgstr "1. Öppna denna URL i webbläsaren:"
 
 #: openexpress/auth/sso.py
 #, python-brace-format
@@ -297,33 +299,36 @@ msgid ""
 "   (it contains “ticket=ST-…”). If the browser shows an error, the URL still "
 "works."
 msgstr ""
+"2. Logga in. Kopiera sedan hela URL:en från webbläsarens adressfält\n"
+"   (den innehåller ”ticket=ST-…”). Om webbläsaren visar ett fel fungerar "
+"URL:en ändå."
 
 #: openexpress/auth/sso.py
 #, python-brace-format
 msgid "3. Paste the URL: "
-msgstr ""
+msgstr "3. Klistra in URL:en: "
 
 #: openexpress/auth/sso.py
 #, ignore-end-stop, python-brace-format
 msgid "The given URL has no ticket=ST-… parameter"
-msgstr ""
+msgstr "Den angivna URL:en saknar parametern ticket=ST-…"
 
 #. TRANSLATORS: shown in place of the signed-in Garmin account's name when it has no user
 #. name and no e-mail address
 #: openexpress/auth/store.py
 #, python-brace-format
 msgid "(unknown account)"
-msgstr ""
+msgstr "(okänt konto)"
 
 #: openexpress/auth/store.py openexpress/connect.py
 #, python-brace-format
 msgid "Not signed in. Run: openexpress login"
-msgstr ""
+msgstr "Inte inloggad. Kör: openexpress login"
 
 #: openexpress/auth/store.py
 #, python-brace-format
 msgid "The saved sign-in is damaged; sign in again."
-msgstr ""
+msgstr "Den sparade inloggningen är skadad. Logga in igen."
 
 #. TRANSLATORS: said when the system could not be asked to keep the computer awake while
 #. openExpress copies to the device
@@ -333,21 +338,23 @@ msgid ""
 "openExpress could not keep the computer from sleeping: keep it awake until "
 "the copy has ended."
 msgstr ""
+"openExpress kunde inte förhindra att datorn gick i viloläge: håll den vaken "
+"tills kopieringen är klar."
 
 #: openexpress/background.py
 #, python-brace-format
 msgid "Background sync was not allowed."
-msgstr ""
+msgstr "Bakgrundssynkronisering tilläts inte."
 
 #: openexpress/background.py
 #, python-brace-format
 msgid "Starting at login was not allowed."
-msgstr ""
+msgstr "Start vid inloggning tilläts inte."
 
 #: openexpress/background.py
 #, python-brace-format
 msgid "Sync the device with Garmin Connect when it is connected."
-msgstr ""
+msgstr "Synkronisera enheten med Garmin Connect när den ansluts."
 
 #. TRANSLATORS: why background sync could not be turned on in the Flatpak: the desktop's
 #. portal has no Background service; "the version from source" is openExpress installed from
@@ -359,11 +366,14 @@ msgid ""
 "no Background service). Use the version from source to sync in the "
 "background."
 msgstr ""
+"Skrivbordsmiljön låter inte Flatpak-program köras i bakgrunden (dess portal "
+"saknar Background-tjänsten). Använd versionen från källkoden för "
+"bakgrundssynkronisering."
 
 #: openexpress/background.py
 #, python-brace-format
 msgid "systemctl was not found; background sync needs systemd."
-msgstr ""
+msgstr "systemctl hittades inte. Bakgrundssynkronisering kräver systemd."
 
 #: openexpress/backup.py
 #, python-brace-format
@@ -371,6 +381,8 @@ msgid ""
 "Nothing was backed up: the device names a folder or file “{name}” that "
 "cannot be used as a path on this computer."
 msgstr ""
+"Inget säkerhetskopierades: enheten använder mapp- eller filnamnet ”{name}”, "
+"som inte kan användas som sökväg på denna dator."
 
 #. TRANSLATORS: after a backup (a message of the window and a line of the command line)
 #: openexpress/backup.py
@@ -388,63 +400,64 @@ msgstr[1] ""
 #: openexpress/backup.py
 #, python-brace-format
 msgid "Copying to the backup"
-msgstr ""
+msgstr "Kopierar till säkerhetskopian"
 
 #. TRANSLATORS: the parts of the cache, as `openexpress cache` lists them
 #. TRANSLATORS: rows of the cache in the preferences: downloaded maps
 #: openexpress/cache.py openexpress/gui/preferences.py
 #, python-brace-format
 msgid "Maps"
-msgstr ""
+msgstr "Kartor"
 
 #. TRANSLATORS: a part of the cache in `openexpress cache`: downloaded device software
 #: openexpress/cache.py
 #, ignore-reused, python-brace-format
 msgid "Software updates"
-msgstr ""
+msgstr "Programuppdateringar"
 
 #. TRANSLATORS: a part of the cache in `openexpress cache`: downloaded pictures of devices
 #. and icons of apps
 #: openexpress/cache.py
 #, ignore-reused, python-brace-format
 msgid "Pictures and icons"
-msgstr ""
+msgstr "Bilder och ikoner"
 
 #. TRANSLATORS: a part of the cache in `openexpress cache`: answers of Garmin's servers kept
 #. for a while
 #: openexpress/cache.py
 #, python-brace-format
 msgid "Garmin server responses"
-msgstr ""
+msgstr "Svar från Garmin-servern"
 
 #. TRANSLATORS: a part of the cache in `openexpress cache`: OpenStreetMap tiles under the
 #. maps of activities
 #: openexpress/cache.py
 #, ignore-reused, python-brace-format
 msgid "Activity map tiles"
-msgstr ""
+msgstr "Aktivitetskartornas rutor"
 
 #. TRANSLATORS: a part of the cache in `openexpress cache`: files on their way to the device
 #: openexpress/cache.py
 #, ignore-reused, python-brace-format
 msgid "Temporary files"
-msgstr ""
+msgstr "Tillfälliga filer"
 
 #: openexpress/cache.py
 #, python-brace-format
 msgid "The cache is being cleared."
-msgstr ""
+msgstr "Cachen rensas."
 
 #: openexpress/cache.py
 #, python-brace-format
 msgid ""
 "The cache is in use (a download or an install is running). Try again later."
 msgstr ""
+"Cachen används (en hämtning eller installation pågår). Försök igen senare."
 
 #: openexpress/cache.py
 #, python-brace-format
 msgid "Could not delete {path}: {error}"
-msgstr ""
+msgstr "Kunde inte ta bort {path}: {error}"
 
 #. TRANSLATORS: without the tool no translation is built, so openExpress shows its texts as
 #. they are written in the code
@@ -454,6 +467,8 @@ msgid ""
 "GNU gettext's {tool} is needed to build the translations (the gettext "
 "package); without it openExpress is not translated."
 msgstr ""
+"GNU gettexts {tool} behövs för att bygga översättningarna (paketet gettext). "
+"Utan det är openExpress inte översatt."
 
 #. TRANSLATORS: a type of Connect IQ app openExpress does not know, lower case, after an
 #. app's name in lists
@@ -461,7 +476,7 @@ msgstr ""
 #, python-brace-format
 msgctxt "app type"
 msgid "unknown"
-msgstr ""
+msgstr "okänd"
 
 #. TRANSLATORS: a type of Connect IQ app, lower case, after an app's name in lists; use
 #. the name the Connect IQ Store uses in your language
@@ -469,7 +484,7 @@ msgstr ""
 #, python-brace-format
 msgctxt "app type"
 msgid "app"
-msgstr ""
+msgstr "app"
 
 #. TRANSLATORS: a type of Connect IQ app, lower case, after an app's name in lists; use
 #. the name the Connect IQ Store uses in your language
@@ -477,7 +492,7 @@ msgstr ""
 #, python-brace-format
 msgctxt "app type"
 msgid "widget"
-msgstr ""
+msgstr "widget"
 
 #. TRANSLATORS: a type of Connect IQ app, lower case, after an app's name in lists; use
 #. the name the Connect IQ Store uses in your language
@@ -485,7 +500,7 @@ msgstr ""
 #, python-brace-format
 msgctxt "app type"
 msgid "watch face"
-msgstr ""
+msgstr "urtavla"
 
 #. TRANSLATORS: a type of Connect IQ app, lower case, after an app's name in lists; use
 #. the name the Connect IQ Store uses in your language
@@ -493,7 +508,7 @@ msgstr ""
 #, python-brace-format
 msgctxt "app type"
 msgid "data field"
-msgstr ""
+msgstr "datafält"
 
 #. TRANSLATORS: a type of Connect IQ app, lower case, after an app's name in lists; use
 #. the name the Connect IQ Store uses in your language
@@ -501,7 +516,7 @@ msgstr ""
 #, python-brace-format
 msgctxt "app type"
 msgid "music app"
-msgstr ""
+msgstr "musikapp"
 
 #. TRANSLATORS: a type of Connect IQ app, lower case, after an app's name in lists; use
 #. the name the Connect IQ Store uses in your language
@@ -509,27 +524,27 @@ msgstr ""
 #, python-brace-format
 msgctxt "app type"
 msgid "activity"
-msgstr ""
+msgstr "aktivitet"
 
 #: openexpress/ciq.py
 #, python-brace-format
 msgid "Not a Connect IQ configuration file"
-msgstr ""
+msgstr "Inte en Connect IQ-konfigurationsfil"
 
 #: openexpress/ciq.py
 #, python-brace-format
 msgid "OUT.BIN does not contain an installed-apps response"
-msgstr ""
+msgstr "OUT.BIN innehåller inget svar med installerade appar"
 
 #: openexpress/ciq.py
 #, python-brace-format
 msgid "The Connect IQ app list (OUT.BIN) is damaged: {error}"
-msgstr ""
+msgstr "Connect IQ-applistan (OUT.BIN) är skadad: {error}"
 
 #: openexpress/ciq.py
 #, python-brace-format
 msgid "This device does not support Connect IQ app configuration"
-msgstr ""
+msgstr "Enheten stöder inte konfiguration av Connect IQ-appar"
 
 #: openexpress/ciq.py
 #, python-brace-format
@@ -557,12 +572,13 @@ msgstr[1] ""
 #, python-brace-format
 msgid "Not queued by Garmin Connect yet: {names}. Try again in a moment."
 msgstr ""
+"Har ännu inte köats av Garmin Connect: {names}. Försök igen om en stund."
 
 #. TRANSLATORS: on the Apps page and in `openexpress apps`, without a full stop
 #: openexpress/ciq.py
 #, python-brace-format
 msgid "No Connect IQ apps on the device"
-msgstr ""
+msgstr "Inga Connect IQ-appar på enheten"
 
 #. TRANSLATORS: "Install" is the button of the Apps page
 #: openexpress/ciq.py
@@ -572,6 +588,9 @@ msgid ""
 "waits in the queue in Garmin Connect. Once the device shows its app list, "
 "open the Apps page and press Install again; the phone may install it earlier."
 msgstr ""
+"{app}: enheten har ännu inte lämnat sin Connect IQ-applista. Appen väntar i "
+"kön i Garmin Connect. När enheten visar applistan öppnar du sidan Appar och "
+"trycker på Installera igen. Telefonen kan hinna installera den tidigare."
 
 #: openexpress/ciq.py
 #, python-brace-format
@@ -581,6 +600,10 @@ msgid ""
 "Connect. The phone installs them, and once the device shows its app list, "
 "openExpress can too."
 msgstr ""
+"Enheten har ännu ingen Connect IQ-applista (ingen app har installerats på "
+"den), så inget på den kan ändras. Nya appar väntar i kön i Garmin Connect. "
+"Telefonen installerar dem och när enheten visar applistan kan openExpress "
+"också göra det."
 
 #: openexpress/ciq.py
 #, python-brace-format
@@ -599,12 +622,14 @@ msgid ""
 "the device has not applied earlier changes yet; unplug it, wait until it is "
 "ready and try again"
 msgstr ""
+"enheten har ännu inte tillämpat tidigare ändringar. Koppla från den, vänta "
+"tills den är klar och försök igen"
 
 #: openexpress/ciq.py
 #, python-brace-format
 msgctxt "server request"
 msgid "Connect IQ apps"
-msgstr ""
+msgstr "Connect IQ-appar"
 
 #. TRANSLATORS: name of a server request that asks
 #. which apps have new versions, shown before an
@@ -612,130 +637,130 @@ msgstr ""
 #: openexpress/ciq.py
 #, python-brace-format
 msgid "Connect IQ updates"
-msgstr ""
+msgstr "Connect IQ-uppdateringar"
 
 #. TRANSLATORS: name of a server request that queues apps for
 #. installation, shown before an error
 #: openexpress/ciq.py
 #, python-brace-format
 msgid "Connect IQ install"
-msgstr ""
+msgstr "Installera Connect IQ"
 
 #: openexpress/ciq.py
 #, python-brace-format
 msgid "The server refused to queue: {apps}"
-msgstr ""
+msgstr "Servern nekade köningen: {apps}"
 
 #. TRANSLATORS: name of a server request that takes apps off the account's
 #. list, shown before an error
 #: openexpress/ciq.py
 #, python-brace-format
 msgid "Connect IQ remove"
-msgstr ""
+msgstr "Ta bort Connect IQ"
 
 #. TRANSLATORS: a permission a Connect IQ app asks for, one line under "{name} {version} needs
 #. these permissions:"
 #: openexpress/ciq.py
 #, python-brace-format
 msgid "ANT radio"
-msgstr ""
+msgstr "ANT-radio"
 
 #: openexpress/ciq.py
 #, python-brace-format
 msgid "running in the background (may use more battery)"
-msgstr ""
+msgstr "körning i bakgrunden (kan dra mer batteri)"
 
 #: openexpress/ciq.py
 #, python-brace-format
 msgid "the internet, through the phone"
-msgstr ""
+msgstr "internet via telefonen"
 
 #: openexpress/ciq.py
 #, python-brace-format
 msgid "offering data to watch faces and other apps"
-msgstr ""
+msgstr "erbjuda data till urtavlor och andra appar"
 
 #: openexpress/ciq.py
 #, python-brace-format
 msgid "reading data that other apps offer"
-msgstr ""
+msgstr "läsa data som andra appar erbjuder"
 
 #: openexpress/ciq.py
 #, python-brace-format
 msgid "alerts during an activity"
-msgstr ""
+msgstr "larm under en aktivitet"
 
 #. TRANSLATORS: a permission a Connect IQ app asks for, one line under "{name} {version} needs
 #. these permissions:"
 #: openexpress/ciq.py
 #, python-brace-format
 msgid "activity files (FIT)"
-msgstr ""
+msgstr "aktivitetsfiler (FIT)"
 
 #: openexpress/ciq.py
 #, python-brace-format
 msgid "adding its own data to activity files"
-msgstr ""
+msgstr "lägga till egna data i aktivitetsfiler"
 
 #. TRANSLATORS: a permission a Connect IQ app asks for, one line under "{name} {version} needs
 #. these permissions:"
 #: openexpress/ciq.py
 #, python-brace-format
 msgid "showing notifications"
-msgstr ""
+msgstr "visa aviseringar"
 
 #: openexpress/ciq.py
 #, python-brace-format
 msgid "saved courses, routes, waypoints and workouts"
-msgstr ""
+msgstr "sparade banor, rutter, vägpunkter och träningspass"
 
 #: openexpress/ciq.py
 #, python-brace-format
 msgid "saving locations on the device"
-msgstr ""
+msgstr "spara platser på enheten"
 
 #. TRANSLATORS: a permission a Connect IQ app asks for, one line under "{name} {version} needs
 #. these permissions:"
 #: openexpress/ciq.py
 #, python-brace-format
 msgid "GPS location"
-msgstr ""
+msgstr "GPS-position"
 
 #. TRANSLATORS: a permission a Connect IQ app asks for, one line under "{name} {version} needs
 #. these permissions:"
 #: openexpress/ciq.py
 #, python-brace-format
 msgid "push notifications"
-msgstr ""
+msgstr "pushaviseringar"
 
 #: openexpress/ciq.py
 #, python-brace-format
 msgid "sensors (heart rate, ANT+ sensors, compass)"
-msgstr ""
+msgstr "sensorer (puls, ANT+-sensorer, kompass)"
 
 #: openexpress/ciq.py
 #, python-brace-format
 msgid "history of heart rate, pressure, temperature and altitude"
-msgstr ""
+msgstr "historik för puls, tryck, temperatur och höjd"
 
 #. TRANSLATORS: a permission a Connect IQ app asks for, one line under "{name} {version} needs
 #. these permissions:"
 #: openexpress/ciq.py
 #, python-brace-format
 msgid "recording sensor data"
-msgstr ""
+msgstr "registrera sensordata"
 
 #. TRANSLATORS: a permission a Connect IQ app asks for, one line under "{name} {version} needs
 #. these permissions:"
 #: openexpress/ciq.py
 #, python-brace-format
 msgid "step counts"
-msgstr ""
+msgstr "stegantal"
 
 #: openexpress/ciq.py
 #, python-brace-format
 msgid "your Garmin Connect profile"
-msgstr ""
+msgstr "din Garmin Connect-profil"
 
 #: openexpress/ciq.py
 #, python-brace-format
@@ -743,26 +768,28 @@ msgid ""
 "{name} {version} needs other permissions than before; the Connect IQ Store "
 "does not say which."
 msgstr ""
+"{name} {version} behöver andra behörigheter än tidigare. Connect IQ Store "
+"anger inte vilka."
 
 #: openexpress/ciq.py
 #, python-brace-format
 msgid "{name} {version} needs these permissions:"
-msgstr ""
+msgstr "{name} {version} behöver dessa behörigheter:"
 
 #: openexpress/ciq.py
 #, python-brace-format
 msgid "no free app slots on the device"
-msgstr ""
+msgstr "inga lediga platser för appar på enheten"
 
 #: openexpress/ciq.py
 #, python-brace-format
 msgid "not enough Connect IQ space on the device"
-msgstr ""
+msgstr "för lite Connect IQ-utrymme på enheten"
 
 #: openexpress/ciq.py
 #, python-brace-format
 msgid "the device does not accept {datatype}"
-msgstr ""
+msgstr "enheten godtar inte {datatype}"
 
 #: openexpress/ciq.py
 #, python-brace-format
@@ -770,6 +797,8 @@ msgid ""
 "The Flatpak has no access to USB devices, so it cannot update apps on this "
 "device."
 msgstr ""
+"Flatpak-programmet saknar åtkomst till USB-enheter och kan därför inte "
+"uppdatera appar på denna enhet."
 
 #: openexpress/ciq.py
 #, python-brace-format
@@ -777,6 +806,8 @@ msgid ""
 "The update waits in the queue in Garmin Connect and will be installed by the "
 "phone or Garmin Express."
 msgstr ""
+"Uppdateringen väntar i kön i Garmin Connect och installeras av telefonen "
+"eller Garmin Express."
 
 #: openexpress/ciq.py
 #, python-brace-format
@@ -784,6 +815,8 @@ msgid ""
 "The update will be queued in Garmin Connect and installed by the phone or "
 "Garmin Express."
 msgstr ""
+"Uppdateringen köas i Garmin Connect och installeras av telefonen eller "
+"Garmin Express."
 
 #: openexpress/ciq.py
 #, python-brace-format
@@ -791,6 +824,8 @@ msgid ""
 "The Flatpak has no access to USB devices, so it cannot install apps on this "
 "device."
 msgstr ""
+"Flatpak-programmet saknar åtkomst till USB-enheter och kan därför inte "
+"installera appar på denna enhet."
 
 #: openexpress/ciq.py
 #, python-brace-format
@@ -798,6 +833,8 @@ msgid ""
 "The app waits in the queue in Garmin Connect and will be installed by the "
 "phone or Garmin Express."
 msgstr ""
+"Appen väntar i kön i Garmin Connect och installeras av telefonen eller "
+"Garmin Express."
 
 #: openexpress/ciq.py
 #, python-brace-format
@@ -805,6 +842,8 @@ msgid ""
 "The app will be queued in Garmin Connect and installed by the phone or "
 "Garmin Express."
 msgstr ""
+"Appen köas i Garmin Connect och installeras av telefonen eller Garmin "
+"Express."
 
 #: openexpress/ciq.py
 #, python-brace-format
@@ -812,38 +851,40 @@ msgid ""
 "The Flatpak has no access to USB devices, so it cannot remove apps from this "
 "device."
 msgstr ""
+"Flatpak-programmet saknar åtkomst till USB-enheter och kan därför inte ta "
+"bort appar från denna enhet."
 
 #: openexpress/ciq.py
 #, python-brace-format
 msgid "Remove it on the phone, in the Connect IQ or Garmin Connect app."
-msgstr ""
+msgstr "Ta bort den på telefonen i appen Connect IQ eller Garmin Connect."
 
 #: openexpress/ciq.py
 #, python-brace-format
 msgid "Cannot register the apps on the device: {error}"
-msgstr ""
+msgstr "Kan inte registrera apparna på enheten: {error}"
 
 #: openexpress/ciq.py
 #, python-brace-format
 msgid "not enough free space on the device"
-msgstr ""
+msgstr "för lite ledigt utrymme på enheten"
 
 #: openexpress/ciq.py
 #, python-brace-format
 msgid "the app list folder was not found"
-msgstr ""
+msgstr "mappen med applistan hittades inte"
 
 #. TRANSLATORS: shown in place of an app's name in the list of what failed in an install
 #. ("USB connection: …")
 #: openexpress/ciq.py
 #, python-brace-format
 msgid "USB connection"
-msgstr ""
+msgstr "USB-anslutning"
 
 #: openexpress/ciq.py
 #, python-brace-format
 msgid "the GARMIN folder was not found on the device"
-msgstr ""
+msgstr "mappen GARMIN hittades inte på enheten"
 
 #: openexpress/ciq.py
 #, python-brace-format
@@ -851,6 +892,8 @@ msgid ""
 "{name} was removed from the device, but not from the app list of your Garmin "
 "account: {error}"
 msgstr ""
+"{name} togs bort från enheten, men inte från applistan på ditt Garmin-konto: "
+"{error}"
 
 #: openexpress/ciq.py
 #, python-brace-format
@@ -866,6 +909,10 @@ msgid ""
 "written of it could not be deleted. Delete {path} on the device before you "
 "unplug it (e.g. in Files): the device could read half a list and remove apps."
 msgstr ""
+"Applistan för enheten kunde inte skrivas ({error}), och den del som skrevs "
+"kunde inte tas bort. Ta bort {path} på enheten innan du kopplar från den, "
+"till exempel i Filer. Enheten kan annars läsa en halv lista och ta bort "
+"appar."
 
 #: openexpress/ciq.py
 #, python-brace-format
@@ -875,12 +922,15 @@ msgid ""
 "deleted, so the app changes that were waiting for the device are lost. Make "
 "them again."
 msgstr ""
+"Applistan för enheten kunde inte skrivas ({error}), och listan som väntade "
+"på enheten kunde inte återställas. Den togs bort, så väntande appändringar "
+"har gått förlorade. Gör om dem."
 
 #: openexpress/ciq.py openexpress/device/storage.py
 #: openexpress/safety_cameras.py
 #, python-brace-format
 msgid "Write verification of {path} failed"
-msgstr ""
+msgstr "Skrivkontrollen av {path} misslyckades"
 
 #: openexpress/ciq.py
 #, python-brace-format
@@ -888,6 +938,8 @@ msgid ""
 "{name} is already being removed; the device finishes it after it is "
 "unplugged."
 msgstr ""
+"{name} håller redan på att tas bort. Enheten slutför det när den kopplats "
+"från."
 
 #: openexpress/ciq.py
 #, python-brace-format
@@ -895,16 +947,18 @@ msgid ""
 "{name} is not installed yet; the device installs it after it is unplugged. "
 "Unplug the device first."
 msgstr ""
+"{name} är ännu inte installerad. Enheten installerar den när den kopplats "
+"från. Koppla från enheten först."
 
 #: openexpress/ciq.py openexpress/cli.py
 #, python-brace-format
 msgid "{name} is part of the device software and cannot be removed"
-msgstr ""
+msgstr "{name} ingår i enhetens programvara och kan inte tas bort"
 
 #: openexpress/ciq.py
 #, python-brace-format
 msgid "App not found on the device"
-msgstr ""
+msgstr "Appen hittades inte på enheten"
 
 #: openexpress/ciq.py
 #, python-brace-format
@@ -914,11 +968,15 @@ msgid ""
 "{name} is still listed, connect the device and remove the app again to "
 "update the list."
 msgstr ""
+"Filen för {name} togs bort, men applistan på enheten kunde inte uppdateras: "
+"{error} Enheten kan fortfarande visa appen. Koppla från och kontrollera. Om "
+"{name} fortfarande visas, anslut enheten och ta bort appen igen för att "
+"uppdatera listan."
 
 #: openexpress/ciq.py
 #, python-brace-format
 msgid "The app list on the device could not be updated: {error}"
-msgstr ""
+msgstr "Applistan på enheten kunde inte uppdateras: {error}"
 
 #: openexpress/ciq.py
 #, python-brace-format
@@ -927,16 +985,19 @@ msgid ""
 "may still list the app. Unplug it and check; if {name} is still listed, "
 "connect the device and remove the app again."
 msgstr ""
+"Det är oklart om filen för {name} togs bort: {error} Enheten kan fortfarande "
+"visa appen. Koppla från och kontrollera. Om {name} fortfarande visas, anslut "
+"enheten och ta bort appen igen."
 
 #: openexpress/ciq.py
 #, python-brace-format
 msgid "{name} was not removed: {error}"
-msgstr ""
+msgstr "{name} togs inte bort: {error}"
 
 #: openexpress/ciq.py
 #, python-brace-format
 msgid "the app folder was not found on the device"
-msgstr ""
+msgstr "appmappen hittades inte på enheten"
 
 #: openexpress/ciq.py
 #, python-brace-format
@@ -944,16 +1005,17 @@ msgid ""
 "{path} on the device is not the file the app list describes; nothing was "
 "deleted"
 msgstr ""
+"{path} på enheten är inte filen som applistan beskriver. Inget togs bort."
 
 #: openexpress/ciq.py
 #, python-brace-format
 msgid "The device refused to delete {path} ({reason}); nothing was changed."
-msgstr ""
+msgstr "Enheten nekade borttagning av {path} ({reason}). Inget ändrades."
 
 #: openexpress/ciq.py
 #, python-brace-format
 msgid "the device did not delete {path}"
-msgstr ""
+msgstr "enheten tog inte bort {path}"
 
 #: openexpress/ciq.py
 #, python-brace-format
@@ -961,36 +1023,38 @@ msgid ""
 "{name} was removed, but the device could not be mounted again: {error} "
 "Unplug the device and plug it in again."
 msgstr ""
+"{name} togs bort, men enheten kunde inte monteras igen: {error} Koppla från "
+"och återanslut enheten."
 
 #: openexpress/ciq.py
 #, python-brace-format
 msgid "No OUT.BIN in {name}"
-msgstr ""
+msgstr "Ingen OUT.BIN i {name}"
 
 #: openexpress/ciq.py
 #, python-brace-format
 msgid "Cannot read the copy of the app list {name}: {error}"
-msgstr ""
+msgstr "Kan inte läsa kopian av applistan {name}: {error}"
 
 #: openexpress/ciq.py
 #, python-brace-format
 msgid "No copy of the app list matches “{name}”."
-msgstr ""
+msgstr "Ingen kopia av applistan matchar ”{name}”."
 
 #: openexpress/ciq.py
 #, python-brace-format
 msgid "Several copies of the app list match “{name}”: {names}"
-msgstr ""
+msgstr "Flera kopior av applistan matchar ”{name}”: {names}"
 
 #: openexpress/ciq.py
 #, python-brace-format
 msgid "Before any change, a copy of the app list of the device is made."
-msgstr ""
+msgstr "Före varje ändring skapas en kopia av enhetens applista."
 
 #: openexpress/ciq.py
 #, python-brace-format
 msgid "No copy will be made: the device has no app list."
-msgstr ""
+msgstr "Ingen kopia skapas: enheten saknar applista."
 
 #: openexpress/ciq.py
 #, python-brace-format
@@ -998,12 +1062,13 @@ msgid ""
 "Cannot read the app list of the device to make a copy of it: {error}. "
 "Nothing was changed."
 msgstr ""
+"Kan inte läsa enhetens applista för att kopiera den: {error}. Inget ändrades."
 
 #: openexpress/ciq.py
 #, python-brace-format
 msgid ""
 "Cannot make a copy of the app list ({name}): {error}. Nothing was changed."
-msgstr ""
+msgstr "Kan inte skapa en kopia av applistan ({name}): {error}. Inget ändrades."
 
 #. TRANSLATORS: how a copy of the app list differs from the order on the device
 #: openexpress/ciq.py
@@ -1017,13 +1082,13 @@ msgstr[1] ""
 #: openexpress/ciq.py
 #, python-brace-format
 msgid "{count} not on the device"
-msgstr ""
+msgstr "{count} saknas på enheten"
 
 #. TRANSLATORS: after "{count} apps moved": apps of the device that the copy has not
 #: openexpress/ciq.py
 #, python-brace-format
 msgid "{count} not in the copy"
-msgstr ""
+msgstr "{count} saknas i kopian"
 
 #: openexpress/ciq.py
 #, python-brace-format
@@ -1035,7 +1100,7 @@ msgstr[1] ""
 #: openexpress/ciq.py
 #, python-brace-format
 msgid "{position}: {new} (now: {old})"
-msgstr ""
+msgstr "{position}: {new} (nu: {old})"
 
 #: openexpress/ciq.py openexpress/cli.py openexpress/music.py
 #, ignore-same, ignore-same-plurals, python-brace-format
