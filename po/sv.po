@@ -8,7 +8,7 @@ msgstr ""
 "Project-Id-Version: openexpress 0.23.0\n"
 "Report-Msgid-Bugs-To: \n"
 "POT-Creation-Date: 2026-12-27 21:09+0100\n"
-"PO-Revision-Date: 2026-12-28 12:31+0000\n"
+"PO-Revision-Date: 2026-12-28 12:32+0000\n"
 "Last-Translator: Daniel Nylander "
 "<yeagersthlm2@users.noreply.hosted.weblate.org>\n"
 "Language-Team: Swedish <https://hosted.weblate.org/projects/openexpress/"
@@ -4492,7 +4492,7 @@ msgstr "Musikspår: {count} ({size})"
 #: openexpress/cli.py
 #, python-brace-format
 msgid "Podcasts: {count} ({size})"
-msgstr "poddar: {count} ({size})"
+msgstr "Poddar: {count} ({size})"
 
 #. TRANSLATORS: CLI music list: audiobooks on the device ({count}: how many, {size}: their total
 #. size)
