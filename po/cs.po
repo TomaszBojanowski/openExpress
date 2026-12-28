@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: openexpress 0.9.1\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-27 03:02+0100\n"
+"POT-Creation-Date: 2026-12-27 07:39+0100\n"
 "PO-Revision-Date: 2026-12-26 14:50+0000\n"
 "Last-Translator: prajzner <prajzner@users.noreply.hosted.weblate.org>\n"
 "Language-Team: Czech <https://hosted.weblate.org/projects/openexpress/"
@@ -17119,7 +17119,8 @@ msgstr "Synchronizace {device}"
 msgid "In progress…"
 msgstr "Probíhá…"
 
-#. TRANSLATORS: title of a notification of the background sync, over what it did
+#. TRANSLATORS: title of a notification of a background sync that had errors, over what
+#. it did
 #: openexpress/watch.py
 #, fuzzy, python-brace-format
 #| msgid "{device} synced"

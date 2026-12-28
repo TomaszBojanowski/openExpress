@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: openexpress 0.10.4\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-27 03:02+0100\n"
+"POT-Creation-Date: 2026-12-27 07:39+0100\n"
 "PO-Revision-Date: 2026-12-27 06:21+0000\n"
 "Last-Translator: Tomasz Bojanowski "
 "<tbojanowski@users.noreply.hosted.weblate.org>\n"
@@ -3337,8 +3337,8 @@ msgid ""
 "There are old map files, but {map} may still use them: its version on the "
 "device is not known."
 msgstr ""
-"Il y a d’anciens fichiers de carte, mais {map} les utilise peut-être encore "
-": sa version sur l’appareil n’est pas connue."
+"Il y a d’anciens fichiers de carte, mais {map} les utilise peut-être "
+"encore : sa version sur l’appareil n’est pas connue."
 
 #. TRANSLATORS: `openexpress maps cleanup` with nothing to do
 #: openexpress/cli.py
@@ -4726,7 +4726,8 @@ msgstr "La playlist ne comporte aucune piste pouvant être ajoutée."
 #: openexpress/cli.py
 #, python-brace-format
 msgid "Nothing on the device matches “{text}”; nothing was removed."
-msgstr "Rien sur l’appareil ne correspond à « {text} » ; rien n’a été supprimé."
+msgstr ""
+"Rien sur l’appareil ne correspond à « {text} » ; rien n’a été supprimé."
 
 #: openexpress/cli.py
 #, python-brace-format
@@ -9872,8 +9873,8 @@ msgid "About {size} will be copied to the device ({count} file already there)."
 msgid_plural ""
 "About {size} will be copied to the device ({count} files already there)."
 msgstr[0] ""
-"Environ {size} seront copiés sur l’appareil ({count} fichier s’y trouve déjà)"
-"."
+"Environ {size} seront copiés sur l’appareil ({count} fichier s’y trouve "
+"déjà)."
 msgstr[1] ""
 "Environ {size} seront copiés sur l’appareil ({count} fichiers s’y trouvent "
 "déjà)."
@@ -17054,7 +17055,8 @@ msgstr "Synchronisation de {device}"
 msgid "In progress…"
 msgstr "En cours…"
 
-#. TRANSLATORS: title of a notification of the background sync, over what it did
+#. TRANSLATORS: title of a notification of a background sync that had errors, over what
+#. it did
 #: openexpress/watch.py
 #, python-brace-format
 msgid "{device} synced with errors"

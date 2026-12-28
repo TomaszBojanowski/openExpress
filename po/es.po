@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: openexpress 0.11.0\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-27 03:02+0100\n"
+"POT-Creation-Date: 2026-12-27 07:39+0100\n"
 "PO-Revision-Date: 2026-12-27 06:21+0000\n"
 "Last-Translator: Tomasz Bojanowski "
 "<tbojanowski@users.noreply.hosted.weblate.org>\n"
@@ -9813,7 +9813,8 @@ msgstr "Listas de reproducción (.m3u, .m3u8)"
 msgid "About {size} will be copied to the device ({count} file already there)."
 msgid_plural ""
 "About {size} will be copied to the device ({count} files already there)."
-msgstr[0] "Se copiarán unos {size} al dispositivo ({count} archivo ya está allí)."
+msgstr[0] ""
+"Se copiarán unos {size} al dispositivo ({count} archivo ya está allí)."
 msgstr[1] ""
 "Se copiarán unos {size} al dispositivo ({count} archivos ya están allí)."
 
@@ -16965,7 +16966,8 @@ msgstr "Sincronizando {device}"
 msgid "In progress…"
 msgstr "En curso…"
 
-#. TRANSLATORS: title of a notification of the background sync, over what it did
+#. TRANSLATORS: title of a notification of a background sync that had errors, over what
+#. it did
 #: openexpress/watch.py
 #, python-brace-format
 msgid "{device} synced with errors"
