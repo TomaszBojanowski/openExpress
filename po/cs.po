@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: openexpress 0.9.1\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-27 15:02+0100\n"
+"POT-Creation-Date: 2026-12-27 21:06+0100\n"
 "PO-Revision-Date: 2026-12-27 20:57+0000\n"
 "Last-Translator: prajzner <prajzner@users.noreply.hosted.weblate.org>\n"
 "Language-Team: Czech <https://hosted.weblate.org/projects/openexpress/"
@@ -8000,7 +8000,8 @@ msgid "On the Device"
 msgstr "V zařízení"
 
 #. TRANSLATORS: button above the apps on the device: installs every available app update
-#: openexpress/gui/apps_page.py
+#. TRANSLATORS: button above the maps on the device: installs the update of each
+#: openexpress/gui/apps_page.py openexpress/gui/maps_page.py
 #, python-brace-format
 msgid "Update All"
 msgstr "Aktualizovat vše"
@@ -9538,22 +9539,6 @@ msgstr "Přesto odebrat"
 msgid "Map Not Installed"
 msgstr "Mapa není nainstalována"
 
-#. TRANSLATORS: heading of an error: the one-time setup (files read from Garmin Express)
-#. is not done
-#: openexpress/gui/maps_page.py
-#, python-brace-format
-msgid "Setup Missing"
-msgstr "Chybí nastavení"
-
-#: openexpress/gui/maps_page.py
-#, python-brace-format
-msgid ""
-"Downloading maps needs data from the Garmin Express installer for Windows: "
-"choose it in Preferences (Choose Installer…)."
-msgstr ""
-"Ke stahování map jsou potřeba data z instalátoru Garmin Express pro Windows. "
-"Vyberte jej v Předvolbách (Vybrat instalátor…)."
-
 #. TRANSLATORS: progress while the free space on the device is read before a map is installed
 #: openexpress/gui/maps_page.py
 #, python-brace-format
@@ -9605,17 +9590,17 @@ msgstr "Aktualizovat {name}?"
 msgid "Install {name}?"
 msgstr "Nainstalovat {name}?"
 
-#. TRANSLATORS: progress of a map install ({name}: the map)
-#: openexpress/gui/maps_page.py
-#, python-brace-format
-msgid "Installing {name}…"
-msgstr "Instaluje se {name}…"
-
 #. TRANSLATORS: toast after a map of Garmin was installed; {name}: the map's name
 #: openexpress/gui/maps_page.py
 #, python-brace-format
 msgid "Copied {name}; unplug the device to load it"
 msgstr "Mapa {name} byla zkopírována. Odpojte zařízení, aby se mapa načetla"
+
+#. TRANSLATORS: progress of a map install ({name}: the map)
+#: openexpress/gui/maps_page.py
+#, python-brace-format
+msgid "Installing {name}…"
+msgstr "Instaluje se {name}…"
 
 #. TRANSLATORS: button that accepts the license agreement and installs the map or
 #. update
@@ -9645,6 +9630,57 @@ msgstr "Odstranit staré soubory map?"
 #, python-brace-format
 msgid "These files will be removed from the device:"
 msgstr "Tyto soubory budou ze zařízení odstraněny:"
+
+#. TRANSLATORS: heading of an error: the one-time setup (files read from Garmin Express)
+#. is not done
+#: openexpress/gui/maps_page.py
+#, python-brace-format
+msgid "Setup Missing"
+msgstr "Chybí nastavení"
+
+#: openexpress/gui/maps_page.py
+#, python-brace-format
+msgid ""
+"Downloading maps needs data from the Garmin Express installer for Windows: "
+"choose it in Preferences (Choose Installer…)."
+msgstr ""
+"Ke stahování map jsou potřeba data z instalátoru Garmin Express pro Windows. "
+"Vyberte jej v Předvolbách (Vybrat instalátor…)."
+
+#. TRANSLATORS: heading of the message after some of the updates were copied and
+#. others were not (the list says which and why)
+#: openexpress/gui/maps_page.py openexpress/gui/updates_page.py
+#, python-brace-format
+msgid "Not All Updates Installed"
+msgstr "Ne všechny aktualizace byly nainstalovány"
+
+#. TRANSLATORS: heading of the error message when installing an update failed
+#: openexpress/gui/maps_page.py openexpress/gui/updates_page.py
+#, python-brace-format
+msgid "Update Not Installed"
+msgstr "Aktualizace nebyla nainstalována"
+
+#: openexpress/gui/maps_page.py openexpress/gui/updates_page.py
+#, python-brace-format
+msgid "Files copied to the device."
+msgstr "Soubory byly zkopírovány do zařízení."
+
+#. TRANSLATORS: in the confirmation before installing updates: their size; {size}: e.g.
+#. "25.4 MB"
+#: openexpress/gui/maps_page.py openexpress/gui/updates_page.py
+#, python-brace-format
+msgid "Size: {size}"
+msgstr "Velikost: {size}"
+
+#: openexpress/gui/maps_page.py openexpress/gui/updates_page.py
+#, python-brace-format
+msgid "Install Updates?"
+msgstr "Nainstalovat aktualizace?"
+
+#: openexpress/gui/maps_page.py openexpress/gui/updates_page.py
+#, python-brace-format
+msgid "Installing Updates…"
+msgstr "Instalace aktualizací…"
 
 #. TRANSLATORS: the question before old map files are removed, under their names: "them" and
 #. "they" are those files
@@ -9871,7 +9907,8 @@ msgstr "Playlisty (.m3u, .m3u8)"
 msgid "About {size} will be copied to the device ({count} file already there)."
 msgid_plural ""
 "About {size} will be copied to the device ({count} files already there)."
-msgstr[0] "Do zařízení se zkopíruje přibližně {size} ({count} soubor už v něm je)."
+msgstr[0] ""
+"Do zařízení se zkopíruje přibližně {size} ({count} soubor už v něm je)."
 msgstr[1] ""
 "Do zařízení se zkopíruje přibližně {size} ({count} soubory už v něm jsou)."
 msgstr[2] ""
@@ -11946,24 +11983,6 @@ msgstr[2] ""
 "{count} doplňků není v zařízení nainstalováno; openExpress zatím nepodporuje "
 "instalaci doplňků"
 
-#. TRANSLATORS: heading of the message after some of the updates were copied and
-#. others were not (the list says which and why)
-#: openexpress/gui/updates_page.py
-#, python-brace-format
-msgid "Not All Updates Installed"
-msgstr "Ne všechny aktualizace byly nainstalovány"
-
-#: openexpress/gui/updates_page.py
-#, python-brace-format
-msgid "Files copied to the device."
-msgstr "Soubory byly zkopírovány do zařízení."
-
-#. TRANSLATORS: heading of the error message when installing an update failed
-#: openexpress/gui/updates_page.py
-#, python-brace-format
-msgid "Update Not Installed"
-msgstr "Aktualizace nebyla nainstalována"
-
 #. TRANSLATORS: the note of a group on the Updates page: updates whose folder the device
 #. hides from the file manager, which openExpress writes only over a direct USB connection
 #. and cannot open to this device; the rows say it in short
@@ -12025,23 +12044,6 @@ msgstr "Dokončit aktualizaci"
 #, python-brace-format
 msgid "Can be installed once the device has installed {name}"
 msgstr "Lze nainstalovat, jakmile zařízení nainstaluje {name}"
-
-#. TRANSLATORS: in the confirmation before installing updates: their size; {size}: e.g.
-#. "25.4 MB"
-#: openexpress/gui/updates_page.py
-#, python-brace-format
-msgid "Size: {size}"
-msgstr "Velikost: {size}"
-
-#: openexpress/gui/updates_page.py
-#, python-brace-format
-msgid "Installing Updates…"
-msgstr "Instalace aktualizací…"
-
-#: openexpress/gui/updates_page.py
-#, python-brace-format
-msgid "Install Updates?"
-msgstr "Nainstalovat aktualizace?"
 
 #. TRANSLATORS: marks a beta version of the device software
 #: openexpress/gui/updates_page.py
@@ -12205,6 +12207,39 @@ msgstr "Zařízení nebylo bezpečně odebráno"
 #, python-brace-format
 msgid "Ejecting the Device…"
 msgstr "Bezpečné odebírání zařízení…"
+
+#. TRANSLATORS: title of a notification: the updates started from the window are copied to
+#. the device ({device}: its name) and its cable can go out
+#: openexpress/gui/window_tasks.py
+#, fuzzy, python-brace-format
+#| msgid "Do not unplug the device"
+msgid "You can now unplug {device}"
+msgstr "Neodpojujte zařízení"
+
+#. TRANSLATORS: text of the notification "You can now unplug {device}"
+#: openexpress/gui/window_tasks.py
+#, python-brace-format
+msgid ""
+"The updates have been copied. The device will finish installing them after "
+"you unplug it and may restart."
+msgstr ""
+
+#. TRANSLATORS: title of a notification: of the updates of the device's software, maps or
+#. apps started from the window, one or more (or all) were not installed
+#: openexpress/gui/window_tasks.py
+#, fuzzy, python-brace-format
+#| msgid "{count} update was not installed:"
+#| msgid_plural "{count} updates were not installed:"
+msgid "Some updates were not installed"
+msgstr "{count} aktualizace nebyla nainstalována:"
+
+#. TRANSLATORS: text of the notification "Some updates were not installed"; a click on it
+#. opens the window of openExpress
+#: openexpress/gui/window_tasks.py
+#, fuzzy, python-brace-format
+#| msgid "Open openExpress and choose how to sync the device."
+msgid "Open openExpress to see what to do."
+msgstr "Otevřete openExpress a zvolte způsob synchronizace zařízení."
 
 #. TRANSLATORS: on the bar at the bottom of a device's view, for a few seconds after it
 #. is connected: the program reads from the device the crashes it logged
