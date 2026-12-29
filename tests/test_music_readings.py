@@ -366,12 +366,20 @@ def test_a_folder_on_this_computer_is_copied_to_and_removed_from_alike(tmp_path,
     assert list((st.root / "Music").iterdir()) == []
 
 
-def test_the_command_line_copies_with_one_listing(watch, device, tmp_path, monkeypatch):
+@pytest.fixture
+def add(watch, device, monkeypatch):
+    """`openexpress music add PATH --apply` on the watch; `playlist`: with --playlist."""
     from openexpress import cli
 
     monkeypatch.setattr(cli, "open_device", lambda args: (watch, device))
+    return lambda path, playlist=None: cli.cmd_music(types.SimpleNamespace(
+        music_cmd="add", paths=[str(path)], convert=False, kind=None, playlist=playlist,
+        verbose=False, apply=True))
+
+
+@pytest.mark.parametrize("playlist", [None, "Made up"])
+def test_the_command_line_copies_with_one_listing(watch, tmp_path, add, playlist):
     new_tracks(tmp_path, 3)
-    args = types.SimpleNamespace(music_cmd="add", paths=[str(tmp_path)], convert=False, kind=None,
-                                 playlist=None, verbose=False, apply=True)
-    assert cli.cmd_music(args) == 0
+    assert add(tmp_path, playlist) == 0
     assert watch.listings() == 1
+    assert ("Music/Made up.m3u8" in watch.files.tree) == bool(playlist)
