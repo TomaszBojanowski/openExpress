@@ -102,6 +102,15 @@ In**, and `openexpress login` says to run `openexpress setup --from-installer
 If the login window does not capture the ticket, use `openexpress login --manual`: you
 sign in using a regular browser and paste the final URL containing `ticket=ST-…`.
 
+If the sign-in window stays blank, sign in from a terminal instead:
+
+```bash
+flatpak run io.github.tomaszbojanowski.OpenExpress login --manual
+```
+
+It prints the address of the sign-in page. Open it in your browser, sign in, then paste the final
+URL, as above.
+
 Some checks need no sign-in: software updates, maps, safety cameras and the information about the
 device go to Garmin's update server without your account. When that server refuses one of them
 (HTTP 401 or 403), openExpress says `Garmin's server refused the request` and does not ask you to

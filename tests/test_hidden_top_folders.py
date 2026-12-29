@@ -1111,6 +1111,25 @@ def test_the_command_line_counts_what_the_window_counts_after_the_reading(offere
     assert storage.sessions == 2
 
 
+@pytest.mark.parametrize(("command", "times"), [("info", 0), ("diagnostics", 1), ("updates", 1)])
+def test_a_device_with_a_hidden_folder_is_counted_only_for_what_shows_or_keeps_it(
+        offered_to, monkeypatch, command, times):
+    """A count takes a slow device most of a minute: info shows none of it, and diagnostics
+    counts itself once it has read the hidden folder."""
+    from openexpress import cli, history
+
+    _with_types(offered_to)
+    storage = OverUsb(offered_to, navigator_session())
+    monkeypatch.setattr(cli, "open_storage", lambda args: storage)
+    assert main(["updates"]) == 0  # the device is known to hide .System from now on
+    hidden_folders.forget(storage)  # another connection
+    storage.usb.address = 8
+    counts, real = [], history.count
+    monkeypatch.setattr(history, "count", lambda *a: counts.append(1) or real(*a))
+    assert main([command]) == 0
+    assert storage.sessions == 2 and len(counts) == times
+
+
 @pytest.mark.parametrize("hidden", WATCHES.values(), ids=WATCHES)
 def test_a_watch_opens_no_session_for_a_command(device_root, hidden, monkeypatch):
     from openexpress import cli

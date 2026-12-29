@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: openexpress 0.14.0\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-27 03:02+0100\n"
+"POT-Creation-Date: 2026-12-27 21:09+0100\n"
 "PO-Revision-Date: 2026-12-09 21:35+0000\n"
 "Last-Translator: Sagi Mihaly <einschwerd@users.noreply.hosted.weblate.org>\n"
 "Language-Team: Hungarian <https://hosted.weblate.org/projects/openexpress/"
@@ -1477,6 +1477,16 @@ msgstr ""
 msgid "connection log on this computer"
 msgstr ""
 
+#. TRANSLATORS: while `openexpress diagnostics` adds up how much space each category of
+#. file takes on the device (the categories of the page Device Status)
+#. TRANSLATORS: on the bar at the bottom of the window, after the words of a task that
+#. waits for it ("Copying…"): the program adds up how much space each category of file
+#. takes on the device (the categories of the page Device Status)
+#: openexpress/cli.py openexpress/gui/window_tasks.py
+#, python-brace-format
+msgid "Counting Storage by Category…"
+msgstr ""
+
 #. TRANSLATORS: a kind of file in "Storage at the last connection: …" of `diagnostics`,
 #. lowercase, followed by its size
 #: openexpress/cli.py
@@ -1552,6 +1562,13 @@ msgstr[1] ""
 #: openexpress/cli.py
 #, python-brace-format
 msgid "Storage at the last connection: {sizes}"
+msgstr ""
+
+#. TRANSLATORS: on the page Device Status and in `openexpress diagnostics`: the space of
+#. each category of file on the device
+#: openexpress/cli.py openexpress/status.py
+#, python-brace-format
+msgid "Not counted yet"
 msgstr ""
 
 #: openexpress/cli.py
@@ -6561,6 +6578,16 @@ msgid_plural "Its activity journal, {count} activities, is deleted too."
 msgstr[0] ""
 msgstr[1] ""
 
+#. TRANSLATORS: added to the question before a device is forgotten: the copies openExpress
+#. made of its safety camera files before it updated them go too ("Restore…" and "Finish
+#. Update" on the Maps page need them)
+#: openexpress/forget.py
+#, python-brace-format
+msgid ""
+"Backups of the safety camera files will also be deleted. Without them, you "
+"cannot restore the previous files or finish an interrupted update."
+msgstr ""
+
 #. TRANSLATORS: why a file is still on the device after its removal: the device said it
 #. removed it, but the file is there
 #: openexpress/freeing.py
@@ -7243,7 +7270,8 @@ msgid "On the Device"
 msgstr ""
 
 #. TRANSLATORS: button above the apps on the device: installs every available app update
-#: openexpress/gui/apps_page.py
+#. TRANSLATORS: button above the maps on the device: installs the update of each
+#: openexpress/gui/apps_page.py openexpress/gui/maps_page.py
 #, python-brace-format
 msgid "Update All"
 msgstr ""
@@ -8700,20 +8728,6 @@ msgstr ""
 msgid "Map Not Installed"
 msgstr ""
 
-#. TRANSLATORS: heading of an error: the one-time setup (files read from Garmin Express)
-#. is not done
-#: openexpress/gui/maps_page.py
-#, python-brace-format
-msgid "Setup Missing"
-msgstr ""
-
-#: openexpress/gui/maps_page.py
-#, python-brace-format
-msgid ""
-"Downloading maps needs data from the Garmin Express installer for Windows: "
-"choose it in Preferences (Choose Installer…)."
-msgstr ""
-
 #. TRANSLATORS: progress while the free space on the device is read before a map is installed
 #: openexpress/gui/maps_page.py
 #, python-brace-format
@@ -8765,16 +8779,16 @@ msgstr ""
 msgid "Install {name}?"
 msgstr ""
 
-#. TRANSLATORS: progress of a map install ({name}: the map)
-#: openexpress/gui/maps_page.py
-#, python-brace-format
-msgid "Installing {name}…"
-msgstr ""
-
 #. TRANSLATORS: toast after a map of Garmin was installed; {name}: the map's name
 #: openexpress/gui/maps_page.py
 #, python-brace-format
 msgid "Copied {name}; unplug the device to load it"
+msgstr ""
+
+#. TRANSLATORS: progress of a map install ({name}: the map)
+#: openexpress/gui/maps_page.py
+#, python-brace-format
+msgid "Installing {name}…"
 msgstr ""
 
 #. TRANSLATORS: button that accepts the license agreement and installs the map or
@@ -8804,6 +8818,55 @@ msgstr ""
 #: openexpress/gui/maps_page.py
 #, python-brace-format
 msgid "These files will be removed from the device:"
+msgstr ""
+
+#. TRANSLATORS: heading of an error: the one-time setup (files read from Garmin Express)
+#. is not done
+#: openexpress/gui/maps_page.py
+#, python-brace-format
+msgid "Setup Missing"
+msgstr ""
+
+#: openexpress/gui/maps_page.py
+#, python-brace-format
+msgid ""
+"Downloading maps needs data from the Garmin Express installer for Windows: "
+"choose it in Preferences (Choose Installer…)."
+msgstr ""
+
+#. TRANSLATORS: heading of the message after some of the updates were copied and
+#. others were not (the list says which and why)
+#: openexpress/gui/maps_page.py openexpress/gui/updates_page.py
+#, python-brace-format
+msgid "Not All Updates Installed"
+msgstr ""
+
+#. TRANSLATORS: heading of the error message when installing an update failed
+#: openexpress/gui/maps_page.py openexpress/gui/updates_page.py
+#, python-brace-format
+msgid "Update Not Installed"
+msgstr ""
+
+#: openexpress/gui/maps_page.py openexpress/gui/updates_page.py
+#, python-brace-format
+msgid "Files copied to the device."
+msgstr ""
+
+#. TRANSLATORS: in the confirmation before installing updates: their size; {size}: e.g.
+#. "25.4 MB"
+#: openexpress/gui/maps_page.py openexpress/gui/updates_page.py
+#, python-brace-format
+msgid "Size: {size}"
+msgstr ""
+
+#: openexpress/gui/maps_page.py openexpress/gui/updates_page.py
+#, python-brace-format
+msgid "Install Updates?"
+msgstr ""
+
+#: openexpress/gui/maps_page.py openexpress/gui/updates_page.py
+#, python-brace-format
+msgid "Installing Updates…"
 msgstr ""
 
 #. TRANSLATORS: the question before old map files are removed, under their names: "them" and
@@ -9456,7 +9519,7 @@ msgstr ""
 
 #. TRANSLATORS: subtitle of a row of the cache in the preferences while its size is
 #. counted
-#: openexpress/gui/preferences.py
+#: openexpress/gui/preferences.py openexpress/status.py
 #, python-brace-format
 msgid "Counting…"
 msgstr ""
@@ -10325,27 +10388,6 @@ msgstr ""
 msgid "{size} used"
 msgstr ""
 
-#. TRANSLATORS: subtitle of "Category Details" of a device not connected, from the
-#. records: when its last connection counted them, e.g. "… connection, 2 days ago"
-#: openexpress/gui/status_page.py
-#, python-brace-format
-msgid "Counted at the last connection, {when}"
-msgstr ""
-
-#. TRANSLATORS: subtitle of "Category Details" after files were written to the device or
-#. removed from it (Free Up Space), e.g. "… change, just now"
-#: openexpress/gui/status_page.py
-#, python-brace-format
-msgid "Counted again after a change, {when}"
-msgstr ""
-
-#. TRANSLATORS: subtitle of "Category Details": when the kinds of file were counted,
-#. e.g. "… connected, 10 min ago"
-#: openexpress/gui/status_page.py
-#, python-brace-format
-msgid "Counted when the device was connected, {when}"
-msgstr ""
-
 #. TRANSLATORS: row of the page Device Status that opens to each kind of file
 #: openexpress/gui/status_page.py
 #, python-brace-format
@@ -10957,24 +10999,6 @@ msgid_plural ""
 msgstr[0] ""
 msgstr[1] ""
 
-#. TRANSLATORS: heading of the message after some of the updates were copied and
-#. others were not (the list says which and why)
-#: openexpress/gui/updates_page.py
-#, python-brace-format
-msgid "Not All Updates Installed"
-msgstr ""
-
-#: openexpress/gui/updates_page.py
-#, python-brace-format
-msgid "Files copied to the device."
-msgstr ""
-
-#. TRANSLATORS: heading of the error message when installing an update failed
-#: openexpress/gui/updates_page.py
-#, python-brace-format
-msgid "Update Not Installed"
-msgstr ""
-
 #. TRANSLATORS: the note of a group on the Updates page: updates whose folder the device
 #. hides from the file manager, which openExpress writes only over a direct USB connection
 #. and cannot open to this device; the rows say it in short
@@ -11021,23 +11045,6 @@ msgstr ""
 #: openexpress/gui/updates_page.py
 #, python-brace-format
 msgid "Can be installed once the device has installed {name}"
-msgstr ""
-
-#. TRANSLATORS: in the confirmation before installing updates: their size; {size}: e.g.
-#. "25.4 MB"
-#: openexpress/gui/updates_page.py
-#, python-brace-format
-msgid "Size: {size}"
-msgstr ""
-
-#: openexpress/gui/updates_page.py
-#, python-brace-format
-msgid "Installing Updates…"
-msgstr ""
-
-#: openexpress/gui/updates_page.py
-#, python-brace-format
-msgid "Install Updates?"
 msgstr ""
 
 #. TRANSLATORS: marks a beta version of the device software
@@ -11198,12 +11205,33 @@ msgstr ""
 msgid "Ejecting the Device…"
 msgstr ""
 
-#. TRANSLATORS: on the bar at the bottom of a device's view, once after it is connected:
-#. the program adds up how much space each category of file takes on the device (the
-#. categories of the page Device Status)
+#. TRANSLATORS: title of a notification: the updates started from the window are copied to
+#. the device ({device}: its name) and its cable can go out
 #: openexpress/gui/window_tasks.py
 #, python-brace-format
-msgid "Counting Storage by Category…"
+msgid "You can now unplug {device}"
+msgstr ""
+
+#. TRANSLATORS: text of the notification "You can now unplug {device}"
+#: openexpress/gui/window_tasks.py
+#, python-brace-format
+msgid ""
+"The updates have been copied. The device will finish installing them after "
+"you unplug it and may restart."
+msgstr ""
+
+#. TRANSLATORS: title of a notification: of the updates of the device's software, maps or
+#. apps started from the window, one or more (or all) were not installed
+#: openexpress/gui/window_tasks.py
+#, python-brace-format
+msgid "Some updates were not installed"
+msgstr ""
+
+#. TRANSLATORS: text of the notification "Some updates were not installed"; a click on it
+#. opens the window of openExpress
+#: openexpress/gui/window_tasks.py
+#, python-brace-format
+msgid "Open openExpress to see what to do."
 msgstr ""
 
 #. TRANSLATORS: on the bar at the bottom of a device's view, for a few seconds after it
@@ -15192,6 +15220,27 @@ msgstr ""
 msgid "URL signing data not found in {path}"
 msgstr ""
 
+#. TRANSLATORS: when the space of each category of file was counted; the program has
+#. written files to the device or removed some since, so the sizes may differ now; e.g.
+#. "Counted yesterday, 18:05, before the latest changes"
+#: openexpress/status.py
+#, python-brace-format
+msgid "Counted {when}, before the latest changes"
+msgstr ""
+
+#. TRANSLATORS: when the space of each category of file was counted, e.g. "Counted 10 min ago"
+#: openexpress/status.py
+#, python-brace-format
+msgid "Counted {when}"
+msgstr ""
+
+#. TRANSLATORS: on the page Device Status of a device not connected: the space of each
+#. category of file; "Device Status" is the name of that page
+#: openexpress/status.py
+#, python-brace-format
+msgid "Not counted yet; connect the device and open Device Status"
+msgstr ""
+
 #. TRANSLATORS: who made a file of Garmin Connect's queue: the open device
 #: openexpress/sync.py
 #, python-brace-format
@@ -15684,7 +15733,8 @@ msgstr ""
 msgid "In progress…"
 msgstr ""
 
-#. TRANSLATORS: title of a notification of the background sync, over what it did
+#. TRANSLATORS: title of a notification of a background sync that had errors, over what
+#. it did
 #: openexpress/watch.py
 #, python-brace-format
 msgid "{device} synced with errors"

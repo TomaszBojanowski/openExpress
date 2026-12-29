@@ -1028,15 +1028,18 @@ class GioStorage(Storage):
         return None if info is None else info.get_size()
 
     @_on_the_device
-    def _discard_partial(self, real_path: str) -> None:
+    def _discard_partial(self, real_path: str) -> bool:
         """After a copy that failed once it ran, deletes the file under the name only on
         evidence that the copy touched it: gio copy reported progress, or a file is there now
         where there was none or with another size. Otherwise it is the old file, untouched
-        (gio copy refused at once), and stays; a failed delete is only logged."""
+        (gio copy refused at once), and stays; a failed delete is only logged. Whether the copy
+        touched the device: also when the old file is gone and nothing took its place."""
         attempt = self._attempts.pop(real_path, None)
         now = self._size_now(real_path)
-        if now is None or attempt is None:
-            return  # nothing under the name, or nothing known of the copy
+        if attempt is None:
+            return False  # nothing known of the copy
+        if now is None:  # nothing under the name
+            return attempt.progressed or attempt.before is not None
         if attempt.progressed:
             touched = True
         elif attempt.before is _UNKNOWN or now is _UNKNOWN:
@@ -1049,13 +1052,14 @@ class GioStorage(Storage):
             touched = attempt.before is None or now != attempt.before
         if not touched:
             log.info("device: a failed copy left the file under its name as it was; kept")
-            return
+            return False
         try:
             self._delete(real_path)
         except DeviceLost:
             raise  # a stall stops what meets it: nothing more is asked of the device
         except Exception as e:  # noqa: BLE001 - cleanup after a failure: that one is reported
             log.warning("Cannot delete a partly copied file: %s", type(e).__name__)
+        return True
 
     def _copy_local(self, local: Path, real_path: str, progress, what: str) -> None:
         attempt = self._attempts.get(real_path)

@@ -1484,7 +1484,7 @@ def response(status=200, body=b"[]"):
 def caught_requests(monkeypatch) -> list:
     """Every request the HTTP library would send, as it would leave (its address with the query,
     its headers by their names in lower case, its body), caught: the answer is an empty list to
-    the store, else an empty object."""
+    the store, no updates to the update check, else an empty object."""
     import io
 
     import requests
@@ -1499,7 +1499,8 @@ def caught_requests(monkeypatch) -> list:
         resp = requests.Response()
         resp.request, resp.url, resp.status_code = request, request.url, 200
         resp.headers["Content-Type"] = "application/json"
-        resp.raw = io.BytesIO(b"[]" if "appstore" in request.url else b"{}")
+        resp.raw = io.BytesIO(b"[]" if "appstore" in request.url else b'{"updates": []}'
+                              if "device-software" in request.url else b"{}")
         return resp
 
     monkeypatch.setattr(requests.adapters.HTTPAdapter, "send", send)

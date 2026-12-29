@@ -54,7 +54,7 @@ PLACES = {
     "update-install": (None, "360 *; 620 *; 1000 *"),
     "update-install-all": (None, "360 *; 620 *; 1000 *"),
 }
-LANGUAGES = ("en", "pl", "de", "cs", "fr", "es")
+LANGUAGES = ("en", "pl", "de", "cs", "fr", "es", "sv")
 
 
 def _places(side, under):

@@ -310,6 +310,33 @@ def test_a_half_file_where_there_was_none_goes(device_root, tmp_path, monkeypatc
     assert not target.exists()
 
 
+@pytest.mark.parametrize(("before", "after", "told"), [
+    (None, b"ha", 1), (OLD, b"ha", 1), (OLD, None, 1), (OLD, OLD, 0), (None, None, 0)],
+    ids=["half a file", "half in place of the old", "the old one gone", "refused at once",
+         "refused, none before"])
+def test_a_failed_copy_is_told_only_when_it_changed_the_device(device_root, flatpak, before, after,
+                                                               told):
+    """What was counted before (history.note_written) is then from before a change, also when the
+    half file is deleted again: the old one is gone."""
+    target = device_root / "GARMIN" / "x.fit"
+    if before is not None:
+        target.write_bytes(before)
+
+    def fails(_src, dst):
+        if after is None:
+            dst.unlink(missing_ok=True)
+        else:
+            dst.write_bytes(after)
+        return subprocess.CompletedProcess(["gio"], 1, "", "Error copying file: unplugged")
+
+    flatpak.copy = fails
+    storage, heard = gio(device_root), []
+    storage.on_written = lambda: heard.append(1)
+    with pytest.raises(DeviceError):
+        storage.write("GARMIN/x.fit", b"half of it")
+    assert len(heard) == told and target.exists() is (after == OLD)
+
+
 # A folder or a file the device refuses: said so, with what helps
 
 REFUSED = "The device refused it; a device report helps find out why."

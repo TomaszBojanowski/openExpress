@@ -17,7 +17,12 @@ from fakes import COURSE, background_sync
 from fakes import window as stand_in
 
 from openexpress import history, paths, service
-from openexpress.device.storage import DeviceError, LocalStorage
+from openexpress.device.storage import (
+    CopyNotStarted,
+    DeviceDisconnected,
+    DeviceError,
+    LocalStorage,
+)
 from openexpress.device.xmldevice import parse
 
 UNIT = 1234567890  # the Id of DEVICE_XML
@@ -658,6 +663,53 @@ def test_a_background_sync_makes_the_count_an_older_one_only_when_it_wrote(root,
     clock.current += timedelta(minutes=1)
     assert background_sync(st, queue, monkeypatch) == [m["messageid"] for m in queue]
     assert history.last_count(history.read(UNIT).lines)[1] is bool(queue)
+
+
+@pytest.mark.parametrize("way", ["write", "write_file", "keep_partial"])
+@pytest.mark.parametrize("left", ["half a file", "nothing", "nothing begun"])
+def test_a_failed_write_makes_the_count_an_older_one_when_it_changed_the_device(
+        root, tmp_path, clock, way, left):
+    """`left`: a copy cut short, whose file the clean-up then deletes or not; one refused at
+    once; one that never started."""
+    st = Device(root)
+    history.note_connection(service.read_device(st, found_now=True), st)
+    clock.current += timedelta(minutes=1)
+
+    def fails(real_path, _data, _progress=None):
+        if left == "nothing begun":
+            raise CopyNotStarted("made-up: no copy command")
+        if left == "half a file":
+            (root / real_path).write_bytes(b"ha")
+        raise DeviceError("made-up failure")
+
+    st._write = st._write_file = fails
+    st._discard_partial = lambda _real_path: left == "half a file"
+    local = tmp_path / "a.fit"
+    local.write_bytes(b"half")
+    with pytest.raises(DeviceError):
+        if way == "write":
+            st.write("GARMIN/NewFiles/a.fit", b"half")
+        else:
+            st.write_file("GARMIN/NewFiles/a.fit", local, keep_partial=way == "keep_partial")
+    changed = left == "half a file" or (way == "keep_partial" and left == "nothing")
+    assert history.last_count(history.read(UNIT).lines)[1] is changed
+
+
+def test_a_failed_write_whose_clean_up_meets_a_lost_device_is_noted(root, clock):
+    st = Device(root)
+    history.note_connection(service.read_device(st, found_now=True), st)
+    clock.current += timedelta(minutes=1)
+
+    def fails(*_args):
+        raise DeviceError("made-up failure")
+
+    def lost(_real_path):
+        raise DeviceDisconnected
+
+    st._write, st._discard_partial = fails, lost
+    with pytest.raises(DeviceDisconnected):
+        st.write("GARMIN/NewFiles/a.fit", b"half")
+    assert history.last_count(history.read(UNIT).lines)[1]
 
 
 def test_a_write_is_noted_without_asking_the_device(root, clock):

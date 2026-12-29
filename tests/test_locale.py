@@ -42,7 +42,7 @@ def settings_file():
     (["de-DE"], "de_DE"),
     # A language without a country: the obvious country for a few, the rest as it is.
     (["de", "C"], "de_DE"), (["en"], "en_US"), (["pl"], "pl_PL"), (["fr"], "fr_FR"),
-    (["nb"], "nb"),
+    (["qaa"], "qaa"),  # a code for private use, which no translation will ever have
     (["C"], "en_US"), (["POSIX"], "en_US"), (["C.UTF-8", "C"], "en_US"), ([""], "en_US"),
     ([], "en_US"),
 ])
@@ -116,7 +116,8 @@ def test_garmin_s_servers_are_told_the_language_of_the_system(monkeypatch):
         ("de-DE", "de-DE"), ("de-DE", "de-DE")]
 
 
-WITH_A_COUNTRY = pytest.mark.parametrize("language, locale", [("es", "es_ES"), ("cs", "cs_CZ")])
+WITH_A_COUNTRY = pytest.mark.parametrize("language, locale", [("es", "es_ES"), ("cs", "cs_CZ"),
+                                                              ("sv", "sv_SE")])
 
 
 def chosen(monkeypatch, language) -> GarminClient:

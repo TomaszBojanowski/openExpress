@@ -9,11 +9,11 @@ import types
 from datetime import timedelta
 
 import pytest
-from fakes import RTL515_XML, UpdateServer
+from fakes import RTL515_XML, UpdateServer, response
 from fakes import window as stand_in
 
 from openexpress import answers
-from openexpress.connect import GarminClient
+from openexpress.connect import ApiError, GarminClient
 from openexpress.settings import Settings
 
 UNIT = 3000000003
@@ -40,6 +40,36 @@ def test_the_device_page_and_its_page_share_one_software_check(server):
     client.software_updates(XML, include_reinstalls=True)  # the row of the device page
     client.software_updates(XML, include_reinstalls=True)  # the page Updates
     assert _paths(server) == ["v1/updates"]
+
+
+@pytest.mark.parametrize("answer", [{}, [], None, "none", {"updates": None}, {"message": "later"}])
+def test_an_answer_without_a_list_of_updates_is_a_failed_check_and_is_not_kept(server, answer):
+    """The server lists the updates also when it has none for the device (an empty list): an
+    answer without the list is never taken for "up to date", and the next check asks again."""
+    client = _client(server)
+    server.answer = answer
+    with pytest.raises(ApiError, match="Software update check: .* does not understand"):
+        client.software_updates(XML)
+    server.answer = {"Updates": []}
+    assert client.software_updates(XML) == {"updates": []}
+
+
+def test_an_empty_answer_about_updates_is_a_failed_check(server, monkeypatch):
+    empty = response(204, b"")
+    monkeypatch.setattr(server, "request", lambda *_a, **_kw: empty)
+    with pytest.raises(ApiError, match="Software update check"):
+        _client(server).software_updates(XML)
+
+
+def test_the_command_line_never_says_up_to_date_after_an_answer_without_a_list(
+        server, device_root, monkeypatch, capsys):
+    from openexpress import cli
+
+    server.answer = {}
+    monkeypatch.setattr(cli, "GarminClient", lambda _settings: _client(server))
+    assert cli.main(["--lang", "en", "--path", str(device_root), "updates"]) == 1
+    said = capsys.readouterr()
+    assert "up to date" not in said.out and "Software update check" in said.err
 
 
 def test_the_device_page_and_its_page_share_one_map_check(server):

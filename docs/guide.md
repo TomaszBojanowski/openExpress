@@ -964,8 +964,8 @@ name; a slow answer is noted too.
 
 ### Languages
 
-The interface is available in English, Polish, German, Czech, French and Spanish (untranslated texts
-stay in English). The language follows the system locale; you can override it:
+The interface is available in English, Polish, German, Czech, French, Spanish and Swedish
+(untranslated texts stay in English). The language follows the system locale; you can override it:
 
 - in the window: main menu (☰) → Preferences → Language → **Interface Language** (after the
   application is restarted),

@@ -119,14 +119,14 @@ NOTED_AFTER_READING = ("diagnostics", "report")
 READS_HIDDEN_ITSELF = ("maps", "updates")
 
 
-def _read_hidden(st, dev, needed=(), why: str = "", inside=()) -> bool:
+def _read_hidden(st, dev, needed=(), why: str = "", inside=(), count: bool = True) -> bool:
     """Read once a command, through a session of its own, the folders of the device's top level
     that ordinary MTP does not show which `needed` names (updates, maps) or the device is known
     to hide, with what its GarminDevice.xml names under them, and the folders `inside` folders
     that are seen whose files the file manager does not show (updates.session_folders;
     hidden_folders.still_to_read): what the window reads, so that both count and compare the
     same; once read, the line of this connection in the device's log counted again, as the
-    window counts it. Whether it read now."""
+    window counts it, unless not `count`. Whether it read now."""
     if hidden_folders.busy_failures(st):
         return False  # refused as busy: not asked again within a command, as any failure
     folders = hidden_folders.still_to_read(st, dev, needed, inside=inside)
@@ -135,7 +135,7 @@ def _read_hidden(st, dev, needed=(), why: str = "", inside=()) -> bool:
     with _progress() as progress:
         listing = hidden_folders.read(st, folders, why, progress=progress,
                                       unit_id=getattr(dev, "unit_id", None))
-    if listing.state == hidden_folders.READ and getattr(dev, "unit_id", None):
+    if count and listing.state == hidden_folders.READ and getattr(dev, "unit_id", None):
         from openexpress import history
 
         try:
@@ -171,7 +171,8 @@ def open_device(args) -> tuple[Storage, GarminDevice]:
     dev = service.read_device(st, found_now=not args.path, refuse=refuse)
     if not args.path and command not in READS_HIDDEN_ITSELF:
         # Before anything counts it: the folders it is known to hide, as the window reads them.
-        _read_hidden(st, dev, why="the device is known to hide them")
+        # Not counted here: a command that shows the count counts it itself (diagnostics).
+        _read_hidden(st, dev, why="the device is known to hide them", count=False)
     if not args.path and command not in NOTED_AFTER_READING:
         from openexpress import history
 

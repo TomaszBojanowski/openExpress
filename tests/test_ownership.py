@@ -558,7 +558,8 @@ def test_commands_without_the_account_do_not_check(device_root, xdg, monkeypatch
         [{"unitid": OTHER}], auth=False,
         UnitUploadSettings=response(body={"unittypename": "fitness", "datatypes": []}),
         # Before "api/": the first route that matches the address answers.
-        **{"api/maps/": response(body={"maps": []}), "api/": response(body={})})
+        **{"api/maps/": response(body={"maps": []}),
+           "api/device-software/": response(body={"updates": []}), "api/": response(body={})})
 
     def no_login(settings, need_auth):
         if need_auth:
