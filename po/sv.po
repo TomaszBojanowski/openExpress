@@ -8,7 +8,7 @@ msgstr ""
 "Project-Id-Version: openexpress 0.23.0\n"
 "Report-Msgid-Bugs-To: \n"
 "POT-Creation-Date: 2026-12-27 21:09+0100\n"
-"PO-Revision-Date: 2026-12-28 16:43+0000\n"
+"PO-Revision-Date: 2026-12-29 02:29+0000\n"
 "Last-Translator: Daniel Nylander "
 "<yeagersthlm2@users.noreply.hosted.weblate.org>\n"
 "Language-Team: Swedish <https://hosted.weblate.org/projects/openexpress/"
@@ -1108,7 +1108,7 @@ msgstr "{count} saknas i kopian"
 #, python-brace-format
 msgid "{count} position would change ({kinds}):"
 msgid_plural "{count} positions would change ({kinds}):"
-msgstr[0] "{count} positioner skulle ändras ({kinds}):"
+msgstr[0] "{count} position skulle ändras ({kinds}):"
 msgstr[1] "{count} positioner skulle ändras ({kinds}):"
 
 #: openexpress/ciq.py
