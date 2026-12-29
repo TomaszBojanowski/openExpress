@@ -1401,3 +1401,49 @@ def test_an_empty_error_log_has_no_entries(device):
     missed = []
     diagnostics.read_errors(st, missed=missed)
     assert missed == []
+
+
+@pytest.mark.parametrize("known", [True, False], ids=["at a known place", "looked for"])
+@pytest.mark.parametrize("refused, why", [
+    (False, "wrong format, JSONDecodeError, 26 B"),
+    (True, "read error, DeviceError, 26 B"),
+])
+def test_the_log_says_why_an_error_log_was_not_read(device_root, monkeypatch, caplog, known,
+                                                    refused, why):
+    from openexpress.device.storage import DeviceError
+
+    caplog.set_level("INFO", logger="openexpress.diagnostics")
+    where = device_root / "Garmin" / "Debug"
+    where.mkdir(parents=True, exist_ok=True)
+    (where / "err_log.txt").write_bytes(b"made-up words, no JSON: 77")
+    st = LocalStorage(device_root)
+
+    def read(_path):
+        raise DeviceError("Cannot read mtp://made-up/err_log.txt")
+
+    if refused:
+        monkeypatch.setattr(st, "read", read)
+        monkeypatch.setattr(st, "read_at", read)
+    missed = []
+    real = st.resolve("Garmin/Debug/err_log.txt")
+    assert diagnostics.read_errors(st, {real: 26} if known else None, missed) == []
+    assert missed == ["err_log.txt"]
+    assert [r.getMessage() for r in caplog.records] == [
+        f"diagnostics: err_log.txt not read ({why})"]
+
+
+def test_the_log_of_a_folder_not_listed_says_a_read_error_without_a_size(device_root, monkeypatch,
+                                                                         caplog):
+    from openexpress.device.storage import FolderNotRead
+
+    caplog.set_level("INFO", logger="openexpress.diagnostics")
+    st = LocalStorage(device_root)
+
+    def not_listed(_path, strict=False):
+        raise FolderNotRead("Cannot list GARMIN")
+
+    monkeypatch.setattr(st, "size", not_listed)
+    diagnostics.read_errors(st)
+    assert [r.getMessage() for r in caplog.records] == [
+        f"diagnostics: {name} not read (read error, FolderNotRead)"
+        for name in ("err_log.txt", "err_log.bak")]

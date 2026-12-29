@@ -170,6 +170,14 @@ def parse_err_log(data: bytes, source: str = "", strict: bool = False) -> list[E
     return out
 
 
+def _why_unread(e: DeviceError, size: int | None) -> str:
+    """For the log: never the words of the error (an MTP address) nor of the file."""
+    damaged = isinstance(e.__cause__, ValueError)  # parse_err_log
+    said = [f"wrong format, {type(e.__cause__).__name__}" if damaged
+            else f"read error, {type(e).__name__}"]
+    return ", ".join(said + ([applog.size(size)] if size is not None else []))
+
+
 def read_errors(storage: Storage, at: dict[str, int] | None = None,
                 missed: list[str] | None = None,
                 present: list[str] | None = None) -> list[ErrorEntry]:
@@ -193,10 +201,11 @@ def read_errors(storage: Storage, at: dict[str, int] | None = None,
         except DeviceLost:
             raise
         except DeviceError as e:
-            log.info("diagnostics: %s not read (%s)", name, type(e).__name__)
+            log.info("diagnostics: %s not read (%s)", name, _why_unread(e, size))
             missed.append(name)
     for path in ERR_LOGS if at is None else ():
         name = posixpath.basename(path)
+        size = None
         try:
             # A folder that cannot be listed: not read (missed), never "no error log".
             size = storage.size(path, strict=True)
@@ -211,7 +220,7 @@ def read_errors(storage: Storage, at: dict[str, int] | None = None,
         except DeviceLost:
             raise
         except DeviceError as e:
-            log.info("diagnostics: %s not read (%s)", name, type(e).__name__)
+            log.info("diagnostics: %s not read (%s)", name, _why_unread(e, size))
             missed.append(name)
     return sorted(out, key=lambda e: e.at or datetime.min, reverse=True)
 
