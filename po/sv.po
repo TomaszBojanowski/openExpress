@@ -8,7 +8,7 @@ msgstr ""
 "Project-Id-Version: openexpress 0.23.0\n"
 "Report-Msgid-Bugs-To: \n"
 "POT-Creation-Date: 2026-12-28 18:55+0100\n"
-"PO-Revision-Date: 2026-12-29 02:29+0000\n"
+"PO-Revision-Date: 2026-12-29 09:14+0000\n"
 "Last-Translator: Daniel Nylander "
 "<yeagersthlm2@users.noreply.hosted.weblate.org>\n"
 "Language-Team: Swedish <https://hosted.weblate.org/projects/openexpress/"
@@ -2029,7 +2029,7 @@ msgstr[1] "Skulle skriva {path} ({count} punkter)"
 msgid "Dry run: nothing was written. Add --apply to write it."
 msgid_plural "Dry run: nothing was written. Add --apply to write them."
 msgstr[0] "Provkörning: inget skrevs. Lägg till --apply för att skriva det."
-msgstr[1] "Provkörning: inget skrevs. Lägg till --apply för att skriva det."
+msgstr[1] "Provkörning: inget skrevs. Lägg till --apply för att skriva dem."
 
 #: openexpress/cli.py openexpress/device/gio_storage.py
 #: openexpress/device/storage.py
@@ -8541,8 +8541,8 @@ msgid ""
 "If the device is not locked and is not asking for anything, unplug the cable "
 "and plug it in again."
 msgstr ""
-"Om enheten inte är låst och inte frågar efter något, koppla från kabeln och "
-"anslut den igen."
+"Om enheten inte är låst och inte begär något, koppla loss kabeln och anslut "
+"den igen."
 
 #. TRANSLATORS: the same, after the sentence about a PIN, which names the device already
 #: openexpress/gui/detection.py
@@ -8551,8 +8551,8 @@ msgid ""
 "If it is not locked and is not asking for anything, unplug the cable and "
 "plug it in again."
 msgstr ""
-"Om enheten inte är låst och inte frågar efter något, koppla från kabeln och "
-"anslut den igen."
+"Om enheten inte är låst och inte begär något, koppla loss kabeln och anslut "
+"den igen."
 
 #: openexpress/gui/detection.py
 #, python-brace-format
