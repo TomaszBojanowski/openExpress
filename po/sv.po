@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: openexpress 0.23.0\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-27 21:09+0100\n"
+"POT-Creation-Date: 2026-12-28 18:55+0100\n"
 "PO-Revision-Date: 2026-12-29 02:29+0000\n"
 "Last-Translator: Daniel Nylander "
 "<yeagersthlm2@users.noreply.hosted.weblate.org>\n"
@@ -99,13 +99,13 @@ msgid "Hiking"
 msgstr "Vandring"
 
 #: openexpress/activities.py
-#, ignore-same, python-brace-format
+#, python-brace-format
 msgctxt "sport"
 msgid "Multisport"
 msgstr "Multisport"
 
 #: openexpress/activities.py
-#, ignore-reused, python-brace-format
+#, python-brace-format
 msgctxt "sport"
 msgid "Paddling"
 msgstr "Paddling"
@@ -135,13 +135,13 @@ msgid "Snowshoeing"
 msgstr "Snöskovandring"
 
 #: openexpress/activities.py
-#, ignore-multiple-capital, python-brace-format
+#, python-brace-format
 msgctxt "sport"
 msgid "Stand-up paddleboarding"
 msgstr "Paddling på ståbräda"
 
 #: openexpress/activities.py
-#, ignore-reused, python-brace-format
+#, python-brace-format
 msgctxt "sport"
 msgid "Kayaking"
 msgstr "Kajakpaddling"
@@ -309,7 +309,7 @@ msgid "3. Paste the URL: "
 msgstr "3. Klistra in URL:en: "
 
 #: openexpress/auth/sso.py
-#, ignore-end-stop, python-brace-format
+#, python-brace-format
 msgid "The given URL has no ticket=ST-… parameter"
 msgstr "Den angivna URL:en saknar parametern ticket=ST-…"
 
@@ -417,14 +417,14 @@ msgstr "Kartor"
 
 #. TRANSLATORS: a part of the cache in `openexpress cache`: downloaded device software
 #: openexpress/cache.py
-#, ignore-reused, python-brace-format
+#, python-brace-format
 msgid "Software updates"
 msgstr "Programuppdateringar"
 
 #. TRANSLATORS: a part of the cache in `openexpress cache`: downloaded pictures of devices
 #. and icons of apps
 #: openexpress/cache.py
-#, ignore-reused, python-brace-format
+#, python-brace-format
 msgid "Pictures and icons"
 msgstr "Bilder och ikoner"
 
@@ -438,13 +438,13 @@ msgstr "Svar från Garmin-servern"
 #. TRANSLATORS: a part of the cache in `openexpress cache`: OpenStreetMap tiles under the
 #. maps of activities
 #: openexpress/cache.py
-#, ignore-reused, python-brace-format
+#, python-brace-format
 msgid "Activity map tiles"
 msgstr "Aktivitetskartornas rutor"
 
 #. TRANSLATORS: a part of the cache in `openexpress cache`: files on their way to the device
 #: openexpress/cache.py
-#, ignore-reused, python-brace-format
+#, python-brace-format
 msgid "Temporary files"
 msgstr "Tillfälliga filer"
 
@@ -560,8 +560,10 @@ msgid ""
 msgid_plural ""
 "Wrote {names} to the device; they will be installed after the device is "
 "unplugged."
-msgstr[0] "Skrev {names} till enheten. Det installeras när enheten kopplas från."
-msgstr[1] "Skrev {names} till enheten. De installeras när enheten kopplas från."
+msgstr[0] ""
+"Skrev {names} till enheten. Det installeras när enheten kopplas från."
+msgstr[1] ""
+"Skrev {names} till enheten. De installeras när enheten kopplas från."
 
 #: openexpress/ciq.py
 #, python-brace-format
@@ -1082,7 +1084,8 @@ msgstr ""
 #, python-brace-format
 msgid ""
 "Cannot make a copy of the app list ({name}): {error}. Nothing was changed."
-msgstr "Kan inte skapa en kopia av applistan ({name}): {error}. Inget ändrades."
+msgstr ""
+"Kan inte skapa en kopia av applistan ({name}): {error}. Inget ändrades."
 
 #. TRANSLATORS: how a copy of the app list differs from the order on the device
 #: openexpress/ciq.py
@@ -1117,7 +1120,7 @@ msgid "{position}: {new} (now: {old})"
 msgstr "{position}: {new} (nu: {old})"
 
 #: openexpress/ciq.py openexpress/cli.py openexpress/music.py
-#, ignore-same, ignore-same-plurals, python-brace-format
+#, python-brace-format
 msgid "… and {count} more"
 msgid_plural "… and {count} more"
 msgstr[0] "… och {count} till"
@@ -1440,7 +1443,8 @@ msgstr ""
 #: openexpress/cli.py
 #, python-brace-format
 msgid "update file not installed by the device: {name} {version} ({size})"
-msgstr "uppdateringsfil som enheten inte installerat: {name} {version} ({size})"
+msgstr ""
+"uppdateringsfil som enheten inte installerat: {name} {version} ({size})"
 
 #. TRANSLATORS: `diagnostics --free-space`: an update the device will install, its file
 #. kept; {file}: the name of the file on the device
@@ -1616,7 +1620,8 @@ msgid "Connection log on this computer: {count} connection, the first on {day}"
 msgid_plural ""
 "Connection log on this computer: {count} connections, the first on {day}"
 msgstr[0] "Anslutningslogg på datorn: {count} anslutning, den första den {day}"
-msgstr[1] "Anslutningslogg på datorn: {count} anslutningar, den första den {day}"
+msgstr[1] ""
+"Anslutningslogg på datorn: {count} anslutningar, den första den {day}"
 
 #: openexpress/cli.py
 #, python-brace-format
@@ -1710,7 +1715,7 @@ msgid "USB drive ({name})"
 msgstr "USB-enhet ({name})"
 
 #: openexpress/cli.py
-#, ignore-reused, python-brace-format
+#, python-brace-format
 msgid "USB drive"
 msgstr "USB-enhet"
 
@@ -1934,8 +1939,10 @@ msgstr "Ingen aktivitetsjournal för denna enhet."
 msgid "Would delete every activity journal on this computer: {count} activity."
 msgid_plural ""
 "Would delete every activity journal on this computer: {count} activities."
-msgstr[0] "Skulle ta bort alla aktivitetsjournaler på datorn: {count} aktivitet."
-msgstr[1] "Skulle ta bort alla aktivitetsjournaler på datorn: {count} aktiviteter."
+msgstr[0] ""
+"Skulle ta bort alla aktivitetsjournaler på datorn: {count} aktivitet."
+msgstr[1] ""
+"Skulle ta bort alla aktivitetsjournaler på datorn: {count} aktiviteter."
 
 #: openexpress/cli.py
 #, python-brace-format
@@ -1943,7 +1950,8 @@ msgid "Would delete the activity journal of {device}: {count} activity."
 msgid_plural ""
 "Would delete the activity journal of {device}: {count} activities."
 msgstr[0] "Skulle ta bort aktivitetsjournalen för {device}: {count} aktivitet."
-msgstr[1] "Skulle ta bort aktivitetsjournalen för {device}: {count} aktiviteter."
+msgstr[1] ""
+"Skulle ta bort aktivitetsjournalen för {device}: {count} aktiviteter."
 
 #: openexpress/cli.py
 #, python-brace-format
@@ -2017,7 +2025,7 @@ msgstr[0] "Skulle skriva {path} ({count} punkt)"
 msgstr[1] "Skulle skriva {path} ({count} punkter)"
 
 #: openexpress/cli.py
-#, ignore-same, ignore-same-plurals, python-brace-format
+#, python-brace-format
 msgid "Dry run: nothing was written. Add --apply to write it."
 msgid_plural "Dry run: nothing was written. Add --apply to write them."
 msgstr[0] "Provkörning: inget skrevs. Lägg till --apply för att skriva det."
@@ -2549,7 +2557,7 @@ msgstr[1] "Tog bort {count} säkerhetskopior."
 
 #. TRANSLATORS: a date and an hour, e.g. 2026-10-14 23:41
 #: openexpress/cli.py openexpress/i18n.py openexpress/netstatus.py
-#, ignore-reused, python-brace-format
+#, python-brace-format
 msgctxt "date and hour"
 msgid "{date} {time}"
 msgstr "{date} {time}"
@@ -2740,7 +2748,8 @@ msgstr "Säkerhetskopierar {device} till {path}"
 msgid "Dry run: about {count} file would be copied. Add --apply."
 msgid_plural "Dry run: about {count} files would be copied. Add --apply."
 msgstr[0] "Provkörning: cirka {count} fil skulle kopieras. Lägg till --apply."
-msgstr[1] "Provkörning: cirka {count} filer skulle kopieras. Lägg till --apply."
+msgstr[1] ""
+"Provkörning: cirka {count} filer skulle kopieras. Lägg till --apply."
 
 #: openexpress/cli.py
 #, python-brace-format
@@ -2804,7 +2813,7 @@ msgstr[0] "Uppdatering kopierad, väntar på att enheten installerar den:"
 msgstr[1] "Uppdateringar kopierade, väntar på att enheten installerar dem:"
 
 #: openexpress/cli.py
-#, ignore-reused, python-brace-format
+#, python-brace-format
 msgid "Ejecting the device…"
 msgstr "Matar ut enheten …"
 
@@ -3599,8 +3608,8 @@ msgid ""
 "Dry run: nothing was downloaded, activated or written. Add --apply, and --"
 "accept-license to accept the license above."
 msgstr ""
-"Provkörning: inget hämtades, aktiverades eller skrevs. Lägg till --apply "
-"och --accept-license för att godkänna licensen ovan."
+"Provkörning: inget hämtades, aktiverades eller skrevs. Lägg till --apply och "
+"--accept-license för att godkänna licensen ovan."
 
 #: openexpress/cli.py
 #, python-brace-format
@@ -4269,7 +4278,8 @@ msgstr[1] "Aktivitetstid tillagd: under en minut de senaste {days} dagarna"
 msgid "Activity time gained: today {today} · last {days} day {total}"
 msgid_plural "Activity time gained: today {today} · last {days} days {total}"
 msgstr[0] "Aktivitetstid tillagd: idag {today} · senaste {days} dagen {total}"
-msgstr[1] "Aktivitetstid tillagd: idag {today} · senaste {days} dagarna {total}"
+msgstr[1] ""
+"Aktivitetstid tillagd: idag {today} · senaste {days} dagarna {total}"
 
 #. TRANSLATORS: `openexpress courses`: the points of a track of a GPX file (not its
 #. waypoints)
@@ -4368,7 +4378,7 @@ msgid "Saved locations on the device: {count}"
 msgstr "Sparade platser på enheten: {count}"
 
 #: openexpress/cli.py
-#, ignore-same-plurals, python-brace-format
+#, python-brace-format
 msgid "Course: {names}"
 msgid_plural "Courses: {names}"
 msgstr[0] "Bana: {names}"
@@ -4424,8 +4434,8 @@ msgstr "{model} finns redan på Garmin-kontot {account}."
 msgid ""
 "{model} ({part}, software {version}) is not on the Garmin account {account}."
 msgstr ""
-"{model} ({part}, programvara {version}) finns inte på Garmin-kontot {account}"
-"."
+"{model} ({part}, programvara {version}) finns inte på Garmin-kontot "
+"{account}."
 
 #: openexpress/cli.py
 #, python-brace-format
@@ -5181,8 +5191,8 @@ msgstr "målkatalog (standard: {path})"
 msgid ""
 "how many of the newest backups to keep (default: {count}; 0 keeps them all)"
 msgstr ""
-"hur många av de senaste säkerhetskopiorna som ska behållas (standard: {count}"
-". 0 behåller alla)"
+"hur många av de senaste säkerhetskopiorna som ska behållas (standard: "
+"{count}. 0 behåller alla)"
 
 #: openexpress/cli.py
 #, python-brace-format
@@ -5744,7 +5754,8 @@ msgstr "ta i stället bort menyposten, ikonen och tjänsten"
 #: openexpress/cli.py
 #, python-brace-format
 msgid "a folder with a copy of a device's files, instead of a connected device"
-msgstr "en mapp med en kopia av en enhets filer i stället för en ansluten enhet"
+msgstr ""
+"en mapp med en kopia av en enhets filer i stället för en ansluten enhet"
 
 #: openexpress/cli.py
 #, python-brace-format
@@ -5776,9 +5787,9 @@ msgid ""
 "gi gir1.2-gtk-4.0 gir1.2-adw-1), then run the command again."
 msgstr ""
 "openExpress kräver PyGObject med GTK 4 och libadwaita. Installera dem "
-"(Fedora: sudo dnf install python3-gobject gtk4 libadwaita, Arch: sudo "
-"pacman -S python-gobject gtk4 libadwaita, Debian och Ubuntu: sudo apt "
-"install python3-gi gir1.2-gtk-4.0 gir1.2-adw-1) och kör sedan kommandot igen."
+"(Fedora: sudo dnf install python3-gobject gtk4 libadwaita, Arch: sudo pacman "
+"-S python-gobject gtk4 libadwaita, Debian och Ubuntu: sudo apt install "
+"python3-gi gir1.2-gtk-4.0 gir1.2-adw-1) och kör sedan kommandot igen."
 
 #: openexpress/cli.py
 #, python-brace-format
@@ -5998,7 +6009,7 @@ msgstr "Kontots plats"
 #. TRANSLATORS: the name of a request to Garmin's server, shown before its error
 #. ("Primary training device: network error (…)")
 #: openexpress/connect.py openexpress/service.py
-#, ignore-reused, python-brace-format
+#, python-brace-format
 msgctxt "server request"
 msgid "Primary training device"
 msgstr "Primär träningsenhet"
@@ -6006,7 +6017,7 @@ msgstr "Primär träningsenhet"
 #. TRANSLATORS: the name of a request to Garmin's server, shown before its error
 #. ("Primary wearable: network error (…)")
 #: openexpress/connect.py
-#, ignore-reused, python-brace-format
+#, python-brace-format
 msgctxt "server request"
 msgid "Primary wearable"
 msgstr "Primär bärbar enhet"
@@ -6214,7 +6225,8 @@ msgstr[1] ""
 #: openexpress/courses.py openexpress/ownmaps.py
 #, python-brace-format
 msgid "A file named {name} is already on the device; nothing is overwritten."
-msgstr "En fil med namnet {name} finns redan på enheten. Ingenting skrivs över."
+msgstr ""
+"En fil med namnet {name} finns redan på enheten. Ingenting skrivs över."
 
 #: openexpress/courses.py
 #, python-brace-format
@@ -6509,8 +6521,8 @@ msgid ""
 "To report it, choose “{item}” in the main menu."
 msgstr ""
 "openExpress fungerar med enheter som ansluts som medieenheter (MTP) eller "
-"USB-diskar. Den här använder en annan anslutning. Ansluten: {name} (USB {id})"
-". Välj ”{item}” i huvudmenyn för att rapportera den."
+"USB-diskar. Den här använder en annan anslutning. Ansluten: {name} (USB "
+"{id}). Välj ”{item}” i huvudmenyn för att rapportera den."
 
 #: openexpress/device/gio_storage.py openexpress/gui/app.py
 #: openexpress/gui/window_tasks.py
@@ -6528,8 +6540,8 @@ msgid ""
 "To report it, run openexpress report."
 msgstr ""
 "openExpress fungerar med enheter som ansluts som medieenheter (MTP) eller "
-"USB-diskar. Den här använder en annan anslutning. Ansluten: {name} (USB {id})"
-". Kör openexpress report för att rapportera den."
+"USB-diskar. Den här använder en annan anslutning. Ansluten: {name} (USB "
+"{id}). Kör openexpress report för att rapportera den."
 
 #: openexpress/device/gio_storage.py
 #, python-brace-format
@@ -6684,7 +6696,7 @@ msgid "The device is starting. Try again in a moment."
 msgstr "Enheten startar. Försök igen om en stund."
 
 #: openexpress/device/gio_storage.py
-#, ignore-reused, python-brace-format
+#, python-brace-format
 msgid "The device is starting…"
 msgstr "Enheten startar …"
 
@@ -7308,13 +7320,13 @@ msgstr "Enheten sparar inga aktiviteter"
 
 #: openexpress/gui/activities_page.py openexpress/gui/activities_since.py
 #: openexpress/gui/app.py
-#, ignore-reused, python-brace-format
+#, python-brace-format
 msgid "Reading Activities…"
 msgstr "Läser aktiviteter …"
 
 #. TRANSLATORS: button below the rows of the Activities page: read the next ones
 #: openexpress/gui/activities_page.py
-#, ignore-same, ignore-same-plurals, python-brace-format
+#, python-brace-format
 msgid "Show {count} More"
 msgid_plural "Show {count} More"
 msgstr[0] "Visa {count} till"
@@ -7708,7 +7720,7 @@ msgstr "Anslut din enhet"
 #. TRANSLATORS: a device connected as a USB drive, not over MTP
 #: openexpress/gui/app.py openexpress/gui/detection.py
 #: openexpress/gui/device_page.py
-#, ignore-reused, python-brace-format
+#, python-brace-format
 msgid "USB Drive"
 msgstr "USB-disk"
 
@@ -7846,7 +7858,8 @@ msgstr "På ditt Garmin-konto"
 #: openexpress/gui/apps_page.py
 #, python-brace-format
 msgid "Apps you added in the Connect IQ Store (website or phone)"
-msgstr "Appar som du lagt till i Connect IQ Store (webbplatsen eller telefonen)"
+msgstr ""
+"Appar som du lagt till i Connect IQ Store (webbplatsen eller telefonen)"
 
 #: openexpress/gui/apps_page.py
 #, python-brace-format
@@ -8031,8 +8044,10 @@ msgstr "Återställer ordningen …"
 msgid "openExpress installs it only if you allow its new permissions."
 msgid_plural ""
 "openExpress installs them only if you allow their new permissions."
-msgstr[0] "openExpress installerar den bara om du tillåter dess nya behörigheter."
-msgstr[1] "openExpress installerar dem bara om du tillåter deras nya behörigheter."
+msgstr[0] ""
+"openExpress installerar den bara om du tillåter dess nya behörigheter."
+msgstr[1] ""
+"openExpress installerar dem bara om du tillåter deras nya behörigheter."
 
 #. TRANSLATORS: button of the confirmation about new permissions: skip the apps that
 #. ask for them and install or update only the others
@@ -8313,8 +8328,10 @@ msgstr[1] "{count} brytpunkter"
 #, python-brace-format
 msgid "{count} file waiting – unplug the device so it can import it"
 msgid_plural "{count} files waiting – unplug the device so it can import them"
-msgstr[0] "{count} fil väntar – koppla från enheten så att den kan importera den"
-msgstr[1] "{count} filer väntar – koppla från enheten så att den kan importera dem"
+msgstr[0] ""
+"{count} fil väntar – koppla från enheten så att den kan importera den"
+msgstr[1] ""
+"{count} filer väntar – koppla från enheten så att den kan importera dem"
 
 #. TRANSLATORS: heading of the confirmation before a course or a GPX file waiting for the device
 #. is removed from it
@@ -8338,7 +8355,7 @@ msgstr "Kopiera brytpunkterna till enheten?"
 
 #. TRANSLATORS: heading of the confirmation before a GPX file is copied to the device
 #: openexpress/gui/courses_page.py
-#, ignore-same-plurals, python-brace-format
+#, python-brace-format
 msgid "Copy the Course to the Device?"
 msgid_plural "Copy the Courses to the Device?"
 msgstr[0] "Kopiera banan till enheten?"
@@ -8548,7 +8565,7 @@ msgid "This takes a moment after the cable is plugged in."
 msgstr "Det tar en liten stund efter att kabeln anslutits."
 
 #: openexpress/gui/detection.py
-#, ignore-reused, python-brace-format
+#, python-brace-format
 msgid "Device Starting…"
 msgstr "Enheten startar …"
 
@@ -8557,7 +8574,8 @@ msgstr "Enheten startar …"
 msgid ""
 "Connect your Garmin device with a USB cable. It will be detected "
 "automatically."
-msgstr "Anslut din Garmin-enhet med en USB-kabel. Den identifieras automatiskt."
+msgstr ""
+"Anslut din Garmin-enhet med en USB-kabel. Den identifieras automatiskt."
 
 #. TRANSLATORS: title while a drive ejected by openExpress is still plugged in
 #: openexpress/gui/detection.py
@@ -8617,7 +8635,7 @@ msgstr "Säkerhetskopian är ofullständig"
 #. TRANSLATORS: Garmin's name of the setting (in Polish its manuals say "Podstawowe urządzenie
 #. noszone na ciele")
 #: openexpress/gui/device_page.py openexpress/gui/start_window.py
-#, ignore-reused, python-brace-format
+#, python-brace-format
 msgid "Primary Wearable"
 msgstr "Primär bärbar enhet"
 
@@ -8869,7 +8887,7 @@ msgstr "Logga ut"
 #. TRANSLATORS: title of the row with the Garmin account's primary training
 #. device (the main source of performance and training data)
 #: openexpress/gui/device_page.py
-#, ignore-reused, python-brace-format
+#, python-brace-format
 msgid "Primary Training Device"
 msgstr "Primär träningsenhet"
 
@@ -9655,7 +9673,8 @@ msgid "About {size} will be copied to the device ({count} file already there)."
 msgid_plural ""
 "About {size} will be copied to the device ({count} files already there)."
 msgstr[0] "Ungefär {size} kopieras till enheten ({count} fil finns redan där)."
-msgstr[1] "Ungefär {size} kopieras till enheten ({count} filer finns redan där)."
+msgstr[1] ""
+"Ungefär {size} kopieras till enheten ({count} filer finns redan där)."
 
 #. TRANSLATORS: in the question before music is copied, some of it converted to MP3
 #. first; {size}: e.g. 1.2 GB
@@ -9693,7 +9712,8 @@ msgstr[1] "{count} spår"
 msgid "{count} file to copy ({size}), {already} already on the device"
 msgid_plural "{count} files to copy ({size}), {already} already on the device"
 msgstr[0] "{count} fil att kopiera ({size}), {already} finns redan på enheten"
-msgstr[1] "{count} filer att kopiera ({size}), {already} finns redan på enheten"
+msgstr[1] ""
+"{count} filer att kopiera ({size}), {already} finns redan på enheten"
 
 #. TRANSLATORS: a line of the question before a playlist is added, when none of its
 #. files is on the device yet; {size}: their size, e.g. 1.2 GB
@@ -9904,14 +9924,14 @@ msgstr ""
 
 #. TRANSLATORS: row of the cache in the preferences: downloaded device software
 #: openexpress/gui/preferences.py
-#, ignore-reused, python-brace-format
+#, python-brace-format
 msgid "Software Updates"
 msgstr "Programuppdateringar"
 
 #. TRANSLATORS: row of the cache in the preferences: downloaded pictures of devices and icons
 #. of apps
 #: openexpress/gui/preferences.py
-#, ignore-reused, python-brace-format
+#, python-brace-format
 msgid "Pictures and Icons"
 msgstr "Bilder och ikoner"
 
@@ -9925,13 +9945,13 @@ msgstr "Svar från Garmins servrar"
 #. TRANSLATORS: row of the cache in the preferences: OpenStreetMap tiles under the maps of
 #. activities
 #: openexpress/gui/preferences.py
-#, ignore-reused, python-brace-format
+#, python-brace-format
 msgid "Activity Map Tiles"
 msgstr "Kartrutor för aktiviteter"
 
 #. TRANSLATORS: row of the cache in the preferences: files on their way to the device
 #: openexpress/gui/preferences.py
-#, ignore-reused, python-brace-format
+#, python-brace-format
 msgid "Temporary Files"
 msgstr "Tillfälliga filer"
 
@@ -10058,7 +10078,7 @@ msgstr "Starta om programmet för att ändra språk"
 #. TRANSLATORS: a noun: group in the preferences with the Garmin Express installer the
 #. application key is read from
 #: openexpress/gui/preferences.py
-#, ignore-reused, python-brace-format
+#, python-brace-format
 msgid "Setup"
 msgstr "Konfiguration"
 
@@ -10695,7 +10715,7 @@ msgstr "Att synkronisera"
 
 #. TRANSLATORS: a chip on the tile of a device in mass storage mode
 #: openexpress/gui/start.py
-#, ignore-reused, python-brace-format
+#, python-brace-format
 msgctxt "chip"
 msgid "USB drive"
 msgstr "USB-disk"
@@ -11110,7 +11130,7 @@ msgstr[1] "{count} dumpar, den senaste behålls"
 #. TRANSLATORS: the title of the row of an update file in "Free Up Space": the update's
 #. name and version, e.g. "GPS software 6.20"; what became of it is the subtitle
 #: openexpress/gui/status_page.py
-#, ignore-same, python-brace-format
+#, python-brace-format
 msgid "{name} {version}"
 msgstr "{name} {version}"
 
@@ -11630,8 +11650,8 @@ msgid ""
 "openExpress could not read the folder {folder} this time; use “{button}” to "
 "try once more"
 msgstr ""
-"openExpress kunde inte läsa mappen {folder} den här gången. Använd ”{button}"
-"” för att försöka igen"
+"openExpress kunde inte läsa mappen {folder} den här gången. Använd "
+"”{button}” för att försöka igen"
 
 #. TRANSLATORS: on the Updates page, a line under its heading, without a full stop;
 #. {folder}: a folder the device hides from the file manager, e.g. .System
@@ -11763,7 +11783,8 @@ msgid "{count} component already on the device; useful for troubleshooting"
 msgid_plural ""
 "{count} components already on the device; useful for troubleshooting"
 msgstr[0] "{count} komponent finns redan på enheten. Användbart vid felsökning"
-msgstr[1] "{count} komponenter finns redan på enheten. Användbart vid felsökning"
+msgstr[1] ""
+"{count} komponenter finns redan på enheten. Användbart vid felsökning"
 
 #. TRANSLATORS: button
 #: openexpress/gui/updates_page.py
@@ -11780,7 +11801,7 @@ msgstr "Mata ut"
 #. TRANSLATORS: title of the Updates page: updates openExpress copied are on the
 #. device, which was unplugged since and has not installed them
 #: openexpress/gui/updates_page.py
-#, ignore-same-plurals, python-brace-format
+#, python-brace-format
 msgid "Update Not Installed by the Device"
 msgid_plural "Updates Not Installed by the Device"
 msgstr[0] "Uppdateringen installerades inte av enheten"
@@ -11873,7 +11894,7 @@ msgid "Device Not Ejected"
 msgstr "Enheten matades inte ut"
 
 #: openexpress/gui/updates_page.py
-#, ignore-reused, python-brace-format
+#, python-brace-format
 msgid "Ejecting the Device…"
 msgstr "Matar ut enheten …"
 
@@ -12087,18 +12108,19 @@ msgstr ""
 "den igen hjälper inte. En enhetsrapport kan hjälpa dig att förstå varför."
 
 #: openexpress/gui/words.py
-#, ignore-same-plurals, python-brace-format
+#, python-brace-format
 msgid "Update ready: eject the device to install it"
 msgid_plural "Updates ready: eject the device to install them"
 msgstr[0] "Uppdateringen är klar. Mata ut enheten för att installera den"
 msgstr[1] "Uppdateringarna är klara. Mata ut enheten för att installera dem"
 
 #: openexpress/gui/words.py
-#, ignore-same-plurals, python-brace-format
+#, python-brace-format
 msgid "Update ready: unplug the device to install it"
 msgid_plural "Updates ready: unplug the device to install them"
 msgstr[0] "Uppdateringen är klar. Koppla från enheten för att installera den"
-msgstr[1] "Uppdateringarna är klara. Koppla från enheten för att installera dem"
+msgstr[1] ""
+"Uppdateringarna är klara. Koppla från enheten för att installera dem"
 
 #. TRANSLATORS: the state of the updates, without a full stop
 #: openexpress/gui/words.py
@@ -12288,13 +12310,13 @@ msgstr "Ledigt utrymme efter kopiering: {free}"
 #. TRANSLATORS: the time of an activity in hours and minutes ("1 h 02 min")
 #. TRANSLATORS: a length of time in hours and minutes
 #: openexpress/gui/words.py openexpress/i18n.py
-#, ignore-same, python-brace-format
+#, python-brace-format
 msgid "{hours} h {minutes} min"
 msgstr "{hours} h {minutes} min"
 
 #. TRANSLATORS: a length of time in minutes
 #: openexpress/gui/words.py openexpress/i18n.py openexpress/readings.py
-#, ignore-same, python-brace-format
+#, python-brace-format
 msgid "{minutes} min"
 msgstr "{minutes} min"
 
@@ -12374,7 +12396,7 @@ msgid "This activity has no summary"
 msgstr "Aktiviteten saknar sammanfattning"
 
 #: openexpress/gui/words.py
-#, ignore-reused, python-brace-format
+#, python-brace-format
 msgid "Reading the Activity…"
 msgstr "Läser aktiviteten …"
 
@@ -12416,7 +12438,8 @@ msgid "The device {names} stopped responding. Unplug it and plug it in again."
 msgid_plural ""
 "The devices {names} stopped responding. Unplug them and plug them in again."
 msgstr[0] "Enheten {names} slutade svara. Koppla från den och anslut den igen."
-msgstr[1] "Enheterna {names} slutade svara. Koppla från dem och anslut dem igen."
+msgstr[1] ""
+"Enheterna {names} slutade svara. Koppla från dem och anslut dem igen."
 
 #. TRANSLATORS: the same banner, when the name of a device is not known
 #: openexpress/gui/words.py
@@ -12699,7 +12722,7 @@ msgstr "Aktiviteter per dag"
 #. TRANSLATORS: January, above the calendar of the year on the Activities page: as short as
 #. your language allows, at most 5 characters
 #: openexpress/gui/words.py
-#, ignore-same, python-brace-format
+#, python-brace-format
 msgctxt "month"
 msgid "Jan"
 msgstr "jan"
@@ -12707,7 +12730,7 @@ msgstr "jan"
 #. TRANSLATORS: February, above the calendar of the year on the Activities page: as short as
 #. your language allows, at most 5 characters
 #: openexpress/gui/words.py
-#, ignore-same, python-brace-format
+#, python-brace-format
 msgctxt "month"
 msgid "Feb"
 msgstr "feb"
@@ -12715,7 +12738,7 @@ msgstr "feb"
 #. TRANSLATORS: March, above the calendar of the year on the Activities page: as short as
 #. your language allows, at most 5 characters
 #: openexpress/gui/words.py
-#, ignore-same, python-brace-format
+#, python-brace-format
 msgctxt "month"
 msgid "Mar"
 msgstr "mars"
@@ -12723,7 +12746,7 @@ msgstr "mars"
 #. TRANSLATORS: April, above the calendar of the year on the Activities page: as short as
 #. your language allows, at most 5 characters
 #: openexpress/gui/words.py
-#, ignore-same, python-brace-format
+#, python-brace-format
 msgctxt "month"
 msgid "Apr"
 msgstr "apr"
@@ -12731,7 +12754,7 @@ msgstr "apr"
 #. TRANSLATORS: May, above the calendar of the year on the Activities page: as short as
 #. your language allows, at most 5 characters
 #: openexpress/gui/words.py
-#, ignore-same, python-brace-format
+#, python-brace-format
 msgctxt "month"
 msgid "May"
 msgstr "maj"
@@ -12739,7 +12762,7 @@ msgstr "maj"
 #. TRANSLATORS: June, above the calendar of the year on the Activities page: as short as
 #. your language allows, at most 5 characters
 #: openexpress/gui/words.py
-#, ignore-same, python-brace-format
+#, python-brace-format
 msgctxt "month"
 msgid "Jun"
 msgstr "juni"
@@ -12747,7 +12770,7 @@ msgstr "juni"
 #. TRANSLATORS: July, above the calendar of the year on the Activities page: as short as
 #. your language allows, at most 5 characters
 #: openexpress/gui/words.py
-#, ignore-same, python-brace-format
+#, python-brace-format
 msgctxt "month"
 msgid "Jul"
 msgstr "juli"
@@ -12755,7 +12778,7 @@ msgstr "juli"
 #. TRANSLATORS: August, above the calendar of the year on the Activities page: as short as
 #. your language allows, at most 5 characters
 #: openexpress/gui/words.py
-#, ignore-same, python-brace-format
+#, python-brace-format
 msgctxt "month"
 msgid "Aug"
 msgstr "aug"
@@ -12763,7 +12786,7 @@ msgstr "aug"
 #. TRANSLATORS: September, above the calendar of the year on the Activities page: as short as
 #. your language allows, at most 5 characters
 #: openexpress/gui/words.py
-#, ignore-same, python-brace-format
+#, python-brace-format
 msgctxt "month"
 msgid "Sep"
 msgstr "sep"
@@ -12771,7 +12794,7 @@ msgstr "sep"
 #. TRANSLATORS: October, above the calendar of the year on the Activities page: as short as
 #. your language allows, at most 5 characters
 #: openexpress/gui/words.py
-#, ignore-same, python-brace-format
+#, python-brace-format
 msgctxt "month"
 msgid "Oct"
 msgstr "okt"
@@ -12779,7 +12802,7 @@ msgstr "okt"
 #. TRANSLATORS: November, above the calendar of the year on the Activities page: as short as
 #. your language allows, at most 5 characters
 #: openexpress/gui/words.py
-#, ignore-same, python-brace-format
+#, python-brace-format
 msgctxt "month"
 msgid "Nov"
 msgstr "nov"
@@ -12787,7 +12810,7 @@ msgstr "nov"
 #. TRANSLATORS: December, above the calendar of the year on the Activities page: as short as
 #. your language allows, at most 5 characters
 #: openexpress/gui/words.py
-#, ignore-same, python-brace-format
+#, python-brace-format
 msgctxt "month"
 msgid "Dec"
 msgstr "dec"
@@ -12986,13 +13009,13 @@ msgstr "{speed} km/h"
 #. TRANSLATORS: a heart rate in beats a minute ("148 bpm"), in Garmin Connect's unit
 #. (Polish keeps "bpm")
 #: openexpress/gui/words.py
-#, ignore-same, python-brace-format
+#, python-brace-format
 msgid "{rate} bpm"
 msgstr "{rate} slag/min"
 
 #. TRANSLATORS: the calories of an activity ("520 kcal")
 #: openexpress/gui/words.py
-#, ignore-same, python-brace-format
+#, python-brace-format
 msgid "{calories} kcal"
 msgstr "{calories} kcal"
 
@@ -13176,7 +13199,7 @@ msgid "Steps"
 msgstr "Steg"
 
 #: openexpress/gui/words.py
-#, ignore-reused, python-brace-format
+#, python-brace-format
 msgctxt "activity detail"
 msgid "Heart Rate"
 msgstr "Puls"
@@ -13237,19 +13260,19 @@ msgstr "{average} °C ({low}–{high} °C)"
 
 #. TRANSLATORS: a respiration rate, breaths a minute ("24 brpm")
 #: openexpress/gui/words.py
-#, ignore-same, python-brace-format
+#, python-brace-format
 msgid "{rate} brpm"
 msgstr "{rate} andetag/min"
 
 #. TRANSLATORS: the average respiration rate and its range ("24 brpm (15–38)")
 #: openexpress/gui/words.py
-#, ignore-same, python-brace-format
+#, python-brace-format
 msgid "{average} brpm ({low}–{high})"
 msgstr "{average} andetag/min ({low}–{high})"
 
 #. TRANSLATORS: the heart rates of a zone (made up: "118–140 bpm")
 #: openexpress/gui/words.py
-#, ignore-same, python-brace-format
+#, python-brace-format
 msgid "{low}–{high} bpm"
 msgstr "{low}–{high} slag/min"
 
@@ -13473,7 +13496,7 @@ msgstr "Färger"
 #. TRANSLATORS: the switch above the chart of an activity, and under its map (what colours
 #. the track)
 #: openexpress/gui/words.py
-#, ignore-reused, python-brace-format
+#, python-brace-format
 msgctxt "activity chart"
 msgid "Heart rate"
 msgstr "Puls"
@@ -13532,7 +13555,7 @@ msgstr "mph"
 
 #. TRANSLATORS: the unit on top of the axis of the chart of an activity
 #: openexpress/gui/words.py
-#, ignore-same, python-brace-format
+#, python-brace-format
 msgctxt "chart unit"
 msgid "bpm"
 msgstr "slag/min"
@@ -14072,7 +14095,7 @@ msgstr "nyss"
 
 #. TRANSLATORS: how long ago, in minutes
 #: openexpress/i18n.py
-#, ignore-same, ignore-same-plurals, python-brace-format
+#, python-brace-format
 msgid "{n} min ago"
 msgid_plural "{n} min ago"
 msgstr[0] "för {n} min sedan"
@@ -14080,7 +14103,7 @@ msgstr[1] "för {n} min sedan"
 
 #. TRANSLATORS: how long ago, in hours
 #: openexpress/i18n.py
-#, ignore-same, ignore-same-plurals, python-brace-format
+#, python-brace-format
 msgid "{n} h ago"
 msgid_plural "{n} h ago"
 msgstr[0] "för {n} timme sedan"
@@ -14131,7 +14154,7 @@ msgstr ","
 
 #. TRANSLATORS: a length of time in minutes and seconds
 #: openexpress/i18n.py
-#, ignore-same, python-brace-format
+#, python-brace-format
 msgid "{minutes} min {seconds} s"
 msgstr "{minutes} min {seconds} s"
 
@@ -14447,7 +14470,8 @@ msgstr "Mappen {folder} lästes inte via en direkt USB-anslutning."
 #: openexpress/maps.py
 #, python-brace-format
 msgid "{path} is {size}: a file over 4 GiB cannot be sent to the device."
-msgstr "{path} är {size}: en fil större än 4 GiB kan inte skickas till enheten."
+msgstr ""
+"{path} är {size}: en fil större än 4 GiB kan inte skickas till enheten."
 
 #. TRANSLATORS: {name}: a map; Garmin's server activated it and gave an unlock file without
 #. saying where it goes on the device, so the map is refused before the device changes
@@ -14791,7 +14815,7 @@ msgstr "Datorns klocka går fel"
 
 #. TRANSLATORS: the parts of Garmin's servers, in the popover of the server state button
 #: openexpress/netstatus.py
-#, ignore-same, python-brace-format
+#, python-brace-format
 msgid "Garmin Connect"
 msgstr "Garmin Connect"
 
@@ -14817,7 +14841,7 @@ msgstr "kl. {time}"
 
 #. TRANSLATORS: the time of an answer on another day: "answered at 2026-10-14 23:41"
 #: openexpress/netstatus.py
-#, ignore-reused, python-brace-format
+#, python-brace-format
 msgid "at {date} {time}"
 msgstr "{date} kl. {time}"
 
@@ -14929,8 +14953,8 @@ msgid ""
 "The name {name} cannot be used: only letters, digits, spaces and . _ - ( ) "
 "are allowed, and it must end with .img."
 msgstr ""
-"Namnet {name} kan inte användas. Bara bokstäver, siffror, blanksteg och . "
-"_ - ( ) är tillåtna och namnet måste sluta med .img."
+"Namnet {name} kan inte användas. Bara bokstäver, siffror, blanksteg och . _ "
+"- ( ) är tillåtna och namnet måste sluta med .img."
 
 #: openexpress/ownmaps.py
 #, python-brace-format
@@ -15298,8 +15322,8 @@ msgid ""
 "it was written to the device, and openExpress does not send it again on its "
 "own."
 msgstr ""
-"Aktiveringen av region {number} gav inget användbart svar till openExpress ("
-"{error}). Det är därför okänt om Garmins server räknade den. Inget skrevs "
+"Aktiveringen av region {number} gav inget användbart svar till openExpress "
+"({error}). Det är därför okänt om Garmins server räknade den. Inget skrevs "
 "till enheten och openExpress skickar inte begäran igen på egen hand."
 
 #. TRANSLATORS: why an activation's answer cannot be used; fills {error} of "The
@@ -15411,7 +15435,8 @@ msgstr ""
 #, python-brace-format
 msgid ""
 "Several Garmin devices are connected as USB drives. Connect only one of them."
-msgstr "Flera Garmin-enheter är anslutna som USB-diskar. Anslut bara en av dem."
+msgstr ""
+"Flera Garmin-enheter är anslutna som USB-diskar. Anslut bara en av dem."
 
 #: openexpress/service.py
 #, python-brace-format
@@ -15419,8 +15444,8 @@ msgid ""
 "Could not check whether this device belongs to your Garmin account "
 "({error}). Nothing was synced."
 msgstr ""
-"Det gick inte att kontrollera om enheten tillhör ditt Garmin-konto ({error})"
-". Inget synkroniserades."
+"Det gick inte att kontrollera om enheten tillhör ditt Garmin-konto "
+"({error}). Inget synkroniserades."
 
 #: openexpress/service.py
 #, python-brace-format
@@ -15436,10 +15461,10 @@ msgstr ""
 "Enheten är inte registrerad på ditt Garmin-konto. Logga in på kontot den "
 "tillhör eller lägg till den på ditt konto. Du kan lägga till den här (Lägg "
 "till på kontot i fönstret, openexpress register på kommandoraden, "
-"experimentellt) eller i Garmin Connect (mobilappen eller connect.garmin.com)"
-". Det räcker inte att registrera produkten på garmin.com. Om den redan är "
-"tillagd kontrollerar du att Garmin Connect-appen på telefonen och "
-"openExpress är inloggade på samma konto."
+"experimentellt) eller i Garmin Connect (mobilappen eller "
+"connect.garmin.com). Det räcker inte att registrera produkten på garmin.com. "
+"Om den redan är tillagd kontrollerar du att Garmin Connect-appen på "
+"telefonen och openExpress är inloggade på samma konto."
 
 #: openexpress/service.py
 #, python-brace-format
@@ -15461,7 +15486,8 @@ msgstr ""
 #: openexpress/service.py
 #, python-brace-format
 msgid "the upload consent could not be checked; try again later"
-msgstr "Medgivandet för uppladdning kunde inte kontrolleras. Försök igen senare"
+msgstr ""
+"Medgivandet för uppladdning kunde inte kontrolleras. Försök igen senare"
 
 #. TRANSLATORS: under "Last Sync": nothing was uploaded, and why
 #: openexpress/service.py
@@ -15968,8 +15994,8 @@ msgid ""
 "This device was also synced by openExpress (Flatpak), last on {date}; files "
 "it sent are not sent again"
 msgstr ""
-"Den här enheten synkroniserades också av openExpress (Flatpak), senast {date}"
-". Filer som den skickade skickas inte igen"
+"Den här enheten synkroniserades också av openExpress (Flatpak), senast "
+"{date}. Filer som den skickade skickas inte igen"
 
 #: openexpress/service.py
 #, python-brace-format
@@ -16227,7 +16253,7 @@ msgstr ""
 #. Connect, beside its filling bar and "Stop Waiting": as short as it can be, it has to fit
 #. the narrowest window whole ("TrueUp: 4 min 59 s…"; the whole sentence is its tooltip)
 #: openexpress/trueup.py
-#, ignore-same, python-brace-format
+#, python-brace-format
 msgid "TrueUp: {time}…"
 msgstr "TrueUp: {time} …"
 
@@ -16237,7 +16263,7 @@ msgid "TrueUp: waiting for Garmin Connect…"
 msgstr "TrueUp: väntar på Garmin Connect …"
 
 #: openexpress/updates.py
-#, ignore-newline-count, python-brace-format
+#, python-brace-format
 msgid ""
 "\n"
 "To finish the installation:\n"
@@ -16406,7 +16432,7 @@ msgstr "Programvara"
 
 #. TRANSLATORS: kind of update
 #: openexpress/updates.py
-#, ignore-reused, python-brace-format
+#, python-brace-format
 msgid "Configuration"
 msgstr "Konfiguration"
 
@@ -16753,7 +16779,8 @@ msgstr ""
 
 #: openexpress/data/io.github.tomaszbojanowski.OpenExpress.metainfo.xml.in
 msgid "Upload new activities, sleep, HRV and other data to Garmin Connect"
-msgstr "Ladda upp nya aktiviteter, sömn, HRV och andra data till Garmin Connect"
+msgstr ""
+"Ladda upp nya aktiviteter, sömn, HRV och andra data till Garmin Connect"
 
 #: openexpress/data/io.github.tomaszbojanowski.OpenExpress.metainfo.xml.in
 msgid ""
