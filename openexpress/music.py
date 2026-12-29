@@ -15,6 +15,7 @@ import posixpath
 import re
 import shutil
 from collections.abc import Callable
+from contextlib import nullcontext
 from dataclasses import dataclass, field, replace
 from pathlib import Path
 
@@ -484,15 +485,13 @@ def copy(plan: CopyPlan, storage: Storage,
     user's own ("Copying music · 3 of 25 · 120 MB of 1.2 GB"). Of the tracks converted
     (convert_tracks) the MP3s are copied, then removed from this computer, also when it
     fails."""
-    if plan.folder is None:
-        with storage.one_writing():
-            return _copy(plan, storage, progress)
-    with cache.using():
+    with cache.using() if plan.folder else nullcontext():
         try:
             with storage.one_writing():
                 return _copy(plan, storage, progress)
         finally:
-            shutil.rmtree(plan.folder, ignore_errors=True)
+            if plan.folder:
+                shutil.rmtree(plan.folder, ignore_errors=True)
 
 
 def _copy(plan: CopyPlan, storage: Storage,
@@ -718,7 +717,7 @@ def kept_lines(kept: list[str]) -> list[str]:
 def _remove_emptied(storage: Storage, removed: list[str], roots: list[str]) -> list[str]:
     """The folders the removal of the files `removed` left empty, removed: only the folders of
     those files and the folders above them, strictly below a folder of `roots` (never one of
-    those, nor anything above), the deepest first, each only once a listing of it now finds it
+    those, nor anything above), the deepest first, each only once its listing is
     empty; never a folder no removed file was in (one empty before stays). Over MTP and on a USB
     drive alike (Storage.remove_empty_folder: never recursive; over MTP the folder is listed again
     first). Never in a hidden folder: none whose path has a name beginning with a dot (.System of

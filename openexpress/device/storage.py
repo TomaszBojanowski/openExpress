@@ -281,7 +281,7 @@ class Storage(ABC):
 
     def _keep(self, listed: dict[str, list[Entry]], folders, changes: int, free: int) -> None:
         self._kept = None
-        if self.free_space() != free or self._changing_now or self._changes != changes:
+        if self.free_space() != free:
             return
         tops = tuple(f.strip("/").casefold() + "/" for f in folders)
         self._kept = changes, free, {real: entries for real, entries in listed.items()
