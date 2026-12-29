@@ -271,8 +271,11 @@ def storage_by_kind(device: GarminDevice, storage: Storage, stop: threading.Even
                     ) -> tuple[dict[str, int], int | None, int | None]:
     """The space each kind of file takes (count) with "system", the rest of the used space,
     and the capacity and the free space: at the connection and later alike."""
+    from openexpress import music
+
     capacity, free = space(storage)
-    kinds = count(device, storage, stop)
+    with storage.one_reading(music.kind_roots(device)):  # shared with the page Music
+        kinds = count(device, storage, stop)
     # The rest of the used space only when every kind was counted, else it would hold the kind
     # left out.
     if capacity is not None and free is not None and _declared(device) <= kinds.keys():

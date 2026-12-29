@@ -4233,9 +4233,10 @@ def cmd_music(args) -> int:
         can_convert = [] if args.convert else music.formats(tracks.converted or [])
         if args.convert:
             tracks = tracks.converted or tracks
-        plan = music.plan_copy(tracks, dev, st, tracks.left_out)
-        # Asked before anything is copied: a device without playlists refuses it here.
-        replaces = bool(args.playlist) and music.replaces_playlist(dev, st, args.playlist)
+        with st.one_reading(music.kind_roots(dev), anew=True):
+            plan = music.plan_copy(tracks, dev, st, tracks.left_out)
+            # Asked before anything is copied: a device without playlists refuses it here.
+            replaces = bool(args.playlist) and music.replaces_playlist(dev, st, args.playlist)
         size = music.about_size(plan.size, plan.about)
         if plan.already:
             print(ngettext("Found {count} playable file; {to_copy} to copy ({size}), "

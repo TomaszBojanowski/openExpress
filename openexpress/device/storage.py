@@ -178,6 +178,8 @@ class Storage(ABC):
     # The changes of the device's files (_changing): begun or ended so far, and under way.
     _changes = 0
     _changing_now = 0
+    # Kept after a reading (one_reading): its changes, free space and listings.
+    _kept: tuple[int, int, dict[str, list[Entry]]] | None = None
     _changes_lock = threading.Lock()
 
     def _in_use(self):
@@ -243,38 +245,65 @@ class Storage(ABC):
         return None
 
     @contextmanager
-    def one_reading(self):
+    def one_reading(self, kept=(), anew=False, writing=False):
         """A reading of the device as one, in this thread: each folder listed once, what it
         asks of the folder again answered from that listing (over MTP each listing is a round
         trip). A change of the device's files through this storage, from any thread, and a
         session of our own (which may write) have what is asked after them listed anew; a
-        folder that could not be listed is asked again. Nothing is kept after the block; a
-        block within it is part of it."""
+        folder that could not be listed is asked again. A block within it is part of it.
+
+        `kept`: the folders whose listings, and of those under them, stay for the next reading,
+        while nothing was written through this storage and the device tells the same free space
+        (another program's files change it). It is asked at the end too: a device that went may
+        have ended a listing early without an error. `anew`: what was kept is not used."""
         held = self._reading()
         if held.listed is not None:
             yield
             return
-        held.listed, held.changes = {}, self._changes
+        free = self.free_space() if kept or writing else None
+        held.listed, held.changes, held.writing = {}, self._changes, writing
+        if self._kept is not None and not anew and self._kept[:2] == (held.changes, free):
+            held.listed.update(self._kept[2])
         try:
             yield
+        except DeviceLost:
+            free = None  # asked nothing more, nothing kept
+            raise
         finally:
-            held.listed = None
+            listed, held.listed, held.writing = held.listed, None, False
+            if kept and free is not None and not writing:
+                self._keep(listed, kept, held.changes, free)
+
+    def one_writing(self, anew=False):
+        """Many writes and removals as one reading: what each did is entered into what was
+        listed. A change from elsewhere, or one that failed, has all listed anew."""
+        return self.one_reading(anew=anew, writing=True)
+
+    def _keep(self, listed: dict[str, list[Entry]], folders, changes: int, free: int) -> None:
+        self._kept = None
+        if self.free_space() != free or self._changing_now or self._changes != changes:
+            return
+        tops = tuple(f.strip("/").casefold() + "/" for f in folders)
+        self._kept = changes, free, {real: entries for real, entries in listed.items()
+                                     if f"{real}/".casefold().startswith(tops)}
 
     def _reading(self) -> threading.local:
-        """This thread's reading (one_reading): `listed`, by folder, None out of one."""
+        """This thread's reading (one_reading): `listed`, by folder, None out of one; `writing`
+        (one_writing); `ours`, a change of its own under way."""
         held = self.__dict__.get("_readings")
         if held is None:
             held = self.__dict__.setdefault("_readings", threading.local())
         if not hasattr(held, "listed"):
-            held.listed = None
+            held.listed, held.writing, held.ours = None, False, False
         return held
 
     def _remembered(self, real_path: str) -> list[Entry] | None:
         """The entries of the folder this thread's reading listed since the last change of the
-        device's files; None: none of it, no reading, or a change under way (what is asked
-        then is asked of the device: a session of our own waits for its files so)."""
+        device's files; None: none of it, no reading, or a change under way but its own in
+        one_writing (what is asked then is asked of the device: a session of our own waits for
+        its files so)."""
         held = self._reading()
-        if held.listed is None or self._changing_now:
+        if held.listed is None or self._changing_now != held.ours:
             return None
         if held.changes != self._changes:
             held.listed.clear()
@@ -289,7 +318,7 @@ class Storage(ABC):
             before = self._changes
             found = self._list(real_path)
             held = self._reading()
-            if held.listed is not None and not self._changing_now \
+            if held.listed is not None and self._changing_now == held.ours \
                     and before == self._changes == held.changes:
                 held.listed[real_path] = found
         return list(found)
@@ -297,16 +326,38 @@ class Storage(ABC):
     @contextmanager
     def _changing(self):
         """Around a change of the device's files: a reading under way, in any thread, asks the
-        device what it asks after the change began (one_reading)."""
+        device what it asks after the change began (one_reading); not the thread that makes it
+        in one_writing, unless it fails."""
+        held = self._reading()
         with self._changes_lock:
+            held.ours = (held.writing and not self._changing_now
+                         and held.changes == self._changes)
             self._changes += 1
             self._changing_now += 1
+            if held.ours:
+                held.changes = self._changes
         try:
             yield
+        except BaseException:
+            if held.ours:
+                held.listed.clear()
+            raise
         finally:
             with self._changes_lock:
+                alone = held.ours and held.changes == self._changes
                 self._changes += 1
                 self._changing_now -= 1
+                if alone:
+                    held.changes = self._changes
+            held.ours = False
+
+    def _entered(self, real_path: str, entry: Entry | None) -> None:
+        """What this thread just left at this real path (one_writing); None: nothing."""
+        held = self._reading()
+        parent, name = posixpath.split(real_path)
+        if held.ours and parent in held.listed:
+            held.listed[parent] = [e for e in held.listed[parent] if e.name != name] + (
+                [entry] if entry is not None else [])
 
     def _written(self) -> None:
         if self.on_written is not None:
@@ -353,6 +404,10 @@ class Storage(ABC):
             raise
         except DeviceError:
             return None
+
+    def _info_now(self, real_path: str) -> Entry | None:
+        """info, never answered from a listing."""
+        return self.info(real_path)
 
     def read_at(self, real_path: str, told=None) -> bytes:
         """The file at this real path (in its letter case, as listed before), not looked
@@ -414,7 +469,7 @@ class Storage(ABC):
     def _target(self, path: str) -> str:
         parent, name = _split_file_path(path)
         real_parent = self._ensure_dir(parent)
-        existing = named_in_any_case(self._list(real_parent), name)
+        existing = named_in_any_case(self._listed(real_parent), name)
         if existing is not None and existing.is_dir:
             raise DeviceError(_("Cannot write {path}: it is a directory").format(path=path))
         target_name = existing.name if existing else name
@@ -439,6 +494,7 @@ class Storage(ABC):
                     changed = self._discard_partial(real)
                     raise
                 changed = True
+                self._entered(real, Entry(posixpath.basename(real), False, len(data)))
         finally:
             if changed:
                 self._written()
@@ -466,6 +522,8 @@ class Storage(ABC):
                         changed = self._discard_partial(real)
                     raise
                 changed = True
+                self._entered(real, Entry(posixpath.basename(real), False,
+                                          Path(local).stat().st_size))
         finally:
             if changed:
                 self._written()
@@ -495,7 +553,7 @@ class Storage(ABC):
             return real
 
     def _check_written(self, real: str, size: int, error: type[Exception], keep: bool) -> None:
-        found = self.size(real)
+        found = self._size_written(real, size) if self._reading().writing else self.size(real)
         if found == size:
             return
         # Sizes only: the name may be the user's own (a track, a map).
@@ -503,6 +561,19 @@ class Storage(ABC):
                     "no size" if found is None else applog.size(found), applog.size(size),
                     "" if keep else "; deleted")
         self._not_written(real, error, keep)
+
+    def _size_written(self, real: str, size: int) -> int | None:
+        """The size of a file just written; its folder is listed only when that is not `size`."""
+        parent, name = posixpath.split(real)
+        try:
+            found = self._info_now(real)
+        except DeviceLost:
+            raise
+        except DeviceError:
+            found = None
+        if found is not None and found.size == size:
+            return size
+        return next((e.size for e in self._list(parent) if e.name == name and not e.is_dir), None)
 
     def _not_written(self, real: str, error: type[Exception], keep: bool) -> NoReturn:
         """A file a check found other than it was written (said in the log by the check):
@@ -607,6 +678,7 @@ class Storage(ABC):
             return False
         with self._changing():
             self._delete(real)
+            self._entered(real, None)
         self._written()
         return True
 
@@ -623,6 +695,7 @@ class Storage(ABC):
             return False
         with self._changing():
             self._rmdir(real)
+            self._entered(real, None)
         return True
 
     def _rmdir(self, real_path: str) -> None:
@@ -632,11 +705,12 @@ class Storage(ABC):
     def _ensure_dir(self, path: str) -> str:
         real = ""
         for part in [p for p in path.split("/") if p]:
-            match = named_in_any_case(self._list(real), part)
+            match = named_in_any_case(self._listed(real), part)
             name = match.name if match is not None else part
             nxt = posixpath.join(real, name) if real else name
             if match is None:
                 self._mkdir(nxt)
+                self._entered(nxt, Entry(name, True))
             real = nxt
         return real
 

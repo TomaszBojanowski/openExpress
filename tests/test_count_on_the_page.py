@@ -34,7 +34,7 @@ SONG = 7_000
 
 class SlowWatch(LocalStorage):
     """`listed`: the folders listed, in order; `music`: set to let the listing of Music end;
-    `in_music`: set while it goes on."""
+    `in_music`: set while it goes on. The free space is `free` and follows the files."""
 
     def __init__(self, root):
         super().__init__(root)
@@ -42,7 +42,7 @@ class SlowWatch(LocalStorage):
         self.usb = types.SimpleNamespace(bus=1, address=7, for_testing=False)
         self.listed: list[str] = []
         self.music, self.in_music = threading.Event(), threading.Event()
-        self.free = 4_000_000
+        self.free = 4_000_000 + self._files_size()
         self._one_at_a_time = threading.RLock()
 
     def capacity(self):
@@ -50,7 +50,10 @@ class SlowWatch(LocalStorage):
 
     def free_space(self):
         with self._one_at_a_time:
-            return self.free
+            return self.free - self._files_size()
+
+    def _files_size(self):
+        return sum(p.stat().st_size for p in self.root.rglob("*") if p.is_file())
 
     def _list(self, real_path):
         with self._one_at_a_time:
@@ -199,6 +202,7 @@ def test_a_fresh_count_is_kept_with_its_date_for_the_next_start_of_the_program(o
     first.destroy()
     clock.current += timedelta(days=1)
     watch.usb.address += 1  # plugged in anew
+    watch.free -= 4096  # its own logs of the day
     watch.music.clear()
     win = opened()
     open_status(win)
@@ -288,7 +292,7 @@ def test_a_write_while_the_page_is_open_is_counted_once_it_ends(opened, watch, c
     wait(lambda: not win.busy and win.status_facts.categories.get("music") == 1,
          "counted after the write")
     assert said(win) == "Counted just now"
-    assert last_line()["categories"]["music"] == 1 and last_line()["free"] == 3_000_000
+    assert last_line()["categories"]["music"] == 1 and last_line()["free"] == 3_000_000 + SONG
 
 
 def test_a_write_waits_for_the_folder_being_listed_never_for_the_whole_count(opened, watch):

@@ -617,7 +617,9 @@ def _music_copy(ctx):
     ctx.monkeypatch.setattr(music, "plan_copy", lambda tracks, device, storage, left_out:
                             types.SimpleNamespace(to_copy=["one"], to_convert=[]))
     win = _escape_window(ctx, _copy_summary=lambda plan: "1 file", fraction=lambda *a: None)
-    win.session.storage = types.SimpleNamespace(one_reading=contextlib.nullcontext)
+    win.session.storage = types.SimpleNamespace(one_reading=
+        lambda *_a, **_kw: contextlib.nullcontext())
+    ctx.monkeypatch.setattr(music, "kind_roots", lambda device: [])
     MainWindow.add_music(win, [Path("/made/up/Song.mp3")], "track")
 
 

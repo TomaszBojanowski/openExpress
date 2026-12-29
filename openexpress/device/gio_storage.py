@@ -757,6 +757,9 @@ class GioStorage(Storage):
         listed = self._remembered(parent)
         if listed is not None:  # its folder listed in this reading: not asked again
             return next((e for e in listed if e.name == name), None)
+        return self._info_now(real_path)
+
+    def _info_now(self, real_path: str) -> Entry | None:
         found = self._query(real_path, _ATTRS, Gio.FileQueryInfoFlags.NONE)
         return None if found is None else _entry(found)
 

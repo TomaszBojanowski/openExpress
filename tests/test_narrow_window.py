@@ -4700,7 +4700,8 @@ def test_the_questions_about_converting_music_fit(narrow_window, monkeypatch, la
     win.navigation.set_animate_transitions(False)
     win.navigation.push(win.device_view)
     win.select_section(_fill(win, "music"))
-    monkeypatch.setattr(win.session.storage, "one_reading", contextlib.nullcontext, raising=False)
+    monkeypatch.setattr(win.session.storage, "one_reading",
+                        lambda *_a, **_kw: contextlib.nullcontext(), raising=False)
 
     def track(name, format_=""):
         return (music.Track(Path(f"/made/up/{name}"), "", "", False, "track", 8_000_000,
