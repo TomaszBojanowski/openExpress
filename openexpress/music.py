@@ -485,10 +485,12 @@ def copy(plan: CopyPlan, storage: Storage,
     (convert_tracks) the MP3s are copied, then removed from this computer, also when it
     fails."""
     if plan.folder is None:
-        return _copy(plan, storage, progress)
+        with storage.one_writing():
+            return _copy(plan, storage, progress)
     with cache.using():
         try:
-            return _copy(plan, storage, progress)
+            with storage.one_writing():
+                return _copy(plan, storage, progress)
         finally:
             shutil.rmtree(plan.folder, ignore_errors=True)
 
@@ -592,7 +594,9 @@ def plan_playlist(m3u: Path, device: GarminDevice, storage: Storage,
     """
     m3u = Path(m3u)
     name = name or m3u.stem
-    replaces = replaces_playlist(device, storage, name)  # before the playlist is read
+    roots = kind_roots(device)
+    with storage.one_reading(roots, anew=True):
+        replaces = replaces_playlist(device, storage, name)  # before the playlist is read
     known = convert.known_sizes()
     scanned: dict[Path, Scanned] = {}  # one copy per local file, however often it is listed
     entries: list[Path | tuple[str, str]] = []  # a file, or one that is missing and why
@@ -620,7 +624,7 @@ def plan_playlist(m3u: Path, device: GarminDevice, storage: Storage,
         return PlaylistPlan(name, replaces, copy_plan, skipped,
                             [dest[e] for e in entries if not isinstance(e, tuple) and e in dest])
 
-    with storage.one_reading():
+    with storage.one_reading(roots):
         plan = planned(scanned)
         if any(found.converted for found in scanned.values()):
             plan.converted = planned({key: found.converted or found
@@ -651,8 +655,9 @@ def add_playlist(plan: PlaylistPlan, device: GarminDevice, storage: Storage,
     """Copy the missing tracks, then write the playlist. Returns its device path."""
     if not plan.can_be_added:
         raise MusicError(_("The playlist has no tracks that can be added."))
-    copy(plan.copy, storage, progress)
-    return write_playlist(device, storage, plan.name, plan.can_be_added)
+    with storage.one_writing():
+        copy(plan.copy, storage, progress)
+        return write_playlist(device, storage, plan.name, plan.can_be_added)
 
 
 def kind_roots(device: GarminDevice) -> list[str]:
@@ -676,6 +681,11 @@ def remove(storage: Storage, device_paths: list[str], roots: list[str] = ()) -> 
     """Remove the files at `device_paths`; then the folders this removal left empty below the
     folders of the kinds (`roots`: kind_roots). A file the device does not let go (a watch that
     played it last) does not stop the others."""
+    with storage.one_writing(anew=True):
+        return _remove(storage, device_paths, roots)
+
+
+def _remove(storage: Storage, device_paths: list[str], roots: list[str]) -> Removed:
     removed, kept = [], []
     for p in device_paths:
         if storage.exists(p):

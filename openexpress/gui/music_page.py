@@ -193,9 +193,10 @@ class MusicPage:
                                                "audiobooks"))
             return
         def read():
-            # One reading: the tracks and the playlists share their folders. The free space
+            # One reading: the tracks and the playlists share their folders, and the count of
+            # the page Device Status lists them too (history.storage_by_kind). The free space
             # too: asked of the device here, never as the page is drawn.
-            with s.storage.one_reading():
+            with s.storage.one_reading(music.kind_roots(s.device)):
                 return (music.list_device(s.device, s.storage),
                         music.list_playlists(s.device, s.storage), s.storage.free_space())
 
@@ -279,7 +280,7 @@ class MusicPage:
 
         def plan():
             tracks = music.scan(files, s.device, forced_kind=None if kind == "track" else kind)
-            with s.storage.one_reading():
+            with s.storage.one_reading(music.kind_roots(s.device), anew=True):
                 p = music.plan_copy(tracks, s.device, s.storage, tracks.left_out)
                 converted = tracks.converted and music.plan_copy(
                     tracks.converted, s.device, s.storage, tracks.converted.left_out)
