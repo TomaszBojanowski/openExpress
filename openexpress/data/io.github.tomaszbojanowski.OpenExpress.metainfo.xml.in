@@ -106,7 +106,7 @@
   </supports>
   <content_rating type="oars-1.1"/>
   <releases>
-    <release version="0.24.0" date="2026-12-28">
+    <release version="0.24.0" date="2026-12-29">
       <description translate="no">
         <p>openExpress now opens devices faster, and the Maps page can update several maps in one
         go.</p>
