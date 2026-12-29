@@ -8,7 +8,7 @@ msgstr ""
 "Project-Id-Version: openexpress 0.9.1\n"
 "Report-Msgid-Bugs-To: \n"
 "POT-Creation-Date: 2026-12-28 18:55+0100\n"
-"PO-Revision-Date: 2026-12-27 20:57+0000\n"
+"PO-Revision-Date: 2026-12-29 14:25+0000\n"
 "Last-Translator: prajzner <prajzner@users.noreply.hosted.weblate.org>\n"
 "Language-Team: Czech <https://hosted.weblate.org/projects/openexpress/"
 "openexpress/cs/>\n"
@@ -7281,6 +7281,8 @@ msgid ""
 "Backups of the safety camera files will also be deleted. Without them, you "
 "cannot restore the previous files or finish an interrupted update."
 msgstr ""
+"Zálohy souborů databáze radarů budou také odstraněny. Bez nich nebude možné "
+"obnovit předchozí soubory ani dokončit přerušenou aktualizaci."
 
 #. TRANSLATORS: why a file is still on the device after its removal: the device said it
 #. removed it, but the file is there
@@ -12221,10 +12223,9 @@ msgstr "Bezpečné odebírání zařízení…"
 #. TRANSLATORS: title of a notification: the updates started from the window are copied to
 #. the device ({device}: its name) and its cable can go out
 #: openexpress/gui/window_tasks.py
-#, fuzzy, python-brace-format
-#| msgid "Do not unplug the device"
+#, python-brace-format
 msgid "You can now unplug {device}"
-msgstr "Neodpojujte zařízení"
+msgstr "Nyní můžete odpojit zařízení {device}"
 
 #. TRANSLATORS: text of the notification "You can now unplug {device}"
 #: openexpress/gui/window_tasks.py
@@ -12233,23 +12234,22 @@ msgid ""
 "The updates have been copied. The device will finish installing them after "
 "you unplug it and may restart."
 msgstr ""
+"Aktualizace byly zkopírovány. Zařízení dokončí jejich instalaci po odpojení "
+"a může se restartovat."
 
 #. TRANSLATORS: title of a notification: of the updates of the device's software, maps or
 #. apps started from the window, one or more (or all) were not installed
 #: openexpress/gui/window_tasks.py
-#, fuzzy, python-brace-format
-#| msgid "{count} update was not installed:"
-#| msgid_plural "{count} updates were not installed:"
+#, python-brace-format
 msgid "Some updates were not installed"
-msgstr "{count} aktualizace nebyla nainstalována:"
+msgstr "Některé aktualizace nebyly nainstalovány"
 
 #. TRANSLATORS: text of the notification "Some updates were not installed"; a click on it
 #. opens the window of openExpress
 #: openexpress/gui/window_tasks.py
-#, fuzzy, python-brace-format
-#| msgid "Open openExpress and choose how to sync the device."
+#, python-brace-format
 msgid "Open openExpress to see what to do."
-msgstr "Otevřete openExpress a zvolte způsob synchronizace zařízení."
+msgstr "Otevřete openExpress a zjistěte, jak dále postupovat."
 
 #. TRANSLATORS: on the bar at the bottom of a device's view, for a few seconds after it
 #. is connected: the program reads from the device the crashes it logged
