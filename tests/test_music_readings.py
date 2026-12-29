@@ -8,7 +8,7 @@ import types
 from pathlib import Path
 
 import pytest
-from fakes import device_session, page_window, window_methods
+from fakes import RunNow, device_session, page_window, window, window_methods
 from gio_fake import MtpFiles
 
 from openexpress import history, music
@@ -206,7 +206,56 @@ def test_a_device_that_does_not_tell_its_free_space_is_listed_each_time(watch, m
     assert watch.listings() == 2
 
 
+def test_a_device_gone_during_a_reading_is_asked_nothing_more(watch, monkeypatch):
+    gone_when_asked, tells = [], watch._fs_attr
+
+    def asked(attr):
+        gone_when_asked.append(watch.gone)
+        return tells(attr)
+
+    monkeypatch.setattr(watch, "_fs_attr", asked)
+    with pytest.raises(DeviceDisconnected), watch.one_reading(["Music"]):
+        watch.gone = True
+        watch.listdir("Music")
+    assert gone_when_asked == [False]
+
+
 # --- copying ----------------------------------------------------------------------------------
+
+
+@pytest.fixture
+def renamed(watch, device, tmp_path):
+    """A song of this computer that is on the watch, listed there, then renamed by another
+    program: the free space tells nothing of it."""
+    local = tmp_path / "Made up.mp3"
+    local.write_bytes(b"made up")
+    (dest,) = music.plan_copy(music.scan([local], device), device, watch).dests
+    watch.files.tree[dest] = local.read_bytes()
+    history.storage_by_kind(device, watch)
+    watch.files.tree["Music/Renamed.mp3"] = watch.files.tree.pop(dest)
+    return local
+
+
+@pytest.mark.needs_display
+def test_the_window_plans_a_copy_by_what_is_there_now(watch, device, renamed, in_the_window):
+    questions = []
+    in_the_window("confirm", lambda win, key, heading, *_a, **_kw: questions.append(heading))
+    win = window(session=device_session(device=device, storage=watch), run_task=RunNow(),
+                 toast=questions.append)
+    window_methods(win, ["add_music", "_copy_summary"])
+    win.add_music([renamed], "track")
+    assert questions == ["Copy 1 File?"]
+
+
+def test_the_command_line_plans_a_copy_by_what_is_there_now(watch, device, renamed, add):
+    assert add(renamed) == 0
+    assert any(path.endswith("/Made up.mp3") for path in watch.files.tree)
+
+
+def test_a_playlist_is_planned_by_what_is_there_now(watch, device, renamed):
+    m3u = renamed.with_suffix(".m3u8")
+    m3u.write_text("Made up.mp3\n")
+    assert len(music.plan_playlist(m3u, device, watch).copy.to_copy) == 1
 
 
 @pytest.mark.parametrize("count", [1, 10])
