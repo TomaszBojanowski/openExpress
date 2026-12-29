@@ -201,6 +201,15 @@ code, pre {
   user-select: all;
 }
 
+.actions + .command { margin-top: 22px; }
+
+.hint {
+  margin: 10px 0 0;
+  font-size: 0.92rem;
+  color: var(--hero-dim);
+  text-wrap: balance;
+}
+
 /* The repository's three commands, folded under the one of the reference. */
 .repository {
   margin: 14px auto 0;
@@ -214,6 +223,8 @@ code, pre {
 }
 
 .repository .command { margin-top: 10px; }
+
+.steps h4 { margin: 0 0 4px; font-size: 1rem; }
 
 main > section {
   max-width: 1000px;
