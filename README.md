@@ -178,24 +178,28 @@ it cannot do: [Limitations](#limitations).
 
 ## Install
 
+### From the bojanowski.me repository (recommended)
+
+One command adds both repositories itself:
+
+```bash
+flatpak install --user https://flatpak.bojanowski.me/io.github.tomaszbojanowski.OpenExpress.flatpakref
+```
+
+Or add the repository once and install from it:
+
 ```bash
 flatpak remote-add --user --if-not-exists flathub https://dl.flathub.org/repo/flathub.flatpakrepo
 flatpak remote-add --user --if-not-exists bojanowski https://flatpak.bojanowski.me/bojanowski.flatpakrepo
 flatpak install --user bojanowski io.github.tomaszbojanowski.OpenExpress
 ```
 
-Updates then come with `flatpak update`. The GNOME runtime comes from Flathub, hence the
-first line. If you added this repository earlier under the name `openexpress`, keep it: it is
-the same repository and keeps updating. Not using Flatpak, or installing offline:
+Updates then come with `flatpak update` or in GNOME Software. The GNOME runtime comes from Flathub,
+hence the first of these lines. If you added this repository earlier under the name `openexpress`,
+keep it: it is the same repository and keeps updating. Not using Flatpak, or installing offline:
 [Other ways to install](docs/install.md). The Flatpak and the version from source can be installed
 side by side and keep their own menu entry, setup, sign-in and records:
 [The Flatpak and the version from source](docs/install.md#the-flatpak-and-the-version-from-source).
-
-Or with one command in a terminal, which adds both repositories itself:
-
-```bash
-flatpak install --user https://flatpak.bojanowski.me/io.github.tomaszbojanowski.OpenExpress.flatpakref
-```
 
 ### System requirements
 
