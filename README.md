@@ -357,8 +357,8 @@ translation in the window](docs/translating.md#trying-a-translation-in-the-windo
   symbolic icons.
 - hutamaki found why every write to the device failed from the Flatpak on Ubuntu 22.04
   and sent the fix ([#28](https://github.com/TomaszBojanowski/openExpress/issues/28)).
-- The translators on Hosted Weblate: prajzner (Czech) and BeGiBue (German); see
-  [TRANSLATORS](TRANSLATORS).
+- The translators on Hosted Weblate: prajzner (Czech), BeGiBue (German) and Daniel
+  Nylander (Swedish); see [TRANSLATORS](TRANSLATORS).
 
 ## License
 
