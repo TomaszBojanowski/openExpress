@@ -152,7 +152,9 @@ class DeviceSession:
 
     @property
     def state(self) -> sync.SyncState:
-        """What was uploaded of the device (with the other install's records: sync.state_of)."""
+        """What was uploaded of the device (with the other install's records: sync.state_of),
+        for a sync: a damaged record is set aside."""
+        sync.set_damaged_aside(self.device.unit_id, self.test_drive)
         return sync.state_of(self.device.unit_id, self.test_drive)
 
     @property

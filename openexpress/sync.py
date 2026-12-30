@@ -241,6 +241,19 @@ def other_install_records(unit_id: int) -> OtherRecords | None:
     return records
 
 
+def _record(file: Path) -> dict:
+    """What a state.json holds (none: empty); ValueError when it is damaged."""
+    data = json.loads(file.read_text()) if file.exists() else {}
+    if not (isinstance(data, dict)
+            and all(isinstance(data.get(key, {}), dict)
+                    for key in ("completed", "rejected", "singleton_md5"))
+            and all(isinstance(names, list) and all(isinstance(name, str) for name in names)
+                    for key in ("completed", "rejected")
+                    for names in data.get(key, {}).values())):
+        raise ValueError("not a record of a sync")
+    return data
+
+
 class SyncState:
     """What has already been uploaded; Garmin Express keeps the same record."""
 
@@ -249,7 +262,7 @@ class SyncState:
         self.file = self.dir / "state.json"
         self.pending_dir = self.dir / "pending"
         self.unacked_file = self.dir / "unacked.json"
-        data = json.loads(self.file.read_text()) if self.file.exists() else {}
+        data = _record(self.file)
         self.completed: dict[str, set[str]] = {
             k: set(v) for k, v in data.get("completed", {}).items()
         }
@@ -917,6 +930,19 @@ def state_of(unit_id: int, test_drive: bool = False) -> SyncState:
     if other is not None:
         state.adopt(other)
     return state
+
+
+def set_damaged_aside(unit_id: int, test_drive: bool = False) -> None:
+    """A damaged state.json would stop every sync of the device: it is renamed, never deleted,
+    and the next sync asks how to begin, as the first one."""
+    file = state_path(unit_id, test_drive)
+    try:
+        _record(file)
+    except ValueError as e:
+        aside = file.with_name(f"state-damaged-{time.strftime('%Y%m%d-%H%M%S')}.json")
+        file.rename(aside)
+        log.warning("sync: the record of what was uploaded is damaged (%s): kept as %s, a new "
+                    "one begins", type(e).__name__, aside.name)
 
 
 def synced_here(unit_id: int, test_drive: bool = False) -> bool:
