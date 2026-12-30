@@ -106,6 +106,21 @@
   </supports>
   <content_rating type="oars-1.1"/>
   <releases>
+    <release version="0.24.1" date="2026-12-30">
+      <description translate="no">
+        <p>A maintenance release with less waiting on the Music page.</p>
+        <ul>
+          <li><em>Less waiting on the Music page.</em> If Device Status has already counted the
+          storage, the Music page doesn't list your music again. Copying or removing several files
+          is quicker too: your music is no longer listed again for each file. The same goes for
+          openexpress music add with --playlist.</li>
+          <li><em>Error logs.</em> When openExpress can't read the device's error logs, its own log
+          now says why.</li>
+          <li><em>Translations.</em> The Czech translation is now complete, thanks to Václav
+          Prajzner, and Daniel Nylander has improved the Swedish one.</li>
+        </ul>
+      </description>
+    </release>
     <release version="0.24.0" date="2026-12-29">
       <description translate="no">
         <p>openExpress now opens devices faster, and the Maps page can update several maps in one
