@@ -1992,7 +1992,7 @@ class DevicePage:
             self._show_last_sync()
             self._count_activities_again()
             if isinstance(e, service.FirstSyncChoiceNeeded):
-                self.ask_first_sync()
+                self.ask_first_sync(e.suggested)
                 return True
             if isinstance(e, OwnershipError) and self.session is s:
                 # The account or its device list changed since the watch was detected.
@@ -2013,7 +2013,10 @@ class DevicePage:
                       # (what it uploaded before stays uploaded)
                       failed_title=_("Sync Not Finished"))
 
-    def ask_first_sync(self) -> None:
+    def ask_first_sync(self, suggested: str = "baseline") -> None:
+        def look(answer: str) -> str | None:
+            return "suggested" if answer == suggested else None
+
         # TRANSLATORS: heading of the confirmation before the first sync of a device
         confirm(self, "first-sync", _("First Sync"),
                 _("If the device also syncs via your phone, most data is already "
@@ -2022,10 +2025,11 @@ class DevicePage:
                   "duplicates)."),
                 # TRANSLATORS: button of the confirmation "First Sync": uploads every activity file
                 # on the device
-                Answer("all", _("Upload Everything"), lambda: self.start_sync("all")),
+                Answer("all", _("Upload Everything"), lambda: self.start_sync("all"),
+                       look=look("all")),
                 # TRANSLATORS: button of the confirmation "First Sync": marks the files on the
                 # device as uploaded and uploads only new ones; keep it short: about 25 characters
                 # fit a question in the narrowest window
                 Answer("baseline", _("Upload New Data Only"), lambda: self.start_sync("baseline"),
-                       look="suggested"),
-                default="baseline")
+                       look=look("baseline")),
+                default=suggested)

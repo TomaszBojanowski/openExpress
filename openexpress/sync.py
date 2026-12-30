@@ -241,6 +241,9 @@ def other_install_records(unit_id: int) -> OtherRecords | None:
     return records
 
 
+DAMAGED = "state-damaged-{}.json"  # a state.json that did not read, by when it was set aside
+
+
 def _record(file: Path) -> dict:
     """What a state.json holds (none: empty); ValueError when it is damaged."""
     data = json.loads(file.read_text()) if file.exists() else {}
@@ -291,6 +294,11 @@ class SyncState:
     def never_synced(self) -> bool:
         """Neither this install nor the other one (adopt) synced the device."""
         return not self.file.exists() and not (self.other is not None and self.other.synced)
+
+    @property
+    def began_anew(self) -> bool:
+        """A damaged record of the device was set aside (set_damaged_aside)."""
+        return any(self.dir.glob(DAMAGED.format("*")))
 
     def written_elsewhere(self) -> set[str]:
         """The messages of the queue the other install wrote but could not acknowledge."""
@@ -939,7 +947,7 @@ def set_damaged_aside(unit_id: int, test_drive: bool = False) -> None:
     try:
         _record(file)
     except ValueError as e:
-        aside = file.with_name(f"state-damaged-{time.strftime('%Y%m%d-%H%M%S')}.json")
+        aside = file.with_name(DAMAGED.format(time.strftime("%Y%m%d-%H%M%S")))
         file.rename(aside)
         log.warning("sync: the record of what was uploaded is damaged (%s): kept as %s, a new "
                     "one begins", type(e).__name__, aside.name)

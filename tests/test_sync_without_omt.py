@@ -91,7 +91,7 @@ def test_the_window_writes_the_queue_and_says_why_nothing_was_uploaded(device):
                                       Settings(), account),
         run_task=RunNow(error="record"), progress=lambda *a: None, toast=said.append,
         _show_last_sync=lambda: None, _count_activities_again=lambda: None,
-        ask_first_sync=lambda: said.append("first sync"), show_device=lambda: None)
+        ask_first_sync=lambda suggested: said.append("first sync"), show_device=lambda: None)
     applog.setup("gui")
     try:
         app.MainWindow.start_sync(win)

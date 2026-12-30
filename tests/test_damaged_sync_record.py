@@ -34,8 +34,10 @@ def session(device_root, account):
 def test_the_sync_asks_how_to_begin_and_the_file_is_kept(device_root, damaged):
     path, held = damaged
     s = session(device_root, SyncAccount(verified_unit_id=None))
-    with pytest.raises(service.FirstSyncChoiceNeeded):
-        service.run_sync(s, options=service.SyncOptions())
+    for _again in range(2):  # also after a Cancel
+        with pytest.raises(service.FirstSyncChoiceNeeded) as asked:
+            service.run_sync(s, options=service.SyncOptions())
+        assert asked.value.suggested == "all"
     assert not path.exists()
     (aside,) = path.parent.glob("state-damaged-*.json")
     assert aside.read_bytes() == held
@@ -82,3 +84,23 @@ def test_a_record_that_cannot_be_opened_stays_where_it_is(device_root, xdg, monk
     with pytest.raises(PermissionError):
         session(device_root, SyncAccount(verified_unit_id=None)).state  # noqa: B018 - it is read
     assert [p.name for p in path.parent.iterdir()] == ["state.json"]
+
+
+def test_the_first_sync_of_a_device_suggests_new_data_only(device_root, xdg):
+    with pytest.raises(service.FirstSyncChoiceNeeded) as asked:
+        service.run_sync(session(device_root, SyncAccount(verified_unit_id=None)),
+                         options=service.SyncOptions())
+    assert asked.value.suggested == "baseline"
+
+
+@pytest.mark.needs_display
+@pytest.mark.parametrize("suggested", ["baseline", "all"])
+def test_the_question_has_what_is_suggested_as_its_default(in_the_window, suggested):
+    from openexpress.gui.app import MainWindow
+
+    asked = []
+    in_the_window("confirm", lambda *a, **kw: asked.append((a[4:], kw["default"])))
+    MainWindow.ask_first_sync(None, suggested)
+    ((answers, default),) = asked
+    assert default == suggested
+    assert [a.id for a in answers if a.look == "suggested"] == [suggested]

@@ -50,7 +50,7 @@ def by_the_window(root, account, case):
         session=service.DeviceSession(storage, device, Settings(), account),
         run_task=RunNow(error="record"), progress=lambda *a: None, toast=said.append,
         _show_last_sync=lambda: None, _count_activities_again=lambda: None,
-        ask_first_sync=lambda: said.append("first sync"), show_device=lambda: None)
+        ask_first_sync=lambda suggested: said.append("first sync"), show_device=lambda: None)
     applog.setup("gui")
     try:
         app.MainWindow.start_sync(win, case.choice)
