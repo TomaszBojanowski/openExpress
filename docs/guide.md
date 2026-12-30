@@ -369,10 +369,12 @@ ends the same way. **Check Again** reads the device anew; Garmin is asked for th
 an hour, or when the device's own list of its files changes.
 
 A map only partly on the device shows as *incomplete on the device*, without the version and the
-size the server lists, with **Install**. Before a map is installed, a question gives its *Map
-size* on the device, what is downloaded when that is less (a map partly on the device), the free
-space after it, how many files it has, the old files it removes and its license; before a map of
-your own is copied, its name, its *Map size* and the free space after it.
+size the server lists, with **Install**. That is also what is left when the device is unplugged
+while a map is copied to it: plug it in again and click **Install**; what is already on this
+computer is not downloaded again. Before a map is installed, a question gives its *Map size* on
+the device, what is downloaded when that is less (a map partly on the device), the free space
+after it, how many files it has, the old files it removes and its license; before a map of your
+own is copied, its name, its *Map size* and the free space after it.
 
 On a car navigator that keeps its maps in the folder it hides from the file manager
 (`.System/Map`), the Maps page shows them as read over that direct USB connection (see

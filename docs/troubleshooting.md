@@ -65,6 +65,11 @@
   user than the one at the computer's screen; then gvfs cannot offer it either. Run openExpress
   as the user logged in at this computer's screen, or give this user access to the device with a
   udev rule. The command line and the log name the device's USB node.
+- **"There is not enough space on this computer."** This computer's disk is full, not the
+  device's: free up some space and try again.
+- **A device you have already synced asks about the first sync again.** Unless you used **Forget
+  Device**, the record of its uploads was damaged and openExpress started a new one: choose
+  **Upload Everything**, as Garmin Connect rejects duplicates.
 - **Garmin Connect shows a heat or altitude acclimation you did not expect.** With two
   devices on the account (for example a watch and an Edge), each keeps its own acclimation, and
   the daily values in Garmin Connect come from the device that reported last. Compare the
