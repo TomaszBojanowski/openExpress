@@ -1725,16 +1725,24 @@ def cmd_sync(args) -> int:
     try:
         with _progress() as progress:
             summary = service.run_sync(session, progress=progress, options=options)
-    except service.FirstSyncChoiceNeeded:
-        print(
-            "\n" + _("This is the first sync with this program. If the device also syncs "
+    except service.FirstSyncChoiceNeeded as e:
+        if e.suggested == "all":
+            # TRANSLATORS: "record": a file openExpress keeps on this computer; the commands
+            # ("openexpress …") stay as they are
+            said = _("The record of what was already uploaded from this device was damaged. "
+                     "openExpress has set it aside and will start a new one.\n"
+                     "  openexpress sync --apply --all uploads everything "
+                     "(recommended; Garmin Connect rejects duplicates)\n"
+                     "  openexpress baseline --apply   marks current files as uploaded, even "
+                     "those that were never uploaded")
+        else:
+            said = _("This is the first sync with this program. If the device also syncs "
                      "via your phone, most files are already in Garmin Connect.\n"
                      "  openexpress baseline --apply   marks current files as uploaded "
                      "(recommended)\n"
                      "  openexpress sync --apply --all uploads everything "
-                     "(Garmin Connect rejects duplicates)"),
-            file=sys.stderr,
-        )
+                     "(Garmin Connect rejects duplicates)")
+        print("\n" + said, file=sys.stderr)
         return FIRST_SYNC_CHOICE
     except (Exception, KeyboardInterrupt) as e:
         done = service.done_before(e)

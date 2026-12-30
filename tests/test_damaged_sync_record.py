@@ -6,6 +6,7 @@ import pytest
 from fakes import SyncAccount
 
 from openexpress import service, since_last, sync
+from openexpress.cli import FIRST_SYNC_CHOICE, main
 from openexpress.device.storage import LocalStorage
 from openexpress.device.xmldevice import parse
 from openexpress.settings import Settings
@@ -84,6 +85,29 @@ def test_a_record_that_cannot_be_opened_stays_where_it_is(device_root, xdg, monk
     with pytest.raises(PermissionError):
         session(device_root, SyncAccount(verified_unit_id=None)).state  # noqa: B018 - it is read
     assert [p.name for p in path.parent.iterdir()] == ["state.json"]
+
+
+def test_the_command_line_says_what_happened_and_recommends_everything(device_root, damaged,
+                                                                       fake_client, capsys):
+    assert main(["--path", str(device_root), "sync", "--apply"]) == FIRST_SYNC_CHOICE
+    assert capsys.readouterr().err.endswith(
+        "\nThe record of what was already uploaded from this device was damaged. openExpress has "
+        "set it aside and will start a new one.\n"
+        "  openexpress sync --apply --all uploads everything (recommended; Garmin Connect rejects "
+        "duplicates)\n"
+        "  openexpress baseline --apply   marks current files as uploaded, even those that were "
+        "never uploaded\n")
+
+
+def test_the_command_line_recommends_new_data_only_at_a_first_sync(device_root, xdg, fake_client,
+                                                                   capsys):
+    assert main(["--path", str(device_root), "sync", "--apply"]) == FIRST_SYNC_CHOICE
+    assert capsys.readouterr().err.endswith(
+        "\nThis is the first sync with this program. If the device also syncs via your phone, "
+        "most files are already in Garmin Connect.\n"
+        "  openexpress baseline --apply   marks current files as uploaded (recommended)\n"
+        "  openexpress sync --apply --all uploads everything (Garmin Connect rejects "
+        "duplicates)\n")
 
 
 def test_the_first_sync_of_a_device_suggests_new_data_only(device_root, xdg):
