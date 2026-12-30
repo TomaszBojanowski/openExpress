@@ -4274,12 +4274,14 @@ def cmd_music(args) -> int:
             return 0
         with _progress() as progress:
             music.convert_tracks(plan, st, progress)
-            music.copy(plan, st, progress=progress)
-        if args.playlist and plan.dests:
+            with st.one_writing():
+                music.copy(plan, st, progress=progress)
+                playlist = (music.write_playlist(dev, st, args.playlist, plan.dests)
+                            if args.playlist and plan.dests else None)
+        if playlist:
             # TRANSLATORS: CLI: the playlist file written on the device after the music was copied
             # ({path}: its path)
-            print(_("Playlist: {path}").format(
-                path=music.write_playlist(dev, st, args.playlist, plan.dests)))
+            print(_("Playlist: {path}").format(path=playlist))
         if plan.lost:
             return _not_converted(plan)
         print(_("Done."))

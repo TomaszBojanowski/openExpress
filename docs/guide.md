@@ -597,7 +597,8 @@ removed. Files and playlists can be removed (the trash button, `openexpress musi
 album and artist folders a removal leaves empty go too. If the device does not let go of a file (a
 watch may hold the one it played last), openExpress names it; restart the device and try again.
 `openexpress music remove` still removes the others. In the Flatpak, the tracks of a playlist can
-be read only from the Music and Downloads folders. Tested on a fēnix 8, and reported working on
+be read only from the Music and Downloads folders. If you rename or move songs on the device with
+another program, use **Refresh** to see the changes. Tested on a fēnix 8, and reported working on
 other devices ([Supported devices](devices.md)).
 
 <p align="center">
