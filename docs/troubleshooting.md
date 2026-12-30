@@ -66,10 +66,10 @@
   as the user logged in at this computer's screen, or give this user access to the device with a
   udev rule. The command line and the log name the device's USB node.
 - **"There is not enough space on this computer."** This computer's disk is full, not the
-  device's: free up some space and try again.
-- **A device you have already synced asks about the first sync again.** Unless you used **Forget
-  Device**, the record of its uploads was damaged and openExpress started a new one: choose
-  **Upload Everything**, as Garmin Connect rejects duplicates.
+  device's. Free up some space and try again.
+- **openExpress asks about the first sync again for a device you have already synced.** Unless you
+  used **Forget Device**, its record of uploads was damaged, so openExpress started a new one.
+  Choose **Upload Everything**: Garmin Connect rejects duplicates.
 - **Garmin Connect shows a heat or altitude acclimation you did not expect.** With two
   devices on the account (for example a watch and an Edge), each keeps its own acclimation, and
   the daily values in Garmin Connect come from the device that reported last. Compare the
