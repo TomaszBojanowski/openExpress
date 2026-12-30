@@ -4,10 +4,12 @@ downloaded again. The device is a folder (file://); the copy of gvfs is made up,
 device keeps of the file that was being written. All maps, sizes and part numbers are made up."""
 
 import base64
+import errno
 import json
 from pathlib import Path
 
 import pytest
+import requests
 from fakes import (
     MapServer,
     img_header,
@@ -22,7 +24,7 @@ from openexpress import cli, history, maps, ownmaps
 from openexpress.connect import lower_keys
 from openexpress.device import gio_storage
 from openexpress.device.gio_storage import GarminUsb, GioStorage
-from openexpress.device.storage import DeviceDisconnected, DeviceError
+from openexpress.device.storage import CopyNotStarted, DeviceDisconnected, DeviceError
 from openexpress.device.xmldevice import parse
 
 NEW = [("Garmin/D9001020A.img", "006-D9001-20", b"n" * 100_000),
@@ -53,7 +55,7 @@ class Cable:
     written. `gone` False: the copy fails there while the device stays."""
 
     def __init__(self, root):
-        self.root, self.armed = root, False
+        self.root, self.armed, self.done = root, False, 0
         self.forgets = False  # the downloaded file is gone from the computer too
 
     def goes_out(self, at, leaves, total=TOTAL, gone=True):
@@ -275,6 +277,145 @@ def test_a_copy_that_failed_with_the_device_still_there_is_incomplete_too(cable)
     error = interrupted(cable, [], gone=False)
     assert not isinstance(error, DeviceDisconnected) and "the words of gvfs" in str(error)
     assert looked(cable, 0, [])[0].incomplete
+
+
+# --- an install stopped before anything on the device changed ----------------------------------
+
+
+def _busy(*_args):
+    raise CopyNotStarted("the device is busy")
+
+
+def _no_activation(cable, m, mp):
+    def refused(_identifier):
+        raise requests.ConnectionError("no answer")
+
+    maps.install(*m, cable.storage(), refused, session=MapServer([]).holds(*NEW),
+                 sleep=lambda s: None, device=the_device(cable.root))
+
+
+def _no_internet(cable, m, mp):
+    class Offline:
+        def get(self, *args, **kwargs):
+            raise requests.ConnectionError("no answer")
+
+    maps.install(*m, cable.storage(), unlock, session=Offline(), device=the_device(cable.root))
+
+
+def _device_full(cable, m, mp):
+    mp.setattr(GioStorage, "free_space", lambda storage: 1000)
+    install(cable, m[1])
+
+
+def _computer_full(cable, m, mp):
+    def full(*args):
+        raise OSError(errno.ENOSPC, "No space left on device")
+
+    mp.setattr(gio_storage.shutil, "copyfile", full)
+    mp.setattr(gio_storage, "in_flatpak", lambda: True)
+    install(cable, m[1])
+
+
+def _write_refused(cable, m, mp):
+    mp.setattr(GioStorage, "_delete", _busy)
+    mp.setattr(GioStorage, "_copy_local", _busy)
+    install(cable, m[1])
+
+
+def _listing_after_the_cable(cable, m, mp):
+    """The cable goes out after the download, before the first change."""
+    def gone(*_args, **_kwargs):
+        raise DeviceDisconnected
+
+    mp.setattr(maps, "_log_old_kept", lambda *a: mp.setattr(GioStorage, "resolve", gone))
+    mp.setattr(GioStorage, "_target", gone)
+    install(cable, m[1])
+
+
+def _cancelled_at(words):
+    def cancelled(cable, m, mp):
+        def progress(step):
+            if words in str(step):
+                raise KeyboardInterrupt
+
+        maps.install(*m, cable.storage(), unlock, session=MapServer([]).holds(*NEW),
+                     progress=progress, device=the_device(cable.root))
+
+    return cancelled
+
+
+STOPS = {"no activation": _no_activation, "no internet": _no_internet,
+         "device full": _device_full, "computer full": _computer_full,
+         "device busy": _write_refused, "cable out before it": _listing_after_the_cable,
+         "cancelled while downloading": _cancelled_at("Downloading"),
+         "cancelled before the first file": _cancelled_at("Removing old map files")}
+
+
+# What is changed first: an old file removed ("other-names"), or a new one written over it.
+@pytest.mark.parametrize("before, stop", [
+    (before, stop) for before in ("other-names", "same-names") for stop in STOPS
+    if (before, stop) not in (("other-names", "computer full"),
+                              ("same-names", "cancelled before the first file"))])
+def test_a_map_nothing_of_which_changed_stays_as_it_was(cable, monkeypatch, before, stop):
+    """And one that was incomplete before stays incomplete."""
+    old = BEFORE[before]
+
+    def files():
+        return {p.name: p.read_bytes() for p in (cable.root / "GARMIN").glob("*.*")}
+
+    def stopped(found):
+        held = files()
+        with monkeypatch.context() as mp, pytest.raises((Exception, KeyboardInterrupt)) as error:
+            STOPS[stop](cable, (found[0], found), mp)
+        assert files() == held
+        return error.value
+
+    with_old(cable, old)
+    found = looked(cable, 1, old)
+    assert found[0].update_available and not found[0].incomplete
+    assert str(stopped(found)) != INCOMPLETE
+    m = looked(cable, 1, old)[0]
+    assert m.update_available and not m.incomplete and m.waiting is None
+
+    history.note_map_copy(the_device(cable.root), cable.storage(), *maps._copied(m))
+    stopped(looked(cable, 1, old))
+    assert looked(cable, 1, old)[0].incomplete
+
+
+def test_the_note_is_there_as_the_first_change_begins(cable, monkeypatch):
+    """The program may end in the middle of it, with nothing said."""
+    old = BEFORE["other-names"]
+    with_old(cable, old)
+    found = looked(cable, 1, old)
+    seen = []
+    delete = GioStorage._delete
+
+    def deleted(storage, path):
+        seen.append(history.unfinished_maps(the_device(cable.root), storage))
+        delete(storage, path)
+
+    monkeypatch.setattr(GioStorage, "_delete", deleted)
+    install(cable, found)
+    assert seen[0] == {"006-D9001": 20}
+
+
+@pytest.mark.parametrize("removed", [True, False])
+def test_the_cable_out_at_the_removal_of_an_old_file(cable, monkeypatch, removed):
+    """Whether it is still there is not known then: incomplete."""
+    old = BEFORE["other-names"]
+    with_old(cable, old)
+    found = looked(cable, 1, old)
+
+    def cut(storage, path):
+        if removed:
+            (cable.root / path).unlink()
+        raise DeviceDisconnected
+
+    with monkeypatch.context() as mp:
+        mp.setattr(GioStorage, "_delete", cut)
+        with pytest.raises(DeviceDisconnected) as error:
+            install(cable, found)
+    assert str(error.value) == INCOMPLETE and looked(cable, 1, old)[0].incomplete
 
 
 def test_no_promise_of_a_download_that_is_not_there(cable):
