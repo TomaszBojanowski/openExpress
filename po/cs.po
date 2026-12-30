@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: openexpress 0.9.1\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-29 21:58+0100\n"
+"POT-Creation-Date: 2026-12-30 22:38+0100\n"
 "PO-Revision-Date: 2026-12-29 14:25+0000\n"
 "Last-Translator: prajzner <prajzner@users.noreply.hosted.weblate.org>\n"
 "Language-Team: Czech <https://hosted.weblate.org/projects/openexpress/"
@@ -2670,6 +2670,19 @@ msgid ""
 msgstr ""
 "Zkušební spuštění: nic nebylo nahráno ani zapsáno do zařízení. Pro spuštění "
 "synchronizace přidejte --apply."
+
+#. TRANSLATORS: "record": a file openExpress keeps on this computer; the commands
+#. ("openexpress …") stay as they are
+#: openexpress/cli.py
+#, python-brace-format
+msgid ""
+"The record of what was already uploaded from this device was damaged. "
+"openExpress has set it aside and will start a new one.\n"
+"  openexpress sync --apply --all uploads everything (recommended; Garmin "
+"Connect rejects duplicates)\n"
+"  openexpress baseline --apply   marks current files as uploaded, even those "
+"that were never uploaded"
+msgstr ""
 
 #: openexpress/cli.py
 #, python-brace-format
@@ -7215,6 +7228,13 @@ msgstr "{url}: kontrolní součet MD5 nesouhlasí"
 msgid "Could not download the file:"
 msgstr "Soubor se nepodařilo stáhnout:"
 
+#. TRANSLATORS: error: the disk of the computer (not of the Garmin device) is full
+#: openexpress/errors.py
+#, fuzzy, python-brace-format
+#| msgid "There is not enough space on this computer to convert the music."
+msgid "There is not enough space on this computer."
+msgstr "V tomto počítači není dostatek volného místa pro převod hudby."
+
 #: openexpress/fit.py
 #, python-brace-format
 msgid "Damaged FIT file ({error})"
@@ -9467,6 +9487,13 @@ msgstr "Složku map se nepodařilo načíst"
 #, python-brace-format
 msgid "No Own Maps on the Device"
 msgstr "V zařízení nejsou žádné vlastní mapy"
+
+#. TRANSLATORS: map status: a part of the map is on the device; it is to be
+#. installed again
+#: openexpress/gui/maps_page.py openexpress/maps.py
+#, python-brace-format
+msgid "incomplete on the device"
+msgstr "v zařízení neúplné"
 
 #: openexpress/gui/maps_page.py
 #, python-brace-format
@@ -14613,13 +14640,6 @@ msgstr ""
 msgid "will be loaded after the device is unplugged"
 msgstr "načte se po odpojení zařízení"
 
-#. TRANSLATORS: map status: a part of the map is on the device; it is to be
-#. installed again
-#: openexpress/maps.py
-#, python-brace-format
-msgid "incomplete on the device"
-msgstr "v zařízení neúplné"
-
 #. TRANSLATORS: map status
 #: openexpress/maps.py openexpress/safety_cameras.py
 #, python-brace-format
@@ -14916,6 +14936,14 @@ msgid ""
 msgstr ""
 "Mapa „{name}“ už je v zařízení a načte se po jeho odpojení. Nejprve zařízení "
 "odpojte."
+
+#. TRANSLATORS: error: the device was unplugged while a map was copied to it
+#: openexpress/maps.py
+#, python-brace-format
+msgid ""
+"The map on the device is incomplete. Connect the device and install the map "
+"again. You won't have to download it again."
+msgstr ""
 
 #. TRANSLATORS: progress of a map install, from the second try on: Garmin's server refused
 #. to activate the map and is asked again ("try 2 of 4"); short, for a narrow window
