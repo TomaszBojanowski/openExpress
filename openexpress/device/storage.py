@@ -175,6 +175,8 @@ class Storage(ABC):
     # Called after each file written or removed, also by a session of our own (exclusive_ptp):
     # the device log then tells it (service.read_device); None: nobody is told.
     on_written: Callable[[], None] | None = None
+    # The files written or removed so far, also a write that failed and changed the device.
+    files_changed = 0
     # The changes of the device's files (_changing): begun or ended so far, and under way.
     _changes = 0
     _changing_now = 0
@@ -360,6 +362,7 @@ class Storage(ABC):
                 [entry] if entry is not None else [])
 
     def _written(self) -> None:
+        self.files_changed += 1
         if self.on_written is not None:
             self.on_written()
 
@@ -679,7 +682,11 @@ class Storage(ABC):
         if real is None:
             return False
         with self._changing():
-            self._delete(real)
+            try:
+                self._delete(real)
+            except DeviceDisconnected:
+                self._written()  # it may be gone
+                raise
             self._entered(real, None)
         self._written()
         return True

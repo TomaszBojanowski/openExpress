@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: openexpress 0.24.1\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-30 22:25+0100\n"
+"POT-Creation-Date: 2026-12-30 22:38+0100\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -2438,6 +2438,19 @@ msgstr ""
 msgid ""
 "Dry run: nothing was uploaded or written to the device. Add --apply to run "
 "the sync."
+msgstr ""
+
+#. TRANSLATORS: "record": a file openExpress keeps on this computer; the commands
+#. ("openexpress …") stay as they are
+#: openexpress/cli.py
+#, python-brace-format
+msgid ""
+"The record of what was already uploaded from this device was damaged. "
+"openExpress has set it aside and will start a new one.\n"
+"  openexpress sync --apply --all uploads everything (recommended; Garmin "
+"Connect rejects duplicates)\n"
+"  openexpress baseline --apply   marks current files as uploaded, even those "
+"that were never uploaded"
 msgstr ""
 
 #: openexpress/cli.py

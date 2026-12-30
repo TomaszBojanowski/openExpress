@@ -1823,19 +1823,24 @@ def _install(
     say = say_to(progress)
     report = MapReport()
     name, version = _copied(m)
-    history.note_map_copy(device, storage, name, version)
+    noted = history.unfinished_maps(device, storage).get(name)
+    changed = storage.files_changed
     try:
         # From the first removal to the last write the device has no complete map: kept awake.
         with awake.kept_awake(f"map {m.name} is written", say=say):
+            history.note_map_copy(device, storage, name, version)
             _write_all(m, all_maps, storage, removing, files, unlocks, progress, say, sleep,
                        report, codes)
-    except DeviceDisconnected as e:
-        if download_space(m)[0]:  # its files are not all on this computer any more
-            raise
-        # TRANSLATORS: error: the device was unplugged while a map was copied to it
-        said = _("The map on the device is incomplete. Connect the device and install the map "
-                 "again. You won't have to download it again.")
-        raise DeviceDisconnected(said) from e
+    except BaseException as e:
+        if storage.files_changed == changed:  # the map on the device is as it was
+            history.note_map_copy(device, storage, name, noted)
+        # Without all its files on this computer they would have to be downloaded again.
+        elif isinstance(e, DeviceDisconnected) and not download_space(m)[0]:
+            # TRANSLATORS: error: the device was unplugged while a map was copied to it
+            said = _("The map on the device is incomplete. Connect the device and install the "
+                     "map again. You won't have to download it again.")
+            raise DeviceDisconnected(said) from e
+        raise
     history.note_map_copy(device, storage, name, None)
     m.partly_written = False
     log.info("map install: %s %s, %d files written (%s), %d old files removed, %d unlock files"

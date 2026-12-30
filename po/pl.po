@@ -6,7 +6,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: openexpress\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-30 22:25+0100\n"
+"POT-Creation-Date: 2026-12-30 22:38+0100\n"
 "PO-Revision-Date: 2026-10-11 02:36+0200\n"
 "Last-Translator: Tomasz Bojanowski\n"
 "Language-Team: none\n"
@@ -2666,6 +2666,25 @@ msgid ""
 msgstr ""
 "Tryb próbny: niczego nie wysłano ani nie zapisano na urządzeniu. Dodaj --"
 "apply, aby przeprowadzić synchronizację."
+
+#. TRANSLATORS: "record": a file openExpress keeps on this computer; the commands
+#. ("openexpress …") stay as they are
+#: openexpress/cli.py
+#, python-brace-format
+msgid ""
+"The record of what was already uploaded from this device was damaged. "
+"openExpress has set it aside and will start a new one.\n"
+"  openexpress sync --apply --all uploads everything (recommended; Garmin "
+"Connect rejects duplicates)\n"
+"  openexpress baseline --apply   marks current files as uploaded, even those "
+"that were never uploaded"
+msgstr ""
+"Zapis tego, co już wysłano z tego urządzenia, był uszkodzony. openExpress "
+"odłożył go na bok i zacznie nowy.\n"
+"  openexpress sync --apply --all wysyła wszystko (zalecane; Garmin Connect "
+"odrzuca duplikaty)\n"
+"  openexpress baseline --apply   oznacza bieżące pliki jako wysłane, także "
+"te, których nigdy nie wysłano"
 
 #: openexpress/cli.py
 #, python-brace-format
