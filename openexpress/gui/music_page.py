@@ -136,20 +136,13 @@ def ask_to_convert(win, plan, more: str, go) -> None:
 
 
 def tell_removed(win, removed) -> None:
-    """After music was removed: how many files, and those the device did not let go."""
+    """After music was removed: how many files, or that the device did not let it go."""
     from openexpress import music
 
-    done = win._removed_files(len(removed))
-    if not removed.kept:
-        win.toast(done)
-        return
-    lines = music.kept_lines(removed.kept)
-    if removed:
-        # TRANSLATORS: heading of the message after some of the music files were removed from the
-        # device and others could not be (they are listed below, each with why)
-        win.error(_("Not All Music Removed"), "\n".join([f"{done}.", "", *lines]), private=True)
+    if removed.kept:
+        win.error(_("Music Not Removed"), "\n".join(music.kept_lines(removed.kept)), private=True)
     else:
-        win.error(_("Music Not Removed"), "\n".join(lines), private=True)
+        win.toast(win._removed_files(len(removed)))
 
 
 def convert_first(win, storage, copy_plan, then) -> None:

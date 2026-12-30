@@ -547,11 +547,7 @@ def test_a_device_lost_during_a_removal_still_stops_it(keeps_one, monkeypatch):
 
 
 @pytest.mark.needs_display
-@pytest.mark.parametrize("paths, heading, first", [
-    ([KEPT, "Music/Artist A/Album C/03 Song.mp3"], "Not All Music Removed",
-     ["Removed 1 file.", ""]),
-    ([KEPT], "Music Not Removed", [])])
-def test_the_window_names_the_file_the_device_keeps(keeps_one, paths, heading, first):
+def test_the_window_names_the_file_the_device_keeps(keeps_one):
     from fakes import RunNow, device_session, window, window_methods
 
     drive, dev = keeps_one
@@ -561,8 +557,8 @@ def test_the_window_names_the_file_the_device_keeps(keeps_one, paths, heading, f
                  toast=toasts.append,
                  error=lambda title, text, private=False: told.append((title, text, private)))
     window_methods(win, ["remove_music", "_removed_files"])
-    win.remove_music(paths)
-    assert told == [(heading, "\n".join([*first, *KEPT_LINES]), True)]
+    win.remove_music([KEPT])
+    assert told == [("Music Not Removed", "\n".join(KEPT_LINES), True)]
     assert toasts == [] and read_again == ["music"]
 
 
