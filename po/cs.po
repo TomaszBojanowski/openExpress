@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: openexpress 0.9.1\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-28 18:55+0100\n"
+"POT-Creation-Date: 2026-12-29 21:58+0100\n"
 "PO-Revision-Date: 2026-12-29 14:25+0000\n"
 "Last-Translator: prajzner <prajzner@users.noreply.hosted.weblate.org>\n"
 "Language-Team: Czech <https://hosted.weblate.org/projects/openexpress/"
@@ -9771,13 +9771,6 @@ msgstr[2] "Převést {count} skladeb do MP3?"
 #, python-brace-format
 msgid "Convert and Copy"
 msgstr "Převést a zkopírovat"
-
-#. TRANSLATORS: heading of the message after some of the music files were removed from the
-#. device and others could not be (they are listed below, each with why)
-#: openexpress/gui/music_page.py
-#, python-brace-format
-msgid "Not All Music Removed"
-msgstr "Nepodařilo se odstranit všechny skladby"
 
 #. TRANSLATORS: heading of the error when music, a podcast, an audiobook
 #. or a playlist could not be removed from the device

@@ -7,8 +7,8 @@ msgid ""
 msgstr ""
 "Project-Id-Version: openexpress 0.23.0\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-28 18:55+0100\n"
-"PO-Revision-Date: 2026-12-29 21:05+0000\n"
+"POT-Creation-Date: 2026-12-29 21:58+0100\n"
+"PO-Revision-Date: 2026-12-30 11:34+0000\n"
 "Last-Translator: Daniel Nylander "
 "<yeagersthlm2@users.noreply.hosted.weblate.org>\n"
 "Language-Team: Swedish <https://hosted.weblate.org/projects/openexpress/"
@@ -9527,13 +9527,6 @@ msgstr[1] "Konvertera {count} spår till MP3?"
 msgid "Convert and Copy"
 msgstr "Konvertera och kopiera"
 
-#. TRANSLATORS: heading of the message after some of the music files were removed from the
-#. device and others could not be (they are listed below, each with why)
-#: openexpress/gui/music_page.py
-#, python-brace-format
-msgid "Not All Music Removed"
-msgstr "All musik togs inte bort"
-
 #. TRANSLATORS: heading of the error when music, a podcast, an audiobook
 #. or a playlist could not be removed from the device
 #: openexpress/gui/music_page.py
@@ -12169,8 +12162,8 @@ msgstr[1] "Koppla från enheten för att installera dem"
 #, python-brace-format
 msgid "{count} more available"
 msgid_plural "{count} more available"
-msgstr[0] "{count} tillgänglig till"
-msgstr[1] "{count} tillgängliga till"
+msgstr[0] "ytterligare {count} tillgänglig"
+msgstr[1] "ytterligare {count} tillgängliga"
 
 #. TRANSLATORS: after the state of the updates or of the maps of a device: when the check
 #. that said it was (e.g. "checked 3 days ago", "checked 12 min ago"); also a line of its
