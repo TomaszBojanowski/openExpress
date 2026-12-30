@@ -7,7 +7,7 @@ msgstr ""
 "Project-Id-Version: openexpress\n"
 "Report-Msgid-Bugs-To: \n"
 "POT-Creation-Date: 2026-12-30 22:38+0100\n"
-"PO-Revision-Date: 2026-12-28 15:33+0000\n"
+"PO-Revision-Date: 2026-12-30 23:09+0000\n"
 "Last-Translator: Tomasz Bojanowski "
 "<tbojanowski@users.noreply.hosted.weblate.org>\n"
 "Language-Team: German <https://hosted.weblate.org/projects/openexpress/"
@@ -2652,6 +2652,12 @@ msgid ""
 "  openexpress baseline --apply   marks current files as uploaded, even those "
 "that were never uploaded"
 msgstr ""
+"Die Aufzeichnung darüber, was von diesem Gerät bereits hochgeladen wurde, "
+"war beschädigt. openExpress hat sie beiseitegelegt und beginnt eine neue.\n"
+"  openexpress sync --apply --all lädt alles hoch (empfohlen; Garmin Connect "
+"lehnt Duplikate ab)\n"
+"  openexpress baseline --apply   markiert die aktuellen Dateien als "
+"hochgeladen, auch solche, die nie hochgeladen wurden"
 
 #: openexpress/cli.py
 #, python-brace-format
@@ -7188,11 +7194,9 @@ msgstr "Die Datei konnte nicht heruntergeladen werden:"
 
 #. TRANSLATORS: error: the disk of the computer (not of the Garmin device) is full
 #: openexpress/errors.py
-#, fuzzy, python-brace-format
-#| msgid "There is not enough space on this computer to convert the music."
+#, python-brace-format
 msgid "There is not enough space on this computer."
-msgstr ""
-"Auf diesem Computer ist nicht genug Speicherplatz, um die Musik umzuwandeln."
+msgstr "Auf diesem Computer ist nicht genug Speicherplatz frei."
 
 #: openexpress/fit.py
 #, python-brace-format
@@ -14857,6 +14861,9 @@ msgid ""
 "The map on the device is incomplete. Connect the device and install the map "
 "again. You won't have to download it again."
 msgstr ""
+"Die Karte auf dem Gerät ist unvollständig. Schließen Sie das Gerät an und "
+"installieren Sie die Karte erneut. Sie müssen sie nicht noch einmal "
+"herunterladen."
 
 #. TRANSLATORS: progress of a map install, from the second try on: Garmin's server refused
 #. to activate the map and is asked again ("try 2 of 4"); short, for a narrow window
