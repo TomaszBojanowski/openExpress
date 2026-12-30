@@ -101,7 +101,7 @@ def test_host_copy_error_is_reported(flatpak, monkeypatch):
 
 
 # A temporary file the user does not know of: its path and the number of the error are not
-# said, the system's words are.
+# said, the system's words are; of a full disk that it is the computer's.
 STAGED = "/made-up/cache/openexpress/transfer/openexpress-x"
 
 
@@ -122,7 +122,7 @@ def test_bytes_without_a_temporary_file_are_a_copy_not_started(flatpak, monkeypa
     monkeypatch.setattr(gio_storage.tempfile, "mkstemp", _no_room)
     with pytest.raises(CopyNotStarted) as said:
         st._write("GARMIN/x.FIT", b"DATA")
-    assert str(said.value) == "Cannot write GARMIN/x.FIT: No space left on device"
+    assert str(said.value) == "There is not enough space on this computer."
     assert calls == []
 
 
@@ -161,7 +161,7 @@ def test_a_private_file_without_a_staging_file_is_a_copy_not_started(flatpak, tm
     monkeypatch.setattr(gio_storage.tempfile, "mkstemp", _no_room)
     with pytest.raises(CopyNotStarted) as said:
         st._write_file("GARMIN/map.img", local)
-    assert str(said.value) == "Cannot write GARMIN/map.img: No space left on device"
+    assert str(said.value) == "There is not enough space on this computer."
     assert calls == []
 
 

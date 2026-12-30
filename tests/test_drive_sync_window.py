@@ -27,7 +27,7 @@ def window_for(s, said, ejects=None):
     return stand_in(
         session=s, busy=False, run_task=RunNow(error="record"), progress=lambda *a: None,
         toast=said.append, _show_last_sync=lambda: None, _count_activities_again=lambda: None,
-        ask_first_sync=lambda: said.append("first sync"), show_device=lambda: None,
+        ask_first_sync=lambda suggested: said.append("first sync"), show_device=lambda: None,
         ask_to_eject=ejects.append)
 
 

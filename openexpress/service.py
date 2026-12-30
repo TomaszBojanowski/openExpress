@@ -152,7 +152,9 @@ class DeviceSession:
 
     @property
     def state(self) -> sync.SyncState:
-        """What was uploaded of the device (with the other install's records: sync.state_of)."""
+        """What was uploaded of the device (with the other install's records: sync.state_of),
+        for a sync: a damaged record is set aside."""
+        sync.set_damaged_aside(self.device.unit_id, self.test_drive)
         return sync.state_of(self.device.unit_id, self.test_drive)
 
     @property
@@ -1725,7 +1727,10 @@ def plan_sync(s: DeviceSession, options: SyncOptions | None = None,
                                                    plan.state)
                 sync.note_baseline(plan.baseline, plan.state)
             elif options.first_run != "all" and not options.preview:
-                raise FirstSyncChoiceNeeded()
+                needed = FirstSyncChoiceNeeded()
+                if plan.state.began_anew:
+                    needed.suggested = "all"
+                raise needed
         progress(_("Looking for new files on the device…"))
         if s.logged_in:
             plan.gate = check_upload_allowed(s.client)
@@ -2131,6 +2136,8 @@ def _trueup(s, messages, progress, errors, received: list) -> list[dict]:
 
 
 class FirstSyncChoiceNeeded(OrdinaryStop):
-    """First sync: either 'baseline' or 'all' must be chosen."""
+    """First sync: either 'baseline' or 'all' must be chosen. `suggested`: 'all' after a damaged
+    record, as what was not uploaded before it would never be."""
 
     log_reason = "waiting for the first-sync choice"
+    suggested = "baseline"

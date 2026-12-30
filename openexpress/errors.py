@@ -1,11 +1,24 @@
 """What the errors that are a message for the user have in common."""
 
+import errno
+
+from openexpress.i18n import _
+
 
 def sentence(error) -> str:
     """The text of an error as a sentence of its own: with a full stop when it ends without
     one, before the next sentence of a message ("…did not answer in time. Unplug…")."""
     text = str(error).rstrip()
     return text if text.endswith((".", "!", "?", "…")) else text + "."
+
+
+def computer_full_text(error: OSError) -> str | None:
+    """What is said of a file on this computer (not the device's) that could not be written, when
+    its disk is full, else None. The system's words speak of "the device"."""
+    if error.errno not in (errno.ENOSPC, errno.EDQUOT):
+        return None
+    # TRANSLATORS: error: the disk of the computer (not of the Garmin device) is full
+    return _("There is not enough space on this computer.")
 
 
 class UserFacingError(Exception):

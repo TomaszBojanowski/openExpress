@@ -49,8 +49,8 @@ Besides the login, this installation keeps what it knows of each device in
   free space, the storage by kind of file and when it was counted, when openExpress last wrote to
   the device, the number and size of memory dumps, the crashes the error logs held (kind, time,
   error, where the software stopped, screen, which of the two logs), how many error logs it has and
-  how many entries they held, and whether the device has hidden crash logs, without file names, kept
-  whatever **Keep Diagnostic Files** says;
+  how many entries they held, whether the device has hidden crash logs, and which of Garmin's maps
+  were not copied to the end, without file names, kept whatever **Keep Diagnostic Files** says;
 - only after your yes, its activity journal (`activities.jsonl`), see [Activities](#activities).
 
 **Forget Device** removes what it keeps of a device, its activity journal with it. The Flatpak and

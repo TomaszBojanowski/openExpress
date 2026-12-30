@@ -2,9 +2,9 @@
 (devices/<unit ID>/history.jsonl, readable by its owner alone).
 
 A line says when and how the device was connected, its software version, its capacity and free
-space, the space each kind of file takes (once it was counted), its memory dumps and every crash
-its error logs hold: counts and short fields only, never a file name of the user's, the unit ID
-or a serial number.
+space, the space each kind of file takes (once it was counted), its memory dumps, every crash
+its error logs hold and the maps of Garmin whose copy to it did not end: counts and short fields
+only, never a file name of the user's, the unit ID or a serial number.
 It is written at most once a connection, whoever opened the device (the window, the command
 line, the background sync: note_connection), and kept whatever the copy of
 the diagnostic files says; Forget Device deletes it with the rest of the device's folder. Read
@@ -759,6 +759,36 @@ def note_written(device: GarminDevice, storage: Storage) -> None:
         log.info("history: a write not noted (%s)", type(e).__name__)
 
 
+def unfinished_maps(device: GarminDevice | None, storage: Storage) -> dict[str, int]:
+    """The maps of Garmin whose copy to the device began and did not end (note_map_copy), each
+    with its version, as the newest line that tells it has them."""
+    if not getattr(device, "unit_id", None):
+        return {}
+    lines = read(device.unit_id, is_test_drive(storage)).lines
+    return next((line["unfinished"] for line in reversed(lines) if "unfinished" in line), {})
+
+
+def note_map_copy(device: GarminDevice | None, storage: Storage, name: str,
+                  version: int | None) -> None:
+    """The copy of the `version` of a map of Garmin to the device begins, or (None) it is not
+    unfinished any more: put in the last line of the log ("unfinished"), for the next
+    connections too. `name`: what tells the map from the others in each of its versions."""
+    try:
+        with records_locked():
+            before = unfinished_maps(device, storage)
+            after = {k: v for k, v in before.items() if k != name}
+            if version is not None:
+                after[name] = version
+            if after != before and not _put_right(
+                    path(device.unit_id, is_test_drive(storage)), None,
+                    lambda line: line.update(unfinished=after)):
+                log.info("history: no line to note the copy of a map in")
+    except DeviceLost:
+        raise
+    except Exception as e:  # noqa: BLE001 - the log is a side line: never the copy itself lost
+        log.info("history: the copy of a map not noted (%s)", type(e).__name__)
+
+
 def last_count(lines: list[dict]) -> tuple[dict | None, bool]:
     """The newest line whose kinds of file were counted (the window counts them only on the page
     Device Status, so it may be of an earlier connection), and whether the program wrote to the
@@ -908,6 +938,11 @@ def valid(raw: str) -> dict | None:
         if not isinstance(item["hidden"], bool):
             return None
         line["hidden"] = item["hidden"]
+    if "unfinished" in item:
+        maps = item["unfinished"]
+        if not (isinstance(maps, dict) and all(isinstance(v, int) for v in maps.values())):
+            return None
+        line["unfinished"] = maps
     for key in ("counted", "changed", "written"):
         if key in item:
             try:

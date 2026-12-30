@@ -50,7 +50,7 @@ from openexpress.device.storage import (  # noqa: E402
     os_said,
 )
 from openexpress.device.xmldevice import parse  # noqa: E402
-from openexpress.errors import OrdinaryStop, WindowClosed  # noqa: E402
+from openexpress.errors import OrdinaryStop, WindowClosed, computer_full_text  # noqa: E402
 from openexpress.i18n import _, caption, pgettext  # noqa: E402
 from openexpress.paths import host_command, in_flatpak  # noqa: E402
 from openexpress.progress import refreshing_text, say_to  # noqa: E402
@@ -139,7 +139,7 @@ def _temporary_file(what: str, keep_open: bool):
             if not keep_open:
                 os.close(fd)
         except OSError as e:
-            raise CopyNotStarted(os_said(what, e)) from e
+            raise CopyNotStarted(computer_full_text(e) or os_said(what, e)) from e
         try:
             yield (fd if keep_open else None), Path(tmp)
         finally:
@@ -981,7 +981,7 @@ class GioStorage(Storage):
                 with os.fdopen(fd, "wb") as f:
                     f.write(data)
             except OSError as e:
-                raise CopyNotStarted(os_said(what, e)) from e
+                raise CopyNotStarted(computer_full_text(e) or os_said(what, e)) from e
             self._write_file(real_path, tmp)
 
     @_on_the_device
@@ -1003,6 +1003,12 @@ class GioStorage(Storage):
         except CopyNotStarted:
             self._attempts.pop(real_path, None)  # nothing touched, nothing to clean up
             raise
+        except DeviceLost:
+            raise
+        except DeviceError as e:
+            if self._gone():
+                raise DeviceDisconnected from e
+            raise
         # Any other failure: _discard_partial (called by write_file) reads and drops it.
         self._attempts.pop(real_path, None)
 
@@ -1013,7 +1019,7 @@ class GioStorage(Storage):
                 try:
                     shutil.copyfile(local, tmp)
                 except OSError as e:
-                    raise CopyNotStarted(os_said(what, e)) from e
+                    raise CopyNotStarted(computer_full_text(e) or os_said(what, e)) from e
                 self._copy_local(tmp, real_path, progress, what)
             return
         self._copy_local(local, real_path, progress, what)
@@ -1088,6 +1094,8 @@ class GioStorage(Storage):
         try:
             self._f(real_path).delete(None)
         except GLib.Error as e:
+            if self._gone():
+                raise DeviceDisconnected from e
             # TRANSLATORS: error: a file on the device cannot be deleted ({path}: the file)
             raise _err(e, _("Cannot delete {path}").format(path=real_path)) from e
 

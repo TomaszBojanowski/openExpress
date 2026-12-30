@@ -76,6 +76,8 @@ class Overview:
     # installation): they can be removed after a stronger question. A file without the
     # header of a map is in neither set: nobody knows what it is.
     foreign: set[str] = field(default_factory=set)
+    # Of the removable ones, those whose copy did not end: a part of the map.
+    unfinished: set[str] = field(default_factory=set)
     # The folder of the top level of the map folder when ordinary MTP does not show it (a car
     # navigator's .System, hidden_folder): nothing is added there.
     hidden_folder: str | None = None
@@ -208,10 +210,12 @@ def overview(device: GarminDevice, storage: Storage, garmin_maps: list) -> Overv
     except DeviceError as e:
         log.info("own maps: the map folder could not be read (%s)", type(e).__name__)
         return Overview(folder, [], set(), unreadable=True, hidden_folder=hidden)
-    ours = recorded_names(device)
+    ours = {_name_of(m): m for m in recorded(device)}
     removable = {m.filename for m in maps if m.filename.casefold() in ours}
+    unfinished = {n for n in removable if ours[n.casefold()].get("unfinished")}
     foreign = {m.filename for m in maps if m.filename not in removable and m.title is not None}
-    return Overview(folder, maps, removable, foreign=foreign, hidden_folder=hidden)
+    return Overview(folder, maps, removable, foreign=foreign, hidden_folder=hidden,
+                    unfinished=unfinished)
 
 
 # --- copying a map of the user's to the device ------------------------------------------------
@@ -298,6 +302,10 @@ def add(plan: AddPlan, device: GarminDevice, storage: Storage,
     if storage.resolve(plan.path) is not None:
         raise _taken(plan.name)  # it appeared since the plan was made
     name = plan.title or plan.name
+    entry = {"filename": plan.name, "size": plan.size, "title": plan.title,
+             "added": datetime.now().isoformat(timespec="seconds")}
+    # Before the copy: what an unplugged cable leaves on the device can then be removed.
+    _record(device, {**entry, "unfinished": True})
     try:
         # Kept by the storage when it fails: removed here, and said so.
         real = storage.write_file_checked(plan.path, plan.local,
@@ -309,15 +317,23 @@ def add(plan: AddPlan, device: GarminDevice, storage: Storage,
         raise
     except DeviceError as e:  # its words name the file already
         log.warning("own map: the copy failed (%s)", type(e).__name__, extra=applog.TOLD)
-        raise MapError(_words_and_leftover(storage, plan.path, e)) from e
+        said = _words_and_leftover(storage, plan.path, e)
+        _forget_if_gone(plan, device, storage)
+        raise MapError(said) from e
     except OSError as e:
         log.warning("own map: the copy failed (%s)", type(e).__name__, extra=applog.TOLD)
-        said = applog.system_words(e) or e
-        raise MapError(f"{_failed_text(storage, plan.path)} ({said})") from e
-    _record(device, {"filename": plan.name, "size": size, "title": plan.title,
-                     "added": datetime.now().isoformat(timespec="seconds")})
+        said = f"{_failed_text(storage, plan.path)} ({applog.system_words(e) or e})"
+        _forget_if_gone(plan, device, storage)
+        raise MapError(said) from e
+    _record(device, {**entry, "size": size})
     log.info("own map added: %s", applog.size(size))  # no names: they are the user's
     return real
+
+
+def _forget_if_gone(plan: AddPlan, device: GarminDevice, storage: Storage) -> None:
+    """After a failed copy: nothing of it on the device, so nothing of it on the list."""
+    if storage.resolve(plan.path) is None:
+        _forget(device, plan.name)
 
 
 def _remove_leftover(storage: Storage, path: str) -> bool | None:
@@ -439,7 +455,7 @@ def plan_remove(device: GarminDevice, storage: Storage, garmin_maps: list,
                 name: str) -> RemovePlan:
     """What is checked before a map of the user's is removed; nothing is deleted. Only a file
     that this installation copied (it is on the list in the device's state) can be removed,
-    and only while its size on the device is the one that was written."""
+    and only while its size on the device is the one that was written, or its copy did not end."""
     applog.hide(name, "file")
     folder = _map_folder(device, storage)
     entry = next((m for m in recorded(device) if _name_of(m) == name.casefold()), None)
@@ -458,6 +474,8 @@ def plan_remove(device: GarminDevice, storage: Storage, garmin_maps: list,
     if real is None:
         return RemovePlan(filename, path, title, size, storage.free_space(), on_device=False)
     actual = storage.size(path)
+    if entry.get("unfinished") and actual is not None:
+        size = actual
     if actual != size:
         raise MapError(_size_differs_text(filename, actual, size))
     return RemovePlan(filename, real, title, size, storage.free_space(), on_device=True)

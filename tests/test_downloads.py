@@ -1,5 +1,8 @@
 """Downloads: resuming, ranges, the MD5 a download needs, HTTPS only."""
 
+import errno
+import os
+
 import pytest
 import requests
 from fakes import DOWNLOAD_DATA, md5hex
@@ -130,3 +133,66 @@ def test_another_scheme_is_refused_before_any_request(tmp_path, url):
         download.fetch(["https://download.garmin.com/b.img", url], tmp_path / "a.img", 4,
                        md5hex(DOWNLOAD_DATA), session=session)
     assert session.asked == []
+
+
+# --- no space on the computer --------------------------------------------------------------------
+
+
+FULL = "There is not enough space on this computer."
+
+
+class FullDisk:
+    """A file of a disk with no space left."""
+
+    def __enter__(self):
+        return self
+
+    def __exit__(self, *exc):
+        return False
+
+    def write(self, data):
+        raise OSError(errno.ENOSPC, "No space left on device")
+
+
+@pytest.mark.parametrize("sized", [False, True])
+def test_a_full_disk_of_the_computer_is_said_as_that_and_the_server_not_asked_again(
+        http_server, tmp_path, monkeypatch, sized):
+    http_server.routes["/f"] = (200, {}, DOWNLOAD_DATA)
+    monkeypatch.setattr(download, "open", lambda *a: FullDisk(), raising=False)
+    monkeypatch.setattr(download, "secure_url", lambda url: url)
+    urls, dest = [http_server.url + "/f", http_server.url + "/other"], tmp_path / "f.bin"
+    with pytest.raises(download.DownloadError) as error:
+        if sized:
+            download.fetch_sized(urls[0], dest, len(DOWNLOAD_DATA))
+        else:
+            download.fetch(urls, dest, len(DOWNLOAD_DATA), md5hex(DOWNLOAD_DATA))
+    assert str(error.value) == FULL
+    assert ranges(http_server) == [None]  # asked once
+
+
+@pytest.mark.parametrize("where", ["made", "written", "staged"])
+def test_a_full_disk_of_the_computer_is_not_said_as_the_devices(device_root, tmp_path,
+                                                                monkeypatch, where):
+    """The temporary file on its way to a device over MTP does not fit on the computer."""
+    from openexpress.device import gio_storage
+
+    def full(*a, **kw):
+        raise OSError(errno.ENOSPC, "No space left on device")
+
+    storage = gio_storage.GioStorage(device_root.as_uri())
+    (local := tmp_path / "a.img").write_bytes(b"map")
+    if where == "made":
+        monkeypatch.setattr(gio_storage.tempfile, "mkstemp", full)
+    elif where == "written":
+        monkeypatch.setattr(gio_storage.os, "fdopen", lambda fd, mode: (os.close(fd), FullDisk())[1])
+    else:
+        monkeypatch.setattr(gio_storage, "in_flatpak", lambda: True)
+        monkeypatch.setattr(gio_storage, "_host_visible", lambda path: False)
+        monkeypatch.setattr(gio_storage, "_staging_dir", lambda: tmp_path)
+        monkeypatch.setattr(gio_storage.shutil, "copyfile", full)
+    with pytest.raises(gio_storage.CopyNotStarted) as error:
+        if where == "staged":
+            storage.write_file("GARMIN/a.img", local)
+        else:
+            storage.write("GARMIN/a.bin", b"data")
+    assert str(error.value) == FULL

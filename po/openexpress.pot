@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: openexpress 0.24.1\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-29 21:58+0100\n"
+"POT-Creation-Date: 2026-12-30 22:25+0100\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -6481,6 +6481,12 @@ msgstr ""
 msgid "Could not download the file:"
 msgstr ""
 
+#. TRANSLATORS: error: the disk of the computer (not of the Garmin device) is full
+#: openexpress/errors.py
+#, python-brace-format
+msgid "There is not enough space on this computer."
+msgstr ""
+
 #: openexpress/fit.py
 #, python-brace-format
 msgid "Damaged FIT file ({error})"
@@ -8592,6 +8598,13 @@ msgstr ""
 #: openexpress/gui/maps_page.py
 #, python-brace-format
 msgid "No Own Maps on the Device"
+msgstr ""
+
+#. TRANSLATORS: map status: a part of the map is on the device; it is to be
+#. installed again
+#: openexpress/gui/maps_page.py openexpress/maps.py
+#, python-brace-format
+msgid "incomplete on the device"
 msgstr ""
 
 #: openexpress/gui/maps_page.py
@@ -13402,13 +13415,6 @@ msgstr ""
 msgid "will be loaded after the device is unplugged"
 msgstr ""
 
-#. TRANSLATORS: map status: a part of the map is on the device; it is to be
-#. installed again
-#: openexpress/maps.py
-#, python-brace-format
-msgid "incomplete on the device"
-msgstr ""
-
 #. TRANSLATORS: map status
 #: openexpress/maps.py openexpress/safety_cameras.py
 #, python-brace-format
@@ -13670,6 +13676,14 @@ msgstr ""
 msgid ""
 "Map “{name}” is on the device already and will be loaded after the device is "
 "unplugged. Unplug the device first."
+msgstr ""
+
+#. TRANSLATORS: error: the device was unplugged while a map was copied to it
+#: openexpress/maps.py
+#, python-brace-format
+msgid ""
+"The map on the device is incomplete. Connect the device and install the map "
+"again. You won't have to download it again."
 msgstr ""
 
 #. TRANSLATORS: progress of a map install, from the second try on: Garmin's server refused

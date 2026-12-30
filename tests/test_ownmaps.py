@@ -506,7 +506,9 @@ def test_a_failed_copy_that_cannot_be_cleaned_up_says_so(maps_cli, my_map, monke
     assert capsys.readouterr().err.splitlines()[-1] == (
         "Error: Cannot write: device gone. The incomplete file could not be removed; delete "
         "GARMIN/osm-test.img from the device yourself.")
-    assert state_of(maps_cli) == []
+    # Known as openExpress's own, so that it can be removed.
+    assert [(m["filename"], m["unfinished"]) for m in state_of(maps_cli)] == [
+        ("osm-test.img", True)]
 
 
 def test_a_copy_that_left_nothing_behind(maps_cli, my_map, monkeypatch, capsys):
@@ -1154,10 +1156,12 @@ def test_window_reads_the_page_again_after_a_failed_copy(window_device, my_map, 
         "yourself." if left else "The incomplete file was removed from the device.")
     assert len(win.reloads) == 1
     ((key, force, (shown, ours)),) = win.reloads
-    assert (key, force, ours) == ("maps", True, [])
+    # What could not be deleted is openExpress's own: it can be removed later.
+    assert (key, force, ours) == ("maps", True, ["new-map.img"] if left else [])
     assert [name for name, _size, _title in shown if name not in [b[0] for b in before]] == (
         ["new-map.img"] if left else [])
-    assert ownmaps.recorded(dev) == []
+    assert [(m["filename"], m["unfinished"]) for m in ownmaps.recorded(dev)] == (
+        [("new-map.img", True)] if left else [])
 
 
 @pytest.mark.needs_display

@@ -19,6 +19,7 @@ openexpress/device/ptp.py
 openexpress/device/storage.py
 openexpress/diagnostics.py
 openexpress/download.py
+openexpress/errors.py
 openexpress/fit.py
 openexpress/forget.py
 openexpress/freeing.py
