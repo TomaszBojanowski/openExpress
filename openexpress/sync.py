@@ -260,12 +260,18 @@ def _record(file: Path) -> dict:
 class SyncState:
     """What has already been uploaded; Garmin Express keeps the same record."""
 
-    def __init__(self, unit_id: int, base: Path | None = None):
+    def __init__(self, unit_id: int, base: Path | None = None, damaged_as_none: bool = False):
         self.dir = (base or paths.device_dir(unit_id)) / "sync"
         self.file = self.dir / "state.json"
         self.pending_dir = self.dir / "pending"
         self.unacked_file = self.dir / "unacked.json"
-        data = _record(self.file)
+        self.damaged = False
+        try:
+            data = _record(self.file)
+        except ValueError:
+            if not damaged_as_none:
+                raise
+            self.damaged, data = True, {}
         self.completed: dict[str, set[str]] = {
             k: set(v) for k, v in data.get("completed", {}).items()
         }
@@ -293,7 +299,8 @@ class SyncState:
     @property
     def never_synced(self) -> bool:
         """Neither this install nor the other one (adopt) synced the device."""
-        return not self.file.exists() and not (self.other is not None and self.other.synced)
+        return ((self.damaged or not self.file.exists())
+                and not (self.other is not None and self.other.synced))
 
     @property
     def began_anew(self) -> bool:
@@ -929,11 +936,12 @@ def state_path(unit_id: int, test_drive: bool = False) -> Path:
     return records_dir(unit_id, test_drive) / "sync" / "state.json"
 
 
-def state_of(unit_id: int, test_drive: bool = False) -> SyncState:
+def state_of(unit_id: int, test_drive: bool = False, damaged_as_none: bool = False) -> SyncState:
     """What was uploaded of the device: this install's record, with the other install's of
     this computer (other_install_records) taken in, read only. A test drive has its own
-    record alone."""
-    state = SyncState(unit_id, base=records_dir(unit_id, test_drive))
+    record alone. A damaged record raises ValueError, or counts as none (`damaged_as_none`)."""
+    state = SyncState(unit_id, base=records_dir(unit_id, test_drive),
+                      damaged_as_none=damaged_as_none)
     other = None if test_drive else other_install_records(unit_id)
     if other is not None:
         state.adopt(other)

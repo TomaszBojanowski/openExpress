@@ -61,6 +61,26 @@ def test_what_only_shows_the_record_leaves_the_file_and_does_not_fail(device_roo
     assert path.read_bytes() == held
 
 
+@pytest.mark.parametrize("argv", [["sync"], ["sync", "--all"], ["baseline"]])
+def test_a_dry_run_leaves_the_damaged_record_where_it_is(device_root, damaged, fake_client,
+                                                         capsys, argv):
+    """And shows what a first sync would do."""
+    path, held = damaged
+    assert main(["--path", str(device_root), *argv]) == 0
+    assert "Dry run" in capsys.readouterr().out
+    assert [p.name for p in path.parent.iterdir()] == ["state.json"]
+    assert path.read_bytes() == held
+
+
+def test_marking_the_files_as_uploaded_keeps_the_damaged_record_aside(device_root, damaged,
+                                                                      fake_client):
+    path, held = damaged
+    assert main(["--path", str(device_root), "baseline", "--apply"]) == 0
+    (aside,) = path.parent.glob("state-damaged-*.json")
+    assert aside.read_bytes() == held
+    assert sync.synced_here(UNIT) and sync.state_of(UNIT).completed
+
+
 def test_what_garmin_connect_has_already_is_not_sent_twice(device_root, damaged):
     """An activity found in Connect is not sent; a file refused there as a duplicate is done."""
     account = SyncAccount(verified_unit_id=None, matches={"1100000000"},
@@ -87,8 +107,8 @@ def test_a_record_that_cannot_be_opened_stays_where_it_is(device_root, xdg, monk
     assert [p.name for p in path.parent.iterdir()] == ["state.json"]
 
 
-def test_the_command_line_says_what_happened_and_recommends_everything(device_root, damaged,
-                                                                       fake_client, capsys):
+def test_the_command_line_says_what_happened_and_recommends_everything(
+        device_root, damaged, fake_client, capsys):
     assert main(["--path", str(device_root), "sync", "--apply"]) == FIRST_SYNC_CHOICE
     assert capsys.readouterr().err.endswith(
         "\nThe record of what was already uploaded from this device was damaged. openExpress has "

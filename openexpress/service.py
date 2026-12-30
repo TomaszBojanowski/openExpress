@@ -152,10 +152,9 @@ class DeviceSession:
 
     @property
     def state(self) -> sync.SyncState:
-        """What was uploaded of the device (with the other install's records: sync.state_of),
-        for a sync: a damaged record is set aside."""
-        sync.set_damaged_aside(self.device.unit_id, self.test_drive)
-        return sync.state_of(self.device.unit_id, self.test_drive)
+        """What was uploaded of the device (with the other install's records: sync.state_of);
+        a damaged record counts as none."""
+        return sync.state_of(self.device.unit_id, self.test_drive, damaged_as_none=True)
 
     @property
     def test_drive(self) -> bool:
@@ -1694,7 +1693,8 @@ def plan_sync(s: DeviceSession, options: SyncOptions | None = None,
     checked against the account, its upload settings, the first sync (its baseline marked in
     memory, or the choice asked for: FirstSyncChoiceNeeded), whether the account lets data be
     uploaded, and the files to upload. Upload settings that cannot be fetched skip the uploads
-    (upload_error), not the rest. Writes and uploads nothing."""
+    (upload_error), not the rest. Uploads nothing, and writes nothing but a damaged record set
+    aside, that only when the plan is not just shown."""
     progress = say_to(progress)
     options = options or SyncOptions()
     if not s.logged_in and not options.preview:
@@ -1704,6 +1704,8 @@ def plan_sync(s: DeviceSession, options: SyncOptions | None = None,
         s.account_devices = require_account_device(s.client, s.device.unit_id,
                                                    fresh=not options.preview,
                                                    part_number=s.device.part_number)
+    if not options.preview:
+        sync.set_damaged_aside(s.device.unit_id, s.test_drive)
     plan = SyncPlan(options, s.state, test_drive=s.test_drive)
     if plan.test_drive:
         log.info("sync: a test drive: Garmin Connect's queue and TrueUp left to the device")

@@ -1928,6 +1928,7 @@ def cmd_baseline(args) -> int:
                        n).format(count=n))
         return 0
     with service.sync_lock():
+        sync.set_damaged_aside(dev.unit_id, session.test_drive)
         n = sync.mark_baseline(dev, st, cfg, session.state, client)
     if not session.test_drive:
         tile_facts.note_synced(dev.unit_id)  # synced here now, for its tile
