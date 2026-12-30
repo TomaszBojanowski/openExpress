@@ -8,7 +8,7 @@ msgstr ""
 "Project-Id-Version: openexpress 0.10.4\n"
 "Report-Msgid-Bugs-To: \n"
 "POT-Creation-Date: 2026-12-30 22:38+0100\n"
-"PO-Revision-Date: 2026-12-28 15:33+0000\n"
+"PO-Revision-Date: 2026-12-30 23:10+0000\n"
 "Last-Translator: Tomasz Bojanowski "
 "<tbojanowski@users.noreply.hosted.weblate.org>\n"
 "Language-Team: French <https://hosted.weblate.org/projects/openexpress/"
@@ -2677,6 +2677,12 @@ msgid ""
 "  openexpress baseline --apply   marks current files as uploaded, even those "
 "that were never uploaded"
 msgstr ""
+"Le registre de ce qui a déjà été envoyé depuis cet appareil était endommagé. "
+"openExpress l’a mis de côté et va en commencer un nouveau.\n"
+"  openexpress sync --apply --all envoie tout (recommandé ; Garmin Connect "
+"rejette les doublons)\n"
+"  openexpress baseline --apply   marque les fichiers actuels comme envoyés, "
+"même ceux qui ne l’ont jamais été"
 
 #: openexpress/cli.py
 #, python-brace-format
@@ -7244,11 +7250,9 @@ msgstr "Impossible de télécharger le fichier :"
 
 #. TRANSLATORS: error: the disk of the computer (not of the Garmin device) is full
 #: openexpress/errors.py
-#, fuzzy, python-brace-format
-#| msgid "There is not enough space on this computer to convert the music."
+#, python-brace-format
 msgid "There is not enough space on this computer."
-msgstr ""
-"Il n’y a pas assez d’espace sur cet ordinateur pour convertir la musique."
+msgstr "Il n’y a pas assez d’espace sur cet ordinateur."
 
 #: openexpress/fit.py
 #, python-brace-format
@@ -14913,6 +14917,8 @@ msgid ""
 "The map on the device is incomplete. Connect the device and install the map "
 "again. You won't have to download it again."
 msgstr ""
+"La carte sur l’appareil est incomplète. Connectez l’appareil et réinstallez "
+"la carte. Vous n’aurez pas à la télécharger à nouveau."
 
 #. TRANSLATORS: progress of a map install, from the second try on: Garmin's server refused
 #. to activate the map and is asked again ("try 2 of 4"); short, for a narrow window
