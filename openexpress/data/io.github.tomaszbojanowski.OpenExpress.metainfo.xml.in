@@ -106,6 +106,21 @@
   </supports>
   <content_rating type="oars-1.1"/>
   <releases>
+    <release version="0.24.2" date="2026-12-31">
+      <description translate="no">
+        <p>A maintenance release that makes interrupted map installs easy to finish.</p>
+        <ul>
+          <li><em>Interrupted maps.</em> If the device is unplugged while a map is being copied,
+          openExpress now says that the map is incomplete and offers Install to finish it, without
+          downloading it again.</li>
+          <li><em>Full disk.</em> When this computer runs out of space during a download, the
+          message now says so instead of pointing to the device.</li>
+          <li><em>Damaged sync record.</em> A damaged record of uploads no longer stops every sync.
+          openExpress sets it aside and starts a new one.</li>
+          <li><em>Translations.</em> Daniel Nylander has improved the Swedish translation.</li>
+        </ul>
+      </description>
+    </release>
     <release version="0.24.1" date="2026-12-30">
       <description translate="no">
         <p>A maintenance release with less waiting on the Music page.</p>
