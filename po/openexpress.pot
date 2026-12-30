@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: openexpress 0.24.1\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-30 03:19+0100\n"
+"POT-Creation-Date: 2026-12-30 22:25+0100\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -6479,6 +6479,12 @@ msgstr ""
 #: openexpress/download.py
 #, python-brace-format
 msgid "Could not download the file:"
+msgstr ""
+
+#. TRANSLATORS: error: the disk of the computer (not of the Garmin device) is full
+#: openexpress/errors.py
+#, python-brace-format
+msgid "There is not enough space on this computer."
 msgstr ""
 
 #: openexpress/fit.py

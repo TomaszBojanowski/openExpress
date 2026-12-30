@@ -16,7 +16,7 @@ from urllib.parse import parse_qsl, urlencode, urlsplit, urlunsplit
 import requests
 
 from openexpress import applog, netstatus
-from openexpress.errors import UserFacingError
+from openexpress.errors import UserFacingError, computer_full_text
 from openexpress.i18n import _
 from openexpress.useragent import USER_AGENT
 from openexpress.useragent import session as user_agent_session
@@ -30,6 +30,10 @@ class DownloadError(UserFacingError):
     def __init__(self, message: str, status: int | None = None):
         super().__init__(message)
         self.status = status
+
+
+class ComputerFull(DownloadError):
+    """No space for the file on this computer: no other address or try would help."""
 
 
 TOKEN_PARAM = "garmindlm"
@@ -147,6 +151,8 @@ def fetch(
         for attempt in range(2):
             try:
                 _get(http, url, part, size, progress)
+            except ComputerFull:
+                raise
             except (requests.RequestException, DownloadError, OSError) as e:
                 if isinstance(e, requests.RequestException):
                     netstatus.record(netstatus.OMT, url, None)
@@ -199,6 +205,8 @@ def fetch_sized(url: str, dest: Path, size: int, session: requests.Session | Non
     try:
         _get(session or user_agent_session(), secure_url(url), part, size, progress)
         got = part.stat().st_size
+    except ComputerFull:
+        raise
     except (requests.RequestException, DownloadError, OSError) as e:
         log.warning("Download failed (%s)", applog.network_error_detail(e), extra=applog.TOLD)
         raise DownloadError(_("Could not download the file:")
@@ -266,9 +274,15 @@ def _get(http, url, part: Path, size, progress, retry_416: bool = True) -> None:
         else:
             raise DownloadError(f"HTTP {resp.status_code}", resp.status_code)
         done = have
-        with open(part, mode) as f:
-            for chunk in resp.iter_content(CHUNK):
-                f.write(chunk)
-                done += len(chunk)
-                if progress:
-                    progress(done, size)
+        try:
+            with open(part, mode) as f:
+                for chunk in resp.iter_content(CHUNK):
+                    f.write(chunk)
+                    done += len(chunk)
+                    if progress:
+                        progress(done, size)
+        except OSError as e:
+            if (full := computer_full_text(e)) is None:
+                raise
+            log.warning("Download stopped: no space on this computer", extra=applog.TOLD)
+            raise ComputerFull(full) from e
