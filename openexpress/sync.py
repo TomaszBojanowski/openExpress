@@ -958,7 +958,7 @@ def set_damaged_aside(unit_id: int, test_drive: bool = False) -> None:
         aside = file.with_name(DAMAGED.format(time.strftime("%Y%m%d-%H%M%S")))
         file.rename(aside)
         log.warning("sync: the record of what was uploaded is damaged (%s): kept as %s, a new "
-                    "one begins", type(e).__name__, aside.name)
+                    "one begins", type(e).__name__, aside.name, extra=applog.TOLD)
 
 
 def synced_here(unit_id: int, test_drive: bool = False) -> bool:

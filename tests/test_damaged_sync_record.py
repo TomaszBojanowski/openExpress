@@ -108,9 +108,10 @@ def test_a_record_that_cannot_be_opened_stays_where_it_is(device_root, xdg, monk
 
 
 def test_the_command_line_says_what_happened_and_recommends_everything(
-        device_root, damaged, fake_client, capsys):
+        device_root, damaged, fake_client, capsys, log_file):
     assert main(["--path", str(device_root), "sync", "--apply"]) == FIRST_SYNC_CHOICE
-    assert capsys.readouterr().err.endswith(
+    assert "WARNING" in log_file.read_text() and "is damaged" in log_file.read_text()
+    assert capsys.readouterr().err == (
         "\nThe record of what was already uploaded from this device was damaged. openExpress has "
         "set it aside and will start a new one.\n"
         "  openexpress sync --apply --all uploads everything (recommended; Garmin Connect rejects "
