@@ -2765,7 +2765,7 @@ def cmd_maps(args) -> int:
         print(mp.no_maps_message())
         return 0
     if args.maps_cmd is None:
-        on_device = [m for m in all_maps if m.listed or m.waiting]
+        on_device = [m for m in all_maps if m.listed or m.waiting or m.incomplete]
         offered = [m for m in all_maps if not m.passed_over]  # never one passed over
         shown = offered if args.all else on_device
         print((_("Maps for {device} (all):") if args.all
@@ -2871,7 +2871,7 @@ def cmd_maps(args) -> int:
                 print(_("Dry run: nothing was changed. Add --apply."))
                 continue
             with _progress() as progress:
-                removed = mp.uninstall(m, all_maps, st, progress=progress)
+                removed = mp.uninstall(m, all_maps, st, progress=progress, device=dev)
             print(ngettext("Removed {count} file.", "Removed {count} files.",
                            len(removed)).format(count=len(removed)))
             continue
@@ -2960,6 +2960,7 @@ def cmd_maps(args) -> int:
                     url_salt=_url_salt(),
                     progress=progress,
                     hidden_trial=trial,
+                    device=dev,
                 )
         except mp.ActivationFailed as e:
             if args.maps_cmd != "update":

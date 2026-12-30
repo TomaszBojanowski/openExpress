@@ -65,9 +65,9 @@ class DeviceLost(DeviceError):
 class DeviceDisconnected(DeviceLost):
     """A device that left its place on USB while an operation was asking it."""
 
-    def __init__(self):
-        super().__init__(_("The device was disconnected while openExpress was working with "
-                           "it. Plug it back in and try again."))
+    def __init__(self, said: str | None = None):
+        super().__init__(said or _("The device was disconnected while openExpress was working "
+                                   "with it. Plug it back in and try again."))
 
 
 class FolderNotRead(DeviceError):
@@ -487,7 +487,8 @@ class Storage(ABC):
                 real = self._target(path)
                 try:
                     self._write(real, data)
-                except (CopyNotStarted, DeviceLost):
+                except (CopyNotStarted, DeviceLost) as e:
+                    changed = isinstance(e, DeviceDisconnected)  # in the middle of the copy
                     raise
                 except BaseException:
                     changed = True  # also when the clean-up itself fails
@@ -514,7 +515,8 @@ class Storage(ABC):
                 real = self._target(path)
                 try:
                     self._write_file(real, Path(local), progress)
-                except (CopyNotStarted, DeviceLost):
+                except (CopyNotStarted, DeviceLost) as e:
+                    changed = isinstance(e, DeviceDisconnected)  # in the middle of the copy
                     raise
                 except BaseException:
                     changed = True  # also when the clean-up itself fails

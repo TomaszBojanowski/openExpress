@@ -222,7 +222,7 @@ class MapsPage:
         free, total = space
         # Also the maps written or removed that the device takes in when it is unplugged.
         # Also a map partly on the device (to be installed again).
-        installed = sorted((m for m in all_maps if m.listed or m.waiting),
+        installed = sorted((m for m in all_maps if m.listed or m.waiting or m.incomplete),
                            key=lambda m: (m.map_type, m.name))
         g = sec.group(_("On the Device"))
         # The list is what Garmin's server said when the page was opened; a device that has
@@ -311,7 +311,7 @@ class MapsPage:
             self.show_own_maps(own)  # right under the installed maps, before those to download
         safety_cameras_group.show(self)
         available = sorted((m for m in all_maps if not m.listed and not m.waiting
-                            and not m.passed_over),
+                            and not m.incomplete and not m.passed_over),
                            key=lambda m: (m.region, m.name))
         if not available:
             return
@@ -367,7 +367,8 @@ class MapsPage:
             ours, foreign = m.filename in overview.removable, m.filename in overview.foreign
             row = Adw.ActionRow(title=GLib.markup_escape_text(m.title or m.filename),
                                 subtitle=GLib.markup_escape_text(
-                                    self._own_map_subtitle(m, ours, foreign)))
+                                    self._own_map_subtitle(m, ours, foreign,
+                                                           m.filename in overview.unfinished)))
             if ours or foreign:
                 row.add_suffix(self._trash(
                     _("Remove {name}").format(name=m.filename),
@@ -375,9 +376,11 @@ class MapsPage:
             g.add(row)
 
     @staticmethod
-    def _own_map_subtitle(m, ours: bool, foreign: bool) -> str:
+    def _own_map_subtitle(m, ours: bool, foreign: bool, unfinished: bool) -> str:
         parts = [m.filename, human_size(m.size)]
-        if foreign:
+        if unfinished:
+            parts.append(_("incomplete on the device"))
+        elif foreign:
             parts.append(_("not copied by this installation"))
         elif not ours:  # not a map by its header: it has no remove button
             parts.append(_("not recognised as a map; remove it in the file manager"))
@@ -650,7 +653,8 @@ class MapsPage:
             self.run_task(
                 _("Removing {name}…").format(name=m.name),
                 writes_to_device(lambda: mp.uninstall(m, self.maps_cache, s.storage,
-                                                      progress=self.progress)),
+                                                      progress=self.progress,
+                                                      device=s.device)),
                 lambda removed: (self.toast(self._removed_files(len(removed))),
                                  self.load_section("maps", force=True)),
                 read_again_after_failure(self, "maps"), failed_title=_("Map Not Removed"))
@@ -681,7 +685,7 @@ def _install(s, m, all_maps, progress):
     return mp.install(m, all_maps, s.storage,
                       activate=lambda ident: s.client.activate_maps(s.device.raw, [ident]),
                       session=s.client.http, progress=progress,
-                      url_salt=s.client.consumer.url_salt)
+                      url_salt=s.client.consumer.url_salt, device=s.device)
 
 
 def confirm_update_all(win, updates) -> None:

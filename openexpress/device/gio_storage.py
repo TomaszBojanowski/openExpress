@@ -1003,6 +1003,12 @@ class GioStorage(Storage):
         except CopyNotStarted:
             self._attempts.pop(real_path, None)  # nothing touched, nothing to clean up
             raise
+        except DeviceLost:
+            raise
+        except DeviceError as e:
+            if self._gone():
+                raise DeviceDisconnected from e
+            raise
         # Any other failure: _discard_partial (called by write_file) reads and drops it.
         self._attempts.pop(real_path, None)
 
@@ -1088,6 +1094,8 @@ class GioStorage(Storage):
         try:
             self._f(real_path).delete(None)
         except GLib.Error as e:
+            if self._gone():
+                raise DeviceDisconnected from e
             # TRANSLATORS: error: a file on the device cannot be deleted ({path}: the file)
             raise _err(e, _("Cannot delete {path}").format(path=real_path)) from e
 
