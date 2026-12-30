@@ -759,30 +759,29 @@ def note_written(device: GarminDevice, storage: Storage) -> None:
         log.info("history: a write not noted (%s)", type(e).__name__)
 
 
-def unfinished_maps(device: GarminDevice | None, storage: Storage) -> frozenset[str]:
-    """The maps of Garmin whose copy to the device began and did not end (note_map_copy), as the
-    newest line that tells it has them."""
+def unfinished_maps(device: GarminDevice | None, storage: Storage) -> dict[str, int]:
+    """The maps of Garmin whose copy to the device began and did not end (note_map_copy), each
+    with its version, as the newest line that tells it has them."""
     if not getattr(device, "unit_id", None):
-        return frozenset()
+        return {}
     lines = read(device.unit_id, is_test_drive(storage)).lines
-    return frozenset(next((line["unfinished"] for line in reversed(lines)
-                           if "unfinished" in line), ()))
+    return next((line["unfinished"] for line in reversed(lines) if "unfinished" in line), {})
 
 
 def note_map_copy(device: GarminDevice | None, storage: Storage, name: str,
-                  unfinished: bool) -> None:
-    """The copy of a map of Garmin to the device begins (`unfinished`), or the map is there whole
-    or was removed: put in the last line of the log ("unfinished"), for the next connections too.
-    `name`: what tells the map from the others in each of its versions."""
-    if not getattr(device, "unit_id", None):
-        return
+                  version: int | None) -> None:
+    """The copy of the `version` of a map of Garmin to the device begins, or (None) it is not
+    unfinished any more: put in the last line of the log ("unfinished"), for the next
+    connections too. `name`: what tells the map from the others in each of its versions."""
     try:
         with records_locked():
             before = unfinished_maps(device, storage)
-            after = before | {name} if unfinished else before - {name}
+            after = {k: v for k, v in before.items() if k != name}
+            if version is not None:
+                after[name] = version
             if after != before and not _put_right(
                     path(device.unit_id, is_test_drive(storage)), None,
-                    lambda line: line.update(unfinished=sorted(after))):
+                    lambda line: line.update(unfinished=after)):
                 log.info("history: no line to note the copy of a map in")
     except DeviceLost:
         raise
@@ -941,7 +940,7 @@ def valid(raw: str) -> dict | None:
         line["hidden"] = item["hidden"]
     if "unfinished" in item:
         maps = item["unfinished"]
-        if not (isinstance(maps, list) and all(isinstance(m, str) for m in maps)):
+        if not (isinstance(maps, dict) and all(isinstance(v, int) for v in maps.values())):
             return None
         line["unfinished"] = maps
     for key in ("counted", "changed", "written"):

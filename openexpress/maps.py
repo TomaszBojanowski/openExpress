@@ -235,6 +235,11 @@ class UniversalMap:
                 and not self.unseen)
 
     @property
+    def on_device(self) -> bool:
+        """Shown among the maps on the device, also one it takes in when it is unplugged."""
+        return bool(self.listed or self.waiting or self.incomplete)
+
+    @property
     def would_update(self) -> bool:
         """The server has a version of an installed map (not one partly there) that the device
         does not have; never a newer version on the device, which an update would replace
@@ -1196,8 +1201,13 @@ def mark_waiting(storage: Storage, maps: list[UniversalMap], device=None) -> Non
                            if p in present or posixpath.dirname(p) in unread)
     stopped = history.unfinished_maps(device, storage)
     for m in maps:
-        # Not of a map newer there by now: that is not what openExpress began to write.
-        m.partly_written = m.state != 3 and _copy_name(m) in stopped
+        name, _version = _copied(m)
+        if any(e.end > stopped.get(name, e.end) for e in listed.get(name, ())):
+            # Another program put a later version there than the one whose copy stopped.
+            history.note_map_copy(device, storage, name, None)
+            del stopped[name]
+        # Not while the answer is of an older version yet: that one is never written.
+        m.partly_written = m.state != 3 and name in stopped
     for m in maps:
         # Written: the server does not have the map (or has an older version), yet every file
         # of the map is on the device, at the size the server gives (those an install leaves there
@@ -1217,13 +1227,13 @@ def mark_waiting(storage: Storage, maps: list[UniversalMap], device=None) -> Non
         m.replaces_other = m.older_maps and (
             _listed_for_another(m, maps, listed, present) or _written_by_another(m, maps))
     for m in maps:
-        m.partly_written = m.partly_written or _partly_written(m, maps, present)
-    for m in maps:
-        if not m.listed and m.waiting is None and _copy_name(m) not in stopped:
+        if not m.listed and m.waiting is None and not m.partly_written:
             shared = protected_files(maps, m)
             m.other_sizes = sum(1 for f in m.files
                                 if (path := written_as(m, f).casefold()) not in shared
                                 and present.get(path, f.size) != f.size)
+    for m in maps:
+        m.partly_written = m.partly_written or _partly_written(m, maps, present)
     removed = []  # decided on the same state for every map, then marked
     for m in maps:
         if not m.listed or m.waiting or m.partly_written:
@@ -1242,11 +1252,10 @@ def mark_waiting(storage: Storage, maps: list[UniversalMap], device=None) -> Non
     log_states(storage, maps)
 
 
-def _copy_name(m: UniversalMap) -> str:
-    """The map in the note of its copy (history.note_map_copy): the part number of its image
-    without its end, the same in every version, else its name."""
-    number = _numbered(m.identifier.get("mapimagepartnumber"))
-    return number[0] if number is not None else m.name
+def _copied(m: UniversalMap) -> tuple[str, int]:
+    """The map and its version in the note of its copy (history.note_map_copy): the part number
+    of its image, else its name."""
+    return _numbered(m.identifier.get("mapimagepartnumber")) or (m.name, 0)
 
 
 def _numbers_by_place(m: UniversalMap, files: list[MapFile]) -> dict[str, str]:
@@ -1649,7 +1658,7 @@ def log_states(storage: Storage, maps: list[UniversalMap]) -> None:
     """One line of the log after the list was matched with the device: each map the device
     has or takes in when unplugged, with its state (maps only offered are left out); a short
     line when this connection logged the same before."""
-    shown = [m for m in maps if m.listed or m.waiting or m.incomplete]
+    shown = [m for m in maps if m.on_device]
     states = "; ".join(f"{m.name} {_state_words(m)}" for m in shown) or "no map on the device"
     passed = [f"maps: not offered: {m.name} {m.version} (GarminDevice.xml does not list it, and "
               f"{m.other_sizes} of its files {'is' if m.other_sizes == 1 else 'are'} on the "
@@ -1690,12 +1699,13 @@ def protected_files(maps: list[UniversalMap], target: UniversalMap) -> set[str]:
 
 def removal_list(maps: list[UniversalMap], target: UniversalMap, rewriting: bool) -> list[str]:
     """The files that go with `target`, removed or written anew (`rewriting`): those Garmin's
-    server names, of a map newer on the device also those the device names (newer_files), none
-    that another map needs. With `older_maps` the code beside each of them goes too, when it is
-    still there."""
+    server names, of a map newer on the device also those the device names (newer_files), of one
+    whose copy stopped also those it wrote; none that another map needs. With `older_maps` the
+    code beside each of them goes too, when it is still there."""
     keep = protected_files(maps, target)
     new = target.writes if rewriting else set()
-    named = {p.casefold(): p for p in [*target.newer_files, *target.files_to_remove]}
+    wrote = [written_as(target, f) for f in target.files] if target.partly_written else []
+    named = {p.casefold(): p for p in [*target.newer_files, *target.files_to_remove, *wrote]}
     going = [p for low, p in named.items() if low not in keep | new]
     if target.older_maps:
         going += [p for p in _code_files(going) if p.casefold() in (target.device_sizes or {})]
@@ -1812,7 +1822,8 @@ def _install(
     unlocks = _unlock_names(m, unlocks)
     say = say_to(progress)
     report = MapReport()
-    history.note_map_copy(device, storage, _copy_name(m), unfinished=True)
+    name, version = _copied(m)
+    history.note_map_copy(device, storage, name, version)
     try:
         # From the first removal to the last write the device has no complete map: kept awake.
         with awake.kept_awake(f"map {m.name} is written", say=say):
@@ -1825,7 +1836,7 @@ def _install(
         said = _("The map on the device is incomplete. Connect the device and install the map "
                  "again. You won't have to download it again.")
         raise DeviceDisconnected(said) from e
-    history.note_map_copy(device, storage, _copy_name(m), unfinished=False)
+    history.note_map_copy(device, storage, name, None)
     m.partly_written = False
     log.info("map install: %s %s, %d files written (%s), %d old files removed, %d unlock files"
              " (md5 %s)", m.name, m.version, len(report.written), applog.size(m.write_size),
@@ -2213,7 +2224,7 @@ def uninstall(m: UniversalMap, all_maps: list[UniversalMap], storage: Storage,
         log.debug("map removal: %s", p)
         storage.delete(p)
         removed.append(p)
-    history.note_map_copy(device, storage, _copy_name(m), unfinished=False)
+    history.note_map_copy(device, storage, _copied(m)[0], None)
     log.info("map removal: %s, %d files removed", m.name, len(removed))
     return removed
 

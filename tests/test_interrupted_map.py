@@ -219,12 +219,56 @@ def test_it_is_known_at_a_later_connection_and_in_a_newer_version(cable):
     assert found[0].incomplete
 
 
-def test_a_map_the_user_removed_is_not_incomplete_any_more(cable):
-    old = BEFORE["other-names"]
-    interrupted(cable, old)
-    found = looked(cable, 2, old)
+@pytest.mark.parametrize("state", [0, 1, 2])
+@pytest.mark.parametrize("leaves", ["nothing", "cut", "declared"])
+def test_the_user_can_remove_what_is_there_of_it(cable, leaves, state):
+    """Also the files the install wrote, which the server does not name among those to remove."""
+    interrupted(cable, [], PLACES["end"], leaves)
+    found = looked(cable, state, [])
+    assert found[0].incomplete and found[0].removable
     maps.uninstall(found[0], found, cable.storage(), device=the_device(cable.root))
-    assert not looked(cable, 0, old)[0].incomplete
+    assert [p.name for p in (cable.root / "GARMIN").iterdir() if p.name.startswith("D9001")] == []
+    m = looked(cable, 0, [])[0]
+    assert not m.incomplete and not m.passed_over and m.waiting is None
+
+
+def test_what_is_removed_of_it_is_never_a_file_of_another_map(cable):
+    shared = (NEW[1][0], NEW[1][1], NEW[1][2])
+    others = [offered_map("South", [*OTHER, shared], state=1)]
+    interrupted(cable, [], PLACES["unlock"], others=others)
+    found = looked(cable, 0, [], others)
+    maps.uninstall(found[0], found, cable.storage(), device=the_device(cable.root))
+    assert [p.name for p in (cable.root / "GARMIN").iterdir() if p.name.startswith("D9001")] == [
+        "D9001020B.typ"]
+
+
+def test_a_newer_version_by_another_program_ends_it_for_good(cable):
+    """The device lists the image in a later version than the one whose copy stopped: whatever
+    the server answers then, also once its catalog has that version."""
+    interrupted(cable, [])
+    newer = [(path, part.replace("-20", "-21"), data) for path, part, data in NEW]
+    before = with_old(cable, newer)
+    assert not looked(cable, 0, [])[0].incomplete  # the server's older catalog
+    found = maps.read_maps(lower_keys({"maps": [offered_map("North", newer, state=1)]}))[0]
+    found[0].is_reinstall = True
+    maps.mark_waiting(cable.storage(), found, the_device(cable.root))
+    assert not found[0].incomplete and found[0].in_place
+    (cable.root / "GARMIN/GarminDevice.xml").write_text(before)  # removed there since
+    assert not looked(cable, 0, [])[0].incomplete
+
+
+def test_the_same_version_listed_by_the_device_does_not_end_it(cable):
+    """A device lists a file by its start: that does not tell a whole one from a part. Installed
+    again, it is whole."""
+    interrupted(cable, [], leaves="declared")
+    with_old(cable, NEW)
+    found = looked(cable, 1, [])
+    assert found[0].incomplete
+    install(cable, found)
+    found = offered(1, [])
+    found[0].is_reinstall = True
+    maps.mark_waiting(cable.storage(), found, the_device(cable.root))
+    assert not found[0].incomplete and found[0].in_place
 
 
 def test_a_copy_that_failed_with_the_device_still_there_is_incomplete_too(cable):

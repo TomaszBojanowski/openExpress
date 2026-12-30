@@ -220,9 +220,7 @@ class MapsPage:
             safety_cameras_group.show(self)
             return
         free, total = space
-        # Also the maps written or removed that the device takes in when it is unplugged.
-        # Also a map partly on the device (to be installed again).
-        installed = sorted((m for m in all_maps if m.listed or m.waiting or m.incomplete),
+        installed = sorted((m for m in all_maps if m.on_device),
                            key=lambda m: (m.map_type, m.name))
         g = sec.group(_("On the Device"))
         # The list is what Garmin's server said when the page was opened; a device that has
@@ -310,8 +308,7 @@ class MapsPage:
         if own is not None:
             self.show_own_maps(own)  # right under the installed maps, before those to download
         safety_cameras_group.show(self)
-        available = sorted((m for m in all_maps if not m.listed and not m.waiting
-                            and not m.incomplete and not m.passed_over),
+        available = sorted((m for m in all_maps if not m.on_device and not m.passed_over),
                            key=lambda m: (m.region, m.name))
         if not available:
             return

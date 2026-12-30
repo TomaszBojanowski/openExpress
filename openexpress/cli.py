@@ -2765,7 +2765,7 @@ def cmd_maps(args) -> int:
         print(mp.no_maps_message())
         return 0
     if args.maps_cmd is None:
-        on_device = [m for m in all_maps if m.listed or m.waiting or m.incomplete]
+        on_device = [m for m in all_maps if m.on_device]
         offered = [m for m in all_maps if not m.passed_over]  # never one passed over
         shown = offered if args.all else on_device
         print((_("Maps for {device} (all):") if args.all
