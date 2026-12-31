@@ -10,7 +10,7 @@
 <meta name="theme-color" content="#1c1f24" media="(prefers-color-scheme: dark)">
 <link rel="icon" type="image/png" href="favicon.png">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
-<link rel="stylesheet" href="style.css?v=b13209c3">
+<link rel="stylesheet" href="style.css?v=d9bba1c1">
 <link rel="canonical" href="https://openexpress.bojanowski.me/">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="openExpress">
@@ -31,27 +31,15 @@
     <img class="app-icon" src="icon.png" width="128" height="128" alt="">
     <h1>openExpress</h1>
     <p class="summary">Manage your Garmin device on Linux</p>
-    <p class="lead">Sync with Garmin Connect, update software and maps, and manage apps and music over USB.</p>
     <p class="actions">
       <a class="button install" href="https://flatpak.bojanowski.me/io.github.tomaszbojanowski.OpenExpress.flatpakref" data-licz="instalacja">Install with Flatpak</a>
+      <a class="button source" href="https://github.com/TomaszBojanowski/openExpress" data-licz="github">Source on GitHub</a>
     </p>
-    <pre class="command" tabindex="0"><code>flatpak install --user https://flatpak.bojanowski.me/io.github.tomaszbojanowski.OpenExpress.flatpakref</code></pre>
-    <p class="hint">From the bojanowski.me <a href="https://flatpak.bojanowski.me/">Flatpak repository</a>. Updates come with <code>flatpak update</code> or in GNOME Software.</p>
-    <p class="more-links"><a href="#get-started">First start in 3 steps</a> · <a href="https://github.com/TomaszBojanowski/openExpress" data-licz="github">Source on GitHub</a></p>
-    <p class="needs-line">You need a Garmin Connect account and the Garmin Express installer for Windows. No Windows needed: <a href="https://github.com/TomaszBojanowski/openExpress/blob/main/docs/guide.md#setup" data-licz="github">how setup works</a>.</p>
     <p class="unofficial">Unofficial and independent: not affiliated with, endorsed by or supported by Garmin.</p>
-    <p class="new"><a href="#maps">New in 0.24.0: update several maps in one go</a></p>
+    <section class="press" aria-label="In the press" data-sekcja="sekcja-prasa">
+      <p>The no. 1 indie developer app on <a href="https://the5krunner.com/2026/11/17/best-indie-fitness-apps/">the5krunner for Q4 2026</a>. Read the <a href="https://the5krunner.com/2026/10/17/openexpress-garmin-express-linux/">Indie Spotlight article</a>.</p>
+    </section>
   </div>
-  <nav class="contents" aria-label="Contents">
-    <ul>
-      <li><a href="#devices">Devices</a></li>
-      <li><a href="#features">Features</a></li>
-      <li><a href="#get-started">Get started</a></li>
-      <li><a href="#whats-new">What’s new</a></li>
-      <li><a href="#privacy">Privacy</a></li>
-      <li><a href="#faq">Questions</a></li>
-    </ul>
-  </nav>
 </header>
 
 <main>
@@ -65,10 +53,24 @@
       </a>
       <figcaption>A watch after a sync: what went up to Garmin Connect and what came down</figcaption>
     </figure>
-  </section>
-
-  <section class="press" aria-label="In the press" data-sekcja="sekcja-prasa">
-    <p>The no. 1 indie developer app on <a href="https://the5krunner.com/2026/11/17/best-indie-fitness-apps/">the5krunner for Q4 2026</a>. Read the <a href="https://the5krunner.com/2026/10/17/openexpress-garmin-express-linux/">Indie Spotlight article</a>.</p>
+    <div class="start">
+      <p class="lead">Sync with Garmin Connect, update software and maps, and manage apps and music over USB.</p>
+      <pre class="command" tabindex="0"><code>flatpak install --user https://flatpak.bojanowski.me/io.github.tomaszbojanowski.OpenExpress.flatpakref</code></pre>
+      <p class="hint">From the bojanowski.me <a href="https://flatpak.bojanowski.me/">Flatpak repository</a>. Updates come with <code>flatpak update</code> or in GNOME Software.</p>
+      <p class="more-links"><a href="#get-started">First start in 3 steps</a></p>
+      <p class="needs-line">You need a Garmin Connect account and the Garmin Express installer for Windows. No Windows needed: <a href="https://github.com/TomaszBojanowski/openExpress/blob/main/docs/guide.md#setup" data-licz="github">how setup works</a>.</p>
+      <p class="new"><a href="#maps">New in 0.24.0: update several maps in one go</a></p>
+      <nav class="contents" aria-label="Contents">
+        <ul>
+          <li><a href="#devices">Devices</a></li>
+          <li><a href="#features">Features</a></li>
+          <li><a href="#get-started">Get started</a></li>
+          <li><a href="#whats-new">What’s new</a></li>
+          <li><a href="#privacy">Privacy</a></li>
+          <li><a href="#faq">Questions</a></li>
+        </ul>
+      </nav>
+    </div>
   </section>
 
   <section class="devices" id="devices" aria-labelledby="devices-title" data-sekcja="sekcja-zgodnosc">
@@ -304,10 +306,12 @@
   </section>
 
   <section class="openpath" id="openpath" aria-labelledby="openpath-title" data-sekcja="sekcja-openpath">
-    <h2 id="openpath-title">Reaches what the file manager cannot</h2>
+    <details class="fold">
+    <summary><h2 id="openpath-title">Reaches what the file manager cannot</h2></summary>
     <p>Some Garmin watches keep voice prompts, fonts and some updates in folders the file manager does not show. openPath, openExpress’s own direct USB connection, reads and writes there, so those updates go where they belong.</p>
     <img class="openpath-picture" src="openpath/openpath-drogi.webp" width="2400" height="880" loading="lazy" alt="Two routes from the computer to the watch: the file manager takes a detour; openPath goes straight">
     <p class="note">More: <a href="https://github.com/TomaszBojanowski/openExpress#openpath" data-licz="github">openPath in the documentation</a>.</p>
+    </details>
   </section>
 
   <section class="also" data-sekcja="sekcja-takze">
@@ -322,7 +326,8 @@
   </section>
 
   <section class="experimental" id="experimental" aria-labelledby="experimental-title" data-sekcja="sekcja-eksperymentalne">
-    <h2 id="experimental-title">Experimental</h2>
+    <details class="fold">
+    <summary><h2 id="experimental-title">Experimental</h2></summary>
     <p>New, and tried on only a few devices so far; reports are welcome. Courses, above, are experimental too.</p>
     <ul class="cards">
       <li class="card" id="satellite-data">
@@ -350,6 +355,7 @@
         </div>
       </li>
     </ul>
+    </details>
   </section>
 
   <section class="get-started" id="get-started" aria-labelledby="get-started-title" data-sekcja="sekcja-instalacja">
@@ -359,12 +365,6 @@
         <div>
           <h3 id="requirements-title">What you need</h3>
           <p>A Garmin Connect account, and the Garmin Express installer for Windows. openExpress contains no Garmin code; the application key, its secret and the value that signs download addresses are read from your own copy of the installer during setup. No Windows needed.</p>
-        </div>
-      </li>
-      <li>
-        <div>
-          <h3>System</h3>
-          <p>Linux with Flatpak. Devices that connect over MTP need gvfs with its MTP backend (gvfs-mtp). openPath needs Flatpak&nbsp;1.16 or newer. Details: <a href="https://github.com/TomaszBojanowski/openExpress#system-requirements" data-licz="github">System requirements</a>.</p>
         </div>
       </li>
     </ul>
@@ -397,7 +397,7 @@ flatpak install --user bojanowski io.github.tomaszbojanowski.OpenExpress</code><
         </div>
       </li>
     </ol>
-    <p class="note">Step by step: <a href="https://github.com/TomaszBojanowski/openExpress/blob/main/docs/guide.md#setup" data-licz="github">Usage</a>. Current version: <a href="https://github.com/TomaszBojanowski/openExpress/releases/tag/v0.24.2" data-licz="wydanie">0.24.2</a>. Without the repository, download the <code>.flatpak</code> bundle from <a href="https://github.com/TomaszBojanowski/openExpress/releases" data-licz="wydanie">Releases</a>; a bundle does not update itself. <a href="https://github.com/TomaszBojanowski/openExpress/blob/main/docs/install.md" data-licz="github">Other ways to install</a>.</p>
+    <p class="note">Step by step: <a href="https://github.com/TomaszBojanowski/openExpress/blob/main/docs/guide.md#setup" data-licz="github">Usage</a>. Current version: <a href="https://github.com/TomaszBojanowski/openExpress/releases/tag/v0.24.2" data-licz="wydanie">0.24.2</a>. Without the repository, download the <code>.flatpak</code> bundle from <a href="https://github.com/TomaszBojanowski/openExpress/releases" data-licz="wydanie">Releases</a>; a bundle does not update itself. <a href="https://github.com/TomaszBojanowski/openExpress/blob/main/docs/install.md" data-licz="github">Other ways to install</a>. <a href="https://github.com/TomaszBojanowski/openExpress#system-requirements" data-licz="github">System requirements</a>.</p>
   </section>
 
   <section class="whats-new" id="whats-new" aria-labelledby="whats-new-title" data-sekcja="sekcja-nowosci">
@@ -465,6 +465,18 @@ flatpak install --user bojanowski io.github.tomaszbojanowski.OpenExpress</code><
       <p>Yes, to sync and for Connect IQ apps: openExpress signs in to your Garmin Connect account, and the password is typed only on Garmin’s page. Software updates, music and backups do not use the account and work without signing in. Maps work without it too, but they need the Garmin Express installer chosen first, as signing in does, and a map Garmin offers only in some countries is only marked until you sign in.</p>
     </details>
   </section>
+
+<section class="more-apps" aria-labelledby="more-apps-title" data-sekcja="sekcja-inne-programy">
+<h2 id="more-apps-title">More apps</h2>
+<ul>
+<li><a href="https://vumi.bojanowski.me/" data-licz="program-vumi"><img src="apps/vumi.webp" width="48" height="48" loading="lazy" alt=""><span><strong>Vumi</strong> Plays music from your own Navidrome or Subsonic server.</span></a></li>
+<li><a href="https://harvest.bojanowski.me/" data-licz="program-harvest"><img src="apps/harvest.webp" width="48" height="48" loading="lazy" alt=""><span><strong>Harvest</strong> Imports photos from camera cards and verifies every copy.</span></a></li>
+<li><a href="https://baseboard.bojanowski.me/" data-licz="program-baseboard"><img src="apps/baseboard.webp" width="48" height="48" loading="lazy" alt=""><span><strong>Baseboard</strong> Shows the sensors and fans of MSI motherboards.</span></a></li>
+<li><a href="https://beam.bojanowski.me/" data-licz="program-beam"><img src="apps/beam.webp" width="48" height="48" loading="lazy" alt=""><span><strong>Beam</strong> Sends files between devices on the same network.</span></a></li>
+<li><a href="https://gpxfilm.bojanowski.me/" data-licz="program-gpxfilm"><img src="apps/gpxfilm.webp" width="48" height="48" loading="lazy" alt=""><span><strong>gpxfilm</strong> Turns GPX tracks into films, with the route drawn on a map.</span></a></li>
+<li><a href="https://gpxcam.bojanowski.me/" data-licz="program-gpxcam"><img src="apps/gpxcam.webp" width="48" height="48" loading="lazy" alt=""><span><strong>gpxcam</strong> Firmware for the SenseCAP T1000-E card that gives a Panasonic LUMIX camera its GPS position.</span></a></li>
+</ul>
+</section>
 </main>
 
 <footer>
@@ -609,6 +621,15 @@ flatpak install --user bojanowski io.github.tomaszbojanowski.OpenExpress</code><
   })();
 </script>
 
+<script>
+// A link to a folded section opens it.
+const unfold = () => {
+  const fold = document.getElementById(location.hash.slice(1))?.querySelector(":scope > .fold");
+  if (fold) fold.open = true;
+};
+addEventListener("hashchange", unfold);
+unfold();
+</script>
 <script>
 document.addEventListener("click", (e) => {
   const el = e.target.closest("[data-licz]");

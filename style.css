@@ -136,13 +136,16 @@ code, pre {
 
 /* Under Install, as plain text: the other two links, what is needed, that openExpress is not
    Garmin's, and what is new, a link to the part of the page about it. */
-.more-links, .unofficial, .new {
+.more-links, .new {
   max-width: 34rem;
   margin: 10px auto 0;
   color: var(--hero-dim);
   font-size: 0.95rem;
   text-wrap: balance;
 }
+
+/* On one line where the window is wide enough. */
+.unofficial { margin: 14px 0 0; color: var(--hero-dim); font-size: 0.95rem; text-wrap: balance; }
 
 .more-links a, .new a {
   color: inherit;
@@ -179,7 +182,12 @@ code, pre {
   padding: 10px 40px;
 }
 
-.install:hover { filter: brightness(1.12); }
+.source {
+  color: var(--hero-fg);
+  border: 2px solid var(--command-border);
+}
+
+.install:hover, .source:hover { filter: brightness(1.12); }
 
 /* A command on one line: it scrolls sideways where it does not fit, and one click selects all
    of it, ready to copy. */
@@ -350,11 +358,8 @@ figcaption {
 
 .devices p { margin: 0; max-width: 46rem; }
 
-/* Requirements: two items in one card, the details under it. */
+/* What the first start needs, in a card. */
 .needs {
-  display: grid;
-  grid-template-columns: repeat(2, 1fr);
-  gap: 20px 32px;
   margin: 0;
   padding: 20px;
   list-style: none;
@@ -384,7 +389,8 @@ figcaption {
 .points li { margin: 2px 0; }
 
 .press p {
-  margin: 0;
+  width: fit-content;
+  margin: 18px auto 0;
   padding: 14px 20px;
   border-radius: 14px;
   background: var(--badge-bg);
@@ -448,7 +454,6 @@ footer p { margin: 0 0 12px; }
   .summary { font-size: 1.18rem; }
   main > section { padding-top: 40px; }
   .cards { grid-template-columns: 1fr; grid-auto-rows: auto; }
-  .needs { grid-template-columns: 1fr; }
 }
 
 /* A screenshot opened large: its link opens the picture itself without a script; with one, a
@@ -561,7 +566,7 @@ dialog.lightbox::backdrop { background: transparent; }
 .models li { break-inside: avoid; padding: 2px 0; }
 @media (max-width: 640px) { .models { columns: 2; column-gap: 16px; } }   /* a phone: two columns */
 /* What is experimental: an introduction, then a card for each. */
-.experimental > p { max-width: 46rem; margin: 0 0 16px; }
+.experimental .fold > p { max-width: 46rem; margin: 0 0 16px; }
 /* The short facts that end what the program does. */
 main > .also { padding-top: 28px; }
 .also .badges { margin-top: 0; }
@@ -586,7 +591,6 @@ main > .also { padding-top: 28px; }
   margin: 0 0 10px; }
 .faq summary { font-weight: 600; cursor: pointer; }
 .faq details p { margin: 10px 0 0; color: var(--dim); }
-@media (max-width: 640px) { .needs { grid-template-columns: 1fr; } }
 /* What's new: the last three releases, each in a sentence. */
 .releases { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; }
 .releases li { background: var(--card); border: 1px solid var(--border); border-radius: 14px; padding: 14px 18px; }
@@ -601,3 +605,21 @@ main > .also { padding-top: 28px; }
   border-radius: 9999px; color: var(--hero-fg); font-size: 0.92rem; font-weight: 600; text-decoration: none; }
 .contents a:hover { text-decoration: underline; text-underline-offset: 3px; }
 .contents a:focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; }
+
+/* The other apps, above the footer: an icon, a name and a sentence each. */
+.more-apps ul { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 17rem), 1fr)); gap: 0.75rem; margin: 0; padding: 0; list-style: none; }
+.more-apps li { margin: 0; }
+.more-apps a { display: flex; align-items: center; gap: 0.9rem; height: 100%; padding: 0.8rem 1rem; border: 1px solid var(--border); border-radius: 14px; color: inherit; font-size: 0.92rem; line-height: 1.4; text-decoration: none; }
+.more-apps a:hover strong { text-decoration: underline; }
+.more-apps img { flex: none; width: 48px; height: 48px; }
+.more-apps span { color: var(--dim); }
+.more-apps strong { display: block; color: var(--fg); }
+
+/* Under the first screenshot: how to install it from the command line, what it needs and what is new. */
+.start { padding-top: 28px; text-align: center; }
+.start .command { margin-top: 16px; }
+
+/* A folded part of the page: its title opens it. */
+.fold summary { cursor: pointer; }
+.fold summary h2 { display: inline; }
+.fold[open] > summary { margin-bottom: 18px; }
