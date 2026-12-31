@@ -10,7 +10,7 @@
 <meta name="theme-color" content="#1c1f24" media="(prefers-color-scheme: dark)">
 <link rel="icon" type="image/png" href="favicon.png">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
-<link rel="stylesheet" href="style.css?v=71a45ab5">
+<link rel="stylesheet" href="style.css?v=509b9b0f">
 <link rel="canonical" href="https://openexpress.bojanowski.me/">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="openExpress">
@@ -586,7 +586,7 @@ flatpak install --user bojanowski io.github.tomaszbojanowski.OpenExpress</code><
       previous.hidden = next.hidden = group.length < 2;
     }
 
-    const commands = navigator.clipboard ? document.querySelectorAll(".command-row .command, .steps p + .command") : [];
+    const commands = navigator.clipboard ? document.querySelectorAll(".command") : [];
     commands.forEach((command) => {
       const copy = document.createElement("button");
       copy.type = "button";
