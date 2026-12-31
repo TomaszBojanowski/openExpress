@@ -134,28 +134,8 @@ code, pre {
   text-wrap: balance;
 }
 
-/* Under Install, as plain text: the other two links, what is needed, that openExpress is not
-   Garmin's, and what is new, a link to the part of the page about it. */
-.more-links, .new {
-  max-width: 34rem;
-  margin: 10px auto 0;
-  color: var(--hero-dim);
-  font-size: 0.95rem;
-  text-wrap: balance;
-}
-
 /* On one line where the window is wide enough. */
 .unofficial { margin: 14px 0 0; color: var(--hero-dim); font-size: 0.95rem; text-wrap: balance; }
-
-.more-links a, .new a {
-  color: inherit;
-  text-decoration: underline;
-  text-underline-offset: 3px;
-}
-
-.more-links a { display: inline-block; padding: 10px 4px; }
-.more-links { margin-top: 4px; }
-.new a { color: var(--chip-fg); font-weight: 600; }
 
 .actions {
   display: flex;
@@ -558,9 +538,7 @@ dialog.lightbox::backdrop { background: transparent; }
 
 @keyframes lightbox-in { from { opacity: 0; } }
 
-/* The page for a first visit: the second button and the needs under the hero, the lists of devices, the three steps and the questions, in the page’s own variables. */
-.needs-line { margin: 6px auto 0; max-width: 34rem; color: var(--hero-dim); font-size: 0.95rem; text-wrap: balance; }
-.needs-line a { color: inherit; text-decoration: underline; text-underline-offset: 3px; }
+/* The page for a first visit: the second button under the hero, the lists of devices, the three steps and the questions, in the page’s own variables. */
 /* The models users reported in columns, by family, so that one is found at a glance. */
 .models { columns: 4 12rem; column-gap: 28px; margin: 10px 0 14px; padding: 0; list-style: none; }
 .models li { break-inside: avoid; padding: 2px 0; }
@@ -570,10 +548,14 @@ dialog.lightbox::backdrop { background: transparent; }
 /* The short facts that end what the program does. */
 main > .also { padding-top: 28px; }
 .also .badges { margin-top: 0; }
-/* The button that copies the command above it. */
+/* The button that copies a command: beside the one at the top, under the one in the steps. */
 .copy { margin-top: 8px; min-height: 32px; padding: 4px 14px; border: 1px solid var(--border); border-radius: 9999px;
   background: var(--card); color: var(--fg); font: inherit; font-size: 0.86rem; font-weight: 600; cursor: pointer; }
 .copy:hover { background: var(--badge-bg); }
+.command-row { display: flex; align-items: center; justify-content: center; gap: 8px; }
+.command-row .command { min-width: 0; margin: 0; }
+.command-row .copy { flex: none; min-width: 84px; margin: 0; }
+@media (min-width: 64rem) { .command-row { margin-inline: -1rem; } }   /* the whole command fits beside the button */
 .devices p + p { margin-top: 12px; }
 .actions.left { justify-content: flex-start; margin: 14px 0 0; }
 .report { background: var(--install-bg); color: var(--install-fg); }
@@ -615,9 +597,8 @@ main > .also { padding-top: 28px; }
 .more-apps span { color: var(--dim); }
 .more-apps strong { display: block; color: var(--fg); }
 
-/* Under the first screenshot: how to install it from the command line, what it needs and what is new. */
+/* Under the first screenshot: how to install it from the command line, and the contents. */
 .start { padding-top: 28px; text-align: center; }
-.start .command { margin-top: 16px; }
 
 /* A folded part of the page: its title opens it. */
 .fold summary { cursor: pointer; }

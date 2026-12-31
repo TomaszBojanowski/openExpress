@@ -10,7 +10,7 @@
 <meta name="theme-color" content="#1c1f24" media="(prefers-color-scheme: dark)">
 <link rel="icon" type="image/png" href="favicon.png">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
-<link rel="stylesheet" href="style.css?v=d9bba1c1">
+<link rel="stylesheet" href="style.css?v=71a45ab5">
 <link rel="canonical" href="https://openexpress.bojanowski.me/">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="openExpress">
@@ -31,6 +31,7 @@
     <img class="app-icon" src="icon.png" width="128" height="128" alt="">
     <h1>openExpress</h1>
     <p class="summary">Manage your Garmin device on Linux</p>
+    <p class="lead">Sync with Garmin Connect, update software and maps, and manage apps and music over USB.</p>
     <p class="actions">
       <a class="button install" href="https://flatpak.bojanowski.me/io.github.tomaszbojanowski.OpenExpress.flatpakref" data-licz="instalacja">Install with Flatpak</a>
       <a class="button source" href="https://github.com/TomaszBojanowski/openExpress" data-licz="github">Source on GitHub</a>
@@ -54,12 +55,10 @@
       <figcaption>A watch after a sync: what went up to Garmin Connect and what came down</figcaption>
     </figure>
     <div class="start">
-      <p class="lead">Sync with Garmin Connect, update software and maps, and manage apps and music over USB.</p>
-      <pre class="command" tabindex="0"><code>flatpak install --user https://flatpak.bojanowski.me/io.github.tomaszbojanowski.OpenExpress.flatpakref</code></pre>
+      <div class="command-row">
+        <pre class="command" tabindex="0"><code>flatpak install --user https://flatpak.bojanowski.me/io.github.tomaszbojanowski.OpenExpress.flatpakref</code></pre>
+      </div>
       <p class="hint">From the bojanowski.me <a href="https://flatpak.bojanowski.me/">Flatpak repository</a>. Updates come with <code>flatpak update</code> or in GNOME Software.</p>
-      <p class="more-links"><a href="#get-started">First start in 3 steps</a></p>
-      <p class="needs-line">You need a Garmin Connect account and the Garmin Express installer for Windows. No Windows needed: <a href="https://github.com/TomaszBojanowski/openExpress/blob/main/docs/guide.md#setup" data-licz="github">how setup works</a>.</p>
-      <p class="new"><a href="#maps">New in 0.24.0: update several maps in one go</a></p>
       <nav class="contents" aria-label="Contents">
         <ul>
           <li><a href="#devices">Devices</a></li>
@@ -587,8 +586,8 @@ flatpak install --user bojanowski io.github.tomaszbojanowski.OpenExpress</code><
       previous.hidden = next.hidden = group.length < 2;
     }
 
-    const command = document.querySelector(".steps pre.command code");
-    if (command && navigator.clipboard) {
+    const commands = navigator.clipboard ? document.querySelectorAll(".command-row .command, .steps p + .command") : [];
+    commands.forEach((command) => {
       const copy = document.createElement("button");
       copy.type = "button";
       copy.className = "copy";
@@ -601,8 +600,8 @@ flatpak install --user bojanowski io.github.tomaszbojanowski.OpenExpress</code><
           setTimeout(() => { copy.textContent = "Copy"; }, 2000);
         });
       });
-      command.parentElement.insertAdjacentElement("afterend", copy);
-    }
+      command.insertAdjacentElement("afterend", copy);
+    });
 
     document.querySelectorAll("a.zoom").forEach((link) => {
       link.addEventListener("click", (event) => {
