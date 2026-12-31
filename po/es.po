@@ -7,8 +7,8 @@ msgid ""
 msgstr ""
 "Project-Id-Version: openexpress 0.11.0\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-29 21:58+0100\n"
-"PO-Revision-Date: 2026-12-28 15:33+0000\n"
+"POT-Creation-Date: 2026-12-30 22:38+0100\n"
+"PO-Revision-Date: 2026-12-30 23:10+0000\n"
 "Last-Translator: Tomasz Bojanowski "
 "<tbojanowski@users.noreply.hosted.weblate.org>\n"
 "Language-Team: Spanish <https://hosted.weblate.org/projects/openexpress/"
@@ -2641,6 +2641,25 @@ msgid ""
 msgstr ""
 "Simulación: no se subió ni se escribió nada en el dispositivo. Añada --apply "
 "para ejecutar la sincronización."
+
+#. TRANSLATORS: "record": a file openExpress keeps on this computer; the commands
+#. ("openexpress …") stay as they are
+#: openexpress/cli.py
+#, python-brace-format
+msgid ""
+"The record of what was already uploaded from this device was damaged. "
+"openExpress has set it aside and will start a new one.\n"
+"  openexpress sync --apply --all uploads everything (recommended; Garmin "
+"Connect rejects duplicates)\n"
+"  openexpress baseline --apply   marks current files as uploaded, even those "
+"that were never uploaded"
+msgstr ""
+"El registro de lo que ya se subió desde este dispositivo estaba dañado. "
+"openExpress lo ha apartado y empezará uno nuevo.\n"
+"  openexpress sync --apply --all lo sube todo (recomendado; Garmin Connect "
+"rechaza los duplicados)\n"
+"  openexpress baseline --apply   marca los archivos actuales como subidos, "
+"incluso los que nunca se subieron"
 
 #: openexpress/cli.py
 #, python-brace-format
@@ -7189,6 +7208,12 @@ msgstr "{url}: la suma de comprobación MD5 no coincide"
 msgid "Could not download the file:"
 msgstr "No se pudo descargar el archivo:"
 
+#. TRANSLATORS: error: the disk of the computer (not of the Garmin device) is full
+#: openexpress/errors.py
+#, python-brace-format
+msgid "There is not enough space on this computer."
+msgstr "No hay suficiente espacio en este equipo."
+
 #: openexpress/fit.py
 #, python-brace-format
 msgid "Damaged FIT file ({error})"
@@ -9432,6 +9457,13 @@ msgstr "No se pudo leer la carpeta de mapas"
 #, python-brace-format
 msgid "No Own Maps on the Device"
 msgstr "No hay mapas propios en el dispositivo"
+
+#. TRANSLATORS: map status: a part of the map is on the device; it is to be
+#. installed again
+#: openexpress/gui/maps_page.py openexpress/maps.py
+#, python-brace-format
+msgid "incomplete on the device"
+msgstr "incompleto en el dispositivo"
 
 #: openexpress/gui/maps_page.py
 #, python-brace-format
@@ -14491,13 +14523,6 @@ msgstr "no se puede leer: openExpress no puede ver la carpeta de sus archivos"
 msgid "will be loaded after the device is unplugged"
 msgstr "se cargará cuando se desconecte el dispositivo"
 
-#. TRANSLATORS: map status: a part of the map is on the device; it is to be
-#. installed again
-#: openexpress/maps.py
-#, python-brace-format
-msgid "incomplete on the device"
-msgstr "incompleto en el dispositivo"
-
 #. TRANSLATORS: map status
 #: openexpress/maps.py openexpress/safety_cameras.py
 #, python-brace-format
@@ -14797,6 +14822,16 @@ msgid ""
 msgstr ""
 "El mapa «{name}» ya está en el dispositivo y se cargará cuando se desconecte "
 "el dispositivo. Desconecte primero el dispositivo."
+
+#. TRANSLATORS: error: the device was unplugged while a map was copied to it
+#: openexpress/maps.py
+#, python-brace-format
+msgid ""
+"The map on the device is incomplete. Connect the device and install the map "
+"again. You won't have to download it again."
+msgstr ""
+"El mapa del dispositivo está incompleto. Conecte el dispositivo e instale el "
+"mapa de nuevo. No tendrá que volver a descargarlo."
 
 #. TRANSLATORS: progress of a map install, from the second try on: Garmin's server refused
 #. to activate the map and is asked again ("try 2 of 4"); short, for a narrow window

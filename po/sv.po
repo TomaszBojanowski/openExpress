@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: openexpress 0.23.0\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-29 21:58+0100\n"
+"POT-Creation-Date: 2026-12-30 22:38+0100\n"
 "PO-Revision-Date: 2026-12-30 11:34+0000\n"
 "Last-Translator: Daniel Nylander "
 "<yeagersthlm2@users.noreply.hosted.weblate.org>\n"
@@ -2582,6 +2582,19 @@ msgid ""
 msgstr ""
 "Provkörning: inget laddades upp eller skrevs till enheten. Lägg till --apply "
 "för att synkronisera."
+
+#. TRANSLATORS: "record": a file openExpress keeps on this computer; the commands
+#. ("openexpress …") stay as they are
+#: openexpress/cli.py
+#, python-brace-format
+msgid ""
+"The record of what was already uploaded from this device was damaged. "
+"openExpress has set it aside and will start a new one.\n"
+"  openexpress sync --apply --all uploads everything (recommended; Garmin "
+"Connect rejects duplicates)\n"
+"  openexpress baseline --apply   marks current files as uploaded, even those "
+"that were never uploaded"
+msgstr ""
 
 #: openexpress/cli.py
 #, python-brace-format
@@ -7009,6 +7022,14 @@ msgstr "{url}: MD5-kontrollsumman stämmer inte"
 msgid "Could not download the file:"
 msgstr "Kunde inte hämta filen:"
 
+#. TRANSLATORS: error: the disk of the computer (not of the Garmin device) is full
+#: openexpress/errors.py
+#, fuzzy, python-brace-format
+#| msgid "There is not enough space on this computer to convert the music."
+msgid "There is not enough space on this computer."
+msgstr ""
+"Det finns inte tillräckligt med utrymme på datorn för att konvertera musiken."
+
 #: openexpress/fit.py
 #, python-brace-format
 msgid "Damaged FIT file ({error})"
@@ -9226,6 +9247,13 @@ msgstr "Kartmappen kunde inte läsas"
 #, python-brace-format
 msgid "No Own Maps on the Device"
 msgstr "Inga egna kartor på enheten"
+
+#. TRANSLATORS: map status: a part of the map is on the device; it is to be
+#. installed again
+#: openexpress/gui/maps_page.py openexpress/maps.py
+#, python-brace-format
+msgid "incomplete on the device"
+msgstr "ofullständig på enheten"
 
 #: openexpress/gui/maps_page.py
 #, python-brace-format
@@ -14250,13 +14278,6 @@ msgstr "kan inte läsas: openExpress ser inte mappen med dess filer"
 msgid "will be loaded after the device is unplugged"
 msgstr "läses in när enheten kopplas från"
 
-#. TRANSLATORS: map status: a part of the map is on the device; it is to be
-#. installed again
-#: openexpress/maps.py
-#, python-brace-format
-msgid "incomplete on the device"
-msgstr "ofullständig på enheten"
-
 #. TRANSLATORS: map status
 #: openexpress/maps.py openexpress/safety_cameras.py
 #, python-brace-format
@@ -14550,6 +14571,14 @@ msgid ""
 msgstr ""
 "Kartan ”{name}” finns redan på enheten och läses in när den kopplas från. "
 "Koppla först från enheten."
+
+#. TRANSLATORS: error: the device was unplugged while a map was copied to it
+#: openexpress/maps.py
+#, python-brace-format
+msgid ""
+"The map on the device is incomplete. Connect the device and install the map "
+"again. You won't have to download it again."
+msgstr ""
 
 #. TRANSLATORS: progress of a map install, from the second try on: Garmin's server refused
 #. to activate the map and is asked again ("try 2 of 4"); short, for a narrow window
